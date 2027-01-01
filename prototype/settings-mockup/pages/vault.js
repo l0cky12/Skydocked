@@ -1,91 +1,137 @@
 import { V, facts, worst } from "../state.js";
-import { acts, btn, changed, esc, field, finder, ib, icon, later, row, say2, section, seg, sheet, status, sure, toast, toggle, wait } from "../kit.js";
+import { acts, btn, changed, esc, field, finder, ib, icon, item, row, say2, section, sheet, status, sure, tick, toast, two, wait } from "../kit.js";
 import { copy, menu } from "../../chat-mockup/app.js";
 
-const ICON = { login: "globe", site: "globe", card: "card", contact: "contact", key: "key" };
-const SHOWN = { all: "All", login: "Logins", card: "Payments", contact: "Contact", key: "Keys" };
-const make = () => [
-  { id: "library", kind: "login", name: "City Library", site: "library.example.com", user: "sam.okafor", pass: "reading-room-42", code: true, used: "Used 2 days ago by Marlow" },
-  { id: "grocer", kind: "login", name: "Corner Grocer", site: "grocer.example.com", user: "sam@example.com", pass: "apples1", weak: true, used: "Used last week by Pip" },
-  { id: "portal", kind: "site", name: "Venue portal", site: "venues.example.com", user: "sam@example.com", pass: "harbor-hall-evening", used: "Marlow asked to use it yesterday" },
-  { id: "visa", kind: "card", name: "Visa ending in 4242", holder: "Sam Okafor", number: "4242 4242 4242 4242", expires: "08/29", zip: "94110", used: "Never used" },
-  { id: "me", kind: "contact", name: "Sam Okafor", email: "sam@example.com", phone: "555 0134", street: "12 Pier Road", city: "Port Ellis", used: "Used 3 days ago by Marlow" },
-  { id: "gh", kind: "key", name: "GITHUB_TOKEN", label: "GitHub API key", pass: "sample-key-not-real-1", used: "Used today by Sprocket" },
-  { id: "weather", kind: "key", name: "WEATHER_KEY", label: "Weather service", pass: "sample-key-not-real-2", used: "Never used" },
-];
-let items = make();
-export const resetVault = () => {
-  items = facts.vault === "empty" ? [] : make();
-  if (worst()) items.unshift({ id: "long", kind: "login", name: "Interdepartmental Procurement and Reimbursement Self-Service Portal (Staging)", site: "https://procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com", pass: "x".repeat(80), used: "Used 14,302 times by 9 Bots" }, ...Array.from({ length: 40 }, (_, i) => ({ id: `k${i}`, kind: "key", name: `SERVICE_${i}_TOKEN`, label: "Sample key", pass: "sample", used: "Never used" })));
+const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
+const SHOWN = { all: "All", login: "Logins", card: "Payments", contact: "Contact info", key: "Keys" };
+// What a Bot gets from each kind. Taken from the code (list/parts/safety-truth.md, part 6).
+const GETS = {
+  contact: ["Contact info", "Bots can read all of this without asking you."],
+  login: ["Logins", "For you only. A Bot sees just the website’s name and cannot sign in with these."],
+  card: ["Payments", "A Bot sees the card type, the last 4 digits and the name. It cannot pay with the card."],
+  key: ["Keys", "A Bot sees only the name. An MCP server that you set up with a key can use it."],
 };
-const detail = (i) => ({ login: i.user, site: `${i.user}, Bots may ask to sign in`, card: i.holder, contact: i.email, key: i.label })[i.kind];
-const secret = (i, label, value, name = "pass") => { const on = V.seen === `${i.id}:${name}`; return row(label, "", `<span class="val mono">${on ? esc(value) : "••••••••••"}</span>${ib(on ? "eyeOff" : "eye", `${on ? "Hide" : "Show"} ${label.toLowerCase()}`, "put", `seen=${on ? "" : `${i.id}:${name}`}`)}${ib("copy", `Copy ${label.toLowerCase()}`, "copyItem", `${i.id}:${name}`)}`, { k: `value-${name}` }); };
-const plain = (i, label, name) => (i[name] ? row(label, "", `<span class="val">${esc(i[name])}</span>${ib("copy", `Copy ${label.toLowerCase()}`, "copyItem", `${i.id}:${name}`)}`, { k: `value-${name}` }) : "");
+const make = () => [
+  { id: "me", kind: "contact", name: "Sam Okafor", email: "sam@example.com", phone: "555 0134", street: "12 Pier Road", city: "Port Ellis", region: "CA", country: "United States", zip: "94110" },
+  { id: "library", kind: "login", name: "City Library", site: "library.example.com", user: "sam.okafor", code: true },
+  { id: "grocer", kind: "login", name: "Corner Grocer", site: "grocer.example.com", user: "sam@example.com", weak: true },
+  { id: "visa", kind: "card", name: "Visa ending in 4242", holder: "Sam Okafor", number: "4242", expires: "08/29", zip: "94110" },
+  { id: "gh", kind: "key", name: "GITHUB_TOKEN", label: "GitHub", test: true },
+  { id: "weather", kind: "key", name: "WEATHER_KEY", label: "Environment secret" },
+];
+const makeSites = () => [{ id: "s1", site: "venues.example.com", user: "sam@example.com" }, { id: "s2", site: "www.cityhall.example.com", user: "sam.okafor" }];
+let items = make(), sites = makeSites();
+const SERVICES = [["Anthropic", 1], ["OpenAI", 1], ["xAI", 1], ["Deepgram", 1], ["ElevenLabs", 1], ["Stripe", 1], ["Fly.io", 1], ["Hetzner", 1], ["GitHub", 1]];
+export const resetVault = () => {
+  items = facts.vault === "empty" ? [] : make(); sites = facts.vault === "empty" ? [] : makeSites();
+  if (worst()) {
+    items.unshift({ id: "long", kind: "login", name: "Interdepartmental Procurement and Reimbursement Self-Service Portal (Staging)", site: "procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com" }, ...Array.from({ length: 40 }, (_, i) => ({ id: `k${i}`, kind: "key", name: `SERVICE_${i}_TOKEN`, label: "Environment secret" })));
+    sites.unshift({ id: "slong", site: "procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com" });
+  }
+};
+const home = () => facts.where === "home", desktop = () => facts.where === "desktop";
+const detail = (i) => ({ login: [i.site, i.user].filter(Boolean).join(", "), card: [i.holder, i.expires && `expires ${i.expires}`].filter(Boolean).join(", "), contact: [i.email, i.phone].filter(Boolean).join(", "), key: i.label })[i.kind] || "";
+const plain = (label, value) => (value ? row(label, "", `<span class="val">${esc(value)}</span>`) : "");
+const hidden = (label) => row(label, "Saved. Skydocked does not show it again.", '<span class="val mono" aria-hidden="true">••••••••</span>');
 
 function open(i) {
   if (V.sub === `edit:${i.id}`) return form(i.kind, i);
-  const body = { login: () => plain(i, "Website", "site") + plain(i, "User name or email", "user") + secret(i, "Password", i.pass) + (i.code ? row("2FA code", "Changes in 18 seconds", `<span class="val mono">402 917</span>${ib("copy", "Copy 2FA code", "copyItem", `${i.id}:code`)}`) : "") + bots(i),
-    card: () => plain(i, "Name on the card", "holder") + secret(i, "Card number", i.number, "number") + plain(i, "Expires", "expires") + plain(i, "Billing ZIP", "zip"),
-    contact: () => plain(i, "Email", "email") + plain(i, "Phone", "phone") + plain(i, "Street", "street") + plain(i, "City", "city"), key: () => secret(i, "Value", i.pass) + row("Test key", V.tested === i.id ? "It works" : "Asks the service if it accepts this key", btn(V.tested === i.id ? "Test again" : "Test", "testKey", i.id, { name: "Test this key" })) };
-  return `<div class="inside">${i.weak ? say2("warn", "This password is easy to guess. Change it on the website, then edit it here.") : ""}${(body[i.kind] ?? body.login)()}<div class="btns"><small>${i.used}</small><span class="grow"></span>${btn("Remove", "sure", `item:${i.id}`)}${btn("Edit", "sub", `edit:${i.id}`)}</div>${V.sure === `item:${i.id}` ? sure(`Remove ${i.name}? You can get it back only from a backup.`, "Remove", "dropItem", i.id) : ""}</div>`;
+  const body = { login: () => plain("Website", i.site) + plain("User name or email", i.user) + hidden("Password") + (i.code ? row("2FA code", "Changes in 18 seconds", `<span class="val mono">402 917</span>${ib("copy", "Copy 2FA code", "copyCode")}`) : ""),
+    card: () => plain("Name on the card", i.holder) + hidden("Card number") + plain("Expires", i.expires) + plain("Billing ZIP", i.zip),
+    contact: () => plain("Full name", i.name) + plain("Email", i.email) + plain("Phone", i.phone) + plain("Address", [i.street, i.street2].filter(Boolean).join(", ")) + plain("City", [i.city, i.region, i.zip].filter(Boolean).join(", ")) + plain("Country", i.country) + row("Billing address", "", `<span class="val">${i.billing ? esc(i.billing) : "The same"}</span>`),
+    key: () => hidden("Value") + (i.test ? row("Test key", V.tested === i.id ? "GitHub accepts this key" : "Asks GitHub if it accepts this key", (V.tested === i.id ? status("Works", "on") : "") + btn(V.tested === i.id ? "Test again" : "Test", "put", `tested=${i.id}`, { name: "Test this key" })) : "") };
+  return `${i.weak ? say2("warn", "This password is too short or too common. Skydocked cannot hide it if a tool prints it. Change it on the website, then edit it here.") : ""}${body[i.kind]()}${V.sure === `item:${i.id}` ? sure(`Delete ${i.name}? Only a backup can bring it back.${i.kind === "key" ? " An MCP server that runs now keeps the key until it restarts." : ""}`, "Delete", "dropItem", i.id) : `<div class="btns end">${btn("Delete", "sure", `item:${i.id}`, { name: `Delete ${i.name}` })}${btn("Edit", "sub", `edit:${i.id}`, { name: `Edit ${i.name}` })}</div>`}`;
 }
-const bots = (i) => `<button type="button" class="set sw" role="switch" aria-checked="${i.kind === "site"}" data-k="website-login" data-a="share" data-v="${i.id}" data-f="share:${i.id}"><span class="t"><b>Bots can ask to sign in</b><small>A Bot never sees the password, and Skydocked asks you each time.</small></span><i></i></button>`;
-function form(kind, i) {
-  const two = (a, b) => `<div class="two">${a}${b}</div>`, kept = i ? "Leave empty to keep the saved one" : "";
-  const body = { login: () => field("Name", "fName", { need: true }) + field("Website", "fSite", { hint: "example.com", need: true }) + two(field("User name or email", "fUser"), field("Password", "fPass", { type: "password", hint: kept, auto: "new-password" })) + field("2FA key", "fCode", { hint: i?.code ? kept : "Optional", note: i?.code ? "" : "The setup key that the website shows with its QR code" }) + (i?.code ? btn("Remove the saved 2FA key", "dropCode", i.id) : ""),
-    card: () => field("Name on the card", "fName", { need: true }) + field("Card number", "fPass", { need: !i, hint: kept, note: "Skydocked doesn’t store the security code." }) + two(field("Expires", "fExp", { hint: "MM/YY" }), field("Billing ZIP", "fZip")),
-    contact: () => field("Full name", "fName", { need: true }) + two(field("Phone", "fUser"), field("Email", "fSite", { type: "email" })) + field("Street", "fStreet") + two(field("City", "fCity"), field("ZIP", "fZip")) + toggle("Billing address is the same", "", "fSame") + `<p class="about">Your Bots can read your contact info to fill in forms and bookings.</p>`,
-    key: () => field("Variable", "fName", { hint: "WEATHER_KEY", need: true, err: V.fErr }) + field("Value", "fPass", { type: "password", need: !i, hint: kept, auto: "new-password" }) };
-  const k = kind === "site" ? "login" : kind, what = { login: "login", card: "card", contact: "contact info", key: "environment secret" }[k];
-  return sheet(i ? `Edit ${i.name}` : `New ${what}`, body[k](), "saveItem", i ? "Save changes" : `Save ${what}`, { cancel: "back" });
+const address = (p) => field("Address", `${p}Street`, { auto: "off" }) + field("Address line 2", `${p}Street2`) + two(field("City", `${p}City`), field("State or region", `${p}Region`)) + two(field("ZIP or postal code", `${p}Zip`), field("Country", `${p}Country`));
+const secret = (label, name, need, kept) => field(label, name, { type: V.showing === name ? "text" : "password", need, hint: kept, auto: "new-password" }) + `<div class="under">${btn(V.showing === name ? "Hide what I type" : "Show what I type", "put", `showing=${V.showing === name ? "" : name}`, { ic: V.showing === name ? "eyeOff" : "eye" })}</div>`;
+function form(k, i) {
+  const kept = i ? "Leave empty to keep the saved one" : "", service = V.fService;
+  const body = { login: () => two(field("Name", "fName", { need: true }), field("Website", "fSite", { hint: "example.com", need: true })) + field("User name or email", "fUser") + secret("Password", "fPass", !i, kept) + field("2FA key", "fCode", { hint: i?.code ? kept : "Optional", note: "The setup key that the website shows with its QR code" }) + (i?.code ? tick("Remove the saved 2FA key", "fDropCode") : ""),
+    card: () => field("Name on the card", "fName", { need: true }) + secret("Card number", "fPass", !i, kept) + '<p class="about">Skydocked doesn’t store the security code.</p>' + two(field("Expires", "fExp", { hint: "MM/YY" }), field("Billing ZIP", "fZip")),
+    contact: () => `<p class="about">${home() ? "Bots cannot read anything in the Home Vault." : "Your Bots can read your contact info to fill in forms and bookings."}</p>` + field("Full name", "fName", { need: true }) + two(field("Phone", "fUser"), field("Email", "fSite", { type: "email" })) + address("f") + tick("Billing address is the same", "fSame") + (V.fSame ? "" : `<fieldset class="bill"><legend>Billing address</legend>${address("fBill")}</fieldset>`),
+    key: () => field("Variable", "fName", { hint: "WEATHER_KEY", need: true, err: V.fErr }) + secret("Value", "fPass", !i, kept) + (service ? btn(`Get a key from ${service}`, "say", `The real app opens ${service} in your browser`) : "") }[k];
+  const what = { login: "a login", card: "a card", contact: "contact info", key: "an environment secret" }[k];
+  return sheet(i ? `Edit ${i.name}` : service ? `Add a key for ${service}` : `Add ${what}`, body(), "saveItem", i ? "Save changes" : { login: "Save login", card: "Save card", contact: "Save contact", key: "Save key" }[k], { cancel: "back" });
 }
+const ROWS = [["GITHUB_TOKEN", "Changed"], ["MAPS_KEY", "New"], ["WEATHER_KEY", "Already saved"], ["# a comment", "Skipped"]];
+const chosen = () => [0, 1].filter((i) => V[`imp${i}`]).length;
 function importer() {
-  const rows = [["GITHUB_TOKEN", "Changed"], ["MAPS_KEY", "New"], ["WEATHER_KEY", "Already saved"], ["# a comment", "Skipped"]];
-  if (V.sub !== "import2") return sheet("Import", `<div class="fld"><span class="lbl">From</span>${seg("Import from", "importFrom", [[".env", ".env file"], ["1p", "1Password"], ["bw", "Bitwarden"], ["ch", "Chrome"]])}</div>${btn("Choose a file", "fakeFile", "fImport", { ic: "page" })}${field("Or paste the text", "fImport", { area: true, rows: 4, need: true, hint: "MAPS_KEY=…" })}`, "preview", "Show what is inside", { cancel: "back" });
-  return sheet("Choose what to save", `<ul class="rulelist">${rows.map(([n, s], i) => `<li><label><input type="checkbox" data-in="imp${i}" data-f="in:imp${i}" ${i < 2 && V[`imp${i}`] !== false ? "checked" : ""} ${i > 1 ? "disabled" : ""}><span class="l mono">${n}</span></label>${status(s, i < 2 ? "on" : "")}</li>`).join("")}</ul>${say2("warn", "The file you chose is plain text. Delete it after the import.")}`, "saveImport", `Save ${[0, 1].filter((i) => V[`imp${i}`] !== false).length}`, { cancel: "back" });
+  const sent = home() ? say2("warn", "The preview sends the whole file or text, including passwords, to your Home server.") : "";
+  if (V.sub !== "import2") return sheet("Import", `<p class="about">A .env file, or a CSV file from 1Password, Bitwarden or Chrome. Nothing is saved until you choose what to keep.</p>${btn(V.fImport ? "Choose another file" : "Choose file", "fakeFile", "fImport", { ic: "page" })}${field("Or paste its text", "fImport", { area: true, rows: 4, need: true, hint: "MAPS_KEY=…" })}${sent}`, "preview", "Preview", { cancel: "back" });
+  return sheet("Choose what to save", `<p class="about">.env file: 1 new, 1 changed, 1 already saved, 1 skipped</p>${tick("Select all", "impAll")}<ul class="rulelist">${ROWS.map(([n, s], i) => `<li><label><input type="checkbox" data-in="imp${i}" data-f="in:imp${i}" ${i < 2 && V[`imp${i}`] ? "checked" : ""} ${i > 1 ? "disabled" : ""}><span class="l mono">${n}</span></label>${status(s, i < 2 ? "on" : "")}</li>`).join("")}</ul>${say2("warn", "An export holds your passwords as plain text. Delete the file after you import it.")}<div class="under">${btn("Back to the file", "sub", "import")}</div>`, "saveImport", `Save ${chosen()}`, { cancel: "back", off: !chosen() });
 }
 function tools() {
-  const pw = (what, done, label, twice) => sheet(what, (twice ? "" : btn("Choose a backup", "fakeFile", "fFile", { ic: "page" }) + field("Backup file", "fFile", { need: true })) + `<div class="two">${field("Passphrase", "fPass1", { type: "password", need: true, note: twice ? "At least 8 characters. Skydocked cannot recover it." : "", auto: "new-password", err: V.fErr })}${twice ? field("Passphrase again", "fPass2", { type: "password", need: true, auto: "new-password" }) : ""}</div>`, done, label, { cancel: "back" });
+  const backup = () => sheet("Back up the Vault", two(field("Passphrase", "fPass1", { type: "password", need: true, note: "At least 8 characters", auto: "new-password", err: V.fErr }), field("Passphrase again", "fPass2", { type: "password", need: true, auto: "new-password" })) + '<p class="about">Keep the passphrase somewhere safe. Nobody can open the backup without it.</p>', "backup", "Save backup", { cancel: "back" });
+  const restore = () => sheet("Restore a backup", `${btn("Choose backup", "fakeFile", "fFile", { ic: "page" })}${field("Backup file", "fFile", { need: true, hint: "No file chosen" })}${field("Passphrase", "fPass1", { type: "password", need: true, auto: "off" })}${home() ? say2("warn", "Restore sends the backup and passphrase to your Home server. Restore backups with forms from Bots on your computer instead.") : ""}`, "restore", "Restore", { cancel: "back" });
   return section("Vault tools",
     row("Import", "From a .env file, 1Password, Bitwarden or Chrome", btn("Import", "sub", "import", { name: "Import into the Vault" }))
-    + row("Back up", "Saves one encrypted file", btn("Back up", "sub", "backup", { name: "Back up the Vault" })) + (V.sub === "backup" ? pw("Back up the Vault", "backup", "Save backup", true) : "")
-    + row("Restore", "Adds the items of a backup. It deletes nothing.", btn("Restore", "sub", "restore", { name: "Restore the Vault from a backup" })) + (V.sub === "restore" ? pw("Restore from a backup", "restore", "Restore", false) : ""))
-    + section("Service keys", ["Brave Search", "Google Maps", "Resend"].map((n) => row(n, { "Brave Search": "Lets Bots search the web", "Google Maps": "Places and travel times", Resend: "Sends email for your apps" }[n], btn("Add key", "service", n, { name: `Add a key for ${n}` }), { k: `service-${n}` })).join("") + row("Used by Skydocked itself", "Sign-in tokens of Skydocked Cloud and your hosts. Sign out on the Account page to remove them.", '<span class="val">2 tokens</span>'), { note: "Keys for the tools that your Bots use" });
+    + row("Back up", `Saves one encrypted file${desktop() ? ". Website logins are not in it." : ""}`, btn("Back up", "sub", "backup", { name: "Back up the Vault" })) + (V.sub === "backup" ? backup() : "")
+    + row("Restore", "Adds what is missing and keeps the newer version of each item. Deletes nothing.", btn("Restore", "sub", "restore", { name: "Restore the Vault from a backup" })) + (V.sub === "restore" ? restore() : ""))
+    + (home() ? "" : section("Service keys", `<div class="chips">${SERVICES.map(([n]) => btn(n, "service", n, { ic: "plus", name: `Add a key for ${n}` })).join("")}</div>`, { note: "Add and test a key for a service. Manage model keys in Providers." })
+    + section("Used by Skydocked itself", row("Hetzner API token", "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud")), { note: "Bots cannot see or use this" }));
 }
+function webLogins() {
+  const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password.";
+  if (!desktop()) return section("Website logins", say2("info", "Website logins need the desktop app"), { note });
+  return section("Website logins", (sites.map((s) => row(s.site, `Signs in as ${esc(s.user)}`, V.sure === `site:${s.id}` ? "" : btn("Delete", "sure", `site:${s.id}`, { name: `Delete the login for ${s.site}` }), { k: s.id, lead: `<span class="ic">${icon("globe")}</span>` }) + (V.sure === `site:${s.id}` ? sure(`Delete the login for ${s.site}? A page that is already open stays signed in.`, "Delete", "dropSite", s.id) : "")).join("") || '<p class="none2">No logins saved</p>')
+    + (V.sub === "site" ? sheet("Add a website login", two(field("Website", "fSite", { hint: "https://example.com", need: true, err: V.fErr, note: "example.com and www.example.com are two sites" }), field("User name", "fUser", { need: true })) + secret("Password", "fPass", true, "8 characters or more"), "saveSite", "Save login", { cancel: "back" }) : ""),
+  { note, side: btn("Add website login", "newSite", undefined, { ic: "plus" }) });
+}
+const stops = (title, list) => `<div><h3>${title}</h3><ul>${list.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
 function locked() {
-  const home = facts.where === "home";
-  return `<div class="door" data-k="unlock-vault"><span class="lockmark">${icon("lock")}</span><h2>The Vault is locked</h2><p>${home ? "Enter your passphrase to open it. It locks again after 15 minutes, and Bots have no access to it." : "Your Bots cannot use anything in it. Sign-ins that are already open stay open."}</p>${home ? `<form class="add-line" data-form="unlock"><label class="sr" for="f-homePass">Passphrase</label><input id="f-homePass" type="password" data-in="homePass" data-f="in:homePass" placeholder="Passphrase" required autocomplete="off"><button class="pill main">Unlock</button></form>` : btn("Unlock Vault", "unlock", undefined, { main: true })}<small>${home ? "" : "Anyone who can use this app and your computer’s key store can unlock it."}</small></div>`;
+  if (home()) {
+    const fresh = V.homeNew;
+    return `<div class="door" data-k="unlock-home-vault"><span class="lockmark">${icon("lock")}</span><h2>${fresh ? "Create your Home Vault" : "The Home Vault is locked"}</h2><p>Home keeps these items apart from your computer’s Vault. Bots can never read or use them.</p><form class="sheet" data-form="unlock" aria-label="Unlock the Home Vault">${field("Vault passphrase", "homePass", { type: "password", need: true, err: V.fErr, note: fresh ? "At least 8 characters. There is no way to recover a lost passphrase." : "" })}${fresh ? field("Repeat passphrase", "homePass2", { type: "password", need: true }) : ""}<div class="btns"><button class="pill main" data-f="submit:unlock">${fresh ? "Create Vault" : "Unlock"}</button></div></form><small>Continue only if you trust this server. It gets your passphrase and can read these items while the Vault is open. Unlocking here locks it on your other devices.</small></div>`;
+  }
+  return `<div class="door" data-k="unlock-vault"><span class="lockmark">${icon("lock")}</span><h2>The Vault is locked</h2><p>It stays locked until you unlock it, also after a restart.</p>${btn("Unlock Vault", "unlock", undefined, { main: true })}<small>There is no passphrase. Anyone who uses this app on this computer can unlock it.</small>
+    <div class="stops">${stops("Stops while it is locked", ["Bots cannot read your contact info", "Bots cannot sign in with a website login", "An MCP server that needs a key cannot start", "You cannot see, add or back up items"])}${stops("Keeps going", ["Websites where a Bot is already signed in", "MCP servers that already run", "AI models, speech and connected apps"])}</div></div>`;
 }
 function inside() {
-  const q = (V.vaultQ ?? "").toLowerCase(), group = (i) => (i.kind === "site" ? "login" : i.kind), count = (k) => items.filter((i) => k === "all" || group(i) === k).length;
-  const hits = items.filter((i) => (V.vaultShow === "all" || group(i) === V.vaultShow) && `${i.name} ${detail(i)}`.toLowerCase().includes(q));
+  const q = (V.vaultQ ?? "").toLowerCase(), count = (k) => items.filter((i) => k === "all" || i.kind === k).length;
+  const hits = items.filter((i) => (V.vaultShow === "all" || i.kind === V.vaultShow) && `${i.name} ${detail(i)}`.toLowerCase().includes(q));
   const add = V.sub?.startsWith("new:") ? form(V.sub.slice(4)) : /^import/.test(V.sub ?? "") ? importer() : "";
-  return section("Saved items", `<div class="bar">${finder("Search Vault", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
+  const group = (k) => { const own = hits.filter((i) => i.kind === k); return own.length ? `<h3 class="group">${GETS[k][0]}<small>${home() ? "For you only. Bots cannot read or use these." : GETS[k][1]}</small></h3><div class="items">${own.map((i) => item(i.id, i.name, esc(detail(i)), () => open(i), { ic: ICON[k], mono: k === "key", right: i.weak ? status("Weak password", "ask") : "" })).join("")}</div>` : ""; };
+  const saved = section("Saved items", `<div class="bar">${finder("Search Vault", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
     ${items.length ? `<div class="tabs" role="group" aria-label="Show">${Object.entries(SHOWN).filter(([k]) => count(k)).map(([k, t]) => `<button type="button" class="tab" aria-pressed="${V.vaultShow === k}" data-a="put" data-v="vaultShow=${k}" data-f="put:vaultShow=${k}">${t} <small>${count(k)}</small></button>`).join("")}</div>` : ""}
-    ${hits.length ? `<div class="items">${hits.map((i) => { const on = V.item === i.id; return `<div class="item${on ? " open" : ""}" data-k="item-${i.id}"><button type="button" class="head" aria-expanded="${on}" data-a="put" data-v="item=${on ? "" : i.id}" data-f="item:${i.id}"><span class="ic">${icon(ICON[i.kind])}</span><span class="l"><b${i.kind === "key" ? ' class="mono"' : ""}>${esc(i.name)}</b><small>${esc(detail(i))}</small></span>${i.weak ? status("Weak password", "ask") : ""}${icon("chevronDown")}</button>${on ? open(i) : ""}</div>`; }).join("")}</div>` : items.length ? '<p class="none2">Nothing matches. Clear the search or show all items.</p>' : say2("info", "Nothing is saved yet. Add a login, a card or a key, or import what you have.", btn("Import", "sub", "import"))}`,
-    { side: btn("Lock Vault", "lock", undefined, { ic: "lock" }), note: facts.where === "home" ? "Stored in Skydocked Home. It locks after 15 minutes." : "Stored on this device. A Bot gets only the item it needs." }) + (facts.where === "home" ? "" : tools());
+    ${hits.length ? Object.keys(GETS).map(group).join("") : items.length ? '<p class="none2">Nothing matches.</p>' : say2("info", "Nothing is saved yet. Add a login, a card or a key, or import what you have.", btn("Import", "sub", "import"))}`);
+  return section(home() ? "Home Vault" : "Vault", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. It stays unlocked until you lock it.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
+    + (home() ? "" : webLogins()) + saved + tools();
 }
 export const vault = () => wait("the Vault", () => (facts.vault === "locked" ? locked() : inside()));
-V.vaultShow = "all"; V.importFrom = ".env"; V.fSame = true;
-const clear = () => { for (const k of Object.keys(V)) if (/^f[A-Z]/.test(k)) V[k] = k === "fSame"; V.fErr = ""; };
+V.vaultShow = "all"; V.fSame = true; V.imp0 = V.imp1 = V.impAll = true;
+const clear = () => { for (const k of Object.keys(V)) if (/^f[A-Z]/.test(k)) V[k] = k === "fSame" ? true : ""; V.fErr = V.showing = ""; };
 Object.assign(acts, {
-  lock: () => { facts.vault = "locked"; V.item = V.seen = null; acts.bar(); acts.draw("unlock::Unlock Vault"); toast("The Vault is locked"); },
-  unlock: () => { V.homePass = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); toast("The Vault is open"); },
-  addItem: (_, el) => menu(el, [["login", "Login"], ["card", "Card"], ["contact", "Contact info"], ["key", "Environment secret"]].map(([k, label]) => ({ icon: ICON[k], label, run: () => { clear(); acts.sub(`new:${k}`); } })).concat([null, { icon: "download", label: "Import", run: () => acts.sub("import") }]), "down-end"),
-  copyItem: (v) => { const [id, name] = v.split(":"), i = items.find((x) => x.id === id); copy(name === "code" ? "402 917" : i[name], "Copied. Skydocked clears it in 60 seconds."); },
-  share: (id) => { const i = items.find((x) => x.id === id); i.kind = i.kind === "site" ? "login" : "site"; acts.draw(); },
-  testKey: (id) => acts.put("tested", id), dropCode: (id) => { items.find((x) => x.id === id).code = false; acts.draw(); toast("2FA key removed"); },
-  dropItem: (id) => { items = items.filter((i) => i.id !== id); V.item = V.sure = null; acts.draw("addItem:"); toast("Removed"); },
-  saveItem: () => {
-    const [how, what] = V.sub.split(":"), name = V.fName?.trim();
-    if (how === "edit") { const i = items.find((x) => x.id === what); if (name) i.kind === "card" ? (i.holder = name) : (i.name = name); if (V.fPass) i.kind === "card" ? (i.number = V.fPass) : (i.pass = V.fPass); if (V.fSite) i.kind === "contact" ? (i.email = V.fSite) : (i.site = V.fSite); if (V.fUser) i.kind === "contact" ? (i.phone = V.fUser) : (i.user = V.fUser); if (V.fCode) i.code = true; clear(); acts.back(); return toast("Changes saved"); }
-    if (what === "key" && !/^[A-Z_][A-Z0-9_]*$/i.test(name)) { V.fErr = "Use letters, numbers and _ only, such as WEATHER_KEY."; return acts.draw("in:fName"); }
-    const id = `n${items.length}${name}`; items.push({ id, kind: what, name: what === "card" ? `Card ending in ${(V.fPass || "0000").slice(-4)}` : name, holder: name, number: V.fPass, site: V.fSite, user: V.fUser, email: V.fSite, phone: V.fUser, pass: V.fPass, expires: V.fExp, zip: V.fZip, street: V.fStreet, city: V.fCity, code: !!V.fCode, label: "Added just now", used: "Never used" }); clear(); V.item = id; acts.back(`item:${id}`); toast("Saved in the Vault");
+  lock: () => { facts.vault = "locked"; V.item = V.sub = null; acts.bar(); acts.draw(home() ? "in:homePass" : "unlock::Unlock Vault"); toast("The Vault is locked"); },
+  unlock: () => {
+    if (home() && V.homePass.length < 8) { V.fErr = "The passphrase has at least 8 characters."; return acts.draw("in:homePass"); }
+    V.homePass = V.fErr = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); toast("The Vault is open");
   },
-  service: (n) => { clear(); V.fName = `${n.toUpperCase().replace(" ", "_")}_KEY`; acts.sub("new:key"); },
-  preview: () => acts.sub("import2"), saveImport: () => { acts.back(); toast("Saved in the Vault"); },
+  addItem: (_, el) => menu(el, [["login", "Login"], ["card", "Card"], ["contact", "Contact info"], ["key", "Environment secret"]].map(([k, label]) => ({ icon: ICON[k], label, run: () => { clear(); acts.sub(`new:${k}`); } })).concat([null, { icon: "download", label: "Import", run: () => acts.sub("import") }]), "down-end"),
+  copyCode: () => copy("402 917", "2FA code copied"),
+  dropItem: (id) => { const n = items.find((i) => i.id === id).name; items = items.filter((i) => i.id !== id); V.item = V.sure = null; acts.draw("addItem:"); toast(`${n} deleted`); },
+  newSite: () => { clear(); acts.sub("site"); },
+  saveSite: () => {
+    const at = V.fSite.trim().replace(/\/.*$/, "").replace(/^https:$/, ""), site = V.fSite.trim().replace(/^https:\/\//, "").replace(/\/.*$/, "");
+    V.fErr = /^http:/.test(at) || !site.includes(".") ? "Enter an address that starts with https://." : "";
+    if (V.fErr) return acts.draw("in:fSite");
+    if (V.fPass.length < 8) { toast("The password needs 8 characters or more"); return acts.draw("in:fPass"); }
+    sites = [...sites.filter((s) => s.site !== site), { id: `s${Date.now()}`, site, user: V.fUser }]; clear(); acts.back(); toast("Login saved");
+  },
+  dropSite: (id) => { sites = sites.filter((s) => s.id !== id); V.sure = null; acts.draw("newSite::Add website login"); toast("Login deleted"); },
+  saveItem: () => {
+    const [how, what] = V.sub.split(":"), name = V.fName.trim(), k = how === "edit" ? items.find((x) => x.id === what).kind : what;
+    if (k === "key" && !/^[A-Z_][A-Z0-9_]*$/i.test(name)) { V.fErr = "Use letters, numbers and _ only, such as WEATHER_KEY."; return acts.draw("in:fName"); }
+    const i = how === "edit" ? items.find((x) => x.id === what) : { id: `n${Date.now()}`, kind: k }, last4 = V.fPass.replace(/\D/g, "").slice(-4) || i.number || "0000";
+    Object.assign(i, { name, ...(k === "login" && { site: V.fSite, user: V.fUser, code: V.fCode ? true : V.fDropCode ? false : i.code }), ...(k === "card" && { name: `${i.number ? i.name.split(" ending")[0] : "Card"} ending in ${last4}`, holder: name, number: last4, expires: V.fExp, zip: V.fZip }), ...(k === "contact" && { email: V.fSite, phone: V.fUser, street: V.fStreet, street2: V.fStreet2, city: V.fCity, region: V.fRegion, country: V.fCountry, zip: V.fZip, billing: V.fSame ? "" : [V.fBillStreet, V.fBillCity].filter(Boolean).join(", ") }), ...(k === "key" && { label: V.fService || i.label || "Environment secret" }) });
+    if (V.fPass) i.weak = k === "login" && V.fPass.length < 8;
+    if (how !== "edit") items.push(i);
+    clear(); V.item = i.id; V.vaultShow = "all"; acts.back(`item:${i.id}`); toast(how === "edit" ? "Changes saved" : "Saved in the Vault");
+  },
+  service: (n) => { clear(); V.fService = n; V.fName = `${n.toUpperCase().replace(/\W/g, "_")}_API_KEY`; acts.sub("new:key"); },
+  preview: () => acts.sub("import2"), saveImport: () => { const n = chosen(); V.fImport = ""; acts.back(); toast(`${n} saved in the Vault`); },
   fakeFile: (name) => { V[name] = name === "fFile" ? "vault-backup.skydocked" : "GITHUB_TOKEN=sample\nMAPS_KEY=sample\nWEATHER_KEY=sample\n# a comment"; acts.draw(`in:${name}`); },
-  backup: () => { if (V.fPass1.length < 8) V.fErr = "Use at least 8 characters."; else if (V.fPass1 !== V.fPass2) V.fErr = "The two passphrases are different."; else { clear(); acts.back(); return toast("Backup saved to Downloads"); } acts.draw("in:fPass1"); },
+  backup: () => { V.fErr = V.fPass1.length < 8 ? "Use at least 8 characters." : V.fPass1 !== V.fPass2 ? "The two passphrases are different." : ""; if (V.fErr) return acts.draw("in:fPass1"); clear(); acts.back(); toast("Backup saved to Downloads"); },
   restore: () => { clear(); acts.back(); toast("3 items added, nothing deleted"); },
 });
-changed.fill = (sub) => { if (!sub?.startsWith("edit:")) return; const i = items.find((x) => x.id === sub.slice(5)); clear(); Object.assign(V, { fName: i.kind === "card" ? i.holder : i.name, fSite: i.kind === "contact" ? i.email : i.site, fUser: i.kind === "contact" ? i.phone : i.user, fExp: i.expires, fZip: i.zip, fStreet: i.street, fCity: i.city }); };
+Object.assign(changed, { impAll: (v) => { V.imp0 = V.imp1 = v; }, imp0: () => { V.impAll = V.imp0 && V.imp1; }, imp1: () => { V.impAll = V.imp0 && V.imp1; } });
+changed.fill = (sub) => { if (!sub?.startsWith("edit:")) return; const i = items.find((x) => x.id === sub.slice(5)); if (!i) return; clear(); Object.assign(V, { fName: i.kind === "card" ? i.holder : i.name, fSite: (i.kind === "contact" ? i.email : i.site) ?? "", fUser: (i.kind === "contact" ? i.phone : i.user) ?? "", fExp: i.expires ?? "", fZip: i.zip ?? "", fStreet: i.street ?? "", fStreet2: i.street2 ?? "", fCity: i.city ?? "", fRegion: i.region ?? "", fCountry: i.country ?? "", fSame: !i.billing }); };

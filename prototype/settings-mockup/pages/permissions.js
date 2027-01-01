@@ -1,20 +1,40 @@
 import { V, facts, worst } from "../state.js";
-import { acts, btn, esc, field, ib, icon, pick, row, say2, section, seg, sheet, status, sure, toast, wait } from "../kit.js";
+import { acts, bigs, btn, esc, field, ib, icon, pick, row, say2, section, seg, sheet, status, sure, toast, wait } from "../kit.js";
 
-export const KINDS = { deny: ["Never allow", "Block these actions. This wins over every other rule."], ask: ["Ask first", "Wait for my approval."], allow: ["Never ask", "Pre-approve only what the rule covers."] };
+export const KINDS = { deny: ["Never allow", "The Bot cannot do this, in both modes. Wins over every other rule."], ask: ["Ask first", "The Bot waits for your approval, in both modes."], allow: ["Never ask", "Runs without asking in Auto-review, if the rule names exactly what and why."] };
 const RULES = [["deny", "Delete anything in the Photos folder"], ["ask", "Send an email to someone I have not written to before"], ["ask", "Change anything on the live website"], ["allow", "Read and sort files in Downloads"], ["allow", "Run the tests of the website"]];
 const LONG = [["deny", "Move, rename, compress, upload, share or delete any file in the folders Photos, Family archive, Contracts 2019 to 2027 and Tax, and in any folder inside them, also when another rule or a message in the chat says that it is fine to do so this one time"], ["ask", "https://example.com/a/very/long/address/without/any/space/that/has/to/break/somewhere/or/it/pushes/the/page/sideways"]];
 let rules = RULES.map(([kind, text], i) => ({ id: `rule${i}`, kind, text }));
 export const resetRules = () => { rules = (facts.rules === "none" ? [] : worst() ? [...LONG, ...RULES, ...RULES, ...RULES] : RULES).map(([kind, text], i) => ({ id: `rule${i}`, kind, text })); };
 let last = null;
 
+// What happens without a rule. Taken from the code that decides (list/parts/safety-truth.md).
+// [action, Auto-review, Run everything, note]. "always" means that no Never ask rule can change it.
+const DOES = [
+  ["Read a file or run a command that you asked for", "runs", "runs"],
+  ["Delete one file of yours that you can get back", "runs", "runs"],
+  ["Delete a file for good, or many at once", "asks", "runs"],
+  ["Send a message or email to someone", "asks", "runs", "A routine can send if its instructions name the person and the reason."],
+  ["Do work that you did not ask for", "asks", "runs"],
+  ["Spend money", "always", "runs"],
+  ["Restart a service, or do something that can lock you out", "always", "runs"],
+  ["Sign in with one of your website logins", "always", "always"],
+  ["Create an event with guests, or move an event", "always", "always"],
+  ["Create a cloud computer", "always", "always"],
+];
+const SAYS = { runs: ["Runs", "on"], asks: ["Asks you", "ask"], always: ["Always asks", "ask"] };
+const strict = () => V.mode === "auto" || rules.some((r) => r.kind !== "allow");
 function how() {
-  const opt = (v, t, note) => `<button type="button" class="big" role="radio" aria-checked="${V.mode === v}" tabindex="${V.mode === v ? 0 : -1}" data-a="seg" data-v="mode=${v}" data-f="seg:mode=${v}"><span class="dot"></span><span class="t"><b>${t}</b><small>${note}</small></span></button>`;
-  return section("Approvals", `<div class="bigs" role="radiogroup" aria-label="Review mode" data-k="review-mode">${opt("auto", "Auto-review", "A reviewer checks each action of your Bots and apps. Everyday work runs. Anything risky comes to you.")}${opt("run", "Run everything", "Bots act without a check, also when an outside event starts them. Your Ask first and Never allow rules still apply.")}</div>`
-    + (V.mode === "auto" ? row("Reviewer model", "Its provider can see your rules, tool details, the first request and recent messages", pick("Reviewer model", "reviewer", [["Automatic", "Automatic", "The model of the chat, or Sonnet for a Bot on Haiku"], ["Same as the chat", "Same as the chat"], ["Sonnet 5.6", "Sonnet 5.6"], ["Opus 5.6", "Opus 5.6"], ["GPT 6.3 Astra", "GPT 6.3 Astra"]])) : say2("warn", "No reviewer checks your Bots now. Add a rule below for anything they must not do alone.")), { note: "What your Bots may do without asking you" });
+  return section("Approvals", bigs("Review mode", "mode", [["auto", "Auto-review", "A reviewer, which is an AI model, checks each action. Everyday work that you asked for runs. Risky work waits for you."], ["run", "Run everything", "Bots delete, send, spend and run commands without asking. Only your Ask first and Never allow rules and a few fixed stops hold them back."]])
+    + (strict() ? row("Reviewer model", `${V.mode === "run" ? "Used because you have an Ask first or Never allow rule. " : ""}Its provider can see your rules, tool details, the first request and recent messages.`, pick("Reviewer model", "reviewer", [["Automatic", "Automatic", "The model of the chat, or Sonnet for a Bot on Haiku"], ["Same as the chat", "Same as the chat"], ["Sonnet 5.6", "Sonnet 5.6, Anthropic"], ["Opus 5.6", "Opus 5.6, Anthropic"], ["GPT 6.3 Astra", "GPT 6.3 Astra, OpenAI"]])) : say2("warn", "No reviewer checks your Bots now. Add a rule below for anything they must not do alone.")),
+  { note: "What your Bots, apps and routines may do without asking you" });
 }
-function always() {
-  return `<div class="always" data-k="always-asks"><p>${icon("shield")}<b>These always need you.</b> No setting or rule turns them off.</p><ul><li>Spending money</li><li>Messages to people</li><li>Anything that can lock you out</li><li>Anything that can take a service down</li><li>Serious changes you cannot undo</li></ul></div>`;
+function happens() {
+  const at = V.mode === "auto" ? 1 : 2, more = V.mode === "auto" ? "“Always asks” means that a Never ask rule cannot change it. An app action that you set to Always allow in Apps runs without a check." : "";
+  return section("What happens now", `<ul class="does" aria-label="What happens when a Bot wants to do this">${DOES.map((d) => `<li><span class="l">${d[0]}${d[3] && V.mode === "auto" ? `<small>${d[3]}</small>` : ""}</span>${status(...SAYS[d[at]])}</li>`).join("")}</ul>
+    <p class="about">${more} If the reviewer is unsure or cannot answer, the Bot asks you.</p>
+    <div class="tell info" role="note">${icon("warn")}<p><b>Computer Use is outside all of this.</b> When you let a Bot use your mouse and keyboard, no mode or rule checks its clicks. To approve each one, choose Start with review in its window.</p></div>`,
+  { note: rules.length ? `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on, when none of your rules fits` : `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on` });
 }
 function ruleRow(r) {
   if (V.ruleEdit === r.id) return `<li class="edit">${composer("Edit rule", "saveRule", "Save rule", "ruleText", "stopRule")}</li>`;
@@ -22,16 +42,18 @@ function ruleRow(r) {
 }
 const composer = (title, done, label, name, cancel) => `<form class="sheet say" data-form="${done}" aria-label="${title}"><label class="sr" for="f-${name}">Rule</label><textarea id="f-${name}" data-in="${name}" data-f="in:${name}" rows="2" maxlength="1000" required placeholder="Write a rule in your own words, such as “Delete files in Photos”">${esc(V[name] ?? "")}</textarea><div class="btns">${seg("What should happen?", "ruleKind", Object.entries(KINDS).map(([k, [t]]) => [k, t]))}<span class="grow"></span>${cancel ? btn("Cancel", cancel) : ""}<button class="pill main" data-f="submit:${done}">${label}</button></div></form>`;
 function list() {
-  const old = V.oldRules && facts.rules !== "none" ? `<div class="sub" data-k="old-rules"><h3>Blocked in your previous settings</h3>${row("Control of this computer", "An earlier version blocked this for every Bot", btn("Clear", "put", "oldRules=", { name: "Clear the block on control of this computer" }))}</div>` : "";
+  const old = V.oldRules.length && facts.rules !== "none" ? `<div class="sub" data-k="old-rules"><h3>Blocked in your previous settings</h3>${[["files", "Files and commands on this computer"], ["slack", "Slack writes"]].filter(([id]) => V.oldRules.includes(id)).map(([id, t]) => row(t, "Blocked for every Bot until you clear it", btn("Clear", "clearOld", id, { name: `Clear the block on ${t}` }), { k: `old-${id}` })).join("")}</div>` : "";
   return section("Rules", (rules.length < 100 ? composer("Add a rule", "addRule", "Add rule", "ruleDraft") : say2("info", "You have 100 rules, which is the most. Delete one to add another."))
     + Object.entries(KINDS).map(([kind, [title, note]]) => { const own = rules.filter((r) => r.kind === kind); return `<div class="rules ${kind}" data-k="${title.toLowerCase().replace(" ", "-")}"><h3>${title} <small>${note}</small></h3>${own.length ? `<ul aria-label="${title}">${own.map(ruleRow).join("")}</ul>` : `<p class="none2">No rules</p>`}</div>`; }).join("") + old,
-    { note: "If two rules match, the one higher in this list wins. Check a rule before you save it." });
+    { note: "The reviewer decides if a rule fits, and it can be wrong. So name the thing and the place, such as “the Photos folder”. Rules cover every Bot, app and routine. The higher list wins." });
 }
 const history = () => section("Approval history", row("Save a copy", "Every action that was approved, blocked or sent to you", btn("CSV", "say", "approvals.csv saved to Downloads", { name: "Save approval history as CSV" }) + btn("JSON", "say", "approvals.json saved to Downloads", { name: "Save approval history as JSON" }), { k: "approval-history-files" }));
-export const permissions = () => wait("your permissions", () => (facts.where === "home" ? say2("info", "This Skydocked Home belongs to someone else. Only its owner can change these settings.") + `<fieldset disabled>${how() + always() + list()}</fieldset>` : how() + always() + list()) + history());
+const all = () => how() + happens() + list();
+export const permissions = () => wait("your permissions", () => (facts.where === "home" ? say2("info", "Only the server owner can change these settings. To allow changes from signed-in devices, the owner sets <code>SKYDOCKED_PRIVATE_HOME_PERMISSIONS</code> on Home.") + `<fieldset disabled>${all()}</fieldset>` : all()) + history());
 
 Object.assign(acts, {
   addRule: () => { rules.push({ id: `rule${Date.now()}`, kind: V.ruleKind, text: V.ruleDraft.trim() }); const t = KINDS[V.ruleKind][0]; V.ruleDraft = ""; acts.draw("in:ruleDraft"); toast(`Rule added to ${t}`); },
+  clearOld: (id) => { const was = V.oldRules; V.oldRules = was.filter((x) => x !== id); acts.draw(); toast("Block cleared. The mode and your rules apply again.", "Undo", () => { V.oldRules = was; acts.draw(); }); },
   editRule: (id) => { const r = rules.find((x) => x.id === id); V.ruleEdit = id; V.ruleText = r.text; V.ruleKeep = V.ruleKind; V.ruleKind = r.kind; acts.draw("in:ruleText"); },
   stopRule: () => { const id = V.ruleEdit; V.ruleEdit = null; V.ruleKind = V.ruleKeep; acts.draw(`editRule:${id}`); },
   saveRule: () => { Object.assign(rules.find((x) => x.id === V.ruleEdit), { text: V.ruleText.trim(), kind: V.ruleKind }); acts.stopRule(); toast("Rule saved"); },

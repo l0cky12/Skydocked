@@ -18,22 +18,25 @@ function cut(glide) {
   const t0 = performance.now(), step = (t) => { const k = Math.min(1, (t - t0) / 300), e = 1 - (1 - k) ** 4, end = target(); put(from.map((v, i) => v + (end[i] - v) * e)); if (k < 1) run = requestAnimationFrame(step); };
   run = requestAnimationFrame(step);
 }
-const nav = () => GROUPS.map((g) => `<div class="grp">${g.map((id) => {
+// Skills left Settings. Their page stands in Apps, which uses the same frame.
+const APPS = [["skills"]];
+const nav = () => (pageOf(V.page).apart ? APPS : GROUPS).map((g) => `<div class="grp">${g.map((id) => {
   const p = pageOf(id), on = V.page === id;
   return `<button type="button" class="row"${on ? ' aria-current="page"' : ""} data-a="page" data-v="${id}" data-f="page:${id}">${icon(p.icon)}<span class="name">${p.label}</span></button>${on ? '<div class="parts" id="set-parts"></div>' : ""}`;
 }).join("")}</div>`).join("");
 
 shell.frame = () => `<aside id="set-side" aria-label="Settings"><svg id="set-cut" aria-hidden="true"><path/></svg>
-  <div class="set-top">${ib("chevronLeft", "Back to the chat", "close", undefined, { tip: "Back to the chat  Esc" })}<b>Settings</b></div>
+  <div class="set-top">${ib("chevronLeft", "Back to the chat", "close", undefined, { tip: "Back to the chat  Esc" })}<b id="set-title">Settings</b></div>
   <div class="set-find">${icon("search")}<input type="text" id="set-q" data-f="set-q" placeholder="Search settings" aria-label="Search settings" autocomplete="off"><button type="button" class="ib sm" data-a="clearQ" aria-label="Clear search" hidden>${icon("close")}</button></div>
   <nav id="set-list" aria-label="Settings pages"></nav>
-  <div class="set-foot"><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
+  <div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills" data-f="page:skills">${icon("star")}<span class="name">Skills</span><small>in Apps</small></button><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
   <main id="paper" tabindex="-1"></main>`;
 shell.paint = () => {
   const list = $("#set-list"), top = list.scrollTop, q = V.q.trim();
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
+  const apart = !!pageOf(V.page).apart; $("#set-title").textContent = apart ? "Apps" : "Settings"; $(".set-foot", settings).hidden = $(".set-find", settings).hidden = apart;
   const p = pageOf(V.page), inner = p.sub?.();
-  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", "All settings", "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div><div class="body">${inner?.html ?? p.render()}</div></div>`;
+  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div><div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
   const parts = $$("#paper [data-part]"), host = $("#set-parts");
   if (host && parts.length > 1) host.innerHTML = parts.map((el) => `<button type="button" data-a="part" data-v="${esc(`${V.page}/${el.dataset.part}`)}" data-f="part:${esc(el.dataset.part)}">${esc(el.dataset.part)}</button>`).join("");
@@ -50,7 +53,7 @@ function spy() {
 }
 let held = 0;
 const jump = acts.part; acts.part = (v) => { jump(v); V.part = v.slice(v.indexOf("/") + 1); held = Date.now(); spy(); };
-acts.leave = () => { const from = V.sub; V.sub = null; acts.draw(); ($(`#paper [data-v="${CSS.escape(from)}"]`) ?? $("#paper h1")).focus(); };
+acts.leave = () => { const from = V.deep; V.deep = V.sub = V.sure = V.item = null; acts.draw(); ($(`#paper [data-v="${CSS.escape(from)}"]`) ?? $("#paper h1")).focus(); };
 acts.list = () => { settings.classList.remove("in-page"); cut(); $("#set-list .row[aria-current]")?.focus(); };
 acts.clearQ = () => { V.q = ""; $("#set-q").value = ""; acts.draw("set-q"); };
 acts.invite = () => acts.say("The real app opens Invite teammates here");

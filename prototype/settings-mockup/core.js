@@ -26,6 +26,8 @@ acts.put = (name, v, focus) => {
 };
 acts.sub = (sub) => { V.sub = sub; V.sure = null; changed.fill?.(sub); acts.draw(); const first = $(".sheet :is(input,textarea):not([disabled])", settings); first?.focus({ preventScroll: true }); $(".sheet", settings)?.scrollIntoView({ block: "nearest", behavior: still() ? "instant" : "smooth" }); };
 acts.back = (focus) => { const was = V.sub; V.sub = null; V.fErr = ""; acts.draw(focus || undefined); if (!focus) $(`[data-a="sub"][data-v="${CSS.escape(was ?? "")}"]`, settings)?.focus(); };
+// A deeper page has its own title. `sub` stays free for the form that is open on it.
+acts.deep = (v) => { V.deep = v; V.sub = V.sure = V.item = null; V.fErr = ""; changed.deep?.(v); acts.draw(); paper().scrollTop = 0; $("#paper h1", settings)?.focus({ preventScroll: true }); };
 acts.reload = () => { facts.data = "loading"; acts.bar(); acts.draw(); setTimeout(() => { facts.data = "ready"; acts.bar(); acts.draw(); }, 800); };
 acts.bar = () => {};
 
@@ -40,7 +42,7 @@ export function apply() {
 }
 
 export function openPage(id, { part, k, keep } = {}) {
-  if (!keep) V.sub = null; V.sure = null; V.page = id; V.part = null; hidePop();
+  if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; hidePop();
   acts.draw(); if (paper()) paper().scrollTop = 0; shell.moved(part);
   const target = (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
@@ -56,9 +58,10 @@ let places = null;
 /** Reads the pages themselves, so a result can never lead to a setting that is not there. */
 export function index() {
   const box = document.createElement("div"), place = (kind, page, path, label, note, go) => ({ key: [...path, label].join(" › "), kind, label, path, note, target: { page: page.id, ...go }, fields: [label, WORDS[label] ?? "", note, path.join(" ")].map(words) });
-  const own = V.sub, found = [...(shell.extra ?? [])].map((e) => place("page", { id: e.id }, [], e.label, e.note, {})); V.sub = null;
+  const own = [V.sub, V.deep], found = [...(shell.extra ?? [])].map((e) => place("page", { id: e.id }, [], e.label, e.note, {})); V.sub = V.deep = null;
   for (const e of found) e.fields[1] = words(shell.extra.find((x) => x.label === e.label).words);
   for (const page of shell.pages) {
+    if (page.apart) continue;
     found.push(place("page", page, [], page.label, "", {})); box.innerHTML = page.render();
     for (const el of $$("[data-part]", box)) {
       const part = el.dataset.part; if (part !== page.label) found.push(place("section", page, [page.label], part, $(".about", el)?.textContent ?? "", { part }));
@@ -69,7 +72,7 @@ export function index() {
       }
     }
   }
-  V.sub = own; return (places = found);
+  [V.sub, V.deep] = own; return (places = found);
 }
 export const find = (q) => findSettings(q, places ?? index());
 export const forget = () => (places = null);

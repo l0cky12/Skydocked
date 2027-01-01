@@ -1,6 +1,6 @@
 // What the mock-up remembers. Every control reads and writes `V` by its name.
 export const V = {
-  page: "general", sub: null, q: "",
+  page: "general", sub: null, deep: null, item: null, sure: null, q: "",
   theme: "light", accent: "bot", density: "cozy",
   spell: true, wrap: true, send: "Enter",
   suggest: true, dismissed: true,
@@ -14,13 +14,15 @@ export const V = {
   cleanup: false, cleanupText: "", cleanupModel: "Automatic", cleanupEffort: "Low", cue: "scratch that, sorry",
   playButton: true, voice: "kokoro", voiceHave: ["kokoro", "system"], voiceBusy: {}, voiceKeys: [], voiceAll: false, hearing: null,
   offlineCalls: false, callsReady: true, callPrivacy: "Keep a transcript",
-  mode: "auto", reviewer: "Automatic", ruleKind: "ask", ruleDraft: "", ruleEdit: null, oldRules: true,
-  atLimit: "Stop", group: "Source",
-  route: false,
+  mode: "auto", reviewer: "Automatic", ruleKind: "ask", ruleDraft: "", ruleEdit: null, oldRules: ["files", "slack"],
+  atLimit: "stop", group: "source", day: null, usageProvider: null, usageAll: false,
+  route: false, homeWay: "sync", signUp: false, signUser: "", signPass: "",
+  find: "", allProviders: false,
+  memQ: "", memKind: "all", memMode: "list", memPicked: [],
 };
 export const facts = {
   // The bar outside the app sets these, so that each state can be seen.
-  where: "desktop", data: "ready", vault: "open", mic: "ok", provider: "connected", boxes: "some", rules: "some", cloud: "in", sync: "off", hypr: false, people: "everyday",
+  where: "desktop", data: "ready", vault: "open", mic: "ok", provider: "connected", boxes: "some", rules: "some", cloud: "in", sync: "off", memory: "some", usage: "some", hypr: false, people: "everyday",
 };
 export const start = structuredClone(V);
 /** A name that changes to a hard one when the bar asks for the worst case. */

@@ -1,4 +1,4 @@
-import { $, avatar, botOf, esc, hidePop, icon, menu, shownBots, toast } from "../chat-mockup/app.js";
+import { $, avatar, botOf, copy, esc, hidePop, icon, menu, shownBots, toast } from "../chat-mockup/app.js";
 import { V, facts } from "./state.js";
 
 export { avatar, botOf, esc, icon, shownBots, toast };
@@ -48,8 +48,25 @@ export const finder = (label, name) => `<div class="find-in">${icon("search")}<i
 /** The place where you fill something in. It is stone, like the message box. */
 export const sheet = (title, body, done, label, { cancel, off, bad } = {}) =>
   `<form class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
+/** A row that opens in place, with its actions inside. `side` stays in view beside it. */
+export const item = (id, title, note, body, { ic, lead = `<span class="ic">${icon(ic)}</span>`, tag = "", right = "", side = "", mono, k = `item-${id}` } = {}) => {
+  const on = V.item === id;
+  return `<div class="item${on ? " open" : ""}" data-k="${esc(k)}"><div class="line"><button type="button" class="head" aria-expanded="${on}" data-a="put" data-v="item=${on ? "" : esc(id)}" data-f="item:${esc(id)}">${lead}<span class="l"><b${mono ? ' class="mono"' : ""}>${esc(title)}${tag}</b>${note ? `<small>${note}</small>` : ""}</span>${right}${icon("chevronDown")}</button>${side}</div>${on ? `<div class="inside">${body()}</div>` : ""}</div>`;
+};
+/** A row that leads to a page one level deeper. */
+export const way = (label, note, v, { lead = "", right = "", tag = "", a = "deep", k } = {}) =>
+  `<button type="button" class="set way" ${at(a, v)} data-f="${a}:${esc(v)}" data-k="${k ?? slug(label)}">${lead}<span class="t"><b>${esc(label)}${tag}</b>${note ? `<small>${note}</small>` : ""}</span>${right}${icon("chevronRight")}</button>`;
+export const chip = (text) => (text ? ` <em class="chip-s">${esc(text)}</em>` : "");
+export const two = (a, b) => `<div class="two">${a}${b}</div>`;
+export const lbl = (label, control, note = "") => `<div class="fld"><span class="lbl">${esc(label)}</span>${control}${note ? `<small>${note}</small>` : ""}</div>`;
+/** A few choices that each need a line of explanation. Options are [value, title, note]. */
+export const bigs = (label, name, options, k) => `<div class="bigs" role="radiogroup" aria-label="${esc(label)}" data-k="${k ?? slug(label)}">${options.map(([v, t, note]) => `<button type="button" class="big" role="radio" aria-checked="${V[name] === v}" tabindex="${V[name] === v ? 0 : -1}" data-a="seg" data-v="${name}=${v}" data-f="seg:${name}=${v}"><span class="dot"></span><span class="t"><b>${t}</b><small>${note}</small></span></button>`).join("")}</div>`;
+export const code = (text, name) => `<div class="code-line"><pre class="code">${esc(text)}</pre>${ib("copy", name, "copyText", text, { tip: "Copy" })}</div>`;
+export const tick = (label, name) => `<label class="tick"><input type="checkbox" data-in="${name}" data-f="in:${name}"${V[name] ? " checked" : ""}><span>${label}</span></label>`;
+
 /** A question before something that cannot be undone. */
 export const sure = (text, yes, a, v, no) => `<div class="sure" role="alertdialog" aria-label="${esc(text)}"><p>${esc(text)}</p><div class="btns">${btn("Cancel", no ?? "sure")}${btn(yes, a, v, { bad: true })}</div></div>`;
+acts.copyText = (text) => copy(text, "Copied");
 acts.sure = (key) => acts.put("sure", key || null);
 
 /** `quiet` hides the title for the eye when the first row says the same. */
