@@ -1,0 +1,3427 @@
+[
+ {
+  "id": "memory.intro",
+  "page": "memory",
+  "section": "Top",
+  "label": "",
+  "control": "message",
+  "note": "All your Bots use a fact you add here. Bots also share useful facts with each other, and each fact shows where it came from.",
+  "source": "app/src/components/dialogs/memory.tsx:324"
+ },
+ {
+  "id": "memory.sharing-rules",
+  "page": "memory",
+  "section": "Top",
+  "label": "What your Bots share with each other",
+  "control": "disclosure",
+  "states": [
+   "Your Bots share these without asking: Your name, city, time zone, job and lasting preferences / When you are free or busy, without the reason / Goals, deadlines and decisions for your projects / Your political and religious views, when you state them / Facts about other people, also private ones / Useful facts from web pages and files / Anything you tell a Bot to share",
+   "They ask you first about these: Your health / Your money / Your legal matters",
+   "These stay with one Bot: Anything you ask to keep private / Anything from an email, a message or a connected app, unless you say to share it / Guesses, moods and one-time tasks / Instructions meant for that Bot"
+  ],
+  "when": "always, closed at first; the texts are in app/src/core/memories/trace.ts:6",
+  "safety": "Tells the user what Bots share without asking, what they ask about first and what stays with one Bot",
+  "source": "app/src/components/dialogs/memory.tsx:132"
+ },
+ {
+  "id": "memory.add.fact",
+  "page": "memory",
+  "section": "Add a fact",
+  "label": "Fact",
+  "control": "text field",
+  "about": "Required, at most 500 characters",
+  "source": "app/src/components/dialogs/memory.tsx:48"
+ },
+ {
+  "id": "memory.add.subject",
+  "page": "memory",
+  "section": "Add a fact",
+  "label": "Who or what it is about (optional)",
+  "control": "text field",
+  "about": "At most 80 characters",
+  "source": "app/src/components/dialogs/memory.tsx:49"
+ },
+ {
+  "id": "memory.add.category",
+  "page": "memory",
+  "section": "Add a fact",
+  "label": "Category",
+  "control": "menu",
+  "options": [
+   "About you",
+   "About the world",
+   "How to work",
+   "Ongoing work"
+  ],
+  "states": [
+   "About you (the start value)"
+  ],
+  "source": "app/src/components/dialogs/memory.tsx:51"
+ },
+ {
+  "id": "memory.add.save",
+  "page": "memory",
+  "section": "Add a fact",
+  "label": "Save fact",
+  "control": "button",
+  "note": "Don't save passwords, keys or card numbers",
+  "states": [
+   "Saved to memory (toast)",
+   "the error in red under the form",
+   "this looks like it contains <a payment card number, a password, …>. Long-term memory never stores secrets or card numbers. Save the fact without it."
+  ],
+  "safety": "The server refuses a fact that looks like a card number, password or key (src/memory.ts:251), and removes values that are saved secrets. It recognizes known shapes only, so the label still asks you not to save them",
+  "source": "app/src/components/dialogs/memory.tsx:53"
+ },
+ {
+  "id": "memory.search",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Search memory",
+  "control": "text field",
+  "when": "list and Select mode",
+  "about": "Searches while you type",
+  "source": "app/src/components/dialogs/memory.tsx:355"
+ },
+ {
+  "id": "memory.filter",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Show",
+  "control": "menu",
+  "options": [
+   "All categories",
+   "About you",
+   "About the world",
+   "How to work",
+   "Ongoing work"
+  ],
+  "when": "list and Select mode",
+  "source": "app/src/components/dialogs/memory.tsx:357"
+ },
+ {
+  "id": "memory.select",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Select",
+  "control": "button",
+  "states": [
+   "disabled when no fact is shown"
+  ],
+  "when": "list mode",
+  "source": "app/src/components/dialogs/memory.tsx:373"
+ },
+ {
+  "id": "memory.find-duplicates",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Find duplicates",
+  "control": "button",
+  "when": "list mode",
+  "about": "Checks all facts, not only the shown ones",
+  "source": "app/src/components/dialogs/memory.tsx:376"
+ },
+ {
+  "id": "memory.export",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Export all",
+  "control": "button",
+  "states": [
+   "Export all",
+   "Export shown (with a search or a category)",
+   "disabled when no fact is shown"
+  ],
+  "when": "list mode",
+  "source": "app/src/components/dialogs/memory.tsx:379"
+ },
+ {
+  "id": "memory.import",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Import",
+  "control": "button",
+  "when": "list mode",
+  "about": "Opens the file picker for one .json file",
+  "source": "app/src/components/dialogs/memory.tsx:381"
+ },
+ {
+  "id": "memory.import.errors",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "",
+  "control": "message",
+  "states": [
+   "This file is not complete JSON. It may be damaged or cut off.",
+   "This file is not a memory export from Skydocked. Choose a JSON file that Skydocked exported from Memory.",
+   "This file has version X. This Skydocked reads only version 1.",
+   "This file has no list of facts.",
+   "This file has no facts.",
+   "This file has more than 1000 facts.",
+   "This file is larger than 1 MB.",
+   "This file could not be read as text."
+  ],
+  "when": "a chosen file cannot be imported; the texts are in app/src/core/memories/transfer.ts:59-87",
+  "source": "app/src/components/dialogs/memory.tsx:308"
+ },
+ {
+  "id": "memory.problem",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "",
+  "control": "message",
+  "states": [
+   "the error of the last search or action, in red",
+   "Deleted X of N facts. Not deleted: \"<fact>\": <reason>; N more",
+   "Imported X of N facts. Not imported: \"<fact>\": <reason>; N more"
+  ],
+  "when": "an action or the search failed; names at most 3 facts (app/src/core/memories/store.ts:25)",
+  "source": "app/src/components/dialogs/memory.tsx:320"
+ },
+ {
+  "id": "memory.empty",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Nothing is saved yet.",
+   "No fact matches. (with a search or a category)"
+  ],
+  "when": "no fact is shown. While the first answer is on its way, nothing is shown: there is no loading text",
+  "source": "app/src/components/dialogs/memory.tsx:385"
+ },
+ {
+  "id": "memory.row",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "<fact>",
+  "control": "list",
+  "note": "<who uses it> · <subject> · <category> · <date> · <limits>",
+  "states": [
+   "All your Bots",
+   "Only <Bot>",
+   "Only a deleted Bot",
+   "Only for <use>",
+   "Until <date>",
+   "A Bot’s guess",
+   "From a web page",
+   "From a file",
+   "From an email, message or app",
+   "Used until <date>, then it needs a new look"
+  ],
+  "when": "one row for each fact; the limits come from app/src/core/memories/trace.ts:31",
+  "source": "app/src/components/dialogs/memory.tsx:396"
+ },
+ {
+  "id": "memory.row.disagrees",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Disagrees with “<other fact>”. Both stay.",
+  "control": "message",
+  "when": "the fact contradicts another one",
+  "source": "app/src/components/dialogs/memory.tsx:399"
+ },
+ {
+  "id": "memory.row.source",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "<Bot>, from <place> · <date>",
+  "control": "link",
+  "states": [
+   "Added by you",
+   "<Bot>, from your chat",
+   "<Bot>, from a room",
+   "<Bot>, from a routine",
+   "<Bot>, from an outside event",
+   "<Bot>, from <site> / a web page",
+   "<Bot>, from <file> / a file",
+   "<Bot>, from an email, message or app",
+   "A Bot, from …",
+   "A deleted Bot, from …",
+   "… · The chat is no longer available"
+  ],
+  "when": "one for each source of a fact; plain text when there is no chat or room to open (mem:124)",
+  "about": "Closes Settings and opens the chat or the room. The passage is the tooltip",
+  "source": "app/src/components/dialogs/memory.tsx:122"
+ },
+ {
+  "id": "memory.row.private",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Keep with one Bot",
+  "control": "button",
+  "when": "facts that all Bots use and that a Bot saved. Not for a fact that you typed",
+  "safety": "Your other Bots stop using the fact",
+  "about": "Shield icon; the name for screen readers is \"Keep <fact> with one Bot\"",
+  "source": "app/src/components/dialogs/memory.tsx:403"
+ },
+ {
+  "id": "memory.row.private.confirm",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Keep this fact with <Bot> only?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Keep it private"
+  ],
+  "note": "“<fact>” Your other Bots stop using it. If it replaced an earlier fact, that one comes back.",
+  "states": [
+   "Only <Bot> has the fact now (toast)"
+  ],
+  "safety": "Asks before the change",
+  "source": "app/src/components/dialogs/memory.tsx:166"
+ },
+ {
+  "id": "memory.row.delete",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Delete <fact>",
+  "control": "button",
+  "when": "each fact",
+  "about": "Trash icon",
+  "source": "app/src/components/dialogs/memory.tsx:407"
+ },
+ {
+  "id": "memory.row.delete.confirm",
+  "page": "memory",
+  "section": "Saved facts",
+  "label": "Delete this fact?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete"
+  ],
+  "note": "<fact>",
+  "states": [
+   "Deleted from memory (toast)"
+  ],
+  "safety": "Asks before the delete. The dialog does not say that it is permanent",
+  "source": "app/src/components/dialogs/memory.tsx:63"
+ },
+ {
+  "id": "memory.select.all",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "Select all shown",
+  "control": "checkbox",
+  "states": [
+   "disabled when no fact is shown"
+  ],
+  "when": "after Select",
+  "source": "app/src/components/dialogs/memory.tsx:363"
+ },
+ {
+  "id": "memory.select.row",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "<fact>",
+  "control": "checkbox",
+  "when": "after Select",
+  "about": "The same fact text and note, without sources, shield and trash",
+  "source": "app/src/components/dialogs/memory.tsx:391"
+ },
+ {
+  "id": "memory.select.count",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "N selected",
+  "control": "value",
+  "when": "after Select",
+  "source": "app/src/components/dialogs/memory.tsx:365"
+ },
+ {
+  "id": "memory.select.delete",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "Delete selected",
+  "control": "button",
+  "states": [
+   "disabled when nothing is selected or while it runs",
+   "Deleted N facts (toast)"
+  ],
+  "when": "after Select",
+  "source": "app/src/components/dialogs/memory.tsx:367"
+ },
+ {
+  "id": "memory.select.delete.confirm",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "Delete N facts?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete N facts"
+  ],
+  "note": "This can't be undone.",
+  "states": [
+   "Delete 1 fact?"
+  ],
+  "when": "after Select",
+  "safety": "Asks before the delete and says that it is permanent",
+  "source": "app/src/components/dialogs/memory.tsx:75"
+ },
+ {
+  "id": "memory.select.done",
+  "page": "memory",
+  "section": "Saved facts, Select",
+  "label": "Done",
+  "control": "button",
+  "when": "after Select",
+  "source": "app/src/components/dialogs/memory.tsx:369"
+ },
+ {
+  "id": "memory.duplicates.count",
+  "page": "memory",
+  "section": "Saved facts, Find duplicates",
+  "label": "N groups of near-duplicates.",
+  "control": "message",
+  "note": "Two facts about the same subject are near-duplicates when they match after ignoring capitals, punctuation and spacing, or when every word of one is in the other, they share at least 80% of their words, and the extra words are not \"not\", \"no\" or \"never\".",
+  "states": [
+   "No near-duplicates.",
+   "1 group of near-duplicates."
+  ],
+  "when": "after Find duplicates",
+  "source": "app/src/components/dialogs/memory.tsx:340"
+ },
+ {
+  "id": "memory.duplicates.keep",
+  "page": "memory",
+  "section": "Saved facts, Find duplicates",
+  "label": "<fact>",
+  "control": "radio",
+  "when": "after Find duplicates",
+  "about": "One card for each group, with the note of each fact. The first fact is chosen",
+  "source": "app/src/components/dialogs/memory.tsx:190"
+ },
+ {
+  "id": "memory.duplicates.delete",
+  "page": "memory",
+  "section": "Saved facts, Find duplicates",
+  "label": "Delete N facts",
+  "control": "button",
+  "note": "Keep the chosen fact",
+  "when": "after Find duplicates",
+  "source": "app/src/components/dialogs/memory.tsx:196"
+ },
+ {
+  "id": "memory.duplicates.delete.confirm",
+  "page": "memory",
+  "section": "Saved facts, Find duplicates",
+  "label": "Delete N facts?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete N facts"
+  ],
+  "note": "Keeps \"<fact>\".",
+  "states": [
+   "Deleted N facts (toast)"
+  ],
+  "when": "after Find duplicates",
+  "safety": "Asks before the delete and names the fact that stays",
+  "source": "app/src/components/dialogs/memory.tsx:298"
+ },
+ {
+  "id": "memory.duplicates.done",
+  "page": "memory",
+  "section": "Saved facts, Find duplicates",
+  "label": "Done",
+  "control": "button",
+  "when": "after Find duplicates",
+  "source": "app/src/components/dialogs/memory.tsx:341"
+ },
+ {
+  "id": "memory.import.summary",
+  "page": "memory",
+  "section": "Saved facts, Import",
+  "label": "<file>: N new, N already saved, N invalid. Imported facts reach every Bot.",
+  "control": "message",
+  "when": "after you choose a valid file",
+  "safety": "Shows what comes in before it is saved, and that all Bots get it",
+  "source": "app/src/components/dialogs/memory.tsx:223"
+ },
+ {
+  "id": "memory.import.entry",
+  "page": "memory",
+  "section": "Saved facts, Import",
+  "label": "<fact>",
+  "control": "list",
+  "states": [
+   "New · <subject> · <category>",
+   "Skipped: matches \"<fact>\"",
+   "Skipped: it is not a fact",
+   "Skipped: it has no text",
+   "Skipped: it has text longer than 500 characters",
+   "Skipped: it has a category that is not one of user_profile, world, behavior, workstream",
+   "Skipped: it has a subject that is not text",
+   "Skipped: it has a subject longer than 80 characters",
+   "Entry N (the label of an invalid entry)"
+  ],
+  "when": "after you choose a valid file",
+  "source": "app/src/components/dialogs/memory.tsx:226"
+ },
+ {
+  "id": "memory.import.cancel",
+  "page": "memory",
+  "section": "Saved facts, Import",
+  "label": "Cancel",
+  "control": "button",
+  "when": "after you choose a valid file",
+  "source": "app/src/components/dialogs/memory.tsx:234"
+ },
+ {
+  "id": "memory.import.confirm",
+  "page": "memory",
+  "section": "Saved facts, Import",
+  "label": "Import N facts",
+  "control": "button",
+  "states": [
+   "disabled when nothing is new",
+   "Imported N facts (toast)"
+  ],
+  "when": "after you choose a valid file",
+  "source": "app/src/components/dialogs/memory.tsx:236",
+  "safety": "The server makes the same check for secrets and card numbers on each imported fact (src/memory.ts:251)"
+ },
+ {
+  "id": "memory.export.split",
+  "page": "memory",
+  "section": "Export, too large for one file",
+  "label": "This export exceeds import limits",
+  "control": "dialog",
+  "states": [
+   "Import accepts up to 1000 facts per file.",
+   "Import accepts files up to 1 MiB."
+  ],
+  "when": "the export is over the import limits (1000 facts or 1 MB)",
+  "source": "app/src/components/dialogs/export-parts.tsx:16"
+ },
+ {
+  "id": "memory.export.parts",
+  "page": "memory",
+  "section": "Export, too large for one file",
+  "label": "Save parts separately",
+  "control": "message",
+  "note": "Import each part separately. Files marked “Archive only” exceed the import limits.",
+  "when": "the export is over the import limits (1000 facts or 1 MB)",
+  "source": "app/src/components/dialogs/export-parts.tsx:21"
+ },
+ {
+  "id": "memory.export.part",
+  "page": "memory",
+  "section": "Export, too large for one file",
+  "label": "Save part N",
+  "control": "button",
+  "note": "Part N of M",
+  "states": [
+   "Save part N",
+   "Save archive only"
+  ],
+  "when": "the export is over the import limits (1000 facts or 1 MB)",
+  "source": "app/src/components/dialogs/export-parts.tsx:26"
+ },
+ {
+  "id": "memory.export.full",
+  "page": "memory",
+  "section": "Export, too large for one file",
+  "label": "Save full archive",
+  "control": "button",
+  "note": "Archive only. You cannot reliably import this entire file here.",
+  "when": "the export is over the import limits (1000 facts or 1 MB)",
+  "source": "app/src/components/dialogs/export-parts.tsx:34"
+ },
+ {
+  "id": "memory.history",
+  "page": "memory",
+  "section": "Earlier facts",
+  "label": "Earlier facts (N). No Bot uses them now.",
+  "control": "disclosure",
+  "when": "there are earlier facts, with no search, no category and not in Select",
+  "source": "app/src/components/dialogs/memory.tsx:147"
+ },
+ {
+  "id": "memory.history.row",
+  "page": "memory",
+  "section": "Earlier facts",
+  "label": "<fact>",
+  "control": "list",
+  "states": [
+   "Replaced by “<fact>” on <date>",
+   "Replaced on <date>",
+   "Ended on <date>",
+   "Not checked since <date>",
+   "No longer used"
+  ],
+  "when": "there are earlier facts, with no search, no category and not in Select",
+  "about": "The same note as a saved fact, then why it ended",
+  "source": "app/src/components/dialogs/memory.tsx:150"
+ },
+ {
+  "id": "memory.history.delete",
+  "page": "memory",
+  "section": "Earlier facts",
+  "label": "Delete <fact>",
+  "control": "button",
+  "when": "there are earlier facts, with no search, no category and not in Select",
+  "about": "Trash icon; the same dialog as for a saved fact",
+  "source": "app/src/components/dialogs/memory.tsx:156"
+ },
+ {
+  "id": "usage.state",
+  "page": "usage",
+  "section": "This week",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Loading usage…",
+   "Couldn’t load usage."
+  ],
+  "when": "before the first data. A later failed refresh keeps the old data without a message. Reloads each minute while the window is visible",
+  "source": "app/src/components/dialogs/usage.tsx:215"
+ },
+ {
+  "id": "usage.retry",
+  "page": "usage",
+  "section": "This week",
+  "label": "Try again",
+  "control": "button",
+  "when": "the first load failed",
+  "source": "app/src/components/dialogs/usage.tsx:216"
+ },
+ {
+  "id": "usage.total",
+  "page": "usage",
+  "section": "This week",
+  "label": "N tokens",
+  "control": "value",
+  "note": "<Monday> – <Sunday> · Local time",
+  "source": "app/src/components/dialogs/usage.tsx:122"
+ },
+ {
+  "id": "usage.group",
+  "page": "usage",
+  "section": "This week",
+  "label": "Group by",
+  "control": "menu",
+  "options": [
+   "By source",
+   "By Bot",
+   "By routine",
+   "By provider",
+   "By model"
+  ],
+  "states": [
+   "By source (the start value; the choice is not saved)"
+  ],
+  "source": "app/src/components/dialogs/usage.tsx:125"
+ },
+ {
+  "id": "usage.filter",
+  "page": "usage",
+  "section": "This week",
+  "label": "<provider>",
+  "control": "button",
+  "note": "Clear provider filter: <provider>",
+  "when": "after you choose a provider in the breakdown",
+  "source": "app/src/components/dialogs/usage.tsx:128"
+ },
+ {
+  "id": "usage.coverage",
+  "page": "usage",
+  "section": "This week",
+  "label": "",
+  "control": "message",
+  "note": "Chats, rooms and routines only. Screen questions, computer use and dictation cleanup aren’t counted.",
+  "states": [
+   "Includes estimates. (added)",
+   "N calls have no token count. (added)",
+   "Demo data (instead, in the demo)"
+  ],
+  "safety": "Says what the total leaves out",
+  "source": "app/src/components/dialogs/usage.tsx:132"
+ },
+ {
+  "id": "usage.empty",
+  "page": "usage",
+  "section": "This week",
+  "label": "",
+  "control": "message",
+  "states": [
+   "No tokens recorded this week.",
+   "No token counts available."
+  ],
+  "when": "the total is 0",
+  "source": "app/src/components/dialogs/usage.tsx:137"
+ },
+ {
+  "id": "usage.bar",
+  "page": "usage",
+  "section": "This week",
+  "label": "",
+  "control": "chart",
+  "about": "One bar that shows the share of each group. Decoration only: screen readers skip it",
+  "source": "app/src/components/dialogs/usage.tsx:139"
+ },
+ {
+  "id": "usage.breakdown",
+  "page": "usage",
+  "section": "This week",
+  "label": "<group>",
+  "control": "list",
+  "note": "<tokens> <share>, for example 1,200 12%; under 1% is <1%",
+  "states": [
+   "By source: You, Routines, Bot, Unknown",
+   "By Bot: <Bot>, Unnamed Bot, Deleted Bots, Unknown Bot",
+   "By routine: <routine>, Unnamed routine, Deleted routines, Bot to Bot, Not from a routine, Unknown routine",
+   "Other (N) (sums up the rest when there are more than 9 groups)",
+   "By provider: Claude CLI, Codex CLI, Grok CLI, OpenCode CLI, <other id>, Unknown provider",
+   "By model: <model>, Unknown model"
+  ],
+  "when": "the group names come from app/src/core/usage.ts:33-61",
+  "source": "app/src/components/dialogs/usage.tsx:142"
+ },
+ {
+  "id": "usage.breakdown.open",
+  "page": "usage",
+  "section": "This week",
+  "label": "Show models for <provider>",
+  "control": "button",
+  "when": "By provider; not on the row that sums up the others",
+  "about": "Changes Group by to By model, for this provider only",
+  "source": "app/src/components/dialogs/usage.tsx:154"
+ },
+ {
+  "id": "usage.expand",
+  "page": "usage",
+  "section": "This week",
+  "label": "Show all N",
+  "control": "button",
+  "states": [
+   "Show all N",
+   "Show fewer"
+  ],
+  "when": "more than 9 groups",
+  "source": "app/src/components/dialogs/usage.tsx:165"
+ },
+ {
+  "id": "usage.daily",
+  "page": "usage",
+  "section": "This week",
+  "label": "Daily tokens",
+  "control": "chart",
+  "states": [
+   "<weekday>, <date> · N tokens, then each group with its tokens",
+   "days that are still to come are disabled"
+  ],
+  "when": "the total is above 0",
+  "about": "One button for each day, Monday to Sunday. Point, focus, click or use the arrow keys, Home and End to read a day",
+  "source": "app/src/components/dialogs/usage.tsx:41"
+ },
+ {
+  "id": "usage.limits.state",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Loading limits…",
+   "Couldn’t load limits: Close Settings and open it again."
+  ],
+  "when": "ul:78-79; there is no button to try again",
+  "source": "app/src/components/dialogs/usage-limits.tsx:78"
+ },
+ {
+  "id": "usage.limits.row",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "<Bot or routine>",
+  "control": "list",
+  "note": "X of Y tokens",
+  "states": [
+   "X of Y tokens",
+   "Limit of Y reached",
+   "Routine · … (before it, for a routine)"
+  ],
+  "source": "app/src/components/dialogs/usage-limits.tsx:105"
+ },
+ {
+  "id": "usage.limits.change",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "Change",
+  "control": "button",
+  "note": "Change the limit for <name>",
+  "source": "app/src/components/dialogs/usage-limits.tsx:106"
+ },
+ {
+  "id": "usage.limits.fallback",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "At the limit",
+  "control": "menu",
+  "options": [
+   "Stop",
+   "Use <local model>"
+  ],
+  "note": "A model on this computer is free, but slower and less capable.",
+  "states": [
+   "Start Ollama to choose a free model on this computer. (Ollama has a problem)",
+   "Install an Ollama model that can use tools to go on for free. (no model)"
+  ],
+  "when": "not in Skydocked Home",
+  "safety": "Stops a Bot at its limit, or lets it continue with a free local model. When you save the first limit, the code picks the first local model by itself (ul:94)",
+  "source": "app/src/components/dialogs/usage-limits.tsx:110"
+ },
+ {
+  "id": "usage.limits.fallback.home",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "At the limit",
+  "control": "value",
+  "states": [
+   "Continue with <model> on Home.",
+   "Stop until the new week starts."
+  ],
+  "when": "Skydocked Home; read only",
+  "source": "app/src/components/dialogs/usage-limits.tsx:109"
+ },
+ {
+  "id": "usage.limits.add",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "Add",
+  "control": "menu",
+  "options": [
+   "<Bot>",
+   "<routine> (routine)"
+  ],
+  "note": "Limit a Bot or a routine: A reply that is already running can go a little over. Bots on a cloud computer have no limit.",
+  "states": [
+   "Home: Limits apply across your Home devices. An active reply can go a little over.",
+   "disabled when everything has a limit"
+  ],
+  "safety": "The note says where a limit does not hold: a running reply, and Bots on a cloud computer",
+  "source": "app/src/components/dialogs/usage-limits.tsx:119"
+ },
+ {
+  "id": "usage.limits.dialog",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "Weekly limit for <name>",
+  "control": "dialog",
+  "source": "app/src/components/dialogs/usage-limits.tsx:97"
+ },
+ {
+  "id": "usage.limits.dialog.tokens",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "Tokens each week",
+  "control": "text field",
+  "states": [
+   "Enter a number of tokens, such as 3M or 500k. (error)"
+  ],
+  "about": "Placeholder 3M",
+  "source": "app/src/components/dialogs/usage-limits.tsx:60"
+ },
+ {
+  "id": "usage.limits.dialog.note",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "",
+  "control": "message",
+  "note": "The week starts on Monday. Local models never count.",
+  "states": [
+   "The week starts on Monday. Leave this empty to remove the limit. (an existing limit)"
+  ],
+  "when": "an empty field is the only way to remove a limit",
+  "source": "app/src/components/dialogs/usage-limits.tsx:61"
+ },
+ {
+  "id": "usage.limits.dialog.save",
+  "page": "usage",
+  "section": "Weekly limits",
+  "label": "Save",
+  "control": "button",
+  "states": [
+   "Save",
+   "Saving…"
+  ],
+  "about": "Next to Cancel",
+  "source": "app/src/components/dialogs/usage-limits.tsx:59"
+ },
+ {
+  "id": "boxes.access.loading",
+  "page": "boxes",
+  "section": "Access",
+  "label": "Checking which hosts Home can use…",
+  "control": "message",
+  "when": "Skydocked Home",
+  "source": "app/src/components/boxes/BoxesPage.tsx:374"
+ },
+ {
+  "id": "boxes.access.unavailable",
+  "page": "boxes",
+  "section": "Access",
+  "label": "",
+  "control": "message",
+  "note": "Could not check Home support. Check your connection and reopen Settings, or update the Home server.",
+  "when": "Skydocked Home; the check failed. BYO Cloud is hidden then",
+  "source": "app/src/components/boxes/BoxesPage.tsx:375"
+ },
+ {
+  "id": "boxes.access.managed",
+  "page": "boxes",
+  "section": "Access",
+  "label": "",
+  "control": "message",
+  "note": "Your Skydocked Home needs an update before it can use hosts on your network. Until then, use BYO Cloud below.",
+  "when": "Skydocked Home run by Skydocked Cloud, without hosts",
+  "source": "app/src/components/boxes/BoxesPage.tsx:379"
+ },
+ {
+  "id": "boxes.access.private",
+  "page": "boxes",
+  "section": "Access",
+  "label": "",
+  "control": "message",
+  "note": "Host management is off. On a dedicated private Home server, the owner can set SKYDOCKED_PRIVATE_HOME_BOXES=1 and restart Skydocked. This lets signed-in devices control hosts and their computers.",
+  "when": "a private Skydocked Home, without hosts",
+  "safety": "Host control is off on a private Home server until its owner turns it on. The text says who gets control",
+  "source": "app/src/components/boxes/BoxesPage.tsx:380"
+ },
+ {
+  "id": "boxes.loading",
+  "page": "boxes",
+  "section": "Access",
+  "label": "Looking at your hosts",
+  "control": "message",
+  "source": "app/src/components/boxes/BoxesPage.tsx:361"
+ },
+ {
+  "id": "boxes.error",
+  "page": "boxes",
+  "section": "Access",
+  "label": "",
+  "control": "message",
+  "states": [
+   "the error of the last request",
+   "Skydocked Cloud needs an update before your Home can use hosts on your network."
+  ],
+  "when": "a request failed. Without a host list, BYO Cloud still shows below. The page asks again every 5 seconds, or 1.5 while a computer starts",
+  "source": "app/src/components/boxes/BoxesPage.tsx:359"
+ },
+ {
+  "id": "boxes.breadcrumb",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "Settings > Boxes",
+  "control": "value",
+  "source": "app/src/components/boxes/BoxesPage.tsx:296"
+ },
+ {
+  "id": "boxes.assignments.open",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "Bot assignments",
+  "control": "button",
+  "source": "app/src/components/boxes/BoxesPage.tsx:297"
+ },
+ {
+  "id": "boxes.success",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "",
+  "control": "message",
+  "states": [
+   "<Platform> attached. Check its status before creating a computer.",
+   "<host> saved. Check its status before creating a computer.",
+   "Setup of <computer> started. <Bot> can use it once setup finishes.",
+   "<computer> is now the default computer.",
+   "Bots that follow the default now work directly on this PC.",
+   "<Bot> now works on <computer> · <host>.",
+   "<Bot> now works directly on this PC."
+  ],
+  "when": "after a change, until you choose a host or open another step",
+  "source": "app/src/components/boxes/BoxesPage.tsx:299"
+ },
+ {
+  "id": "boxes.hosts.note",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "Your hosts",
+  "control": "message",
+  "states": [
+   "Simulated. Nothing runs here. (demo)",
+   "Home checks these hosts and keeps their credentials. (Home in the cloud)",
+   "The Home server checks hosts and stores their credentials. To use your computer, add its SSH address. (own Home server)"
+  ],
+  "when": "demo or Skydocked Home; no note on the desktop",
+  "safety": "Says where the sign-in details of the hosts are kept",
+  "source": "app/src/components/boxes/BoxesPage.tsx:300"
+ },
+ {
+  "id": "boxes.host.add",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "Add host",
+  "control": "button",
+  "source": "app/src/components/boxes/BoxesPage.tsx:301"
+ },
+ {
+  "id": "boxes.host.local",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "This PC",
+  "control": "tab",
+  "note": "<platforms>, for example Docker, VirtualBox",
+  "states": [
+   "This PC / Home server: <platforms> or Nothing attached",
+   "Your network: Connected or Not connected (Home in the cloud)"
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:305"
+ },
+ {
+  "id": "boxes.host.remote",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "<host>",
+  "control": "tab",
+  "note": "<platform>",
+  "states": [
+   "<platform>",
+   "Not available"
+  ],
+  "when": "one for each added host",
+  "source": "app/src/components/boxes/BoxesPage.tsx:307"
+ },
+ {
+  "id": "boxes.host.byo",
+  "page": "boxes",
+  "section": "Your hosts",
+  "label": "BYO Cloud",
+  "control": "tab",
+  "note": "Fly.io, Hetzner",
+  "source": "app/src/components/boxes/BoxesPage.tsx:311"
+ },
+ {
+  "id": "boxes.host.status",
+  "page": "boxes",
+  "section": "Host",
+  "label": "<host>",
+  "control": "value",
+  "note": "<address of the host>",
+  "states": [
+   "Connected",
+   "Ready to provision (can create, and is not Docker)",
+   "Unavailable",
+   "no badge when nothing is attached"
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:256"
+ },
+ {
+  "id": "boxes.host.status.note",
+  "page": "boxes",
+  "section": "Host",
+  "label": "",
+  "control": "message",
+  "states": [
+   "<address>",
+   "Bots can use its computers while this PC is online.",
+   "Bots can use its computers while the Home server is online.",
+   "Bots can use computers here while it is connected, also when this PC is off. (Home in the cloud)"
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:258"
+ },
+ {
+  "id": "boxes.platform.scan.status",
+  "page": "boxes",
+  "section": "Host",
+  "label": "Detected on this PC",
+  "control": "message",
+  "states": [
+   "Looking on this PC",
+   "Detected on this PC",
+   "Detected just now",
+   "Looking on / Detected on the Home server",
+   "an error in red (bp:237)"
+  ],
+  "when": "This PC or Home server. Opening Boxes starts a scan",
+  "source": "app/src/components/boxes/BoxesPage.tsx:230"
+ },
+ {
+  "id": "boxes.platform.scan",
+  "page": "boxes",
+  "section": "Host",
+  "label": "Scan again",
+  "control": "button",
+  "states": [
+   "disabled while it looks"
+  ],
+  "when": "This PC or Home server",
+  "source": "app/src/components/boxes/BoxesPage.tsx:231"
+ },
+ {
+  "id": "boxes.platform.attached",
+  "page": "boxes",
+  "section": "Host",
+  "label": "<platform>",
+  "control": "list",
+  "options": [
+   "Proxmox VE",
+   "TrueNAS",
+   "Hyper-V",
+   "VMware vSphere",
+   "VirtualBox",
+   "Docker"
+  ],
+  "states": [
+   "Docker X. Phones on your tailnet can connect.",
+   "Docker X. Only this PC can connect.",
+   "Docker X. The Home server manages this host.",
+   "Docker X. It downloads the desktop image with your first computer.",
+   "Each computer is a VM of its own.",
+   "The image was not found on this host.",
+   "Missing image: <message>",
+   "Unavailable: <message>"
+  ],
+  "when": "each attached platform; a remote host shows one under the title Platform (bp:316). The texts are in app/src/components/boxes/words.ts:12",
+  "source": "app/src/components/boxes/BoxesPage.tsx:179"
+ },
+ {
+  "id": "boxes.platform.detach",
+  "page": "boxes",
+  "section": "Host",
+  "label": "Detach",
+  "control": "button",
+  "note": "Detach <host>",
+  "source": "app/src/components/boxes/BoxesPage.tsx:180"
+ },
+ {
+  "id": "boxes.platform.detach.confirm",
+  "page": "boxes",
+  "section": "Host",
+  "label": "Detach <host>?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Detach"
+  ],
+  "note": "Its computers keep running. Add the host again to see them here.",
+  "safety": "Nothing on the host is deleted. The button is not marked as dangerous",
+  "source": "app/src/components/boxes/BoxesPage.tsx:53"
+ },
+ {
+  "id": "boxes.platform.detected",
+  "page": "boxes",
+  "section": "Host",
+  "label": "<platform>",
+  "control": "list",
+  "states": [
+   "Docker <version>",
+   "VirtualBox <version>",
+   "Hyper-V management is available",
+   "Start Docker and check socket permissions.",
+   "Cannot run VBoxManage. Check VirtualBox installation.",
+   "Check Hyper-V installation and administrator access."
+  ],
+  "when": "found on this PC or the Home server and not attached yet. The texts are in src/boxes/discovery.ts:17-32",
+  "source": "app/src/components/boxes/BoxesPage.tsx:194"
+ },
+ {
+  "id": "boxes.platform.attach",
+  "page": "boxes",
+  "section": "Host",
+  "label": "Attach",
+  "control": "button",
+  "states": [
+   "Attach",
+   "Checking",
+   "an error as a toast"
+  ],
+  "when": "the detected platform is available",
+  "source": "app/src/components/boxes/BoxesPage.tsx:196"
+ },
+ {
+  "id": "boxes.platform.none",
+  "page": "boxes",
+  "section": "Host",
+  "label": "",
+  "control": "message",
+  "note": "Nothing found. Start Docker, VirtualBox or Hyper-V on this PC and scan again, or add another computer as a host.",
+  "when": "nothing found and nothing attached; \"the Home server\" in Home",
+  "source": "app/src/components/boxes/BoxesPage.tsx:238"
+ },
+ {
+  "id": "boxes.in-use",
+  "page": "boxes",
+  "section": "Host",
+  "label": "<name> is in use",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Change the default",
+   "Open bot assignments"
+  ],
+  "note": "<Bots> work here. Stop using <computer> as the default, then detach <host>.",
+  "states": [
+   "The default computer is in use",
+   "<computer> is in use",
+   "This host is in use",
+   "<Bots> work here. Choose another computer for each of them, then delete <computer>."
+  ],
+  "when": "Detach or Delete while Bots or the default use the computer",
+  "safety": "A computer or a host that Bots use cannot be deleted or detached",
+  "source": "app/src/components/boxes/BoxesPage.tsx:67"
+ },
+ {
+  "id": "boxes.network.status",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "Connect Home to your network",
+  "control": "message",
+  "states": [
+   "Home is connected to your network: Home can reach only the hosts that you allowed there. Choose Add host to use one.",
+   "Home lost the connection to your network: Check that the computer that runs agentctl home network run is on. Your hosts come back when it connects.",
+   "Connect Home to your network: Skydocked Home runs in the cloud, so it cannot see your network. A computer there connects out to Home and decides which hosts Home may reach."
+  ],
+  "when": "Skydocked Home in the cloud, with Your network chosen",
+  "safety": "Your computer decides which hosts Home can reach. Home cannot open the connection itself",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:28"
+ },
+ {
+  "id": "boxes.network.steps",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "Setup steps",
+  "control": "disclosure",
+  "states": [
+   "Choose a Linux computer on your network that stays on, and install Skydocked there",
+   "Sign in with your Skydocked account: agentctl home login <service address> <email>",
+   "Allow each host, with its port: agentctl home network allow 192.168.1.5:8006",
+   "Connect, and keep this running: agentctl home network run"
+  ],
+  "when": "open and without a title before the first connection; a closed disclosure afterwards",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:34"
+ },
+ {
+  "id": "boxes.network.copy-command",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "Copy",
+  "control": "button",
+  "states": [
+   "Copied the command (toast)"
+  ],
+  "when": "Skydocked Home in the cloud, with Your network chosen",
+  "about": "Copy the command; one for each of the 3 commands",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:21"
+ },
+ {
+  "id": "boxes.network.ssh-key",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "SSH key for Hyper-V, VirtualBox and Docker",
+  "control": "disclosure",
+  "note": "Add this key to the user that Home signs in as on that host.",
+  "when": "Skydocked Home in the cloud, with Your network chosen",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:36"
+ },
+ {
+  "id": "boxes.network.ssh-key.copy",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "Copy",
+  "control": "button",
+  "states": [
+   "Copied the SSH key (toast)"
+  ],
+  "when": "Skydocked Home in the cloud, with Your network chosen",
+  "about": "Copy the SSH key",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:38"
+ },
+ {
+  "id": "boxes.network.wait",
+  "page": "boxes",
+  "section": "Your network, Home in the cloud",
+  "label": "This page updates by itself when the computer connects.",
+  "control": "message",
+  "when": "before the first connection",
+  "source": "app/src/components/boxes/NetworkSetup.tsx:40"
+ },
+ {
+  "id": "boxes.computer.new",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "New computer",
+  "control": "button",
+  "states": [
+   "disabled when no host here can create one"
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:265"
+ },
+ {
+  "id": "boxes.computers.home-tip",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "",
+  "control": "message",
+  "note": "Connect and Screen need a desktop link on the computer running Skydocked. Home cannot forward those links to this device.",
+  "when": "Skydocked Home, with computers",
+  "source": "app/src/components/boxes/BoxesPage.tsx:268"
+ },
+ {
+  "id": "boxes.computers.empty",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "",
+  "control": "message",
+  "states": [
+   "No computers here yet. Create the first one and Skydocked sets it up for you.",
+   "This host cannot create a computer now.",
+   "Choose a host to see its computers. (Home in the cloud)",
+   "Attach a platform above to create computers on this PC."
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:271"
+ },
+ {
+  "id": "boxes.computers.sharing-tip",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Bots on the same computer share files and installed software. Each bot has its own screen and its own browser sign-ins.",
+   "A private computer has one bot. No other bot can reach its files. (only private computers)"
+  ],
+  "safety": "Says which files Bots can read from each other",
+  "source": "app/src/components/boxes/BoxesPage.tsx:274"
+ },
+ {
+  "id": "boxes.computer",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "<computer>",
+  "control": "list",
+  "note": "<state> · <runs as> · <number of bots>",
+  "states": [
+   "Tag: Private, Default or Shared",
+   "State: Starting, Running, Not answering, Stopped, Setup failed, Assignment conflict",
+   "While an action runs: Starting, Stopping, Deleting",
+   "Runs as: Docker container, <platform> VM",
+   "No bots, 1 bot, N bots"
+  ],
+  "source": "app/src/components/boxes/BoxesPage.tsx:137"
+ },
+ {
+  "id": "boxes.computer.detail",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Looking for the Skydocked image",
+   "Creating the VM",
+   "The VM is starting",
+   "Installing the desktop. This takes about ten minutes.",
+   "Starting the desktop",
+   "The VM runs, but its desktop does not answer yet.",
+   "Setup failed: <error>",
+   "It could not be deleted: <error>",
+   "The VM is gone from its host. Delete this computer to remove it from the list."
+  ],
+  "when": "the server sends a text; red when setup failed. The texts are in src/boxes/vm-provider.ts:164-312 and src/boxes/docker-provider.ts:138-181; more come from the host",
+  "source": "app/src/components/boxes/BoxesPage.tsx:167"
+ },
+ {
+  "id": "boxes.computer.set-default",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Set as default",
+  "control": "button",
+  "when": "a shared computer that is not the default and did not fail",
+  "source": "app/src/components/boxes/BoxesPage.tsx:149"
+ },
+ {
+  "id": "boxes.computer.start",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Start",
+  "control": "button",
+  "when": "stopped",
+  "source": "app/src/components/boxes/BoxesPage.tsx:152"
+ },
+ {
+  "id": "boxes.computer.connect",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Connect",
+  "control": "button",
+  "note": "Connect to <computer>",
+  "states": [
+   "disabled in Skydocked Home"
+  ],
+  "when": "running or not answering",
+  "source": "app/src/components/boxes/BoxesPage.tsx:155"
+ },
+ {
+  "id": "boxes.computer.stop-default",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Stop using as default",
+  "control": "button",
+  "when": "an assignment conflict on the default computer. Otherwise in the More menu of the default (bp:132)",
+  "source": "app/src/components/boxes/BoxesPage.tsx:158"
+ },
+ {
+  "id": "boxes.computer.delete-failed",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Delete",
+  "control": "button",
+  "note": "Delete <computer>",
+  "when": "setup failed, without a conflict",
+  "source": "app/src/components/boxes/BoxesPage.tsx:161"
+ },
+ {
+  "id": "boxes.computer.more",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "More actions for <computer>",
+  "control": "menu",
+  "options": [
+   "Stop using as default (default only)",
+   "Stop (running or not answering)",
+   "Delete"
+  ],
+  "when": "not for a failed computer or a conflict. A conflict has no Delete at all",
+  "source": "app/src/components/boxes/BoxesPage.tsx:162"
+ },
+ {
+  "id": "boxes.computer.delete.confirm",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Delete <computer>?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete"
+  ],
+  "note": "This deletes the computer on <host> with its files, its conversations and its sign-ins. You cannot undo it.",
+  "states": [
+   "Update Skydocked on the server and refresh the list before deleting this computer. (toast, when the server sends no instance ID)"
+  ],
+  "safety": "Asks first and says what is lost. It deletes only the exact computer that was shown",
+  "source": "app/src/components/boxes/BoxesPage.tsx:41"
+ },
+ {
+  "id": "boxes.computer.bot",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "<Bot>",
+  "control": "button",
+  "when": "one for each Bot on the computer",
+  "about": "Opens the computer settings of the Bot",
+  "source": "app/src/components/boxes/BoxesPage.tsx:85"
+ },
+ {
+  "id": "boxes.computer.screen",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Screen",
+  "control": "button",
+  "note": "Open <Bot>’s screen",
+  "states": [
+   "disabled in Skydocked Home"
+  ],
+  "when": "the computer runs; one for each Bot",
+  "source": "app/src/components/boxes/BoxesPage.tsx:92"
+ },
+ {
+  "id": "boxes.computer.reserved",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Reserved for a bot that is archived or deleted.",
+  "control": "message",
+  "when": "a private computer whose Bot is gone",
+  "source": "app/src/components/boxes/BoxesPage.tsx:101"
+ },
+ {
+  "id": "boxes.computer.assign",
+  "page": "boxes",
+  "section": "Computers",
+  "label": "Assign a bot",
+  "control": "button",
+  "states": [
+   "Assign a bot",
+   "Move <Bot> back here (a private computer without its Bot)"
+  ],
+  "when": "no Bot works on it and setup did not fail",
+  "source": "app/src/components/boxes/BoxesPage.tsx:105"
+ },
+ {
+  "id": "boxes.connect",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "Connect to <computer>",
+  "control": "dialog",
+  "states": [
+   "Connect to <computer>",
+   "<Bot>’s screen (cd:54; without the phone part)",
+   "Reaching the computer",
+   "an error in red"
+  ],
+  "source": "app/src/components/boxes/ConnectDialog.tsx:51"
+ },
+ {
+  "id": "boxes.connect.open",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "Open the desktop",
+  "control": "link",
+  "note": "The desktop opens in your browser. The link works for 10 minutes, and an open desktop stays open.",
+  "safety": "The link works for 10 minutes",
+  "source": "app/src/components/boxes/ConnectDialog.tsx:43"
+ },
+ {
+  "id": "boxes.connect.phone",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "",
+  "control": "message",
+  "note": "To use this computer from your iPhone, type these in the Skydocked app. They work while this PC is off.",
+  "states": [
+   "Phones cannot reach this computer, because its host has no Tailscale address."
+  ],
+  "when": "Connect only",
+  "source": "app/src/components/boxes/ConnectDialog.tsx:14"
+ },
+ {
+  "id": "boxes.connect.address",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "Address",
+  "control": "text field",
+  "when": "Connect, with a Tailscale address",
+  "about": "Read only",
+  "source": "app/src/components/boxes/ConnectDialog.tsx:15"
+ },
+ {
+  "id": "boxes.connect.token",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "Token",
+  "control": "text field",
+  "when": "Connect, with a Tailscale address",
+  "safety": "Hidden until you show it",
+  "about": "Read only, hidden at first",
+  "source": "app/src/components/boxes/ConnectDialog.tsx:16"
+ },
+ {
+  "id": "boxes.connect.show-token",
+  "page": "boxes",
+  "section": "Connect and Screen",
+  "label": "Show the token",
+  "control": "button",
+  "states": [
+   "Show the token",
+   "Hide the token"
+  ],
+  "when": "Connect, with a Tailscale address",
+  "source": "app/src/components/boxes/ConnectDialog.tsx:18"
+ },
+ {
+  "id": "boxes.step.back",
+  "page": "boxes",
+  "section": "Steps, shared by all forms below",
+  "label": "Your hosts",
+  "control": "button",
+  "states": [
+   "Your hosts",
+   "Back",
+   "Bot assignments"
+  ],
+  "when": "top left; a second button Your hosts shows when Back leads elsewhere (sp:89)",
+  "source": "app/src/components/boxes/Steps.tsx:88"
+ },
+ {
+  "id": "boxes.step.cancel",
+  "page": "boxes",
+  "section": "Steps, shared by all forms below",
+  "label": "Cancel",
+  "control": "button",
+  "states": [
+   "Cancel",
+   "Back"
+  ],
+  "source": "app/src/components/boxes/Steps.tsx:94"
+ },
+ {
+  "id": "boxes.step.busy",
+  "page": "boxes",
+  "section": "Steps, shared by all forms below",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Checking the connection",
+   "Saving the host",
+   "Creating container",
+   "Creating virtual machine",
+   "Changing the default",
+   "Saving the assignment"
+  ],
+  "when": "replaces the form with a progress bar while it runs; no cancel",
+  "source": "app/src/components/boxes/Steps.tsx:80"
+ },
+ {
+  "id": "boxes.step.error",
+  "page": "boxes",
+  "section": "Steps, shared by all forms below",
+  "label": "",
+  "control": "message",
+  "states": [
+   "the error in red above the buttons"
+  ],
+  "source": "app/src/components/boxes/Steps.tsx:92"
+ },
+ {
+  "id": "boxes.add.note",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Add host",
+  "control": "message",
+  "states": [
+   "Connect to a computer on your network or a remote server.",
+   "Use an address on your own network. Allow it in the connector there first. (Home in the cloud)",
+   "The Home server connects to this host and keeps its credentials. Local addresses and sockets refer to the Home server. To use your PC, enter an SSH address reachable from Home. (own Home server)"
+  ],
+  "source": "app/src/components/boxes/HostForms.tsx:217"
+ },
+ {
+  "id": "boxes.add.platform",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Platform",
+  "control": "menu",
+  "options": [
+   "Proxmox VE",
+   "TrueNAS",
+   "Hyper-V",
+   "VMware vSphere",
+   "VirtualBox",
+   "Docker"
+  ],
+  "states": [
+   "Proxmox VE (the start value)"
+  ],
+  "source": "app/src/components/boxes/HostForms.tsx:222"
+ },
+ {
+  "id": "boxes.add.name",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Host name",
+  "control": "text field",
+  "states": [
+   "You already have a host with that name."
+  ],
+  "about": "Placeholder homelab. 1 to 32 characters. Tooltip: Use lowercase letters, digits and hyphens",
+  "source": "app/src/components/boxes/HostForms.tsx:227"
+ },
+ {
+  "id": "boxes.add.advanced",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Advanced",
+  "control": "disclosure",
+  "when": "Proxmox VE, Hyper-V and VirtualBox",
+  "source": "app/src/components/boxes/HostForms.tsx:120"
+ },
+ {
+  "id": "boxes.add.proxmox.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Server address",
+  "control": "text field",
+  "when": "Proxmox VE",
+  "about": "Placeholder https://pve.home.arpa:8006; https only",
+  "source": "app/src/components/boxes/HostForms.tsx:58"
+ },
+ {
+  "id": "boxes.add.proxmox.token",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "API token",
+  "control": "password field",
+  "when": "Proxmox VE",
+  "about": "Hidden. Placeholder user@realm!id=secret",
+  "source": "app/src/components/boxes/HostForms.tsx:59"
+ },
+ {
+  "id": "boxes.add.proxmox.node",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Node",
+  "control": "text field",
+  "note": "Needed when the cluster has more than one.",
+  "when": "Proxmox VE",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:62"
+ },
+ {
+  "id": "boxes.add.proxmox.storage",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Disk storage",
+  "control": "text field",
+  "note": "Leave this empty and Skydocked picks one.",
+  "when": "Proxmox VE",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:63"
+ },
+ {
+  "id": "boxes.add.proxmox.image",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Image",
+  "control": "text field",
+  "note": "Leave this empty and Skydocked downloads Debian 13.",
+  "when": "Proxmox VE",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:64"
+ },
+ {
+  "id": "boxes.add.proxmox.bridge",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Network bridge",
+  "control": "text field",
+  "note": "Leave this empty to use vmbr0.",
+  "when": "Proxmox VE",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:65"
+ },
+ {
+  "id": "boxes.add.truenas.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Server address",
+  "control": "text field",
+  "note": "Needs TrueNAS 25.10 or later.",
+  "when": "TrueNAS",
+  "source": "app/src/components/boxes/HostForms.tsx:69"
+ },
+ {
+  "id": "boxes.add.truenas.token",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "API key",
+  "control": "password field",
+  "when": "TrueNAS",
+  "about": "Hidden",
+  "source": "app/src/components/boxes/HostForms.tsx:70"
+ },
+ {
+  "id": "boxes.add.truenas.storage",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Parent dataset",
+  "control": "text field",
+  "note": "Skydocked creates the disks inside this dataset.",
+  "when": "TrueNAS",
+  "about": "Required.",
+  "source": "app/src/components/boxes/HostForms.tsx:72"
+ },
+ {
+  "id": "boxes.add.truenas.image",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Image",
+  "control": "text field",
+  "note": "The full path on the TrueNAS system.",
+  "when": "TrueNAS",
+  "about": "Required.",
+  "source": "app/src/components/boxes/HostForms.tsx:73"
+ },
+ {
+  "id": "boxes.add.hyperv.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "SSH address",
+  "control": "text field",
+  "note": "Enter local to use Hyper-V where Skydocked runs, or use SSH with a trusted key. A Home in the cloud needs SSH.",
+  "when": "Hyper-V",
+  "source": "app/src/components/boxes/HostForms.tsx:78"
+ },
+ {
+  "id": "boxes.add.hyperv.storage",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "VM folder",
+  "control": "text field",
+  "note": "A folder on the computer that runs Hyper-V.",
+  "when": "Hyper-V",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:81"
+ },
+ {
+  "id": "boxes.add.hyperv.network",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Virtual switch",
+  "control": "text field",
+  "when": "Hyper-V",
+  "about": "Advanced. Placeholder Default Switch",
+  "source": "app/src/components/boxes/HostForms.tsx:82"
+ },
+ {
+  "id": "boxes.add.hyperv.image",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Image",
+  "control": "text field",
+  "note": "Leave this empty and Skydocked downloads Debian 13.",
+  "when": "Hyper-V",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:83"
+ },
+ {
+  "id": "boxes.add.virtualbox.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "SSH address",
+  "control": "text field",
+  "note": "Enter local to use VirtualBox where Skydocked runs, or use SSH with a trusted key. A Home in the cloud needs SSH.",
+  "when": "VirtualBox",
+  "source": "app/src/components/boxes/HostForms.tsx:87"
+ },
+ {
+  "id": "boxes.add.virtualbox.storage",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "VM folder",
+  "control": "text field",
+  "note": "A folder on the computer that runs VirtualBox.",
+  "when": "VirtualBox",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:90"
+ },
+ {
+  "id": "boxes.add.virtualbox.image",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Image",
+  "control": "text field",
+  "note": "Leave this empty and Skydocked downloads Debian 13.",
+  "when": "VirtualBox",
+  "about": "Advanced.",
+  "source": "app/src/components/boxes/HostForms.tsx:91"
+ },
+ {
+  "id": "boxes.add.vsphere.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Server address",
+  "control": "text field",
+  "when": "VMware vSphere",
+  "about": "Placeholder https://vcenter.home.arpa; https only",
+  "source": "app/src/components/boxes/HostForms.tsx:95"
+ },
+ {
+  "id": "boxes.add.vsphere.user",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "User",
+  "control": "text field",
+  "when": "VMware vSphere",
+  "about": "Placeholder user@vsphere.local",
+  "source": "app/src/components/boxes/HostForms.tsx:96"
+ },
+ {
+  "id": "boxes.add.vsphere.token",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Password",
+  "control": "password field",
+  "when": "VMware vSphere",
+  "about": "Hidden",
+  "source": "app/src/components/boxes/HostForms.tsx:97"
+ },
+ {
+  "id": "boxes.add.vsphere.template",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Template",
+  "control": "text field",
+  "note": "The inventory ID of the VM that Skydocked clones. It is in the address of that VM in vCenter.",
+  "when": "VMware vSphere",
+  "about": "Required.",
+  "source": "app/src/components/boxes/HostForms.tsx:99"
+ },
+ {
+  "id": "boxes.add.docker.address",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Docker address",
+  "control": "text field",
+  "note": "Use SSH with a trusted key or enter the Docker socket where Skydocked runs, such as unix:///var/run/docker.sock.",
+  "when": "Docker",
+  "source": "app/src/components/boxes/HostForms.tsx:105"
+ },
+ {
+  "id": "boxes.add.tip",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "",
+  "control": "message",
+  "note": "The check does not create a computer. It can take half a minute.",
+  "states": [
+   "To prepare a new Debian 13 server, run scripts/proxmox-box-host.sh on it first. (before it, for Docker)"
+  ],
+  "source": "app/src/components/boxes/HostForms.tsx:237"
+ },
+ {
+  "id": "boxes.add.check",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Check connection",
+  "control": "button",
+  "states": [
+   "Fill in <field>.",
+   "the error of the connection"
+  ],
+  "safety": "Checks the host before anything is saved",
+  "source": "app/src/components/boxes/HostForms.tsx:216"
+ },
+ {
+  "id": "boxes.trust",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Is this your server?",
+  "control": "step",
+  "states": [
+   "It uses a certificate that it made itself. That is normal at home, but Skydocked cannot tell whose server it is.",
+   "Home has not connected to this server before. Compare its key before you trust it. (SSH)"
+  ],
+  "when": "the server has an unknown certificate or SSH key",
+  "safety": "The password or token is not sent until you trust the server",
+  "source": "app/src/components/boxes/HostForms.tsx:166"
+ },
+ {
+  "id": "boxes.trust.fingerprint",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "SHA-256 fingerprint",
+  "control": "value",
+  "safety": "Lets you compare the identity of the server",
+  "about": "Below the Address of the host",
+  "source": "app/src/components/boxes/HostForms.tsx:171"
+ },
+ {
+  "id": "boxes.trust.where",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "",
+  "control": "message",
+  "states": [
+   "In Proxmox, select the node, then System, then Certificates. Compare it with the fingerprint of pveproxy-ssl.pem, or of pve-ssl.pem if there is no such row.",
+   "In your browser, open the TrueNAS page, select the lock next to the address, and look at the SHA-256 fingerprint of the certificate.",
+   "In your browser, open the vCenter page, select the lock next to the address, and look at the SHA-256 fingerprint of the certificate.",
+   "Skydocked has not sent your token yet. / Skydocked has not sent your password yet. (after each of the three)",
+   "On that server, run ssh-keygen -lf with its host key file, such as /etc/ssh/ssh_host_ed25519_key.pub, and compare the result. (SSH)"
+  ],
+  "safety": "Says where to find the real fingerprint. The sentence about the token shows only for certificates, not for SSH",
+  "source": "app/src/components/boxes/HostForms.tsx:173"
+ },
+ {
+  "id": "boxes.trust.confirm",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Trust this server",
+  "control": "button",
+  "about": "Saves this certificate with the host and checks again",
+  "source": "app/src/components/boxes/HostForms.tsx:165"
+ },
+ {
+  "id": "boxes.ready",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Host connected",
+  "control": "step",
+  "note": "The connection works. Save the host to see its status and available computers.",
+  "states": [
+   "<host>, <platform>, Address and each field that you filled in. The token is not shown"
+  ],
+  "source": "app/src/components/boxes/HostForms.tsx:189"
+ },
+ {
+  "id": "boxes.ready.save",
+  "page": "boxes",
+  "section": "Add host",
+  "label": "Save host",
+  "control": "button",
+  "source": "app/src/components/boxes/HostForms.tsx:188"
+ },
+ {
+  "id": "boxes.new.title",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "New computer",
+  "control": "step",
+  "note": "Skydocked creates the computer and sets up its desktop.",
+  "source": "app/src/components/boxes/Computer.tsx:113"
+ },
+ {
+  "id": "boxes.new.name",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Name",
+  "control": "text field",
+  "states": [
+   "This host already has a computer with that name."
+  ],
+  "about": "Filled in with a free name, workspace at first. Use lowercase letters, digits and hyphens",
+  "source": "app/src/components/boxes/Computer.tsx:45"
+ },
+ {
+  "id": "boxes.new.host",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Host",
+  "control": "menu",
+  "options": [
+   "This PC / Home server / Your network",
+   "<host>"
+  ],
+  "states": [
+   "Choose an available host."
+  ],
+  "when": "only hosts that can create a computer",
+  "source": "app/src/components/boxes/Computer.tsx:46"
+ },
+ {
+  "id": "boxes.new.run-as",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Run as",
+  "control": "menu",
+  "options": [
+   "Docker container",
+   "<platform> VM",
+   "<platform> VM · <host> (more than one local platform)"
+  ],
+  "source": "app/src/components/boxes/Computer.tsx:52"
+ },
+ {
+  "id": "boxes.new.no-host",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "",
+  "control": "message",
+  "note": "None of your hosts can create a computer now. Add a host, or check the ones you have.",
+  "source": "app/src/components/boxes/Computer.tsx:60"
+ },
+ {
+  "id": "boxes.new.access",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Shared computer",
+  "control": "radio",
+  "options": [
+   "Shared computer: Bots share files and installed software. Each has its own screen and browser sign-ins.",
+   "Private computer: Only the assigned bot can use this computer."
+  ],
+  "states": [
+   "Shared computer (the start value)"
+  ],
+  "safety": "A private computer keeps other Bots away from its files",
+  "source": "app/src/components/boxes/Computer.tsx:116"
+ },
+ {
+  "id": "boxes.new.bot",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Assign bot",
+  "control": "menu",
+  "options": [
+   "Choose later (Shared only)",
+   "<Bot>"
+  ],
+  "source": "app/src/components/boxes/Computer.tsx:15"
+ },
+ {
+  "id": "boxes.new.no-bot",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Every bot already has a private computer.",
+  "control": "message",
+  "when": "Private, and no Bot is left",
+  "source": "app/src/components/boxes/Computer.tsx:121"
+ },
+ {
+  "id": "boxes.new.review",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Review computer",
+  "control": "button",
+  "states": [
+   "disabled without a host, or with Private and no Bot"
+  ],
+  "source": "app/src/components/boxes/Computer.tsx:112"
+ },
+ {
+  "id": "boxes.review",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Review computer",
+  "control": "step",
+  "note": "Skydocked will create one container on <host>.",
+  "states": [
+   "Skydocked will create one virtual machine on <host>.",
+   "Access: Private or Shared",
+   "Bot: <Bot> or Assign later",
+   "Image, Template, Storage, Network, Bridge (when the host has them)"
+  ],
+  "safety": "Shows everything before the computer is created",
+  "source": "app/src/components/boxes/Computer.tsx:82"
+ },
+ {
+  "id": "boxes.review.tip",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "",
+  "control": "message",
+  "states": [
+   "A new virtual machine takes a few minutes to set up.",
+   "This container shares the Docker host kernel.",
+   "Docker downloads the desktop image first, so this can take a few minutes.",
+   "<Bot> keeps its conversations. Its files and browser sign-ins stay where they are now.",
+   "This PC must stay online.",
+   "The host must stay online."
+  ],
+  "safety": "A container is less separate from the host than a VM, and the text says so",
+  "source": "app/src/components/boxes/Computer.tsx:93"
+ },
+ {
+  "id": "boxes.review.create",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Create container",
+  "control": "button",
+  "states": [
+   "Create container",
+   "Create VM"
+  ],
+  "source": "app/src/components/boxes/Computer.tsx:80"
+ },
+ {
+  "id": "boxes.review.changed",
+  "page": "boxes",
+  "section": "New computer",
+  "label": "Computer settings changed",
+  "control": "step",
+  "options": [
+   "Review choices"
+  ],
+  "note": "The host, computer name or bot is no longer available as selected. Review your choices before creating this computer.",
+  "when": "something changed in the meantime",
+  "source": "app/src/components/boxes/Computer.tsx:71"
+ },
+ {
+  "id": "boxes.roster",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Bot assignments",
+  "control": "step",
+  "note": "Select a bot to change where it runs.",
+  "states": [
+   "Create a bot to assign it to a computer. (no Bots)"
+  ],
+  "source": "app/src/components/boxes/Assignments.tsx:32"
+ },
+ {
+  "id": "boxes.roster.bot",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "<Bot>",
+  "control": "button",
+  "note": "<computer> · <host>",
+  "states": [
+   "<computer> · <host>",
+   "Directly on this PC",
+   "Tag: Default, Private or Shared"
+  ],
+  "source": "app/src/components/boxes/Assignments.tsx:38"
+ },
+ {
+  "id": "boxes.roster.tip",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Bots set to Default follow your default computer. Bots with their own assignment stay on that computer.",
+   "Bots set to Default work directly on this PC until you choose a default computer. Bots with their own assignment stay on that computer."
+  ],
+  "safety": "Without a computer, a Bot works directly on this PC or the Home server",
+  "source": "app/src/components/boxes/Assignments.tsx:48"
+ },
+ {
+  "id": "boxes.default",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Change default computer?",
+  "control": "step",
+  "options": [
+   "Change default",
+   "Stop using it"
+  ],
+  "states": [
+   "Change default computer?",
+   "Stop using a default computer?",
+   "Default now: <computer>",
+   "New default: <computer>",
+   "Bots that follow the default: <Bots> or None"
+  ],
+  "source": "app/src/components/boxes/Assignments.tsx:69"
+ },
+ {
+  "id": "boxes.default.tip",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Bots that follow the default will work on <computer>.",
+   "No other bot uses <computer> yet.",
+   "<Bots> will share files and installed software on <computer>. Each bot has its own screen and its own browser sign-ins.",
+   "Bots that follow the default will work directly on this PC, as they did before you had a default computer.",
+   "Files stay on <computer>. / Files on this PC stay there.",
+   "Bots with their own assignment do not move."
+  ],
+  "safety": "Says who will share files before you confirm",
+  "source": "app/src/components/boxes/Assignments.tsx:76"
+ },
+ {
+  "id": "boxes.unverified",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "",
+  "control": "message",
+  "note": "Skydocked can’t verify this computer. Go back and select it again. If the problem continues, update Skydocked on the server.",
+  "when": "the computer changed or the server is too old; the confirm button is disabled",
+  "safety": "A Bot cannot move to a computer that changed since you chose it",
+  "source": "app/src/components/boxes/Assignments.tsx:54"
+ },
+ {
+  "id": "boxes.assign",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Assign a bot",
+  "control": "step",
+  "options": [
+   "Review change"
+  ],
+  "note": "Choose a bot for <computer>.",
+  "when": "from Assign a bot on a computer, with one menu Assign bot (co:15)",
+  "source": "app/src/components/boxes/Assignments.tsx:125"
+ },
+ {
+  "id": "boxes.bot",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "<Bot>",
+  "control": "step",
+  "note": "Works on <computer> · <host>",
+  "states": [
+   "Works on <computer> · <host>",
+   "Works directly on this PC"
+  ],
+  "source": "app/src/components/boxes/Assignments.tsx:154"
+ },
+ {
+  "id": "boxes.bot.use",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Computer",
+  "control": "radio",
+  "options": [
+   "Use default computer: <computer>. Follows your default. / Directly on this PC, until you choose a default computer.",
+   "Use an existing computer: Choose a shared computer and stay on it.",
+   "Create a private computer: Give this bot its own VM or Docker container.",
+   "Use reserved computer: <computer> · <host> (in place of Create)",
+   "Keep private computer: <computer> · <host> (in place of Create)"
+  ],
+  "when": "asg:157-163",
+  "source": "app/src/components/boxes/Assignments.tsx:157"
+ },
+ {
+  "id": "boxes.bot.computer",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Computer",
+  "control": "menu",
+  "options": [
+   "Select a computer",
+   "<computer> · <host>"
+  ],
+  "states": [
+   "You have no shared computer yet. Go to Your hosts and select New computer."
+  ],
+  "when": "Use an existing computer",
+  "source": "app/src/components/boxes/Assignments.tsx:174"
+ },
+ {
+  "id": "boxes.bot.reserved",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "<Bot> already has a private computer. Review <computer> before changing its assignment.",
+  "control": "message",
+  "when": "its reserved computer cannot be found",
+  "source": "app/src/components/boxes/Assignments.tsx:167"
+ },
+ {
+  "id": "boxes.bot.view-host",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "View host",
+  "control": "button",
+  "when": "with the message above",
+  "source": "app/src/components/boxes/Assignments.tsx:168"
+ },
+ {
+  "id": "boxes.bot.create-tip",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "",
+  "control": "message",
+  "note": "Skydocked creates a new computer for <Bot>. Its files and browser sign-ins stay where they are now.",
+  "when": "Create a private computer; also shows Name, Host and Run as",
+  "source": "app/src/components/boxes/Assignments.tsx:183"
+ },
+ {
+  "id": "boxes.bot.effect",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "<computer>",
+  "control": "message",
+  "states": [
+   "Only <Bot> can use this computer.",
+   "<Bot> uses the files and programs on this PC.",
+   "<Bot> shares files and installed software with <Bots>. Each bot has its own screen and its own browser sign-ins.",
+   "No other bot uses this computer yet.",
+   "<computer> stays reserved for <Bot>."
+  ],
+  "safety": "Says whose files the Bot can reach",
+  "source": "app/src/components/boxes/Assignments.tsx:185"
+ },
+ {
+  "id": "boxes.bot.confirm",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Review change",
+  "control": "button",
+  "states": [
+   "Done (nothing changed)",
+   "Review computer (new private computer)",
+   "Review change"
+  ],
+  "source": "app/src/components/boxes/Assignments.tsx:153"
+ },
+ {
+  "id": "boxes.assign.review",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Change computer?",
+  "control": "step",
+  "states": [
+   "Change computer?",
+   "Change assignment?",
+   "Computer now: <computer>",
+   "New computer: <computer>",
+   "Assignment: Follows the default, Private computer or Stays on this computer",
+   "Only <Bot> can use <computer>.",
+   "<Bot> keeps its conversations. Files and browser sign-ins stay on <computer>.",
+   "<computer> stays reserved for <Bot>."
+  ],
+  "safety": "Files do not move with the Bot, and the text says so",
+  "source": "app/src/components/boxes/Assignments.tsx:99"
+ },
+ {
+  "id": "boxes.assign.save",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Save assignment",
+  "control": "button",
+  "source": "app/src/components/boxes/Assignments.tsx:98"
+ },
+ {
+  "id": "boxes.byo.note",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "",
+  "control": "message",
+  "note": "Run Skydocked on a server in your own cloud account. The cloud bills you directly.",
+  "states": [
+   "Simulated. Nothing is created here, and the tokens you type are dropped. (demo)",
+   "an error in red (by:124)"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Says who pays. There is no loading text",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:122"
+ },
+ {
+  "id": "boxes.byo.cloud",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Fly.io",
+  "control": "group",
+  "states": [
+   "Fly.io",
+   "Hetzner Cloud"
+  ],
+  "when": "one group for each cloud",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:102"
+ },
+ {
+  "id": "boxes.byo.status",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Not connected",
+  "control": "value",
+  "note": "From <lowest price>. <price note>",
+  "states": [
+   "Not connected",
+   "Connected",
+   "Cannot list your boxes",
+   "Cannot read the keychain",
+   "the error message in red (the last two)"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:103"
+ },
+ {
+  "id": "boxes.byo.price-note",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Fly.io: From $0.009 an hour awake, at most $6.70 a month, plus $1.50 for the disk. The box sleeps when nobody is connected, even if a Bot is still working, and wakes when you open it. Prices are for Ashburn in December 2026. Other regions can cost up to 30% more.",
+   "Hetzner: From €5.99 a month. The server is always on. Prices are from December 2026, without VAT."
+  ],
+  "when": "the texts are in src/boxes/byo-types.ts:82-116",
+  "safety": "States the cost before you create anything. On Fly.io a box sleeps even if a Bot works",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:103"
+ },
+ {
+  "id": "boxes.byo.token.help",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Fly.io: Create an organization token on Fly.io. A deploy token for one app cannot create boxes. Add a credit card there first. Without one, Fly.io stops every box after 5 minutes, even while you use it.",
+   "Hetzner: Open a project on Hetzner, then Security, API tokens. The token needs read and write access."
+  ],
+  "when": "not connected; src/boxes/byo-types.ts:78 and 103",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:87"
+ },
+ {
+  "id": "boxes.byo.token.link",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Open <cloud>",
+  "control": "link",
+  "states": [
+   "https://fly.io/dashboard/personal/tokens",
+   "https://console.hetzner.cloud/projects"
+  ],
+  "when": "not connected",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:87"
+ },
+ {
+  "id": "boxes.byo.token",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "<cloud> API token",
+  "control": "password field",
+  "states": [
+   "the error in red"
+  ],
+  "when": "not connected",
+  "safety": "Hidden, and the field is cleared when you save",
+  "about": "Placeholder Paste the API token",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:89"
+ },
+ {
+  "id": "boxes.byo.token.save",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Save token",
+  "control": "button",
+  "note": "Skydocked checks the token, then stores it in the keychain on this computer.",
+  "states": [
+   "Save token",
+   "Checking",
+   "… on the Home server."
+  ],
+  "when": "not connected",
+  "safety": "The token goes into the keychain on this computer or the Home server",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:90"
+ },
+ {
+  "id": "boxes.byo.token.remove",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Remove token",
+  "control": "button",
+  "when": "connected, or the boxes cannot be listed. Not with a keychain error",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:105"
+ },
+ {
+  "id": "boxes.byo.token.remove.confirm",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Remove the <cloud> token?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Remove token"
+  ],
+  "note": "Your boxes keep running and keep costing money. Skydocked cannot show or stop them until you paste a token again.",
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Warns that the cost goes on",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:34"
+ },
+ {
+  "id": "boxes.byo.create",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Create box",
+  "control": "button",
+  "when": "connected",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:104"
+ },
+ {
+  "id": "boxes.byo.box",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "<box>",
+  "control": "list",
+  "note": "<region>, <size>",
+  "states": [
+   "Starting",
+   "Running",
+   "Stopping",
+   "Stopped",
+   "Needs attention"
+  ],
+  "when": "one for each box",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:52"
+ },
+ {
+  "id": "boxes.byo.box.cost",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "",
+  "control": "value",
+  "states": [
+   "<price of the size>",
+   "Fly.io, stopped: No compute cost while asleep. Storage costs about $1.80 a month.",
+   "Hetzner, stopped: A stopped server costs the same as a running one. Only Destroy ends the cost.",
+   "It can still cost money. Destroy it if it does not recover. (Needs attention)",
+   "Skydocked does not know the price of this size."
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Tells what the box costs in its present state (app/src/core/byo-boxes.ts:62)",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:55"
+ },
+ {
+  "id": "boxes.byo.box.connect",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Connect",
+  "control": "button",
+  "when": "running; also stopped on Fly.io, where it wakes the box",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:59"
+ },
+ {
+  "id": "boxes.byo.box.start",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Start",
+  "control": "button",
+  "when": "stopped",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:63"
+ },
+ {
+  "id": "boxes.byo.box.stop",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Stop",
+  "control": "button",
+  "states": [
+   "disabled unless the box runs"
+  ],
+  "when": "not stopped",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:65"
+ },
+ {
+  "id": "boxes.byo.box.destroy",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Destroy",
+  "control": "button",
+  "when": "each box",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:67"
+ },
+ {
+  "id": "boxes.byo.box.destroy.confirm",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Destroy <box>?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Destroy"
+  ],
+  "note": "This deletes the box and all its files on <cloud>, and ends its cost. You cannot undo it.",
+  "states": [
+   "Destroyed <box> (toast)"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Asks first and says what is lost",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:25"
+ },
+ {
+  "id": "boxes.byo.new",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "New box on <cloud>",
+  "control": "dialog",
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:67"
+ },
+ {
+  "id": "boxes.byo.new.name",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Name",
+  "control": "text field",
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "about": "Filled in with skydocked. 1 to 32 lowercase letters, digits or hyphens",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:36"
+ },
+ {
+  "id": "boxes.byo.new.region",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Region",
+  "control": "menu",
+  "options": [
+   "Fly.io: Ashburn, US / Chicago, US / Los Angeles, US / London, UK / Frankfurt, Germany / Singapore / Sydney, Australia",
+   "Hetzner: Nuremberg, Germany / Helsinki, Finland / Falkenstein, Germany"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:38"
+ },
+ {
+  "id": "boxes.byo.new.size",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Size",
+  "control": "menu",
+  "options": [
+   "Fly.io: 1 shared CPU, 1 GB / 2 shared CPUs, 2 GB (the start value)",
+   "Hetzner: CX23, 2 CPUs, 4 GB (the start value) / CX33, 4 CPUs, 8 GB"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:42"
+ },
+ {
+  "id": "boxes.byo.new.tailscale",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Tailscale auth key",
+  "control": "password field",
+  "note": "You reach the server only through your tailnet. Create a one-time key on Tailscale. Skydocked uses it once and does not keep it.",
+  "when": "Hetzner only; Tailscale is a link to https://login.tailscale.com/admin/settings/keys",
+  "safety": "The server is reachable only in your tailnet, and the key is not kept",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:49"
+ },
+ {
+  "id": "boxes.byo.new.price",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "<price>",
+  "control": "value",
+  "note": "<cost when stopped>, then <price note>",
+  "states": [
+   "Fly.io 1 GB: $0.009 an hour awake, at most $6.70 a month, plus $1.50 for the disk",
+   "Fly.io 2 GB: $0.019 an hour awake, at most $13.39 a month, plus $1.50 for the disk",
+   "Hetzner CX23: €5.99 a month",
+   "Hetzner CX33: €8.99 a month"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Shows the price of the chosen size above the button",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:57"
+ },
+ {
+  "id": "boxes.byo.new.create",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Create box",
+  "control": "button",
+  "states": [
+   "Create box",
+   "Creating on <cloud>",
+   "the error in red"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "about": "Next to Cancel",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:62"
+ },
+ {
+  "id": "boxes.byo.connect",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Connect to <box>",
+  "control": "dialog",
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:88"
+ },
+ {
+  "id": "boxes.byo.connect.desktop",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Open",
+  "control": "link",
+  "note": "Screen of the box: The link works for 10 minutes. <help of the cloud>",
+  "states": [
+   "Fly.io: The box can need a minute to wake up. If it stops after 5 minutes, your Fly.io account has no credit card.",
+   "Hetzner: This computer must be in your tailnet. A new server needs a few minutes. If it never answers, the Tailscale key was probably used or expired. Then destroy the box and create it with a new key."
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "The link works for 10 minutes",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:73"
+ },
+ {
+  "id": "boxes.byo.connect.address",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Copy",
+  "control": "button",
+  "note": "iPhone app, Address: <address>",
+  "states": [
+   "Copied the address (toast)"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:78"
+ },
+ {
+  "id": "boxes.byo.connect.token",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "Copy",
+  "control": "button",
+  "note": "iPhone app, Token: Whoever has it controls the box.",
+  "states": [
+   "Copied the token (toast)"
+  ],
+  "when": "desktop, demo, and Skydocked Home that allows it",
+  "safety": "Warns about the token. The token itself is not shown",
+  "source": "app/src/components/byo-boxes/box-dialogs.tsx:81"
+ },
+ {
+  "id": "boxes.byo.vault",
+  "page": "boxes",
+  "section": "BYO Cloud",
+  "label": "<cloud> API token",
+  "control": "value",
+  "note": "Stored. Remove it in Boxes, under BYO Cloud.",
+  "when": "on the Vault page, under Used by Skydocked itself, when a token is saved",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:138"
+ },
+ {
+  "id": "skills.status",
+  "page": "skills",
+  "section": "Skills",
+  "label": "Skills",
+  "control": "message",
+  "states": [
+   "Loading your skills.",
+   "This workspace runs an older Skydocked. Update it to sort your skills and choose which Bots can use them.",
+   "No skills yet. Skills you add to Claude Code, Codex, Grok or OpenCode show up here.",
+   "Sorting your new skills. Every Bot can use them until you change it.",
+   "Sorted for you. Every Bot can use them until you change it.",
+   "an error in red (sk:181)"
+  ],
+  "safety": "Says that every Bot can use a new skill until you change it",
+  "inSettings": true,
+  "elsewhere": "nowhere",
+  "source": "app/src/components/skills/SkillsPage.tsx:200"
+ },
+ {
+  "id": "skills.refresh",
+  "page": "skills",
+  "section": "Skills",
+  "label": "",
+  "control": "automatic",
+  "inSettings": true,
+  "elsewhere": "nowhere in the app. In a terminal: agentctl skill refresh (src/cli.ts:263). The server also looks when it starts",
+  "about": "No button: opening the page makes the server look for new and changed skills",
+  "source": "app/src/components/skills/SkillsPage.tsx:164"
+ },
+ {
+  "id": "skills.search",
+  "page": "skills",
+  "section": "Skills",
+  "label": "Search skills",
+  "control": "text field",
+  "states": [
+   "No matching skills (sk:216)"
+  ],
+  "when": "there are skills",
+  "inSettings": true,
+  "elsewhere": "Search by name or description: Ctrl+K palette (app/src/components/dialogs/palette.tsx:94), Use a skill in the message box (app/src/components/skills/SkillPicker.tsx:72). These leave out skills that are turned off. Apps > Skills does not find provider skills (app/src/components/dialogs/skills.tsx:113)",
+  "about": "Placeholder Search. Finds name, folder name, summary, description and category",
+  "source": "app/src/components/skills/SkillsPage.tsx:212"
+ },
+ {
+  "id": "skills.category",
+  "page": "skills",
+  "section": "Skills",
+  "label": "Work",
+  "control": "button",
+  "states": [
+   "Work",
+   "Personal",
+   "Other",
+   "1 skill",
+   "<Bot> only, N Bots, No Bots or Mixed (nothing for All Bots)"
+  ],
+  "when": "one for each category with skills",
+  "inSettings": true,
+  "elsewhere": "nowhere",
+  "about": "<N> skills; opens the category",
+  "source": "app/src/components/skills/SkillsPage.tsx:119"
+ },
+ {
+  "id": "skills.category.switch",
+  "page": "skills",
+  "section": "Skills",
+  "label": "<category> skills",
+  "control": "switch",
+  "when": "one for each category",
+  "safety": "Off keeps the whole category from every Bot, until you turn it on",
+  "inSettings": true,
+  "elsewhere": "nowhere, not in the terminal either. Only the request POST /v1/pulled-skills/access (src/http.ts:1208)",
+  "source": "app/src/components/skills/SkillsPage.tsx:127"
+ },
+ {
+  "id": "skills.problems",
+  "page": "skills",
+  "section": "Skills",
+  "label": "N skills cannot be used",
+  "control": "disclosure",
+  "note": "<folder> <problem>",
+  "states": [
+   "1 skill cannot be used"
+  ],
+  "when": "a provider skill has a problem, and there is no search",
+  "inSettings": true,
+  "elsewhere": "nowhere in the app. In a terminal: agentctl skill pulled (src/cli.ts:261). Apps lists only problems of your own skills (app/src/components/dialogs/skills.tsx:148)",
+  "source": "app/src/components/skills/SkillsPage.tsx:139"
+ },
+ {
+  "id": "skills.category.back",
+  "page": "skills",
+  "section": "Skills > category",
+  "label": "Skills",
+  "control": "button",
+  "inSettings": true,
+  "elsewhere": "nowhere",
+  "source": "app/src/components/skills/SkillsPage.tsx:147"
+ },
+ {
+  "id": "skills.category.note",
+  "page": "skills",
+  "section": "Skills > category",
+  "label": "<category>",
+  "control": "message",
+  "states": [
+   "Work: Office files, plans and meetings",
+   "Personal: Home, trips and everyday life",
+   "Other: School, writing, design, code and the rest"
+  ],
+  "inSettings": true,
+  "elsewhere": "nowhere",
+  "source": "app/src/components/skills/SkillsPage.tsx:188"
+ },
+ {
+  "id": "skills.category.access.switch",
+  "page": "skills",
+  "section": "Skills > category",
+  "label": "Bot access",
+  "control": "switch",
+  "safety": "Off keeps the whole category from every Bot",
+  "inSettings": true,
+  "elsewhere": "nowhere, as skills.category.switch",
+  "about": "The same switch as on the category tile",
+  "source": "app/src/components/skills/BotAccess.tsx:77"
+ },
+ {
+  "id": "skills.category.access.bots",
+  "page": "skills",
+  "section": "Skills > category",
+  "label": "Who can use <category> skills",
+  "control": "menu",
+  "options": [
+   "All Bots",
+   "<Bot>"
+  ],
+  "states": [
+   "All Bots",
+   "<Bot> only",
+   "N Bots",
+   "No Bots",
+   "Mixed"
+  ],
+  "safety": "Only the chosen Bots can use the skills. If all Bots are picked one by one, it becomes All Bots, also for Bots made later",
+  "inSettings": true,
+  "elsewhere": "nowhere, not in the terminal either",
+  "about": "Stays open to pick more than one Bot. Sets the Bots of each skill in the category",
+  "source": "app/src/components/skills/BotAccess.tsx:76"
+ },
+ {
+  "id": "skills.skill",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "<skill>",
+  "control": "button",
+  "states": [
+   "<Bot> only, N Bots or No Bots (when limited and closed)"
+  ],
+  "when": "in a category and in search results",
+  "inSettings": true,
+  "elsewhere": "Name and description only: the Skills menu in a Bot's settings (app/src/components/bot-settings/Knowledge.tsx:24), SkillPicker.tsx:101 and SlashMenu.tsx:105 in the message box, palette.tsx:71. These list only usable skills",
+  "about": "Opens and closes the row. <summary> shows when open and in search results",
+  "source": "app/src/components/skills/SkillsPage.tsx:68"
+ },
+ {
+  "id": "skills.skill.switch",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "<skill>",
+  "control": "switch",
+  "states": [
+   "disabled and off while its category is off"
+  ],
+  "when": "in a category and in search results",
+  "safety": "Off keeps the skill from every Bot, also after the skill changes",
+  "inSettings": true,
+  "elsewhere": "nowhere in the app. In a terminal: agentctl skill on <slug> and agentctl skill off <slug> (src/cli.ts:270)",
+  "source": "app/src/components/skills/SkillsPage.tsx:75"
+ },
+ {
+  "id": "skills.skill.bots",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "Who can use it",
+  "control": "menu",
+  "options": [
+   "All Bots",
+   "<Bot>"
+  ],
+  "states": [
+   "All Bots",
+   "<Bot> only",
+   "N Bots",
+   "No Bots"
+  ],
+  "when": "an open row",
+  "safety": "Only the chosen Bots can use the skill",
+  "inSettings": true,
+  "elsewhere": "nowhere, not in the terminal either. A Bot's own settings show its skills but cannot change them (app/src/components/bot-settings/Knowledge.tsx:22)",
+  "source": "app/src/components/skills/SkillsPage.tsx:79"
+ },
+ {
+  "id": "skills.skill.category",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "Category",
+  "control": "menu",
+  "options": [
+   "Work",
+   "Personal",
+   "Other"
+  ],
+  "when": "an open row",
+  "inSettings": true,
+  "elsewhere": "nowhere, not in the terminal either",
+  "source": "app/src/components/skills/SkillsPage.tsx:81"
+ },
+ {
+  "id": "skills.skill.from",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "From <provider>",
+  "control": "value",
+  "states": [
+   "From Claude Code, Codex, Grok or OpenCode",
+   "Bots get the copy from <provider> instead.",
+   "Bots get your own <slug> skill instead.",
+   "<provider> has a different version, which is not used.",
+   "<providers> have a different version, which is not used."
+  ],
+  "when": "an open row",
+  "safety": "Says which copy the Bots really get",
+  "inSettings": true,
+  "elsewhere": "nowhere",
+  "source": "app/src/components/skills/SkillsPage.tsx:88"
+ },
+ {
+  "id": "skills.skill.read",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "Read",
+  "control": "button",
+  "note": "Read <skill>",
+  "when": "an open row",
+  "inSettings": true,
+  "elsewhere": "nowhere in the app. In a terminal: agentctl skill review (src/cli.ts:265). Apps opens only your own skills and packs",
+  "source": "app/src/components/skills/SkillsPage.tsx:89"
+ },
+ {
+  "id": "skills.skill.text",
+  "page": "skills",
+  "section": "Skill row",
+  "label": "<skill>",
+  "control": "dialog",
+  "note": "From <provider>: <folder>",
+  "states": [
+   "SKILL.md (read only)",
+   "<helper file> (read only, one for each)",
+   "an error as a toast"
+  ],
+  "when": "in a category and in search results",
+  "safety": "Lets you check what a skill tells your Bots",
+  "inSettings": true,
+  "elsewhere": "nowhere in the app. In a terminal: agentctl skill review (src/cli.ts:265)",
+  "source": "app/src/components/skills/SkillsPage.tsx:26"
+ },
+ {
+  "id": "skills.apps.header",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Your own skills",
+  "control": "message",
+  "note": "Write a skill for your Bots. The ones from Claude Code, Codex and other programs are in Settings, Skills.",
+  "when": "Apps; this text names Settings > Skills and must change if that page goes",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:205"
+ },
+ {
+  "id": "skills.apps.new",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "New skill",
+  "control": "button",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:208"
+ },
+ {
+  "id": "skills.apps.status",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Loading skills",
+   "No skills yet: Choose a pack above or write your own with New skill. (ds:143)",
+   "an error"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:112"
+ },
+ {
+  "id": "skills.apps.retry",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Try again",
+  "control": "button",
+  "when": "Apps; the list failed to load",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:214"
+ },
+ {
+  "id": "skills.apps.edit",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Edit",
+  "control": "button",
+  "note": "Your skills: <name>, <description>, <source>",
+  "when": "Apps; one for each skill of your own",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:133"
+ },
+ {
+  "id": "skills.apps.broken",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Skills with a problem",
+  "control": "list",
+  "note": "<folder>: <problem>",
+  "when": "Apps; a skill of your own has a problem",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:148"
+ },
+ {
+  "id": "skills.apps.editor",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Edit skill",
+  "control": "dialog",
+  "states": [
+   "Edit skill",
+   "New skill",
+   "Saved <skill> (toast)",
+   "an error in red"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:187"
+ },
+ {
+  "id": "skills.apps.editor.name",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Name",
+  "control": "text field",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "about": "Required, at most 80 characters",
+  "source": "app/src/components/dialogs/skills.tsx:74"
+ },
+ {
+  "id": "skills.apps.editor.folder",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Folder",
+  "control": "text field",
+  "note": "Lowercase letters and digits, with single hyphens between them",
+  "when": "Apps; new skill only",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:77"
+ },
+ {
+  "id": "skills.apps.editor.description",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "When to use it",
+  "control": "text field",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "about": "Required, at most 1024 characters",
+  "source": "app/src/components/dialogs/skills.tsx:88"
+ },
+ {
+  "id": "skills.apps.editor.instructions",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Instructions, in Markdown",
+  "control": "text field",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "about": "Required",
+  "source": "app/src/components/dialogs/skills.tsx:89"
+ },
+ {
+  "id": "skills.apps.editor.source",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Source: <path>",
+  "control": "value",
+  "when": "Apps; an existing skill",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "about": "Also Helper files: <names> (ds:91)",
+  "source": "app/src/components/dialogs/skills.tsx:90"
+ },
+ {
+  "id": "skills.apps.editor.delete",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Delete",
+  "control": "button",
+  "when": "Apps; an existing skill",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:96"
+ },
+ {
+  "id": "skills.apps.editor.delete.confirm",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Delete <skill>?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete"
+  ],
+  "note": "This deletes the folder <slug> with its SKILL.md and helper files. You can't undo this.",
+  "states": [
+   "Deleted <skill> (toast)"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "safety": "Asks first and says what is lost",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:14"
+ },
+ {
+  "id": "skills.apps.editor.cancel",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Cancel",
+  "control": "button",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:99"
+ },
+ {
+  "id": "skills.apps.editor.save",
+  "page": "skills",
+  "section": "Apps > Skills, own skills",
+  "label": "Save skill",
+  "control": "button",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/dialogs/skills.tsx:100"
+ },
+ {
+  "id": "skills.packs.refresh",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Refresh catalog",
+  "control": "button",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/connectors/ConnectorsPage.tsx:281"
+ },
+ {
+  "id": "skills.packs.status",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Checking catalogs…",
+   "<repository> · <problem>"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/Catalog.tsx:14"
+ },
+ {
+  "id": "skills.packs.github",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Connect GitHub",
+  "control": "button",
+  "states": [
+   "Connect GitHub",
+   "Manage GitHub"
+  ],
+  "when": "Apps; a catalog has a problem",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/Catalog.tsx:24"
+ },
+ {
+  "id": "skills.packs.retry",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Retry",
+  "control": "button",
+  "when": "Apps; a catalog has a problem",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/Catalog.tsx:27"
+ },
+ {
+  "id": "skills.packs.pack",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "<pack>",
+  "control": "button",
+  "note": "<description>",
+  "states": [
+   "Connect",
+   "Manage",
+   "Review update",
+   "View (Docker)"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/connectors/ConnectorsPage.tsx:186"
+ },
+ {
+  "id": "skills.packs.connect",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Connect",
+  "control": "button",
+  "states": [
+   "Connect",
+   "Add (Docker)",
+   "Approve update",
+   "Saving…",
+   "<pack> connected for all Bots (toast)"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:127"
+ },
+ {
+  "id": "skills.packs.access",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "",
+  "control": "message",
+  "states": [
+   "Connecting makes every skill in this pack available to all Bots.",
+   "Connected for all Bots.",
+   "This pack has limited access.",
+   "Approving replaces the installed copy and connects the whole pack for all Bots.",
+   "Skills use the permissions of the tools they call.",
+   "The catalog is unavailable. You can still read or uninstall the downloaded skills."
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "safety": "Says who gets the skills before you connect",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:179"
+ },
+ {
+  "id": "skills.packs.update",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Review update",
+  "control": "button",
+  "note": "An update is available.",
+  "states": [
+   "Review update",
+   "Decline update",
+   "Bots keep using the installed copy until you approve.",
+   "This update removes <skills>."
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "safety": "An update is not used until you approve it",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:193"
+ },
+ {
+  "id": "skills.packs.skill",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Read skill",
+  "control": "button",
+  "note": "<skill>: <description>",
+  "states": [
+   "Read skill",
+   "Hide",
+   "Loading skill…",
+   "New",
+   "Changed",
+   "Your personal <slug> skill takes priority."
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:212"
+ },
+ {
+  "id": "skills.packs.uninstall",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Uninstall",
+  "control": "button",
+  "states": [
+   "Uninstall",
+   "Uninstalling…",
+   "Uninstalled <pack> (toast)"
+  ],
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:132"
+ },
+ {
+  "id": "skills.packs.uninstall.confirm",
+  "page": "skills",
+  "section": "Apps > Skills, packs",
+  "label": "Uninstall <pack>?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Uninstall"
+  ],
+  "note": "This removes the downloaded pack for all Bots. It leaves your personal skills in place.",
+  "when": "Apps (the Marketplace), More > Skills. Not in Settings today",
+  "safety": "Your own skills stay",
+  "elsewhere": "already in Apps (the Marketplace), at this source",
+  "inSettings": false,
+  "source": "app/src/components/skills/PackDetail.tsx:116"
+ },
+ {
+  "id": "skills.picker",
+  "page": "skills",
+  "section": "Message box, Use a skill",
+  "label": "Search skills",
+  "control": "menu",
+  "states": [
+   "Loading skills",
+   "an error, with Try again"
+  ],
+  "when": "the + menu of a chat. Not in Settings today",
+  "inSettings": false,
+  "elsewhere": "already in the message box, at this source",
+  "about": "Placeholder Search skills...; lists the skills this Bot can use",
+  "source": "app/src/components/skills/SkillPicker.tsx:72"
+ },
+ {
+  "id": "skills.picker.manage",
+  "page": "skills",
+  "section": "Message box, Use a skill",
+  "label": "Manage skills",
+  "control": "button",
+  "when": "the + menu of a chat. Not in Settings today",
+  "inSettings": false,
+  "elsewhere": "already in the message box, at this source",
+  "about": "Opens Apps > Skills, not Settings",
+  "source": "app/src/components/skills/SkillPicker.tsx:127"
+ }
+]

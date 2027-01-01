@@ -1,0 +1,2966 @@
+[
+ {
+  "id": "settings.nav",
+  "page": "settings",
+  "section": "Settings frame",
+  "label": "Settings",
+  "control": "list",
+  "options": [
+   "General",
+   "Providers",
+   "Voice",
+   "Account",
+   "Usage",
+   "Memory",
+   "Skills",
+   "Boxes",
+   "Permissions",
+   "Vault"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home); shared by every page",
+  "source": "app/src/components/dialogs/settings.tsx:208"
+ },
+ {
+  "id": "settings.invite",
+  "page": "settings",
+  "section": "Settings frame",
+  "label": "Invite teammates",
+  "control": "button",
+  "states": [
+   "Opens the share dialog"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:222"
+ },
+ {
+  "id": "settings.search",
+  "page": "settings",
+  "section": "Settings frame",
+  "label": "Search settings",
+  "control": "text field",
+  "states": [
+   "Empty: placeholder \"Search settings\"",
+   "With text: button \"Clear search\" and a count: \"1 result\", \"N results\" or \"No settings found\"",
+   "Nothing found: \"Try another word, or a page name such as Voice.\"",
+   "Each result shows its path with \" › \", or \"Settings page\"",
+   "Arrow keys move, Enter opens, Escape clears"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/SettingsSearch.tsx:116"
+ },
+ {
+  "id": "general.appearance.theme",
+  "page": "general",
+  "section": "Appearance",
+  "label": "Theme",
+  "control": "menu",
+  "options": [
+   "Follow system",
+   "Light",
+   "Dark"
+  ],
+  "states": [
+   "Default: Dark",
+   "Synced with Skydocked Home when its sync is on",
+   "A Bot can change it too; a toast with Undo then says for example \"Theme: dark\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:89"
+ },
+ {
+  "id": "general.appearance.accent",
+  "page": "general",
+  "section": "Appearance",
+  "label": "Accent",
+  "control": "swatches",
+  "options": [
+   "Bot color",
+   "Red",
+   "Orange",
+   "Amber",
+   "Green",
+   "Teal",
+   "Blue",
+   "Purple",
+   "Pink"
+  ],
+  "note": "The name of the chosen colour",
+  "states": [
+   "Default: Bot color",
+   "Synced with Skydocked Home when its sync is on",
+   "A Bot can change it too; toast for example \"Accent: Red\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:90"
+ },
+ {
+  "id": "general.appearance.density",
+  "page": "general",
+  "section": "Appearance",
+  "label": "Density",
+  "control": "menu",
+  "options": [
+   "Cozy",
+   "Compact"
+  ],
+  "note": "Space between messages and list rows",
+  "states": [
+   "Default: Cozy",
+   "Synced with Skydocked Home when its sync is on",
+   "A Bot can change it too; toast for example \"Density: cozy\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:92"
+ },
+ {
+  "id": "general.input.spelling",
+  "page": "general",
+  "section": "Input",
+  "label": "Check spelling while typing",
+  "control": "switch",
+  "states": [
+   "Default: on",
+   "Synced with Skydocked Home when its sync is on"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:97"
+ },
+ {
+  "id": "general.input.wrap",
+  "page": "general",
+  "section": "Input",
+  "label": "Word wrap",
+  "control": "switch",
+  "note": "Wrap long lines while typing a message",
+  "states": [
+   "Default: on",
+   "Synced with Skydocked Home when its sync is on"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:98"
+ },
+ {
+  "id": "general.input.send",
+  "page": "general",
+  "section": "Input",
+  "label": "Send message with",
+  "control": "menu",
+  "options": [
+   "Enter",
+   "Ctrl Enter"
+  ],
+  "states": [
+   "Default: Enter",
+   "A Bot can change it too; toast for example \"Send message with Enter\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:100"
+ },
+ {
+  "id": "general.input.exit-viewer",
+  "page": "general",
+  "section": "Input",
+  "label": "Exit computer viewer",
+  "control": "value",
+  "note": "Press twice to give control back",
+  "states": [
+   "Shows the keys Alt Alt. Not editable. No code for a double Alt was found in app/src or src-tauri."
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:103"
+ },
+ {
+  "id": "general.conversations.backup",
+  "page": "general",
+  "section": "Conversations",
+  "label": "Backup and import",
+  "control": "button",
+  "note": "Save conversations as files, or read a file back in",
+  "states": [
+   "Button \"Open\" opens the dialog \"Backup and import\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:108"
+ },
+ {
+  "id": "general.backup.all",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "Every conversation",
+  "control": "button",
+  "note": "N conversations in JSON, without routine runs and shared files",
+  "states": [
+   "Button \"Save backup\"",
+   "Disabled while a conversation is not loaded or there is no Bot",
+   "Too big: opens the dialog \"This export exceeds import limits\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/backup.tsx:52"
+ },
+ {
+  "id": "general.backup.all.missing",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "A backup needs every conversation. Not loaded yet: {names}",
+  "control": "message",
+  "when": "Some conversations are not loaded yet",
+  "source": "app/src/components/dialogs/backup.tsx:59"
+ },
+ {
+  "id": "general.backup.one",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "One conversation",
+  "control": "value",
+  "note": "Only JSON can be imported again",
+  "when": "All builds, if there is a Bot",
+  "source": "app/src/components/dialogs/backup.tsx:63"
+ },
+ {
+  "id": "general.backup.one.bot",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "Conversation",
+  "control": "menu",
+  "options": [
+   "One choice for each Bot, by name"
+  ],
+  "when": "All builds, if there is a Bot",
+  "source": "app/src/components/dialogs/backup.tsx:65"
+ },
+ {
+  "id": "general.backup.one.format",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "Format",
+  "control": "menu",
+  "options": [
+   "HTML",
+   "Markdown",
+   "JSON"
+  ],
+  "states": [
+   "Default: HTML"
+  ],
+  "when": "All builds, if there is a Bot",
+  "source": "app/src/components/dialogs/backup.tsx:68"
+ },
+ {
+  "id": "general.backup.one.save",
+  "page": "general",
+  "section": "Backup and import (dialog) › Save",
+  "label": "Save",
+  "control": "button",
+  "states": [
+   "Disabled while the chosen conversation is not loaded"
+  ],
+  "when": "All builds, if there is a Bot",
+  "source": "app/src/components/dialogs/backup.tsx:69"
+ },
+ {
+  "id": "general.export.warning",
+  "page": "general",
+  "section": "This export exceeds import limits (dialog)",
+  "label": "{Why the file is too big}",
+  "control": "message",
+  "states": [
+   "For example \"Import accepts up to {n} {noun} per file.\", \"Import accepts files up to {n} MiB.\", \"Parts of one conversation appear as separate read-only copies.\""
+  ],
+  "when": "After Save, if the JSON is over an import limit",
+  "source": "app/src/components/dialogs/export-parts.tsx:19"
+ },
+ {
+  "id": "general.export.part",
+  "page": "general",
+  "section": "This export exceeds import limits (dialog) › Save parts separately",
+  "label": "Part {i} of {n}",
+  "control": "button",
+  "note": "Import each part separately. Files marked “Archive only” exceed the import limits.",
+  "states": [
+   "Button \"Save part {i}\"",
+   "Part over the limits: its warning as note and the button \"Save archive only\""
+  ],
+  "when": "If the export can be split; one row for each part",
+  "source": "app/src/components/dialogs/export-parts.tsx:24"
+ },
+ {
+  "id": "general.export.full",
+  "page": "general",
+  "section": "This export exceeds import limits (dialog) › Full export",
+  "label": "Archive only",
+  "control": "button",
+  "note": "You cannot reliably import this entire file here.",
+  "states": [
+   "Button \"Save full archive\""
+  ],
+  "when": "Always in this dialog",
+  "source": "app/src/components/dialogs/export-parts.tsx:33"
+ },
+ {
+  "id": "general.import.choose",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "A JSON file from Skydocked",
+  "control": "button",
+  "note": "A backup or one conversation, up to {50 on desktop, 2 on web} MB. It is kept as a read-only copy, and your current conversations do not change.",
+  "states": [
+   "Button \"Choose file\"",
+   "Disabled while copies are being saved"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "safety": "An import never changes or replaces current conversations.",
+  "source": "app/src/components/dialogs/backup.tsx:152"
+ },
+ {
+  "id": "general.import.trouble",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "{file} was not imported. {reason}",
+  "control": "message",
+  "states": [
+   "This file is not complete JSON. It may be damaged or cut off.",
+   "This file is not a Skydocked conversation or backup. Choose a JSON file that Skydocked exported.",
+   "This file has version N. This Skydocked reads only version X.",
+   "This backup has no conversations.",
+   "This backup has more than N conversations.",
+   "This file is damaged: …",
+   "This file is larger than N MB.",
+   "This file could not be read as text.",
+   "{file} was not imported. Imported copies can take up to N MB together. Remove a copy to make room.",
+   "{file} was not imported. The copies could not be saved.",
+   "{file} may not be imported. The disk confirmed neither the copies nor their removal, so look here again after you restart Skydocked."
+  ],
+  "when": "After a file could not be read or saved",
+  "source": "app/src/components/dialogs/backup.tsx:169"
+ },
+ {
+  "id": "general.import.preview",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "{file} has N conversations. {outcome}",
+  "control": "message",
+  "states": [
+   "{n} will be added.",
+   "{n} cannot be compared until the current conversation has loaded.",
+   "There is nothing new to add."
+  ],
+  "when": "After a readable file was chosen",
+  "safety": "Nothing is imported before the person confirms this preview.",
+  "source": "app/src/components/dialogs/backup.tsx:97"
+ },
+ {
+  "id": "general.import.preview.row",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "{Bot name}",
+  "control": "value",
+  "options": [
+   "New",
+   "Already in Skydocked",
+   "Already imported",
+   "Twice in this file",
+   "No messages",
+   "Not compared yet"
+  ],
+  "note": "N messages, exported {date}",
+  "when": "One row for each conversation in the file",
+  "source": "app/src/components/dialogs/backup.tsx:100"
+ },
+ {
+  "id": "general.import.cancel",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "Cancel",
+  "control": "button",
+  "states": [
+   "Disabled while saving"
+  ],
+  "when": "In the preview",
+  "source": "app/src/components/dialogs/backup.tsx:103"
+ },
+ {
+  "id": "general.import.confirm",
+  "page": "general",
+  "section": "Backup and import (dialog) › Import",
+  "label": "Import N conversations",
+  "control": "button",
+  "states": [
+   "\"Import 1 conversation\" / \"Import N conversations\"",
+   "\"Nothing to import\", disabled",
+   "Disabled while saving",
+   "Toast: \"Imported N conversations\" or \"There was nothing new to import\""
+  ],
+  "when": "In the preview",
+  "source": "app/src/components/dialogs/backup.tsx:106"
+ },
+ {
+  "id": "general.copies.note",
+  "page": "general",
+  "section": "Backup and import (dialog) › Imported copies",
+  "label": "Read-only. You cannot reply in a copy, and your Bots do not see it.",
+  "control": "message",
+  "when": "Only if there is an imported copy; otherwise the section is missing",
+  "source": "app/src/components/dialogs/backup.tsx:225"
+ },
+ {
+  "id": "general.copies.row",
+  "page": "general",
+  "section": "Backup and import (dialog) › Imported copies",
+  "label": "{Bot name}",
+  "control": "list",
+  "note": "N messages, exported {date}, imported {date}",
+  "when": "One row for each imported copy",
+  "source": "app/src/components/dialogs/backup.tsx:229"
+ },
+ {
+  "id": "general.copies.view",
+  "page": "general",
+  "section": "Backup and import (dialog) › Imported copies",
+  "label": "View",
+  "control": "button",
+  "states": [
+   "Opens a dialog with the Bot name, \"Read-only copy, exported {date}, imported {date}\" and the whole conversation"
+  ],
+  "when": "In each imported copy",
+  "source": "app/src/components/dialogs/backup.tsx:231"
+ },
+ {
+  "id": "general.copies.remove",
+  "page": "general",
+  "section": "Backup and import (dialog) › Imported copies",
+  "label": "Remove",
+  "control": "button",
+  "states": [
+   "Opens a question first",
+   "Failure toast: \"The copy of {name} could not be removed\" or \"The copy of {name} may not be removed. Look here again after you restart Skydocked\""
+  ],
+  "when": "In each imported copy",
+  "source": "app/src/components/dialogs/backup.tsx:234"
+ },
+ {
+  "id": "general.copies.remove.ask",
+  "page": "general",
+  "section": "Backup and import (dialog) › Imported copies",
+  "label": "Remove the copy of {name}?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Remove"
+  ],
+  "note": "Only this imported copy is removed. The Bot and its current conversation stay as they are.",
+  "when": "After Remove",
+  "safety": "Asks before the copy is deleted.",
+  "source": "app/src/components/dialogs/backup.tsx:209"
+ },
+ {
+  "id": "general.setup.open",
+  "page": "general",
+  "section": "Setup",
+  "label": "Set up Skydocked",
+  "control": "button",
+  "note": "Connect an AI account and check that your Bots can answer",
+  "states": [
+   "Button \"Open\" closes Settings and opens the setup wizard"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/settings.tsx:115"
+ },
+ {
+  "id": "general.wizard.title",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "Welcome to Skydocked",
+  "control": "message",
+  "note": "{Bot name, or \"Your Bot\"} can help you plan, write and research, and can work with files on this computer.",
+  "states": [
+   "Skydocked Home: \"… can help you plan, write and research.\"",
+   "From Settings the wizard opens on its accounts page. The first page with the questions about name, look and topics appears only at a first launch."
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/onboarding/Wizard.tsx:241"
+ },
+ {
+  "id": "general.wizard.status",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "{Setup status}",
+  "control": "message",
+  "states": [
+   "Web preview: \"Browser preview\" – \"This preview simulates the answers. No model is connected.\"",
+   "Starting Skydocked – The background service that runs your Bots is starting. The first start can take a minute.",
+   "Checking your AI accounts – Skydocked is looking for accounts that are already set up on this computer.",
+   "The background service is not running – Your Bots need it to answer. Skydocked keeps trying to start it. If this message stays, choose Quit Skydocked in the tray menu, then open Skydocked again.",
+   "Skydocked couldn't check your AI accounts – Your accounts and settings are unchanged. Check again, or set up later.",
+   "This Bot's account was removed – Choose Use next to another account, or connect a new one.",
+   "This account is not confirmed – {reason} You can start chatting to try it, or connect another account.",
+   "One step left – {program} is installed on this computer. Sign in to use it.",
+   "Connect an AI account – Your Bots answer through it. Use a Claude, ChatGPT or Grok subscription you already have, or an API key.",
+   "Connect an AI account (Skydocked Home) – Your Bots answer through it. Add an API key.",
+   "Connect an AI account (Home that allows subscriptions) – Connect a subscription on your server in Settings or add an API key.",
+   "Ready to chat – {Bot name} answers with this model."
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "safety": "Says \"Ready to chat\" only when the check confirmed that the chosen account can answer.",
+  "source": "app/src/components/onboarding/Wizard.tsx:171"
+ },
+ {
+  "id": "general.wizard.details",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "Technical details",
+  "control": "expander",
+  "states": [
+   "Shows the raw reason"
+  ],
+  "when": "Background service stopped or account check failed",
+  "source": "app/src/components/onboarding/Wizard.tsx:220"
+ },
+ {
+  "id": "general.wizard.check",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "Check again",
+  "control": "button",
+  "states": [
+   "While it runs: \"Checking\", disabled",
+   "A button under the status after a failure, otherwise a link beside \"AI accounts\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/onboarding/Wizard.tsx:200"
+ },
+ {
+  "id": "general.wizard.model",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "{Model in use}",
+  "control": "menu",
+  "states": [
+   "Opens the model picker of the chat, \"Choose a model\""
+  ],
+  "when": "Ready to chat",
+  "source": "app/src/components/onboarding/Wizard.tsx:215"
+ },
+ {
+  "id": "general.wizard.plan",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "{Provider} doesn't say which plan you have. Which one is it?",
+  "control": "segmented",
+  "options": [
+   "ChatGPT: Free or Go, Plus, Pro, Business, Edu",
+   "Grok: Plus, Premium, Super, Ultra",
+   "I'm not sure"
+  ],
+  "when": "Ready, Skydocked picks the model, the plan is unknown and would change the pick",
+  "source": "app/src/components/onboarding/Picked.tsx:15"
+ },
+ {
+  "id": "general.wizard.why",
+  "page": "general",
+  "section": "Set up Skydocked (wizard)",
+  "label": "{Why this model} You can change it here at any time.",
+  "control": "message",
+  "states": [
+   "Skydocked tried this model here before it chose it.",
+   "Skydocked doesn't know these models yet, so this is the first one that {provider} lists.",
+   "{provider} pays with an API key on this computer, not with your subscription. Skydocked picked a model that costs little and does everyday work well.",
+   "{provider} bills each use. Skydocked picked a model that costs little and does everyday work well.",
+   "Skydocked picked a model that makes your usage last.",
+   "Your {plan} plan has room for this stronger model.",
+   "Skydocked picked it to make the usage of your {plan} plan last."
+  ],
+  "when": "Ready and Skydocked picks the model",
+  "source": "app/src/components/onboarding/Picked.tsx:23"
+ },
+ {
+  "id": "general.wizard.manage-home",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Manage subscriptions on your private server",
+  "control": "link",
+  "states": [
+   "Opens Settings › Providers"
+  ],
+  "when": "Skydocked Home that allows subscriptions",
+  "source": "app/src/components/onboarding/Wizard.tsx:147"
+ },
+ {
+  "id": "general.wizard.cli",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{Claude, ChatGPT, Grok or OpenCode program, or a connected agent}",
+  "control": "list",
+  "note": "Works with your Claude subscription | Works with your ChatGPT subscription | Works with your Grok subscription | Has some models that need no account",
+  "states": [
+   "In use",
+   "Checking",
+   "Not checked (the last check is old)",
+   "Can't tell",
+   "Installing",
+   "Signing in",
+   "Install failed",
+   "Not usable, with the problem",
+   "Not installed",
+   "Unknown",
+   "Signed in",
+   "Signed out",
+   "Disabled",
+   "Agents only: Key set, Ready, No key"
+  ],
+  "when": "Desktop and web, not Skydocked Home; one row for each program",
+  "source": "app/src/components/onboarding/Wizard.tsx:42"
+ },
+ {
+  "id": "general.wizard.cli.use",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Use",
+  "control": "button",
+  "states": [
+   "Missing for the account in use"
+  ],
+  "when": "In each program or API row that can answer",
+  "source": "app/src/components/onboarding/Wizard.tsx:39"
+ },
+ {
+  "id": "general.wizard.cli.action",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Set up",
+  "control": "button",
+  "states": [
+   "Set up (not installed)",
+   "Try again (install failed)",
+   "Sign in",
+   "Reconnect",
+   "Cancel (install or sign-in runs)"
+  ],
+  "when": "In a program row that cannot answer yet",
+  "source": "app/src/components/onboarding/Wizard.tsx:59"
+ },
+ {
+  "id": "general.wizard.cli.other",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Use a code on another device",
+  "control": "link",
+  "states": [
+   "Or \"Sign in with this computer's browser\""
+  ],
+  "when": "In a program row with a second way to sign in",
+  "source": "app/src/components/dialogs/provider-cli.tsx:155"
+ },
+ {
+  "id": "general.wizard.cli.install-state",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Installing {name}. Sign-in starts when it is done.",
+  "control": "message",
+  "states": [
+   "The installer finished, but agentd can't find {name}. Check again.",
+   "The installer finished, but agentd finds {path} first and can't use it. Remove or update that one, then check again.",
+   "The install failed.",
+   "The install took too long.",
+   "Install cancelled.",
+   "Below it: the output of the installer"
+  ],
+  "when": "During and after an install",
+  "source": "app/src/components/dialogs/provider-cli.tsx:119"
+ },
+ {
+  "id": "general.wizard.cli.login",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Open the sign-in page and follow its steps.",
+  "control": "message",
+  "states": [
+   "Waiting for the sign-in page from {name}",
+   "With a device code: \"Open the sign-in page and enter this code.\"",
+   "The sign-in failed. Start again.",
+   "The sign-in took too long. Start again.",
+   "Sign-in cancelled."
+  ],
+  "when": "During and after a sign-in",
+  "source": "app/src/components/dialogs/provider-cli.tsx:88"
+ },
+ {
+  "id": "general.wizard.cli.copy-code",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Copy code",
+  "control": "button",
+  "states": [
+   "Beside the shown device code",
+   "Toast: \"Copied device code\""
+  ],
+  "when": "Sign-in with a device code",
+  "source": "app/src/components/dialogs/provider-cli.tsx:92"
+ },
+ {
+  "id": "general.wizard.cli.open",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Open sign-in page",
+  "control": "link",
+  "when": "Sign-in runs",
+  "source": "app/src/components/dialogs/provider-cli.tsx:96"
+ },
+ {
+  "id": "general.wizard.cli.copy-link",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Copy link",
+  "control": "button",
+  "states": [
+   "The address is shown below it",
+   "Toast: \"Copied sign-in link\""
+  ],
+  "when": "Sign-in runs",
+  "source": "app/src/components/dialogs/provider-cli.tsx:97"
+ },
+ {
+  "id": "general.wizard.cli.code",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Sign-in code for {name}",
+  "control": "text field",
+  "states": [
+   "Placeholder: \"Paste the code from the page\"",
+   "Button \"Submit code\", disabled while empty"
+  ],
+  "when": "The provider asks for a code back",
+  "source": "app/src/components/dialogs/provider-cli.tsx:72"
+ },
+ {
+  "id": "general.wizard.cli.no-models",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "You are signed in, but {name} lists no models. Check that your plan includes {name}, then choose Check again.",
+  "control": "message",
+  "when": "Signed in without models",
+  "source": "app/src/components/onboarding/Wizard.tsx:65"
+ },
+ {
+  "id": "general.wizard.cli.untested",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{name} doesn't say whether you are signed in. Sign in again, or try it as it is.",
+  "control": "link",
+  "states": [
+   "\"try it as it is\" chooses its first model"
+  ],
+  "when": "The sign-in state is unknown",
+  "source": "app/src/components/onboarding/Wizard.tsx:68"
+ },
+ {
+  "id": "general.wizard.ollama",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Ollama",
+  "control": "list",
+  "note": "Runs on this computer, without a plan",
+  "states": [
+   "Checking",
+   "Setting up",
+   "Signing in",
+   "In use",
+   "Ready",
+   "Not set up",
+   "Not installed",
+   "Not suitable",
+   "Too slow here"
+  ],
+  "when": "Not in Skydocked Home; missing when the background service is too old",
+  "source": "app/src/components/onboarding/LocalAi.tsx:108"
+ },
+ {
+  "id": "general.wizard.ollama.action",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Set up",
+  "control": "button",
+  "states": [
+   "Set up",
+   "Try again (after an ended try)",
+   "Use (ready)",
+   "Cancel (setup runs)"
+  ],
+  "when": "In the Ollama row",
+  "source": "app/src/components/onboarding/LocalAi.tsx:106"
+ },
+ {
+  "id": "general.wizard.ollama.offer",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{model} fits {graphics card or \"this computer\"}. It runs here, so it needs no plan and nobody bills you.",
+  "control": "message",
+  "states": [
+   "This computer has no graphics card that a model can use. {model} may take minutes for each answer. Skydocked tries it and tells you.",
+   "With {N GB} of memory, this computer can't run a model that is good enough for a Bot.",
+   "Skydocked downloads {size}.",
+   "This needs a download of {size}, and there is not enough free disk space.",
+   "The cloud needs a paid Ollama plan. Its models run on Ollama's computers."
+  ],
+  "when": "After Set up in the Ollama row",
+  "safety": "Names the download size before the download starts.",
+  "source": "app/src/components/onboarding/LocalAi.tsx:69"
+ },
+ {
+  "id": "general.wizard.ollama.start",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Download and set up",
+  "control": "button",
+  "states": [
+   "Download and set up",
+   "Set up (nothing to download)",
+   "Try it anyway (slow computer)",
+   "Missing without a fitting model or enough disk space"
+  ],
+  "when": "In the Ollama offer",
+  "source": "app/src/components/onboarding/LocalAi.tsx:75"
+ },
+ {
+  "id": "general.wizard.ollama.cloud",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Use Ollama's cloud",
+  "control": "button",
+  "when": "In the Ollama offer",
+  "source": "app/src/components/onboarding/LocalAi.tsx:76"
+ },
+ {
+  "id": "general.wizard.ollama.close",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Not now",
+  "control": "button",
+  "when": "In the Ollama offer",
+  "source": "app/src/components/onboarding/LocalAi.tsx:77"
+ },
+ {
+  "id": "general.wizard.ollama.progress",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{Step of the Ollama setup}",
+  "control": "message",
+  "states": [
+   "Downloading Ollama. {x} of {y}",
+   "Starting Ollama.",
+   "Open the sign-in page of Ollama and connect this computer. + link \"Open sign-in page\"",
+   "Downloading {model}. {x} of {y}",
+   "Trying the model with a small task. This can take a few minutes.",
+   "Progress bar during a download"
+  ],
+  "when": "Ollama setup runs",
+  "source": "app/src/components/onboarding/LocalAi.tsx:20"
+ },
+ {
+  "id": "general.wizard.ollama.end",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{End of the Ollama setup}",
+  "control": "message",
+  "states": [
+   "The setup failed. (or the raw error)",
+   "Setup cancelled.",
+   "No model here is quick enough for a Bot. The first answer of a chat would take about {N} minutes. Use one of the accounts above, or Ollama's cloud.",
+   "The models that fit this computer can't use a Bot's tools well enough. Use one of the accounts above, or Ollama's cloud."
+  ],
+  "when": "Ollama setup ended without a usable model",
+  "source": "app/src/components/onboarding/LocalAi.tsx:33"
+ },
+ {
+  "id": "general.wizard.api",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{API provider}",
+  "control": "list",
+  "note": "Uses your API key, billed per use | Runs on your own server | {the problem}",
+  "states": [
+   "In use",
+   "Ready",
+   "Not working",
+   "Not checked"
+  ],
+  "when": "One row for each API provider with a key or a problem",
+  "source": "app/src/components/onboarding/Wizard.tsx:75"
+ },
+ {
+  "id": "general.wizard.commands",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "What does Set up do?",
+  "control": "expander",
+  "note": "It adds the provider's own program to your user folder, then opens the sign-in page. These are the commands:",
+  "states": [
+   "Lists \"{name}: {command}\""
+  ],
+  "when": "A program is missing",
+  "safety": "Shows the exact install commands before they run.",
+  "source": "app/src/components/onboarding/Wizard.tsx:125"
+ },
+ {
+  "id": "general.wizard.key",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Use an API key instead",
+  "control": "expander",
+  "note": "You create an API key on the provider's website. The provider bills it per use, separately from a subscription such as ChatGPT Plus or Claude Pro.",
+  "states": [
+   "Closed; open from the start in Skydocked Home",
+   "Skydocked Home adds: \"In Skydocked Home, API keys you enter here are stored on your Skydocked Cloud box. Keys on a local Skydocked stay on that computer and never transfer when you move.\"",
+   "Web preview: \"The browser preview saves no keys.\"",
+   "Old service: \"The background service on this computer is too old to save keys. Update Skydocked, then choose Check again.\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/onboarding/Wizard.tsx:156"
+ },
+ {
+  "id": "general.wizard.key.provider",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "API key provider",
+  "control": "segmented",
+  "options": [
+   "OpenAI",
+   "Anthropic",
+   "Gemini",
+   "xAI",
+   "OpenRouter"
+  ],
+  "states": [
+   "Only providers that take a key are shown; names come from the catalog"
+  ],
+  "when": "Keys can be saved",
+  "source": "app/src/components/onboarding/Wizard.tsx:108"
+ },
+ {
+  "id": "general.wizard.key.form",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{name} API key",
+  "control": "text field",
+  "note": "The {name} models show up in the model menu once the key works.",
+  "states": [
+   "Status above it: \"No key is set.\" / \"The key is saved and encrypted on the computer that runs agentd.\" / \"The key comes from the environment of agentd. It wins over a key you save here.\" / \"The key is in secrets.json on the computer that runs agentd, without encryption.\" / \"{VARIABLE} in the environment of agentd wins over the key you saved. Remove the variable to use the saved key.\"",
+   "Placeholder \"Paste the key\" / \"Paste a new key\"",
+   "Buttons \"Save key\" / \"Replace key\" and \"Delete key\" (no question first)",
+   "Toasts \"Saved the {name} key\", \"Deleted the {name} key\"; an error appears below",
+   "Refused key: \"{reason} Check the key, then paste it again.\""
+  ],
+  "when": "Keys can be saved",
+  "safety": "The key is never shown again after it is saved.",
+  "source": "app/src/components/dialogs/provider-keys.tsx:104"
+ },
+ {
+  "id": "general.wizard.key.account",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "{name} uses the key of the account “{label}”.",
+  "control": "link",
+  "note": "Change accounts in Settings",
+  "when": "The default account of that provider is a named one",
+  "source": "app/src/components/onboarding/Wizard.tsx:116"
+ },
+ {
+  "id": "general.wizard.more",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Use something else? See every provider",
+  "control": "link",
+  "states": [
+   "Opens Settings › Providers"
+  ],
+  "when": "Not in Skydocked Home",
+  "source": "app/src/components/onboarding/Wizard.tsx:159"
+ },
+ {
+  "id": "general.wizard.commandcheck",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Bots can run commands on this computer",
+  "control": "expander",
+  "note": "Commands run in a sandbox called bubblewrap. They can change files in the workspace folder and nowhere else.",
+  "states": [
+   "Checking whether Bots can run commands",
+   "Bots can run commands on this computer",
+   "Skydocked couldn't check whether Bots can run commands – Chat works without them. Reported reason: {reason}",
+   "Bots can't run commands yet. Chat works without them.",
+   "Windows: \"Commands run in a sandbox that is part of Windows. They can change files in the workspace folder and nowhere else.\"",
+   "Missing: \"Bots run commands only in a sandbox called bubblewrap, and it is not installed. Run this command in a terminal. Then choose Quit Skydocked in the tray menu, and open Skydocked again.\"",
+   "Missing, unknown Linux: \"… Install the package bubblewrap with the package manager of your system. Then choose Quit Skydocked …\"",
+   "Refused: \"The sandbox, bubblewrap, is installed, but your system does not let it start. An administrator of this computer can allow it.\" (Ubuntu adds the AppArmor hint)",
+   "Failed: \"The sandbox that runs commands, bubblewrap, did not start. Choose Quit Skydocked in the tray menu, and open Skydocked again. If that does not help, run agentctl doctor in a terminal.\"",
+   "Failed on Windows: \"The sandbox that runs commands did not start. Install Skydocked again to repair it.\"",
+   "Where known: \"Reported reason: {reason}\""
+  ],
+  "when": "Desktop build with its own background service connected, not Skydocked Home",
+  "safety": "Commands run only inside a sandbox; without it they stay off.",
+  "source": "app/src/components/onboarding/CommandCheck.tsx:71"
+ },
+ {
+  "id": "general.wizard.commandcheck.retry",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Check commands again",
+  "control": "link",
+  "when": "The check itself failed",
+  "source": "app/src/components/onboarding/CommandCheck.tsx:38"
+ },
+ {
+  "id": "general.wizard.commandcheck.copy",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Copy command",
+  "control": "link",
+  "options": [
+   "sudo apt install bubblewrap",
+   "sudo pacman -S bubblewrap",
+   "sudo dnf install bubblewrap"
+  ],
+  "states": [
+   "Toast: \"Copied command\""
+  ],
+  "when": "bubblewrap is missing on a known Linux",
+  "source": "app/src/components/onboarding/CommandCheck.tsx:48"
+ },
+ {
+  "id": "general.wizard.home",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › AI accounts",
+  "label": "Already have a Skydocked Cloud plan? Sign in to Skydocked Home",
+  "control": "link",
+  "states": [
+   "Opens Settings › Account at the sign-in"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home",
+  "source": "app/src/components/onboarding/Wizard.tsx:309"
+ },
+ {
+  "id": "general.wizard.demo",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › Buttons",
+  "label": "Try the offline demo",
+  "control": "button",
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/onboarding/Wizard.tsx:317"
+ },
+ {
+  "id": "general.wizard.done",
+  "page": "general",
+  "section": "Set up Skydocked (wizard) › Buttons",
+  "label": "Start chatting",
+  "control": "button",
+  "states": [
+   "Start chatting (ready or not confirmed)",
+   "Set up later (every other state)"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/onboarding/Wizard.tsx:325"
+ },
+ {
+  "id": "general.routines.suggest",
+  "page": "general",
+  "section": "Routines",
+  "label": "Suggest routines",
+  "control": "switch",
+  "note": "Suggest schedules for repeated private reminders, open Google Tasks and today’s Google Calendar. Skydocked keeps times, source and a fingerprint of matching reminders for up to 21 days where your Bots run. This setting doesn’t copy messages or send anything to Google.",
+  "states": [
+   "Off and disabled while loading or after a load error",
+   "Disabled while it changes"
+  ],
+  "when": "Desktop main window, if the background service or Skydocked Home offers it; otherwise the whole section is missing",
+  "safety": "Copies no messages and sends nothing to Google.",
+  "source": "app/src/components/routines/suggestions/Settings.tsx:9"
+ },
+ {
+  "id": "general.routines.reset",
+  "page": "general",
+  "section": "Routines",
+  "label": "Dismissed routine suggestions",
+  "control": "button",
+  "note": "Clear your dismissal history.",
+  "states": [
+   "Button \"Reset dismissals\"",
+   "Toast: \"Dismissal history cleared.\""
+  ],
+  "when": "Only after the setting has loaded",
+  "source": "app/src/components/routines/suggestions/Settings.tsx:31"
+ },
+ {
+  "id": "general.routines.error",
+  "page": "general",
+  "section": "Routines",
+  "label": "{raw reason}",
+  "control": "message",
+  "when": "Loading or changing failed",
+  "source": "app/src/components/routines/suggestions/Settings.tsx:40"
+ },
+ {
+  "id": "general.quick.layout",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Layout",
+  "control": "menu",
+  "options": [
+   "Palette",
+   "Side panel",
+   "Corner card",
+   "Bottom strip"
+  ],
+  "note": "Changes the window and the tray menu",
+  "states": [
+   "Default: Palette"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:117"
+ },
+ {
+  "id": "general.quick.try",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Try it",
+  "control": "button",
+  "states": [
+   "Button \"Open Quick Chat\"",
+   "Does nothing when there is no Bot"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:120"
+ },
+ {
+  "id": "general.quick.shortcut",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Keyboard shortcut",
+  "control": "switch",
+  "states": [
+   "Default: on. Asks for Super+Space (Quick Chat) and Super+Shift+Space (ask about the screen)",
+   "Note: \"Set to {keys}\"",
+   "Note: \"Registered. Choose the keys in your desktop's settings.\"",
+   "Note: \"Asking the desktop\"",
+   "Note: \"This desktop cannot register it. Bind a key to skydocked --quick-chat instead.\"",
+   "Note: \"The desktop did not register it. …\", also with \"It may need Skydocked to be installed with a desktop file.\"",
+   "Windows: \"Windows could not register {key}. {error}\"",
+   "Nightly: \"Skydocked Nightly leaves the shortcuts to Skydocked.\"",
+   "Off: no note"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:123"
+ },
+ {
+  "id": "general.quick.tray",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Show in system tray",
+  "control": "switch",
+  "states": [
+   "Default: on",
+   "On but not shown: \"No bar with a tray was found\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:124"
+ },
+ {
+  "id": "general.quick.login",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Open at login",
+  "control": "switch",
+  "note": "Starts in the tray, or minimized when there is no tray",
+  "states": [
+   "Shows the real login entry of the system",
+   "\"The login entry could not be read\"",
+   "Failure: toast with the reason"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:125"
+ },
+ {
+  "id": "general.quick.voice",
+  "page": "general",
+  "section": "Quick Chat",
+  "label": "Start a voice chat when Quick Chat opens",
+  "control": "switch",
+  "note": "Not available yet",
+  "states": [
+   "Default: off. It saves the choice, but nothing reads it."
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:131"
+ },
+ {
+  "id": "general.computer.open",
+  "page": "general",
+  "section": "Computer Use",
+  "label": "Control this computer",
+  "control": "button",
+  "note": "Choose a Chrome tab, an application window or the desktop. Your model receives screenshots and, for desktop control, open app titles.",
+  "states": [
+   "Button \"Open Computer Use\"",
+   "Windows note: \"Type a task in chat first. Review each desktop action. Your model receives screenshots and open app titles.\""
+  ],
+  "when": "Desktop build",
+  "safety": "Says what the model receives before Computer Use opens.",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:134"
+ },
+ {
+  "id": "general.computer.trouble",
+  "page": "general",
+  "section": "Computer Use",
+  "label": "{Why Computer Use did not open}",
+  "control": "message",
+  "states": [
+   "Computer Use needs the Windows or Linux desktop app.",
+   "Finish or cancel the pending Computer Use request first.",
+   "Remove attachments before starting Computer Use.",
+   "Type a task in the chat first.",
+   "Keep the task to 2,000 characters or fewer.",
+   "Choose a vision model in the chat first.",
+   "Computer Use is already open.",
+   "Start Computer Use from the local main window.",
+   "Computer Use needs a local Bot.",
+   "Computer Use needs 64-bit Python 3.11–3.14 from python.org and Pillow.",
+   "Computer Use stopped."
+  ],
+  "when": "Toast after Open Computer Use",
+  "source": "app/src/ui/computer-use.ts:12"
+ },
+ {
+  "id": "general.computer.color",
+  "page": "general",
+  "section": "Computer Use",
+  "label": "Color",
+  "control": "swatches",
+  "options": [
+   "Red",
+   "Orange",
+   "Yellow",
+   "Green",
+   "Teal",
+   "Blue",
+   "Purple",
+   "Pink"
+  ],
+  "note": "The name of the chosen colour; empty for an own shade",
+  "states": [
+   "Default: Purple"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/computer-use-color.tsx:44"
+ },
+ {
+  "id": "general.computer.any-color",
+  "page": "general",
+  "section": "Computer Use",
+  "label": "Any color",
+  "control": "colour field",
+  "note": "Choose your own shade for the border, the pointer and the pill",
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/computer-use-color.tsx:45"
+ },
+ {
+  "id": "general.computer.preview",
+  "page": "general",
+  "section": "Computer Use",
+  "label": "Typing in Notes",
+  "control": "value",
+  "states": [
+   "Preview of the pointer and the pill in the chosen colour; decoration only",
+   "Windows: the pill also shows \"Esc\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/computer-use-color.tsx:36"
+ },
+ {
+  "id": "general.notify.desktop",
+  "page": "general",
+  "section": "Notifications",
+  "label": "Desktop notifications",
+  "control": "switch",
+  "states": [
+   "Default: on",
+   "\"Shown by {service}\"",
+   "\"No notification service was found\"",
+   "No note before the status is known",
+   "A Bot can change it too; toast for example \"Desktop notifications off\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:143"
+ },
+ {
+  "id": "general.notify.sound",
+  "page": "general",
+  "section": "Notifications",
+  "label": "Play a sound",
+  "control": "switch",
+  "states": [
+   "Default: off",
+   "Has an effect only while Desktop notifications is on",
+   "A Bot can change it too; toast for example \"Notification sound on\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:146"
+ },
+ {
+  "id": "general.hyprland.version",
+  "page": "general",
+  "section": "Hyprland",
+  "label": "Version",
+  "control": "value",
+  "states": [
+   "{version}",
+   "Unknown"
+  ],
+  "when": "Desktop build, only while Hyprland runs",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:150"
+ },
+ {
+  "id": "general.hyprland.scale",
+  "page": "general",
+  "section": "Hyprland",
+  "label": "Monitor scale",
+  "control": "value",
+  "states": [
+   "{scales, separated by commas}",
+   "Unknown"
+  ],
+  "when": "Desktop build, only while Hyprland runs",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:151"
+ },
+ {
+  "id": "general.hyprland.example",
+  "page": "general",
+  "section": "Hyprland",
+  "label": "Example",
+  "control": "button",
+  "note": "Skydocked never changes your Hyprland configuration. Quick Chat works best as a floating, pinned window.",
+  "states": [
+   "Button \"Copy\", toast \"Copied example\"",
+   "The example text is shown below"
+  ],
+  "when": "Desktop build, only while Hyprland runs",
+  "safety": "The configuration of Hyprland is never changed; the person copies the example.",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:152"
+ },
+ {
+  "id": "general.diagnostics.debug",
+  "page": "general",
+  "section": "Diagnostics",
+  "label": "Debug mode",
+  "control": "switch",
+  "note": "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.",
+  "states": [
+   "Disabled until its state is known, or if it cannot be read",
+   "Failure toast: \"Debug mode was not changed: {reason}\""
+  ],
+  "when": "Desktop build",
+  "safety": "The log stays on this computer and leaves out messages, names and files.",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:51"
+ },
+ {
+  "id": "general.diagnostics.report",
+  "page": "general",
+  "section": "Diagnostics",
+  "label": "Report a bug",
+  "control": "button",
+  "note": "Describe what went wrong and save it in one file with the recent log.",
+  "states": [
+   "Opens the dialog \"Report a bug\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:81"
+ },
+ {
+  "id": "general.diagnostics.copy",
+  "page": "general",
+  "section": "Diagnostics",
+  "label": "For a bug report",
+  "control": "button",
+  "note": "Keys, tokens and messages are left out. Read the text before you share it.",
+  "states": [
+   "Button \"Copy Redacted Diagnostics\", disabled while it collects",
+   "Toasts: \"Copied redacted diagnostics\", \"Diagnostics could not be collected\""
+  ],
+  "when": "Desktop build",
+  "safety": "Leaves out keys, tokens and messages.",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:84"
+ },
+ {
+  "id": "general.diagnostics.telemetry",
+  "page": "general",
+  "section": "Diagnostics",
+  "label": "Send crash and health reports",
+  "control": "switch",
+  "note": "Off until you turn it on. This version saves your choice but sends nothing yet.",
+  "states": [
+   "Default: off",
+   "Off deletes the random id, on makes a new one"
+  ],
+  "when": "Desktop build",
+  "safety": "Off by default; nothing is sent.",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:77"
+ },
+ {
+  "id": "general.report.text",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "What went wrong?",
+  "control": "text field",
+  "states": [
+   "Placeholder: \"What did you do, and what happened instead?\"",
+   "Up to 4000 characters",
+   "Disabled while it is posted",
+   "A report that could not be posted is still there when the dialog opens again"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/bug-report.tsx:156"
+ },
+ {
+  "id": "general.report.save",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Save a report on this computer",
+  "control": "button",
+  "note": "One file with your description, facts about this computer and the recent log. Messages, names and files are left out of the log. Nothing is sent.",
+  "states": [
+   "Button \"Save report\"",
+   "\"Reading the log…\", button disabled",
+   "The file is called skydocked-report-{date}.txt"
+  ],
+  "when": "Desktop build",
+  "safety": "Stays on this computer until the person shares it.",
+  "source": "app/src/components/dialogs/bug-report.tsx:90"
+ },
+ {
+  "id": "general.report.read",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Read it first",
+  "control": "expander",
+  "states": [
+   "Shows the whole file",
+   "If the log fails: \"The log could not be read: {reason}\""
+  ],
+  "when": "Desktop build, after the log was read",
+  "safety": "The person can read everything before saving or sharing it.",
+  "source": "app/src/components/dialogs/bug-report.tsx:96"
+ },
+ {
+  "id": "general.report.public",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Post on GitHub instead",
+  "control": "message",
+  "note": "Anyone can read this issue on GitHub, and it never includes the log. Leave out private information.",
+  "when": "Desktop build",
+  "safety": "Warns that the post is public.",
+  "source": "app/src/components/dialogs/bug-report.tsx:161"
+ },
+ {
+  "id": "general.report.security",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Report security problems privately",
+  "control": "link",
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/bug-report.tsx:163"
+ },
+ {
+  "id": "general.report.include",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Include diagnostics",
+  "control": "switch",
+  "note": "Skydocked {version} · {platform} · Node.js … · Daemon … · Config … · Sandbox available/unavailable · Recent errors: N",
+  "states": [
+   "Default: on; off hides the preview",
+   "\"Checking this device. You can post now without diagnostics.\"",
+   "\"Diagnostics are unavailable. You can still report the problem.\""
+  ],
+  "when": "Desktop build",
+  "safety": "Shows exactly what is added to the public post.",
+  "source": "app/src/components/dialogs/bug-report.tsx:167"
+ },
+ {
+  "id": "general.report.problem",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "{Why it cannot be posted}",
+  "control": "message",
+  "states": [
+   "Remove hidden control or direction marks. Try typing the description instead of pasting it.",
+   "Check your description and try again.",
+   "Remove passwords, keys and other private details before posting.",
+   "Too many reports. Please wait a few minutes and try again.",
+   "GitHub may have received this report. Try again in a minute with the same text or search for it before starting a new one. + link \"Find this report\"",
+   "Reporting is temporarily unavailable. Try again later.",
+   "Skydocked could not reach the reporting service. Check your connection and try again."
+  ],
+  "when": "While typing (hidden marks, private details) or after a failed post",
+  "safety": "Text that looks like a password or key, or has hidden marks, cannot be posted.",
+  "source": "app/src/components/dialogs/bug-report.tsx:28"
+ },
+ {
+  "id": "general.report.post",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Post public issue",
+  "control": "button",
+  "states": [
+   "Posting…, disabled",
+   "Disabled while empty, blocked, or not yet known whether this build can post"
+  ],
+  "when": "Builds that can post",
+  "source": "app/src/components/dialogs/bug-report.tsx:192"
+ },
+ {
+  "id": "general.report.cancel",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Cancel",
+  "control": "button",
+  "states": [
+   "Cancel",
+   "Discard report (after a failed post)",
+   "Disabled while it is posted"
+  ],
+  "when": "Builds that can post",
+  "source": "app/src/components/dialogs/bug-report.tsx:190"
+ },
+ {
+  "id": "general.report.copy",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Copy report",
+  "control": "button",
+  "note": "This build cannot post directly. Copy your report and paste it on GitHub. GitHub requires sign-in.",
+  "states": [
+   "Disabled while empty or blocked",
+   "Toast: \"Copied report\""
+  ],
+  "when": "Builds that cannot post",
+  "source": "app/src/components/dialogs/bug-report.tsx:181"
+ },
+ {
+  "id": "general.report.github",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Open GitHub",
+  "control": "link",
+  "when": "Builds that cannot post",
+  "source": "app/src/components/dialogs/bug-report.tsx:182"
+ },
+ {
+  "id": "general.report.sent",
+  "page": "general",
+  "section": "Report a bug (dialog)",
+  "label": "Skydocked opened Issue #{N} on GitHub.",
+  "control": "message",
+  "note": "Check its status in About Skydocked under My reports.",
+  "states": [
+   "Or: \"Save this link. Skydocked could not save it on this device.\"",
+   "\"Issue #{N}\" is a link",
+   "Button \"Done\""
+  ],
+  "when": "After a successful post",
+  "source": "app/src/components/dialogs/bug-report.tsx:133"
+ },
+ {
+  "id": "general.build.agentd",
+  "page": "general",
+  "section": "About this build",
+  "label": "agentd",
+  "control": "value",
+  "options": [
+   "Connected, with the address",
+   "Not connected, with the reason",
+   "Connecting"
+  ],
+  "note": "{address} or {reason}",
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/desktop-settings.tsx:160"
+ },
+ {
+  "id": "general.updates.version",
+  "page": "general",
+  "section": "Updates",
+  "label": "Installed version",
+  "control": "value",
+  "states": [
+   "{version}",
+   "Empty while unknown"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/updates.tsx:140"
+ },
+ {
+  "id": "general.updates.revision",
+  "page": "general",
+  "section": "Updates",
+  "label": "Revision",
+  "control": "value",
+  "states": [
+   "First 8 characters"
+  ],
+  "when": "Preview builds of the desktop app only",
+  "source": "app/src/components/dialogs/updates.tsx:141"
+ },
+ {
+  "id": "general.updates.channel",
+  "page": "general",
+  "section": "Updates",
+  "label": "Channel",
+  "control": "menu",
+  "options": [
+   "Stable",
+   "Nightly"
+  ],
+  "note": "Nightly includes early changes. Switching to Stable waits for a newer stable version.",
+  "states": [
+   "Windows: a fixed value without a menu or note",
+   "A choice is ignored while an update downloads or installs",
+   "Toast: \"The update channel is not being saved\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/updates.tsx:143"
+ },
+ {
+  "id": "general.updates.auto",
+  "page": "general",
+  "section": "Updates",
+  "label": "Download updates automatically",
+  "control": "switch",
+  "note": "Checks every 15 minutes while open. You choose when to restart.",
+  "states": [
+   "Default: on",
+   "Downloads nothing by itself while the system saves data"
+  ],
+  "when": "Windows and preview builds only; other Linux builds have no such switch",
+  "safety": "Never restarts by itself.",
+  "source": "app/src/components/dialogs/updates.tsx:146"
+ },
+ {
+  "id": "general.updates.check",
+  "page": "general",
+  "section": "Updates",
+  "label": "Check for updates",
+  "control": "button",
+  "states": [
+   "Button \"Check\"",
+   "\"Checking for updates…\", button disabled",
+   "\"Skydocked is up to date\" – \"No newer stable release\" / \"No newer nightly release\", button \"Check again\"",
+   "After a failure: button \"Check again\""
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/updates.tsx:82"
+ },
+ {
+  "id": "general.updates.available",
+  "page": "general",
+  "section": "Updates",
+  "label": "Skydocked {version} is available",
+  "control": "button",
+  "note": "Released {YYYY-MM-DD}",
+  "states": [
+   "Windows and preview builds: button \"Download\"",
+   "Other builds: button \"Update and restart\", disabled while a Bot works, a call runs or a recording runs"
+  ],
+  "when": "A newer release was found",
+  "source": "app/src/components/dialogs/updates.tsx:100"
+ },
+ {
+  "id": "general.updates.notes",
+  "page": "general",
+  "section": "Updates",
+  "label": "What's new",
+  "control": "value",
+  "states": [
+   "{release notes}",
+   "This release has no notes."
+  ],
+  "when": "A release is available or ready",
+  "source": "app/src/components/dialogs/updates.tsx:107"
+ },
+ {
+  "id": "general.updates.progress",
+  "page": "general",
+  "section": "Updates",
+  "label": "Downloading Skydocked {version}",
+  "control": "value",
+  "states": [
+   "Downloading",
+   "Downloaded {N}%. You choose when to restart.",
+   "Installing Skydocked {version} – Downloaded {N}%. Skydocked restarts when it is done.",
+   "Verifying and restarting…",
+   "With a progress bar"
+  ],
+  "when": "A download or install runs",
+  "source": "app/src/components/dialogs/updates.tsx:118"
+ },
+ {
+  "id": "general.updates.ready",
+  "page": "general",
+  "section": "Updates",
+  "label": "Skydocked {version} is ready",
+  "control": "button",
+  "note": "Downloaded and verified. Restart when you’re ready.",
+  "states": [
+   "Button \"Restart to update\"",
+   "Busy: \"Finish active calls, recordings and bot work before restarting.\", button disabled",
+   "A warning can appear below, with the same texts as a failure"
+  ],
+  "when": "Windows and preview builds, after the download",
+  "safety": "Does not restart while a Bot works or a call or recording runs.",
+  "source": "app/src/components/dialogs/updates.tsx:89"
+ },
+ {
+  "id": "general.updates.newer",
+  "page": "general",
+  "section": "Updates",
+  "label": "Newer update {version}",
+  "control": "button",
+  "states": [
+   "Button \"Get latest\"",
+   "None known: \"Look for a newer update\" with the button \"Check now\""
+  ],
+  "when": "An update is ready",
+  "source": "app/src/components/dialogs/updates.tsx:94"
+ },
+ {
+  "id": "general.updates.failed",
+  "page": "general",
+  "section": "Updates",
+  "label": "{Why the update did not work}",
+  "control": "message",
+  "states": [
+   "This build cannot check for updates, because it was made without the key that verifies them. Install the official AppImage on Linux or the latest installer on Windows.",
+   "No {stable|nightly} release has been published yet.",
+   "Skydocked cannot reach the release server. Check your connection and try again.",
+   "The update was refused because its signature did not verify. Nothing was installed.",
+   "A Bot is still working or in a call, so Skydocked did not restart. The update stays ready. Try again when the Bot is done.",
+   "The release changed after you checked. Check again to see the new one.",
+   "The update did not work: {message}"
+  ],
+  "when": "A check, download or install failed",
+  "safety": "An update with a wrong signature is refused and not installed.",
+  "source": "app/src/components/dialogs/updates.tsx:129"
+ },
+ {
+  "id": "general.guide",
+  "page": "general",
+  "section": "Updates",
+  "label": "What changed since your last update",
+  "control": "list",
+  "states": [
+   "Recent changes",
+   "We couldn’t match your previous version. Showing the latest changes instead.",
+   "No user-facing changes were listed.",
+   "Each change: title, steps, a prompt to try, \"Expected result\""
+  ],
+  "when": "Preview builds only",
+  "source": "app/src/components/dialogs/update-guide.tsx:40"
+ },
+ {
+  "id": "general.guide.copy",
+  "page": "general",
+  "section": "Updates",
+  "label": "Copy prompt",
+  "control": "button",
+  "states": [
+   "Toast: \"Copied prompt\""
+  ],
+  "when": "Preview builds, in a change with a prompt",
+  "source": "app/src/components/dialogs/update-guide.tsx:27"
+ },
+ {
+  "id": "general.guide.use",
+  "page": "general",
+  "section": "Updates",
+  "label": "Use prompt",
+  "control": "button",
+  "states": [
+   "Writes the prompt in the chat",
+   "Toast: \"Open an empty chat draft first, or copy the prompt\""
+  ],
+  "when": "Preview builds, in a change with a prompt",
+  "source": "app/src/components/dialogs/update-guide.tsx:28"
+ },
+ {
+  "id": "general.guide.more",
+  "page": "general",
+  "section": "Updates",
+  "label": "Show {N} more changes",
+  "control": "expander",
+  "when": "Preview builds with more changes",
+  "source": "app/src/components/dialogs/update-guide.tsx:44"
+ },
+ {
+  "id": "general.web.shortcut",
+  "page": "general",
+  "section": "Point and Chat",
+  "label": "Keyboard shortcut",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: on",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:57"
+ },
+ {
+  "id": "general.web.login",
+  "page": "general",
+  "section": "Point and Chat",
+  "label": "Open at login",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: on",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:61"
+ },
+ {
+  "id": "general.web.voice",
+  "page": "general",
+  "section": "Point and Chat",
+  "label": "Start a voice chat when Point and Chat opens",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: off",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:62"
+ },
+ {
+  "id": "general.web.tray",
+  "page": "general",
+  "section": "Point and Chat",
+  "label": "Show in system tray",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: on",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:63"
+ },
+ {
+  "id": "general.web.notify",
+  "page": "general",
+  "section": "Notifications",
+  "label": "Desktop notifications",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: on",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:66"
+ },
+ {
+  "id": "general.web.sound",
+  "page": "general",
+  "section": "Notifications",
+  "label": "Play a sound",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: off",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:67"
+ },
+ {
+  "id": "general.web.autoupdate",
+  "page": "general",
+  "section": "Updates",
+  "label": "Update automatically",
+  "control": "switch",
+  "note": "Takes effect in the desktop build",
+  "states": [
+   "Default: on",
+   "Saves the choice but does nothing in the browser"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:70"
+ },
+ {
+  "id": "general.web.keys",
+  "page": "general",
+  "section": "Point and Chat",
+  "label": "Shortcut keys",
+  "control": "value",
+  "states": [
+   "Super Space"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:58"
+ },
+ {
+  "id": "general.web.updates",
+  "page": "general",
+  "section": "Updates",
+  "label": "Updates",
+  "control": "value",
+  "note": "Updates apply only to the desktop app. This page shows the version it was loaded with.",
+  "states": [
+   "Desktop app only"
+  ],
+  "when": "Web build",
+  "source": "app/src/components/dialogs/settings.tsx:71"
+ },
+ {
+  "id": "voice.tabs",
+  "page": "voice",
+  "section": "Tabs",
+  "label": "Models",
+  "control": "tabs",
+  "options": [
+   "Models",
+   "Microphone",
+   "Read aloud"
+  ],
+  "states": [
+   "Opens on Models",
+   "Arrow keys move between tabs"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/voice-settings.tsx:16"
+ },
+ {
+  "id": "voice.in-call",
+  "page": "voice",
+  "section": "Tabs",
+  "label": "Changes to speech recognition, microphone priority and offline mode apply to your next call.",
+  "control": "message",
+  "when": "During a call",
+  "source": "app/src/components/dialogs/voice-settings.tsx:94"
+ },
+ {
+  "id": "voice.web.models",
+  "page": "voice",
+  "section": "Models",
+  "label": "Needs the desktop app",
+  "control": "value",
+  "options": [
+   "Not ready"
+  ],
+  "note": "A browser page cannot record for these models. Dictate stays simulated here.",
+  "when": "Web build, tab Models",
+  "source": "app/src/components/dialogs/voice-settings.tsx:78"
+ },
+ {
+  "id": "voice.web.microphone",
+  "page": "voice",
+  "section": "Microphone",
+  "label": "Needs the desktop app",
+  "control": "value",
+  "options": [
+   "Not ready"
+  ],
+  "note": "The browser chooses the microphone.",
+  "when": "Web build, tab Microphone",
+  "source": "app/src/components/dialogs/voice-settings.tsx:79"
+ },
+ {
+  "id": "voice.model.current",
+  "page": "voice",
+  "section": "Models › In use",
+  "label": "{Model in use}",
+  "control": "value",
+  "note": "The microphone button and voice calls use it",
+  "states": [
+   "Label: model name, provider name, \"Your whisper.cpp file\", \"Your speech server\" or \"No model chosen\"",
+   "Checking",
+   "Ready",
+   "Key saved – The first dictation shows whether the key works.",
+   "Not ready – Press Use on a model below",
+   "Not ready – the reason, for example \"This model is not downloaded yet. Choose Use next to it in Voice settings.\""
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:182"
+ },
+ {
+  "id": "voice.model.language",
+  "page": "voice",
+  "section": "Models › In use",
+  "label": "Spoken language",
+  "control": "menu",
+  "options": [
+   "English",
+   "Spanish",
+   "German",
+   "French"
+  ],
+  "note": "Canary has to know it before it listens",
+  "when": "Desktop build, only with Canary 180M Flash in use",
+  "source": "app/src/components/dialogs/voice-models.tsx:193"
+ },
+ {
+  "id": "voice.model.search",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Search models",
+  "control": "text field",
+  "states": [
+   "Nothing found: \"No model matches\""
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:234"
+ },
+ {
+  "id": "voice.model.filter",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Show",
+  "control": "menu",
+  "options": [
+   "All models",
+   "Faster",
+   "More accurate",
+   "Multilingual",
+   "Downloaded"
+  ],
+  "states": [
+   "Default: All models"
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:236"
+ },
+ {
+  "id": "voice.model.add",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Add custom model",
+  "control": "button",
+  "states": [
+   "Opens the dialog \"Add custom model\""
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:237"
+ },
+ {
+  "id": "voice.model.computer",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "This computer: {processor}, N cores, N GB of memory",
+  "control": "message",
+  "states": [
+   "Reading the hardware",
+   "\"Unknown processor\" in place of the name",
+   "The raw error"
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:250"
+ },
+ {
+  "id": "voice.model.keys-error",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "{raw error about the saved keys}",
+  "control": "message",
+  "when": "Desktop build, if the online providers could not be read",
+  "source": "app/src/components/dialogs/voice-models.tsx:251"
+ },
+ {
+  "id": "voice.model.row",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "{Speech model}",
+  "control": "list",
+  "options": [
+   "Parakeet v3: 25 European languages, High, Fast, 672 MB",
+   "Parakeet v2: English, High, Fast, 661 MB",
+   "Canary 180M Flash: English, Spanish, German and French, Good, Fast, 207 MB",
+   "Moonshine Base: English, Fair, Fast, 141 MB",
+   "Moonshine Tiny: English, Basic, Fast, 44 MB",
+   "Whisper Large v3 Turbo: 99 languages, High, Slow, 1.0 GB",
+   "Whisper Small: 99 languages, Good, Medium, 375 MB",
+   "Whisper Base: 99 languages, Fair, Fast, 161 MB",
+   "Distil-Whisper Large v3.5: English, High, Slow, 984 MB",
+   "Distil-Whisper Small: English, Good, Medium, 299 MB"
+  ],
+  "note": "{languages}. {accuracy} accuracy. {speed} speed. {size}, downloaded.",
+  "states": [
+   "Chips: Recommended for this device, Faster, More accurate",
+   "Too little memory: \"Needs a computer with N GB of memory\" in place of the speed",
+   "The speed is one step lower with fewer than 4 cores",
+   "Recommended model first"
+  ],
+  "when": "Desktop build, tab Models",
+  "source": "app/src/components/dialogs/voice-models.tsx:85"
+ },
+ {
+  "id": "voice.model.use",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Use",
+  "control": "button",
+  "states": [
+   "Use",
+   "In use",
+   "Not downloaded: downloads at once, then chooses it",
+   "Disabled if the computer has too little memory or another download runs",
+   "Toast: \"Dictate now uses {model}\""
+  ],
+  "when": "Desktop build, in each speech model",
+  "source": "app/src/components/dialogs/voice-models.tsx:34"
+ },
+ {
+  "id": "voice.model.progress",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "{N}%",
+  "control": "value",
+  "states": [
+   "Progress bar and a percentage",
+   "Toasts: \"Downloaded {model}\", \"{model} was not downloaded\"",
+   "Errors in the row: \"Another model is still downloading\", \"{file} could not be downloaded: …\", \"{file} arrived damaged. Try again.\", \"Offline recognition requires Windows x64\", \"sherpa-onnx has no download for {processor} computers\""
+  ],
+  "when": "Desktop build, while a model downloads",
+  "safety": "A damaged or changed download is refused.",
+  "source": "app/src/components/dialogs/voice-models.tsx:51"
+ },
+ {
+  "id": "voice.model.cancel",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Cancel",
+  "control": "button",
+  "when": "Desktop build, while a model downloads",
+  "source": "app/src/components/dialogs/voice-models.tsx:52"
+ },
+ {
+  "id": "voice.custom.row",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Your whisper.cpp file",
+  "control": "list",
+  "note": "{path}",
+  "states": [
+   "Chip: Custom",
+   "\"Your speech server\", with its address or \"No address yet\"",
+   "Buttons \"Use\" / \"In use\"",
+   "There is no way to remove it"
+  ],
+  "when": "Desktop build, after one was added; at most one file and one server",
+  "source": "app/src/components/dialogs/voice-models.tsx:141"
+ },
+ {
+  "id": "voice.custom.edit",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Edit",
+  "control": "button",
+  "states": [
+   "Opens \"Edit your whisper.cpp file\" or \"Edit your speech server\""
+  ],
+  "when": "Desktop build, in a custom model",
+  "source": "app/src/components/dialogs/voice-models.tsx:149"
+ },
+ {
+  "id": "voice.custom.kind",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Kind of model",
+  "control": "segmented",
+  "options": [
+   "File or folder",
+   "Speech server"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/voice-models.tsx:112"
+ },
+ {
+  "id": "voice.custom.path",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Path of the model",
+  "control": "text field",
+  "note": "A whisper.cpp model file, or a folder with one of the models in the list.",
+  "states": [
+   "Placeholder: /home/you/models/ggml-base.bin",
+   "Required"
+  ],
+  "when": "File or folder",
+  "source": "app/src/components/dialogs/voice-models.tsx:119"
+ },
+ {
+  "id": "voice.custom.program",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "whisper-cli program",
+  "control": "text field",
+  "states": [
+   "Placeholder: \"Found by itself when empty\""
+  ],
+  "when": "File or folder",
+  "source": "app/src/components/dialogs/voice-models.tsx:121"
+ },
+ {
+  "id": "voice.custom.address",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Address on this computer",
+  "control": "text field",
+  "note": "Any server on this computer that takes OpenAI transcription requests.",
+  "states": [
+   "Placeholder: http://127.0.0.1:8080/inference",
+   "Required"
+  ],
+  "when": "Speech server",
+  "safety": "Only an address on this computer is accepted.",
+  "source": "app/src/components/dialogs/voice-models.tsx:125"
+ },
+ {
+  "id": "voice.custom.name",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Model name",
+  "control": "text field",
+  "states": [
+   "Placeholder: \"Chosen by the server when empty\""
+  ],
+  "when": "Speech server",
+  "source": "app/src/components/dialogs/voice-models.tsx:127"
+ },
+ {
+  "id": "voice.custom.cancel",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Cancel",
+  "control": "button",
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/form.tsx:32"
+ },
+ {
+  "id": "voice.custom.add",
+  "page": "voice",
+  "section": "Add custom model (dialog)",
+  "label": "Add model",
+  "control": "button",
+  "states": [
+   "Add model",
+   "Use server",
+   "Adding",
+   "Error: shown in the dialog, which stays open"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/voice-models.tsx:111"
+ },
+ {
+  "id": "voice.cloud.row",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "{Online provider}",
+  "control": "list",
+  "options": [
+   "Deepgram",
+   "ElevenLabs",
+   "OpenAI",
+   "xAI Grok"
+  ],
+  "note": "{model}. Sends each recording to {name}. Key saved.",
+  "states": [
+   "Chip: Online",
+   "Without a key: \"{model}. Sends each recording to {name}. Needs your API key.\""
+  ],
+  "when": "Desktop build, tab Models",
+  "safety": "Says that each recording leaves the computer.",
+  "source": "app/src/components/dialogs/voice-models.tsx:164"
+ },
+ {
+  "id": "voice.cloud.key-button",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Add key",
+  "control": "button",
+  "states": [
+   "Add key",
+   "Key (a key is saved)",
+   "Opens and closes the key form"
+  ],
+  "when": "Desktop build, in each online provider",
+  "source": "app/src/components/dialogs/voice-models.tsx:165"
+ },
+ {
+  "id": "voice.cloud.use",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Use",
+  "control": "button",
+  "states": [
+   "Use",
+   "In use",
+   "Disabled without a key"
+  ],
+  "when": "Desktop build, in each online provider",
+  "source": "app/src/components/dialogs/voice-models.tsx:166"
+ },
+ {
+  "id": "voice.cloud.key",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "{name} API key",
+  "control": "text field",
+  "note": "Dictate can use {name} once a key is saved.",
+  "states": [
+   "Status above it: \"No key is set.\" / \"The key is saved and encrypted on the computer that runs agentd.\" / \"The key comes from the environment of agentd. It wins over a key you save here.\" / \"The key is in secrets.json on the computer that runs agentd, without encryption.\" / \"{VARIABLE} in the environment of agentd wins over the key you saved. Remove the variable to use the saved key.\"",
+   "Placeholder \"Paste the key\" / \"Paste a new key\"",
+   "The error appears below"
+  ],
+  "when": "Desktop build, after Add key or Key",
+  "safety": "The saved key is never shown again.",
+  "source": "app/src/components/dialogs/provider-keys.tsx:104"
+ },
+ {
+  "id": "voice.cloud.save",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Save key",
+  "control": "button",
+  "states": [
+   "Save key",
+   "Replace key",
+   "Toast: \"Saved the {name} key\""
+  ],
+  "when": "In the key form",
+  "source": "app/src/components/dialogs/provider-keys.tsx:105"
+ },
+ {
+  "id": "voice.cloud.delete",
+  "page": "voice",
+  "section": "Models › List",
+  "label": "Delete key",
+  "control": "button",
+  "states": [
+   "Deletes at once, without a question",
+   "Toast: \"Deleted the {name} key\"",
+   "Chats and read-aloud voices that share this key lose it too"
+  ],
+  "when": "In the key form, if a key is saved",
+  "source": "app/src/components/dialogs/provider-keys.tsx:108"
+ },
+ {
+  "id": "voice.microphone.priority",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "Priority",
+  "control": "value",
+  "note": "Dictate records with the first one that is connected, or with the next one if it does not open",
+  "states": [
+   "After an error: \"The system chooses the microphone for now\""
+  ],
+  "when": "Desktop build, tab Microphone",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:60"
+ },
+ {
+  "id": "voice.microphone.refresh",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "Look for microphones again",
+  "control": "button",
+  "when": "Desktop build, tab Microphone",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:61"
+ },
+ {
+  "id": "voice.microphone.row",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "{1}. {microphone}",
+  "control": "list",
+  "states": [
+   "In use",
+   "(empty)",
+   "Not connected"
+  ],
+  "when": "Desktop build, tab Microphone; one row for each known microphone, and a missing one cannot be removed",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:67"
+ },
+ {
+  "id": "voice.microphone.move",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "Move {name} up",
+  "control": "button",
+  "states": [
+   "Move {name} up / Move {name} down",
+   "Disabled at the top or bottom"
+  ],
+  "when": "In each microphone row",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:68"
+ },
+ {
+  "id": "voice.microphone.none",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "No microphone was found",
+  "control": "message",
+  "note": "Connect one, then look again",
+  "when": "Desktop build, tab Microphone",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:76"
+ },
+ {
+  "id": "voice.microphone.error",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "{error}",
+  "control": "message",
+  "states": [
+   "For example \"The microphones could not be listed. …\""
+  ],
+  "when": "The list could not be read",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:77"
+ },
+ {
+  "id": "voice.microphone.test",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "Test microphone",
+  "control": "button",
+  "note": "Records 10 seconds and plays them back. The sound stays on this computer and is not kept.",
+  "states": [
+   "Button \"Test\" / \"Stop\"",
+   "Opening the microphone",
+   "Say something. N seconds left. (with a progress bar)",
+   "Preparing the sound",
+   "This is how you sound",
+   "End the call before testing the microphone (disabled)"
+  ],
+  "when": "Desktop build, tab Microphone",
+  "safety": "The recording stays on this computer and is not kept.",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:36"
+ },
+ {
+  "id": "voice.microphone.test.trouble",
+  "page": "voice",
+  "section": "Microphones",
+  "label": "{Why the test failed}",
+  "control": "message",
+  "states": [
+   "The microphone gave only silence. Check that it is not muted.",
+   "No microphone is connected",
+   "The microphone could not be opened. …",
+   "End the voice call before using the microphone here"
+  ],
+  "when": "After a failed test",
+  "source": "app/src/components/dialogs/voice-microphones.tsx:49"
+ },
+ {
+  "id": "voice.read.play-button",
+  "page": "voice",
+  "section": "Read aloud",
+  "label": "Play button on replies",
+  "control": "switch",
+  "note": "Play is beside Copy on each reply",
+  "states": [
+   "Off: \"Replies have no Play button. Calls still work.\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), tab Read aloud",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:204"
+ },
+ {
+  "id": "voice.read.hear",
+  "page": "voice",
+  "section": "Read aloud",
+  "label": "Hear {voice}",
+  "control": "button",
+  "note": "New Bots start with {voice}",
+  "states": [
+   "Button \"Play\" / \"Stop\"",
+   "Preparing the voice…",
+   "Ready in X s for Y s of speech.",
+   "Slow: the same plus \" Try Piper for faster replies.\"",
+   "Disabled in a call"
+  ],
+  "when": "Desktop build, if the voice model in use is ready",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:187"
+ },
+ {
+  "id": "voice.read.hint",
+  "page": "voice",
+  "section": "Read aloud",
+  "label": "The model in use gives new Bots their first voice. Bots that you already have keep theirs. Choose the voice of a Bot in its side panel.",
+  "control": "message",
+  "when": "All builds (desktop, web, Skydocked Home), tab Read aloud",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:216"
+ },
+ {
+  "id": "voice.pack.row",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "{Voice model}",
+  "control": "list",
+  "options": [
+   "Kokoro, 26 voices: US and UK English. For four or more cores.",
+   "Paradee 1.3, 2: Puck and Fable. US and UK English.",
+   "Supertonic 3 FP32, 3: F1, M4 and F5. Full precision, five steps. Subject to the model’s OpenRAIL-M use restrictions.",
+   "KittenTTS 2 Pico, 1: Otis. US English.",
+   "Piper Northern English, 1: Northern English Male. UK English, medium quality model.",
+   "KittenTTS, 6: English. Six voices.",
+   "Piper, 1: US English. Fastest on older computers.",
+   "Kokoro Legacy, 1 (only if installed): US English. You cannot download this version again."
+  ],
+  "note": "{N voices}. {description} {N MB download · M MB on disk.}",
+  "states": [
+   "Downloaded: only \"{M} MB on disk.\"",
+   "Chip: Recommended for this device (Piper on a small computer, otherwise Kokoro)",
+   "Used by {A, B and N more}"
+  ],
+  "when": "Desktop build, tab Read aloud",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:133"
+ },
+ {
+  "id": "voice.pack.system",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "This computer",
+  "control": "list",
+  "note": "The voice that this computer already has. No key and no download.",
+  "states": [
+   "This computer has no system voice."
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), tab Read aloud; the only row on the web build",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:134"
+ },
+ {
+  "id": "voice.pack.hosted",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "{Online voice provider}",
+  "control": "list",
+  "options": [
+   "xAI, 5 voices: $15 per million characters",
+   "Gemini, 30: $0.50 per million input tokens and $9 per million audio tokens through Dec 31, 2026",
+   "ElevenLabs, 21: About $0.04 per thousand characters on Flash",
+   "Deepgram, 41: About $0.03 per thousand characters on Aura-2"
+  ],
+  "note": "{N voices}. Sends the text of each reply to {name}. {price}",
+  "states": [
+   "Chip: Online",
+   "Used by {A, B and N more}"
+  ],
+  "when": "Desktop build, tab Read aloud",
+  "safety": "Says that the text of each reply leaves the computer.",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:131"
+ },
+ {
+  "id": "voice.pack.download",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Download",
+  "control": "button",
+  "states": [
+   "Download",
+   "Retry (after a failure, with the error)",
+   "Toast: \"{voice model} is ready\""
+  ],
+  "when": "Desktop build, voice model that is not downloaded",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:94"
+ },
+ {
+  "id": "voice.pack.progress",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "{N}%",
+  "control": "value",
+  "states": [
+   "{N}%",
+   "Installing…"
+  ],
+  "when": "Desktop build, while a voice model downloads",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:87"
+ },
+ {
+  "id": "voice.pack.cancel",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Cancel",
+  "control": "button",
+  "when": "Desktop build, while a voice model downloads",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:88"
+ },
+ {
+  "id": "voice.pack.use",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Use",
+  "control": "button",
+  "states": [
+   "Use",
+   "In use"
+  ],
+  "when": "Voice model that is ready",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:163"
+ },
+ {
+  "id": "voice.pack.remove",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Remove",
+  "control": "button",
+  "states": [
+   "Removes at once when no Bot uses it",
+   "Disabled while busy or in a call",
+   "Toast: \"{names} need(s) a new voice\""
+  ],
+  "when": "Desktop build, downloaded voice model",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:92"
+ },
+ {
+  "id": "voice.pack.remove.ask",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Remove {voice model}?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Remove"
+  ],
+  "note": "{names} speak(s) with it. You will have to choose another voice for this Bot / for each of them.",
+  "when": "Only if a Bot uses it",
+  "safety": "Asks before Bots lose their voice.",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:70"
+ },
+ {
+  "id": "voice.pack.key",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Add key",
+  "control": "button",
+  "states": [
+   "Add key",
+   "Key (a key is saved)",
+   "Opens the form: \"API key\" with \"Checking the saved key…\" or an error, then the same key field, Save/Replace key and Delete key as under Models",
+   "Hint: \"The voices show up in each Bot's side panel once a key is saved.\""
+  ],
+  "when": "Desktop build, in each online voice provider",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:156"
+ },
+ {
+  "id": "voice.pack.unavailable",
+  "page": "voice",
+  "section": "Read aloud › Voice models",
+  "label": "Offline voices are unavailable",
+  "control": "message",
+  "note": "Downloads support Windows x64 and Linux on x64 and ARM64.",
+  "when": "Desktop build on another kind of computer",
+  "source": "app/src/components/dialogs/voice-read-aloud.tsx:228"
+ },
+ {
+  "id": "voice.advanced",
+  "page": "voice",
+  "section": "Advanced",
+  "label": "Advanced",
+  "control": "expander",
+  "note": "Dictionaries, transcript cleanup and offline calls",
+  "states": [
+   "Closed at first; shown below every tab",
+   "Web build: \"Dictionaries, transcript cleanup\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/voice-settings.tsx:49"
+ },
+ {
+  "id": "voice.dictionary.personal",
+  "page": "voice",
+  "section": "Advanced › Your dictionary",
+  "label": "Your dictionary",
+  "control": "text field",
+  "note": "Dictation writes these words exactly as you spell them here. They stay on this device.",
+  "states": [
+   "Placeholder: \"Names and terms, separated by commas\"",
+   "Button \"Add\", disabled while it saves",
+   "No word yet: no message, the list is missing",
+   "A dictionary holds up to 500 words.",
+   "A word can have up to 60 characters",
+   "Web: \"This browser did not save the change to the dictionary.\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "safety": "The words stay on this device.",
+  "source": "app/src/components/dialogs/voice-dictionary.tsx:85"
+ },
+ {
+  "id": "voice.dictionary.personal.remove",
+  "page": "voice",
+  "section": "Advanced › Your dictionary",
+  "label": "Remove {word}",
+  "control": "button",
+  "states": [
+   "The × in each word; no question first",
+   "Disabled while it saves"
+  ],
+  "when": "In each word",
+  "source": "app/src/components/dialogs/voice-dictionary.tsx:63"
+ },
+ {
+  "id": "voice.dictionary.shared",
+  "page": "voice",
+  "section": "Advanced › Shared dictionary",
+  "label": "Shared dictionary",
+  "control": "text field",
+  "note": "Saved with this workspace, so every Skydocked app that connects to it uses these words. Your own spelling goes first.",
+  "states": [
+   "Placeholder: \"Names and terms, separated by commas\"",
+   "Button \"Add\", disabled while it saves",
+   "No word yet: no message, the list is missing",
+   "A dictionary holds up to 500 words.",
+   "A word can have up to 60 characters",
+   "Load error: the raw reason"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "source": "app/src/components/dialogs/voice-dictionary.tsx:91"
+ },
+ {
+  "id": "voice.dictionary.shared.remove",
+  "page": "voice",
+  "section": "Advanced › Shared dictionary",
+  "label": "Remove {word}",
+  "control": "button",
+  "states": [
+   "The × in each word; no question first",
+   "Disabled while it saves"
+  ],
+  "when": "In each word",
+  "source": "app/src/components/dialogs/voice-dictionary.tsx:63"
+ },
+ {
+  "id": "voice.cleanup.on",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Clean up transcripts",
+  "control": "switch",
+  "note": "Sends the transcript and the nearby draft text to the cleanup model. The audio is never sent.",
+  "states": [
+   "Default: off",
+   "Web build adds: \" It needs the desktop app.\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home)",
+  "safety": "The audio is never sent.",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:80"
+ },
+ {
+  "id": "voice.cleanup.instructions",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Instructions",
+  "control": "menu",
+  "options": [
+   "Built-in",
+   "Your own"
+  ],
+  "note": "Fixes punctuation, numbers, lists and spoken corrections.",
+  "states": [
+   "Your own: \"Spoken corrections still work. An empty text uses the built-in instructions.\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:86"
+ },
+ {
+  "id": "voice.cleanup.own",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Your instructions",
+  "control": "text field",
+  "states": [
+   "Placeholder: \"Keep it casual. Use British spelling.\"",
+   "Up to 2000 characters"
+  ],
+  "when": "Instructions is set to Your own",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:93"
+ },
+ {
+  "id": "voice.cleanup.model",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Cleanup model",
+  "control": "button",
+  "note": "A smaller model or lower effort can speed up dictation.",
+  "states": [
+   "Same as the chat",
+   "{model}",
+   "{model} · API",
+   "Opens \"Choose a cleanup model\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:48"
+ },
+ {
+  "id": "voice.cleanup.effort",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Cleanup effort",
+  "control": "menu",
+  "options": [
+   "Default",
+   "Low",
+   "Medium",
+   "High",
+   "Extra High",
+   "Max"
+  ],
+  "states": [
+   "Only the levels that the model has"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on and the model has levels",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:63"
+ },
+ {
+  "id": "voice.cleanup.cue",
+  "page": "voice",
+  "section": "Advanced › Transcript cleanup",
+  "label": "Correction cue",
+  "control": "text field",
+  "note": "\"Monday, scratch that, Tuesday\" becomes \"Tuesday\". Separate several cues with commas.",
+  "states": [
+   "Default: \"scratch that\"",
+   "Placeholder: \"scratch that, sorry\"",
+   "Up to 60 characters"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/dialogs/voice-cleanup.tsx:102"
+ },
+ {
+  "id": "voice.picker.rail",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "Providers",
+  "control": "list",
+  "options": [
+   "Favorites",
+   "{each connected provider}",
+   "Other"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:90"
+ },
+ {
+  "id": "voice.picker.manage",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "Manage providers",
+  "control": "button",
+  "states": [
+   "Opens Settings › Providers"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:94"
+ },
+ {
+  "id": "voice.picker.search",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "Search models...",
+  "control": "text field",
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:266"
+ },
+ {
+  "id": "voice.picker.same",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "Same as the chat",
+  "control": "button",
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:280"
+ },
+ {
+  "id": "voice.picker.model",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "{model}",
+  "control": "list",
+  "states": [
+   "Chosen or not",
+   "Tag \"API\" when it pays with a key",
+   "Ctrl+1 to Ctrl+4 on the first four"
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:57"
+ },
+ {
+  "id": "voice.picker.star",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "Add {model} to favorites",
+  "control": "button",
+  "states": [
+   "Add {model} to favorites",
+   "Remove {model} from favorites"
+  ],
+  "when": "In each model row",
+  "source": "app/src/components/models/ModelPicker.tsx:68"
+ },
+ {
+  "id": "voice.picker.message",
+  "page": "voice",
+  "section": "Choose a cleanup model (picker)",
+  "label": "{Why no model is shown}",
+  "control": "message",
+  "states": [
+   "Checking your providers",
+   "{raw reason} + \"Try again\"",
+   "No matching models",
+   "Every model is switched off. / Every model here is switched off. + \"Choose models\"",
+   "Star a model to keep it here.",
+   "{reason of the provider} + \"Open provider settings\"",
+   "{name} is signed out, so its models can't answer yet. + \"Sign in\"",
+   "The default {name} account is signed out. Choose another account or sign in. + \"Sign in\""
+  ],
+  "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
+  "source": "app/src/components/models/ModelPicker.tsx:147"
+ },
+ {
+  "id": "voice.calls.offline",
+  "page": "voice",
+  "section": "Advanced › Calls",
+  "label": "Offline calls only",
+  "control": "switch",
+  "note": "Uses downloaded recognition, a downloaded voice and an installed Ollama model on this computer. All tools are off during offline calls. Dictation and Read aloud use their own settings.",
+  "states": [
+   "Default: off"
+  ],
+  "when": "Desktop build",
+  "safety": "Calls use only models on this computer, with every tool off. It does not cover dictation or Read aloud.",
+  "source": "app/src/components/dialogs/voice-settings.tsx:30"
+ },
+ {
+  "id": "voice.calls.ready",
+  "page": "voice",
+  "section": "Advanced › Calls",
+  "label": "Keep calls ready",
+  "control": "switch",
+  "note": "Calls connect as soon as you start them. Turns on with your first call. Uses up to 900 MB of memory with local speech models. The microphone is open between calls and does not record.",
+  "states": [
+   "Default: off",
+   "Turns itself on with the first call"
+  ],
+  "when": "Desktop build",
+  "safety": "Says that the microphone stays open between calls.",
+  "source": "app/src/components/dialogs/voice-settings.tsx:34"
+ },
+ {
+  "id": "voice.calls.privacy",
+  "page": "voice",
+  "section": "Advanced › Calls",
+  "label": "Call privacy",
+  "control": "message",
+  "note": "Calls use the speech model above. What you say stays out of the chat. The bot writes a report, and the words are then deleted. If it still works when you hang up, its answer comes in the chat. Approve tools in the chat.",
+  "states": [
+   "Offline calls only on: \"What you say stays out of the chat. Your local model writes a report, and the words are then deleted. If it still works when you hang up, its answer comes in the chat. If you switch to a hosted bot later, it can receive the report.\""
+  ],
+  "when": "Desktop build",
+  "safety": "Says what happens to the spoken words.",
+  "source": "app/src/components/dialogs/voice-settings.tsx:38"
+ }
+]

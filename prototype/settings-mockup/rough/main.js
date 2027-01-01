@@ -5,14 +5,16 @@ import { V } from "../state.js";
 import { acts, finder } from "../kit.js";
 import { apply, forget, look, openPage, pageOf, results, settings, shell } from "../core.js";
 import * as A from "../sidebar.js";
+import { stub } from "./stubs.js";
 
-const which = new URLSearchParams(location.search).get("v") ?? "a", all = [...shell.pages], by = (id) => all.find((p) => p.id === id);
+const which = new URLSearchParams(location.search).get("v") ?? "a", skills = { id: "skills", label: "Skills", icon: "star", render: stub("skills") }, all = [...(shell.pages = [...shell.pages.map((p) => (["account", "providers", "boxes", "memory", "usage"].includes(p.id) ? { ...p, render: stub(p.id) } : p)), skills])], by = (id) => all.find((p) => p.id === id);
 const show = (on) => { settings.hidden = !on; for (const el of ["#side", "#main", "#panel"]) $(el).inert = on; if (!on) { V.q = ""; $("#account").focus(); } };
 let open = A.open, close = A.close;
 
+if (which === "a") { const frame = shell.frame; shell.frame = () => frame().replace('<div class="set-foot">', `<div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills">${icon("star")}<span class="name">Skills of your Bots</span></button>`); }
 if (which === "b") {
   const join = (id, label, ic, ...ids) => ({ id, label, icon: ic, render: () => ids.map((i) => by(i).render()).join("") });
-  shell.pages = [by("general"), by("account"), by("providers"), by("voice"), by("boxes"), join("safety", "Safety", "shield", "permissions", "vault"), join("activity", "Activity", "bars", "usage", "memory")];
+  shell.pages = [by("general"), by("account"), by("providers"), by("voice"), by("boxes"), join("safety", "Safety", "shield", "permissions", "vault"), join("activity", "Activity", "bars", "usage", "memory"), skills];
   settings.className = "b"; let tab = null;
   shell.moved = (part) => { if (part) { tab = part; shell.paint(); } };
   shell.after = () => {};
@@ -26,9 +28,9 @@ if (which === "b") {
   open = () => { show(true); forget(); openPage("general"); }; close = () => show(false);
 }
 if (which === "c") {
-  const Q = [["Your Bots", [["What may Bots do without asking?", "permissions/Approvals", () => (V.mode === "auto" ? "A reviewer checks each action" : "Everything runs")], ["Which rules do Bots follow?", "permissions/Rules", () => "5 rules"], ["Which passwords and cards can Bots use?", "vault/Saved items", () => "7 items"], ["Which AI accounts do they use?", "providers/AI accounts", () => "3 accounts"], ["Where do they work?", "boxes/Your hosts", () => "On this computer"], ["What do they remember?", "memory/Saved facts", () => "12 facts"], ["How much have they used?", "usage/This week", () => "1.2M tokens this week"]]],
+  const Q = [["Your Bots", [["What may Bots do without asking?", "permissions/Approvals", () => (V.mode === "auto" ? "A reviewer checks each action" : "Everything runs")], ["Which rules do Bots follow?", "permissions/Rules", () => "5 rules"], ["Which passwords and cards can Bots use?", "vault/Saved items", () => "7 items"], ["Which AI accounts do they use?", "providers/AI accounts", () => "3 accounts"], ["Where do they work?", "boxes/Your hosts", () => "On this computer"], ["What do they remember?", "memory/Saved facts", () => "12 facts"], ["How much have they used?", "usage/This week", () => "1.2M tokens this week"], ["How much may each Bot use?", "usage/Weekly limits", () => "No limits"], ["Which skills do they have?", "skills/Work", () => "9 skills"]]],
     ["Talking and listening", [["Which microphone do I use?", "voice/Microphone", () => V.micOrder[0]], ["How is my speech turned into text?", "voice/Speech model", () => "Parakeet v3"], ["Which voice reads aloud?", "voice/Read aloud", () => "Kokoro"], ["How are words spelled?", "voice/Your dictionary", () => `${V.words.length} words`], ["How do calls work?", "voice/Calls", () => "Calls stay ready"]]],
-    ["This app", [["How does it look?", "general/Appearance", () => `${V.theme}, ${V.density}`], ["How do I type and send?", "general/Typing", () => V.send], ["When does it notify me?", "general/Notifications", () => (V.notify ? "On, with a sound" : "Off")], ["How do I open Quick Chat?", "general/Quick Chat", () => V.shortcut], ["How do I back up, update or get help?", "general/Updates and help", () => "Version 0.41.2"], ["Who am I signed in as?", "account/Skydocked Cloud", () => "sam@example.com"]]]];
+    ["This app", [["How does it look?", "general/Appearance", () => `${V.theme}, ${V.density}`], ["How do I type and send?", "general/Typing", () => V.send], ["When does it notify me?", "general/Notifications", () => (V.notify ? "On, with a sound" : "Off")], ["How do I open Quick Chat?", "general/Quick Chat", () => V.shortcut], ["How do I back up, update or get help?", "general/Updates and help", () => "Version 0.41.2"], ["Who am I signed in as?", "account/Skydocked Cloud", () => "sam@example.com"], ["Do my devices share settings?", "account/Skydocked Home", () => "Not signed in to Skydocked Home"], ["How do I start over?", "account/Start over", () => "Empties every conversation"]]]];
   settings.className = "c"; let home = true;
   shell.moved = () => {}; shell.after = () => {};
   shell.paint = () => {

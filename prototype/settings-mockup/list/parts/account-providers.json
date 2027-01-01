@@ -1,0 +1,2998 @@
+[
+ {
+  "id": "account.title",
+  "page": "account",
+  "section": "",
+  "label": "Account",
+  "control": "heading",
+  "when": "Always",
+  "source": "app/src/components/dialogs/settings.tsx:139"
+ },
+ {
+  "id": "account.cloud.title",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Skydocked Cloud",
+  "control": "heading",
+  "when": "Skydocked that is not signed in to Skydocked Home (desktop and web build)",
+  "source": "app/src/components/dialogs/settings.tsx:140"
+ },
+ {
+  "id": "account.cloud.loading",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "(nothing)",
+  "control": "message",
+  "states": [
+   "Until the first answer the section is empty. There is no loading text."
+  ],
+  "when": "First moments, Skydocked that is not signed in to Skydocked Home (desktop and web build)",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:133"
+ },
+ {
+  "id": "account.cloud.simulated",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Simulated. Nothing is sent or charged here, so do not type a real password.",
+  "control": "message",
+  "when": "Simulated build (web preview with sample data), above everything else in this section",
+  "safety": "Warns that the form is not real",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:138"
+ },
+ {
+  "id": "account.cloud.trouble",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "(error text)",
+  "control": "message",
+  "states": [
+   "Action while another runs: \"Another cloud action was in progress. Please try again.\"",
+   "Open or Delete on the Home box: \"This box runs Skydocked Home, so it cannot be opened or deleted here.\"",
+   "No answer: \"Skydocked Cloud did not answer. Check the connection, then try again.\"",
+   "Unreadable answer: \"Skydocked Cloud gave an answer that this Skydocked cannot read. Update Skydocked.\"",
+   "Refusal: the message that Skydocked Cloud sends, or \"Skydocked Cloud answered with HTTP {status}.\""
+  ],
+  "when": "An action failed (stays until the next action) or the last check failed",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:139"
+ },
+ {
+  "id": "account.cloud.notConfigured",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Skydocked Cloud is not set up on this computer. Set cloudUrl in the config.json of agentd to the address of your Skydocked Cloud, then start agentd again.",
+  "control": "message",
+  "when": "No Skydocked Cloud address is set. Replaces the sign-in form, plans and boxes",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:140"
+ },
+ {
+  "id": "account.cloud.signIn.intro",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "A cloud box is a computer for your Bots that stays on when this one is off. Skydocked runs it for you.",
+  "control": "message",
+  "when": "Skydocked Cloud: signed out",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:26"
+ },
+ {
+  "id": "account.cloud.signIn.email",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Email",
+  "control": "text field",
+  "states": [
+   "Required, at most 254 characters"
+  ],
+  "when": "Skydocked Cloud: signed out",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:27"
+ },
+ {
+  "id": "account.cloud.signIn.password",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Password",
+  "control": "password field",
+  "states": [
+   "Signing in: label \"Password\"",
+   "Creating an account: label \"Password, 12 characters or more\", at least 12 characters",
+   "At most 200 characters"
+  ],
+  "when": "Skydocked Cloud: signed out",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:29"
+ },
+ {
+  "id": "account.cloud.signIn.submit",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Sign in",
+  "control": "button",
+  "states": [
+   "Signing in: \"Sign in\"",
+   "Creating an account: \"Create account\"",
+   "Busy: \"One moment\", disabled"
+  ],
+  "when": "Skydocked Cloud: signed out",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:34"
+ },
+ {
+  "id": "account.cloud.signIn.toggle",
+  "page": "account",
+  "section": "Skydocked Cloud",
+  "label": "Create an account",
+  "control": "button",
+  "states": [
+   "Signing in: \"Create an account\"",
+   "Creating an account: \"I have an account\""
+  ],
+  "when": "Skydocked Cloud: signed out",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:37"
+ },
+ {
+  "id": "account.cloud.plans.title",
+  "page": "account",
+  "section": "Choose a plan",
+  "label": "Choose a plan",
+  "control": "heading",
+  "states": [
+   "No plan: \"Choose a plan\"",
+   "Plan ended: \"Your plan has ended\""
+  ],
+  "when": "Skydocked Cloud: signed in, no plan or an ended plan",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:45"
+ },
+ {
+  "id": "account.cloud.plans.row",
+  "page": "account",
+  "section": "Choose a plan",
+  "label": "{plan name}",
+  "control": "list",
+  "note": "{n} box that stays on day and night / {n} boxes that stay on day and night",
+  "states": [
+   "The plans come from Skydocked Cloud. The sample has Starter (1 box), Pro (3 boxes) and Team (10 boxes). No price is shown."
+  ],
+  "when": "Skydocked Cloud: signed in, no plan or an ended plan",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:47"
+ },
+ {
+  "id": "account.cloud.plans.choose",
+  "page": "account",
+  "section": "Choose a plan",
+  "label": "Choose",
+  "control": "button",
+  "note": "Spoken name: Choose {plan name}",
+  "states": [
+   "Disabled while any cloud action runs",
+   "Opens the checkout page in the browser. The plan is not active until that is done."
+  ],
+  "when": "Skydocked Cloud: signed in, no plan or an ended plan, once per plan",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:48"
+ },
+ {
+  "id": "account.cloud.plan.row",
+  "page": "account",
+  "section": "Plan",
+  "label": "{plan name}",
+  "control": "value",
+  "states": [
+   "Name unknown: \"Your plan\"",
+   "Good: \"Your boxes stay on while this computer is off.\"",
+   "Cancelled: \"Ends on {date}. Your boxes pause then, and their files are kept.\"",
+   "Payment failed: \"Your last payment failed. Update your card to keep your boxes running.\"",
+   "On hold: \"Your plan is on hold until you pay its open invoice. Your boxes are paused, and their files are kept.\""
+  ],
+  "when": "Skydocked Cloud: signed in with a plan that is good, has a failed payment or is on hold",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:62"
+ },
+ {
+  "id": "account.cloud.plan.upgrade",
+  "page": "account",
+  "section": "Plan",
+  "label": "Upgrade",
+  "control": "button",
+  "states": [
+   "Opens the same billing page as Manage billing",
+   "Disabled while any cloud action runs"
+  ],
+  "when": "Plan is good and a bigger plan exists",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:64"
+ },
+ {
+  "id": "account.cloud.plan.billing",
+  "page": "account",
+  "section": "Plan",
+  "label": "Manage billing",
+  "control": "button",
+  "states": [
+   "Main button when the payment failed or the plan is on hold",
+   "Opens the billing page in the browser",
+   "Disabled while any cloud action runs"
+  ],
+  "when": "Skydocked Cloud: signed in with a plan that is good, has a failed payment or is on hold",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:68"
+ },
+ {
+  "id": "account.cloud.plan.quota",
+  "page": "account",
+  "section": "Plan",
+  "label": "{used} / {n} boxes",
+  "control": "meter",
+  "note": "Spoken name: Boxes in use",
+  "states": [
+   "\"1 / 1 box\"",
+   "\"2 / 3 boxes\""
+  ],
+  "when": "Skydocked Cloud: signed in with a plan that is good, has a failed payment or is on hold, and the plan covers at least one box",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:72"
+ },
+ {
+  "id": "account.cloud.box.row",
+  "page": "account",
+  "section": "Boxes",
+  "label": "{box name}",
+  "control": "list",
+  "states": [
+   "Payment due: \"Skydocked Cloud will try again after you update your payment.\"",
+   "Home box, running: \"Skydocked Home runs on this box. Sign in to Skydocked Home to use it.\"",
+   "Paused: \"Your plan does not cover this box now. Its files are kept.\"",
+   "Trying again: \"The box did not start. Skydocked Cloud tries again on its own.\"",
+   "Creating: \"This can take a few minutes.\"",
+   "Otherwise no note"
+  ],
+  "when": "Signed in with a plan, or boxes are left from an earlier plan",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:92"
+ },
+ {
+  "id": "account.cloud.box.status",
+  "page": "account",
+  "section": "Boxes",
+  "label": "{status}",
+  "control": "value",
+  "options": [
+   "Creating",
+   "Restarting",
+   "Running",
+   "Paused",
+   "Trying again",
+   "Deleting",
+   "Payment due",
+   "Changing"
+  ],
+  "states": [
+   "\"Changing\" stands for a status that this Skydocked does not know"
+  ],
+  "when": "Signed in with a plan, or boxes are left from an earlier plan, in each box row",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:96"
+ },
+ {
+  "id": "account.cloud.box.open",
+  "page": "account",
+  "section": "Boxes",
+  "label": "Open",
+  "control": "button",
+  "note": "Spoken name: Open {box name}",
+  "when": "Box is running and is not the Home box. Opens the box in the browser",
+  "safety": "The Home box cannot be opened here",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:98"
+ },
+ {
+  "id": "account.cloud.box.more",
+  "page": "account",
+  "section": "Boxes",
+  "label": "More for {box name}",
+  "control": "menu",
+  "options": [
+   "Restart",
+   "Delete"
+  ],
+  "states": [
+   "Icon only. Disabled while the box is being deleted or any cloud action runs"
+  ],
+  "when": "Signed in with a plan, or boxes are left from an earlier plan, in each box row",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:103"
+ },
+ {
+  "id": "account.cloud.box.restart",
+  "page": "account",
+  "section": "Boxes",
+  "label": "Restart",
+  "control": "menu item",
+  "states": [
+   "Disabled unless the box runs, or failed without a payment due",
+   "No confirmation"
+  ],
+  "when": "In the box menu",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:106"
+ },
+ {
+  "id": "account.cloud.box.delete",
+  "page": "account",
+  "section": "Boxes",
+  "label": "Delete",
+  "control": "menu item",
+  "when": "In the box menu, not for the Home box",
+  "safety": "Missing for the box that Skydocked Home runs on. Asks first",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:107"
+ },
+ {
+  "id": "account.cloud.box.deleteDialog",
+  "page": "account",
+  "section": "Boxes",
+  "label": "Delete {box name}?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Delete"
+  ],
+  "note": "This deletes the box and every file on it. You cannot undo it.",
+  "when": "After Delete in the box menu",
+  "safety": "Nothing is deleted before the second Delete",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:85"
+ },
+ {
+  "id": "account.cloud.box.new",
+  "page": "account",
+  "section": "Boxes",
+  "label": "New box",
+  "control": "value",
+  "states": [
+   "Room: \"A Debian 13 computer, ready in a few minutes\"",
+   "Payment failed: \"Update your card first.\"",
+   "Full, Home uses one: \"Skydocked Home uses one box. {plan} has room for {n} boxes.\" or \"Skydocked Home uses one box, and your plan is full.\"",
+   "Full: \"Your plan is full. {plan} has room for {n} boxes.\" or \"Your plan is full. Delete a box to make room.\""
+  ],
+  "when": "Plan is good or its last payment failed",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:123"
+ },
+ {
+  "id": "account.cloud.box.create",
+  "page": "account",
+  "section": "Boxes",
+  "label": "Create",
+  "control": "button",
+  "states": [
+   "Makes \"Box 1\", \"Box 2\" and so on. There is no name field",
+   "Disabled with the reason in the note when the plan has no room"
+  ],
+  "when": "Plan is good or its last payment failed",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:124"
+ },
+ {
+  "id": "account.cloud.email",
+  "page": "account",
+  "section": "Account",
+  "label": "{email}",
+  "control": "value",
+  "when": "Signed in to Skydocked Cloud",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:151"
+ },
+ {
+  "id": "account.cloud.signOut",
+  "page": "account",
+  "section": "Account",
+  "label": "Sign out",
+  "control": "button",
+  "states": [
+   "No confirmation",
+   "Disabled while any cloud action runs"
+  ],
+  "when": "Signed in to Skydocked Cloud",
+  "source": "app/src/components/cloud-subscription/CloudPage.tsx:152"
+ },
+ {
+  "id": "account.network.loading",
+  "page": "account",
+  "section": "Network",
+  "label": "Loading permissions…",
+  "control": "message",
+  "when": "While the settings load. It says permissions although this is Account",
+  "source": "app/src/components/dialogs/permissions.tsx:137"
+ },
+ {
+  "id": "account.network.error",
+  "page": "account",
+  "section": "Network",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "The error, followed by the Retry button"
+  ],
+  "when": "The settings could not load",
+  "source": "app/src/components/dialogs/permissions.tsx:136"
+ },
+ {
+  "id": "account.network.retry",
+  "page": "account",
+  "section": "Network",
+  "label": "Retry",
+  "control": "button",
+  "when": "The settings could not load",
+  "source": "app/src/components/dialogs/permissions.tsx:136"
+ },
+ {
+  "id": "account.network.route",
+  "page": "account",
+  "section": "Network",
+  "label": "Route through this computer",
+  "control": "switch",
+  "options": [
+   "On",
+   "Off"
+  ],
+  "note": "When connected, cloud browsers and commands use this computer’s network.",
+  "states": [
+   "Default off",
+   "Disabled while saving",
+   "A failed save shows a toast"
+  ],
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home",
+  "source": "app/src/components/dialogs/permissions.tsx:234"
+ },
+ {
+  "id": "account.network.active",
+  "page": "account",
+  "section": "Network",
+  "label": "Active route",
+  "control": "value",
+  "states": [
+   "\"Through this computer\"",
+   "\"Direct cloud internet\"",
+   "Checked every 5 seconds while the switch is on"
+  ],
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home",
+  "source": "app/src/components/dialogs/permissions.tsx:238"
+ },
+ {
+  "id": "account.network.tailscale",
+  "page": "account",
+  "section": "Network",
+  "label": "Tailscale",
+  "control": "value",
+  "note": "Connected in Marketplace",
+  "when": "A Tailscale account is connected in Marketplace. The Network section then shows even without a cloud box",
+  "source": "app/src/components/dialogs/permissions.tsx:240"
+ },
+ {
+  "id": "account.certificates.loading",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Loading certificates…",
+  "control": "message",
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home",
+  "source": "app/src/components/dialogs/permissions.tsx:242"
+ },
+ {
+  "id": "account.certificates.intro",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "CA certificates",
+  "control": "value",
+  "note": "Trust custom certificate authorities for cloud browsers and commands. Changing certificate trust closes open cloud browser tabs.",
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:51"
+ },
+ {
+  "id": "account.certificates.add",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Add certificate",
+  "control": "button",
+  "states": [
+   "Disabled while the form is open or saving"
+  ],
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:52"
+ },
+ {
+  "id": "account.certificates.row",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "{certificate name}",
+  "control": "list",
+  "note": "Expires {date}",
+  "states": [
+   "Cannot be read: \"Unreadable certificate\", \"Expires Unknown\"",
+   "No name: \"CA certificate\"",
+   "An expired certificate looks the same as a valid one"
+  ],
+  "when": "Cloud network is available (a cloud box), local or Skydocked Home, once per certificate",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:58"
+ },
+ {
+  "id": "account.certificates.inspect",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Inspect",
+  "control": "button",
+  "note": "Spoken name: Inspect {certificate name}",
+  "states": [
+   "Opens or closes the PEM text under the row"
+  ],
+  "when": "In each certificate row",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:59"
+ },
+ {
+  "id": "account.certificates.pem",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "{PEM text}",
+  "control": "value",
+  "when": "After Inspect",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:62"
+ },
+ {
+  "id": "account.certificates.remove",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Remove",
+  "control": "button",
+  "note": "Spoken name: Remove {certificate name}",
+  "states": [
+   "Removes at once, without a confirmation",
+   "Disabled while saving"
+  ],
+  "when": "In each certificate row",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:60"
+ },
+ {
+  "id": "account.certificates.field",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "PEM certificate",
+  "control": "text area",
+  "when": "After Add certificate",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:69"
+ },
+ {
+  "id": "account.certificates.formError",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "\"Paste one PEM certificate. Private keys are not accepted.\"",
+   "\"This certificate is not a certificate authority.\"",
+   "\"This certificate is already trusted.\"",
+   "\"This certificate has expired.\""
+  ],
+  "when": "After Save certificate",
+  "safety": "Refuses private keys, certificates that are no authority, expired ones and duplicates",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:72"
+ },
+ {
+  "id": "account.certificates.cancel",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Cancel",
+  "control": "button",
+  "when": "In the certificate form",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:74"
+ },
+ {
+  "id": "account.certificates.save",
+  "page": "account",
+  "section": "Trusted cloud certificates",
+  "label": "Save certificate",
+  "control": "button",
+  "states": [
+   "Disabled while empty or saving"
+  ],
+  "when": "In the certificate form",
+  "source": "app/src/components/dialogs/permission-certificates.tsx:75"
+ },
+ {
+  "id": "account.homeLink.status",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sync settings",
+  "control": "value",
+  "note": "Sync theme, accent, density, spell check and line wrapping. Chats stay here unless you transfer a copy. Providers, credentials and commands stay here.",
+  "states": [
+   "No sync account: \"Sync settings\" with the note",
+   "Connected, with the email as note: \"Synchronizing…\"",
+   "Connected, with the email as note: \"Up to date\"",
+   "Connected, with the email as note: \"Offline. You can keep working on this device.\"",
+   "Connected, with the email as note: \"Changes waiting to sync\"",
+   "Connected, with the email as note: \"Review changes from another device\"",
+   "Connected, with the email as note: \"Sign-in expired. Disconnect and sign in again.\"",
+   "Connected, with the email as note: \"Update the Home server to sync settings.\"",
+   "Connected, with the email as note: \"Synced settings were removed from Home.\"",
+   "Connected, with the email as note: \"Home has an earlier or different copy. Review before syncing.\"",
+   "Connected, with the email as note: \"Check these settings before syncing to this account.\"",
+   "Connected, with the email as note: \"Check saved settings on this device and try again.\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, on the Account page",
+  "safety": "Says what never leaves the computer: providers, credentials and commands",
+  "source": "app/src/components/dialogs/home-settings.tsx:133"
+ },
+ {
+  "id": "account.homeLink.open",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sign in to Skydocked Home",
+  "control": "button",
+  "states": [
+   "No sync account: \"Sign in to Skydocked Home\"",
+   "Connected: \"Manage sync\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home. Opens the Skydocked Home page inside Account",
+  "source": "app/src/components/dialogs/home-settings.tsx:134"
+ },
+ {
+  "id": "account.reset",
+  "page": "account",
+  "section": "",
+  "label": "Start over",
+  "control": "button",
+  "note": "Empty every conversation and keep only the Chief of Staff",
+  "states": [
+   "Button text: \"Reset\"",
+   "Desktop: label \"Start over\", note \"Empty every conversation and keep only the Chief of Staff\"",
+   "Web: label \"Start over\", note \"Replace everything saved on this computer\"",
+   "Sample data: label \"Sample data\", note \"Replace everything saved on this computer\""
+  ],
+  "when": "Skydocked that is not signed in to Skydocked Home (desktop and web build). Missing while signed in to Skydocked Home",
+  "source": "app/src/components/dialogs/settings.tsx:146"
+ },
+ {
+  "id": "account.reset.dialog",
+  "page": "account",
+  "section": "",
+  "label": "Start over?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Reset"
+  ],
+  "states": [
+   "Desktop: \"Every conversation is emptied, every routine you made here is deleted, meeting notes and Google Meet sign-ins are removed, only the Chief of Staff and imported copies stay, and your settings go back to how they first were. You can't undo this.\"",
+   "Web: \"Your Bots, messages and settings on this computer are replaced, and only the Chief of Staff and imported copies stay. You can't undo this.\"",
+   "Sample data, title \"Go back to the sample data?\": \"Your Bots, messages and settings on this computer are replaced. Imported copies stay. You can't undo this.\"",
+   "During a call, after Reset: toast \"End the call before starting over\""
+  ],
+  "when": "After Reset",
+  "safety": "Names everything that is lost and what stays, before anything happens",
+  "source": "app/src/components/dialogs/bot-dialogs.tsx:93"
+ },
+ {
+  "id": "account.home.back",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Account",
+  "control": "button",
+  "states": [
+   "Goes back to the Account page"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, on the Skydocked Home page",
+  "source": "app/src/components/dialogs/home-settings.tsx:390"
+ },
+ {
+  "id": "account.home.title",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Skydocked Home",
+  "control": "heading",
+  "when": "Desktop build, not signed in to Skydocked Home, on the Skydocked Home page",
+  "source": "app/src/components/dialogs/home-settings.tsx:391"
+ },
+ {
+  "id": "account.home.intro",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sync theme, accent, density, spell check and line wrapping. Chats stay here unless you transfer a copy. Providers, credentials and commands stay here.",
+  "control": "message",
+  "states": [
+   "Neither option ticked: \"Sync theme, accent, density, spell check and line wrapping. Chats stay here unless you transfer a copy. Providers, credentials and commands stay here.\"",
+   "An option ticked: \"Skydocked Home is a shared workspace powered by Skydocked Cloud. It needs a Skydocked Cloud plan and runs on one box from that plan.\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "source": "app/src/components/dialogs/home-settings.tsx:316"
+ },
+ {
+  "id": "account.home.damaged",
+  "page": "account",
+  "section": "Cannot read sync sign-in",
+  "label": "Keep the unreadable file as a backup and sign in again. Revoke the old device on Home if possible.",
+  "control": "message",
+  "when": "The saved sync sign-in cannot be read",
+  "source": "app/src/components/dialogs/home-settings.tsx:319"
+ },
+ {
+  "id": "account.home.setAside",
+  "page": "account",
+  "section": "Cannot read sync sign-in",
+  "label": "Set aside damaged sign-in",
+  "control": "button",
+  "when": "The saved sync sign-in cannot be read",
+  "safety": "Renames the damaged file and keeps it as a backup",
+  "source": "app/src/components/dialogs/home-settings.tsx:323"
+ },
+ {
+  "id": "account.home.cloudFact",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Skydocked Cloud",
+  "control": "value",
+  "note": "You will sign in to {domain}. Use your Skydocked Cloud email and password.",
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account, and this installation has a fixed Skydocked Cloud address",
+  "source": "app/src/components/dialogs/home-settings.tsx:335"
+ },
+ {
+  "id": "account.home.server",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Skydocked Cloud service address",
+  "control": "text field",
+  "note": "Placeholder: https://",
+  "states": [
+   "Required"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account, and no fixed address is set",
+  "source": "app/src/components/dialogs/home-settings.tsx:338"
+ },
+ {
+  "id": "account.home.email",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Email",
+  "control": "text field",
+  "states": [
+   "Required"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "source": "app/src/components/dialogs/home-settings.tsx:340"
+ },
+ {
+  "id": "account.home.password",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Password",
+  "control": "password field",
+  "states": [
+   "Required",
+   "Emptied as soon as the form is sent"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "source": "app/src/components/dialogs/home-settings.tsx:341"
+ },
+ {
+  "id": "account.home.remote",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Open an existing remote workspace instead",
+  "control": "checkbox",
+  "note": "Switches to remote bots and chats. Local services pause until you sign out.",
+  "states": [
+   "The note shows only while ticked",
+   "Ticking it clears the move option"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "source": "app/src/components/dialogs/home-settings.tsx:349"
+ },
+ {
+  "id": "account.home.move",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Move this installation to an empty Skydocked Home",
+  "control": "checkbox",
+  "states": [
+   "Off: \"Leave both options off to keep working locally and sync settings.\"",
+   "On: \"Finish active chats first. Skydocked sends bots, chats, memories, rooms, routines, run history and tasks to Skydocked Home. Event routines arrive paused because their connections stay on this computer. The local copy stays offline as a backup. Files, drafts, permissions and provider secrets stay here.\"",
+   "Ticking it clears the remote option"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "safety": "The local copy stays as a backup. Files, drafts, permissions and provider secrets are not sent",
+  "source": "app/src/components/dialogs/home-settings.tsx:354"
+ },
+ {
+  "id": "account.home.reviewQueue",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Review queued messages",
+  "control": "button",
+  "when": "The move option is ticked and the list is not open",
+  "source": "app/src/components/dialogs/home-settings.tsx:360"
+ },
+ {
+  "id": "account.home.submit",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sign in",
+  "control": "button",
+  "states": [
+   "\"Sign in\"",
+   "Moving: \"Sign in and move\"",
+   "Disabled while busy or while the list of queued messages is open"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, no sync account",
+  "source": "app/src/components/dialogs/home-settings.tsx:363"
+ },
+ {
+  "id": "account.home.queue.intro",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Queued messages must be sent or canceled before moving. This list includes messages from chats that are no longer in your sidebar.",
+  "control": "message",
+  "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued",
+  "safety": "The move does not start while messages are queued",
+  "source": "app/src/components/dialogs/home-settings.tsx:168"
+ },
+ {
+  "id": "account.home.queue.status",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "No queued messages on this device.",
+  "control": "message",
+  "states": [
+   "Loading: \"Checking queued messages…\"",
+   "Empty: \"No queued messages on this device.\"",
+   "Error: the error text"
+  ],
+  "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued",
+  "source": "app/src/components/dialogs/home-settings.tsx:171"
+ },
+ {
+  "id": "account.home.queue.row",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "{message text}",
+  "control": "list",
+  "note": "Chat {chat ID} · Message {message ID}",
+  "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued, once per message",
+  "source": "app/src/components/dialogs/home-settings.tsx:175"
+ },
+ {
+  "id": "account.home.queue.cancel",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Cancel queued message",
+  "control": "button",
+  "states": [
+   "Disabled while another message waits for its confirmation"
+  ],
+  "when": "In each message",
+  "source": "app/src/components/dialogs/home-settings.tsx:186"
+ },
+ {
+  "id": "account.home.queue.ask",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Cancel this queued message? It will be removed from the queue.",
+  "control": "message",
+  "when": "After Cancel queued message, in place",
+  "source": "app/src/components/dialogs/home-settings.tsx:179"
+ },
+ {
+  "id": "account.home.queue.keep",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Keep message",
+  "control": "button",
+  "when": "After Cancel queued message",
+  "source": "app/src/components/dialogs/home-settings.tsx:180"
+ },
+ {
+  "id": "account.home.queue.confirm",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Confirm cancellation",
+  "control": "button",
+  "when": "After Cancel queued message",
+  "source": "app/src/components/dialogs/home-settings.tsx:182"
+ },
+ {
+  "id": "account.home.queue.refresh",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Refresh list",
+  "control": "button",
+  "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued",
+  "source": "app/src/components/dialogs/home-settings.tsx:191"
+ },
+ {
+  "id": "account.home.queue.back",
+  "page": "account",
+  "section": "Queued messages on this device",
+  "label": "Back to move",
+  "control": "button",
+  "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued",
+  "source": "app/src/components/dialogs/home-settings.tsx:192"
+ },
+ {
+  "id": "account.home.error",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "\"Skydocked could not save changes on this device. Try again.\"",
+   "\"Enter the HTTPS address of Skydocked Cloud without a path.\"",
+   "\"Skydocked could not reach Skydocked Cloud. Check your connection and try again.\"",
+   "Sync only: \"Check your email and password and that this Home supports settings sync.\"",
+   "Sync only: \"Update Skydocked Home to enable settings sync.\"",
+   "Remote or move: \"Check your Skydocked Cloud email and password.\"",
+   "\"Too many sign-in attempts. Wait a few minutes and try again.\"",
+   "\"Choose a plan in Skydocked Cloud before you sign in to Home.\"",
+   "\"Your plan has no free boxes. Skydocked Home needs one box. Check your plan in Skydocked Cloud.\"",
+   "\"Update your payment details in Skydocked Cloud before you set up Home.\"",
+   "\"Your plan no longer covers this workspace. Skydocked Cloud has kept your files.\"",
+   "\"Skydocked Cloud is starting your workspace. Try signing in again in a minute.\"",
+   "\"Skydocked Cloud could not start your workspace. Try again in a minute.\"",
+   "\"Skydocked Cloud could not sign you in. Check the address and try again.\"",
+   "Move: \"Skydocked could not confirm the move. Sign in again and choose to move your data again.\""
+  ],
+  "when": "Signing in, moving, signing out, disconnecting or repairing failed. The error texts are in src-tauri/src/home.rs",
+  "source": "app/src/components/dialogs/home-settings.tsx:367"
+ },
+ {
+  "id": "account.home.progress",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "{progress text}",
+  "control": "dialog",
+  "states": [
+   "\"Signing in…\"",
+   "\"Moving to Skydocked Home. This can take a few minutes.\"",
+   "\"Checking queued messages…\"",
+   "\"Opening your bots…\"",
+   "\"Signing out…\"",
+   "\"Disconnecting…\"",
+   "Opening failed: the error text with the button \"Try again\""
+  ],
+  "when": "While one of these runs. It blocks the window and Escape does not close it",
+  "source": "app/src/components/dialogs/home-settings.tsx:369"
+ },
+ {
+  "id": "account.home.progressRetry",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Try again",
+  "control": "button",
+  "when": "Inside the progress dialog, after opening the bots failed",
+  "source": "app/src/components/dialogs/home-settings.tsx:372"
+ },
+ {
+  "id": "account.sync.status",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "{sync status}",
+  "control": "value",
+  "note": "Sync theme, accent, density, spell check and line wrapping. Chats stay here unless you transfer a copy. Providers, credentials and commands stay here.",
+  "states": [
+   "\"Synchronizing…\"",
+   "\"Up to date\"",
+   "\"Offline. You can keep working on this device.\"",
+   "\"Changes waiting to sync\"",
+   "\"Review changes from another device\"",
+   "\"Sign-in expired. Disconnect and sign in again.\"",
+   "\"Update the Home server to sync settings.\"",
+   "\"Synced settings were removed from Home.\"",
+   "\"Home has an earlier or different copy. Review before syncing.\"",
+   "\"Check these settings before syncing to this account.\"",
+   "\"Check saved settings on this device and try again.\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
+  "source": "app/src/components/dialogs/home-settings.tsx:207"
+ },
+ {
+  "id": "account.sync.now",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "Sync now",
+  "control": "button",
+  "states": [
+   "Disabled while synchronizing"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
+  "source": "app/src/components/dialogs/home-settings.tsx:208"
+ },
+ {
+  "id": "account.sync.diff",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "Theme",
+  "control": "list",
+  "options": [
+   "Theme",
+   "Accent",
+   "Density",
+   "Spell check",
+   "Line wrapping"
+  ],
+  "note": "This device · {value}    Home · {value}",
+  "states": [
+   "Only settings that differ are listed",
+   "On and off settings say \"On\" or \"Off\"",
+   "No copy in Home: \"This device · {value}\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page, and both sides need a choice (changes from another device, earlier copy, removed copy or first upload)",
+  "source": "app/src/components/dialogs/home-settings.tsx:201"
+ },
+ {
+  "id": "account.sync.question",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "Which version should win when both changed?",
+  "control": "value",
+  "states": [
+   "Home has a copy: \"Which version should win when both changed?\", \"Changes to different settings are combined automatically.\"",
+   "Home has none: \"Upload settings from this device?\", \"Sync waits for your choice. You can also disconnect.\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page, and both sides need a choice (changes from another device, earlier copy, removed copy or first upload)",
+  "safety": "Nothing is uploaded or replaced before the choice",
+  "source": "app/src/components/dialogs/home-settings.tsx:218"
+ },
+ {
+  "id": "account.sync.useHome",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "Use Home",
+  "control": "button",
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page, and both sides need a choice (changes from another device, earlier copy, removed copy or first upload), only when Home has a copy",
+  "source": "app/src/components/dialogs/home-settings.tsx:220"
+ },
+ {
+  "id": "account.sync.useLocal",
+  "page": "account",
+  "section": "Sync settings",
+  "label": "Use this device",
+  "control": "button",
+  "states": [
+   "Home has a copy: \"Use this device\"",
+   "Home has none: \"Upload settings\""
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page, and both sides need a choice (changes from another device, earlier copy, removed copy or first upload)",
+  "source": "app/src/components/dialogs/home-settings.tsx:221"
+ },
+ {
+  "id": "account.sync.account",
+  "page": "account",
+  "section": "Connected account",
+  "label": "{email}",
+  "control": "value",
+  "note": "{domain of the Home server}",
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
+  "source": "app/src/components/dialogs/home-settings.tsx:227"
+ },
+ {
+  "id": "account.sync.disconnect",
+  "page": "account",
+  "section": "Connected account",
+  "label": "Disconnect",
+  "control": "button",
+  "note": "Disconnecting stops sync and keeps your settings on this device.",
+  "states": [
+   "No confirmation. The note stands below the card"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
+  "safety": "The settings stay on this device",
+  "source": "app/src/components/dialogs/home-settings.tsx:228"
+ },
+ {
+  "id": "account.sync.deviceId",
+  "page": "account",
+  "section": "Connected account",
+  "label": "Sync device ID · {ID}",
+  "control": "value",
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page, when the device has an ID",
+  "source": "app/src/components/dialogs/home-settings.tsx:232"
+ },
+ {
+  "id": "account.transfer.check",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Check for a copy",
+  "control": "button",
+  "note": "One encrypted copy. Send a read-only copy of the open chat. The original stays here. No commands or approvals run on the other device.",
+  "states": [
+   "The row label is \"One encrypted copy\"",
+   "Disabled while working",
+   "This also opens the send form when Home has no copy"
+  ],
+  "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
+  "safety": "The copy is read-only and the original stays",
+  "source": "app/src/components/dialogs/history-transfer.tsx:65"
+ },
+ {
+  "id": "account.transfer.explain",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "A copy is available. Importing saves it as ordinary chat history on this device.",
+  "control": "message",
+  "states": [
+   "Home has a copy: \"A copy is available. Importing saves it as ordinary chat history on this device.\"",
+   "Home has none: \"Send the current chat with {Bot} to {email}. Check it for sensitive information first. Choose a unique passphrase and keep it safe. Home cannot recover it.\""
+  ],
+  "when": "After Check for a copy",
+  "safety": "The chat is encrypted before it leaves the device, and Home cannot recover the passphrase",
+  "source": "app/src/components/dialogs/history-transfer.tsx:74"
+ },
+ {
+  "id": "account.transfer.pass",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Copy passphrase",
+  "control": "password field",
+  "states": [
+   "Required, at least 16 characters"
+  ],
+  "when": "After Check for a copy",
+  "source": "app/src/components/dialogs/history-transfer.tsx:76"
+ },
+ {
+  "id": "account.transfer.repeat",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Repeat passphrase",
+  "control": "password field",
+  "when": "After Check for a copy, when Home has none",
+  "source": "app/src/components/dialogs/history-transfer.tsx:77"
+ },
+ {
+  "id": "account.transfer.submit",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Encrypt and send",
+  "control": "button",
+  "states": [
+   "Home has none: \"Encrypt and send\"",
+   "Home has a copy: \"Import copy\"",
+   "Disabled while working"
+  ],
+  "when": "After Check for a copy",
+  "source": "app/src/components/dialogs/history-transfer.tsx:78"
+ },
+ {
+  "id": "account.transfer.remove",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Remove from Home",
+  "control": "button",
+  "when": "Home has a copy",
+  "source": "app/src/components/dialogs/history-transfer.tsx:87"
+ },
+ {
+  "id": "account.transfer.removeDialog",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "Remove the copy from Home?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Remove copy"
+  ],
+  "note": "Other devices will no longer be able to download it. Local copies stay where they are.",
+  "when": "After Remove from Home",
+  "source": "app/src/components/dialogs/history-transfer.tsx:80"
+ },
+ {
+  "id": "account.transfer.message",
+  "page": "account",
+  "section": "Transfer chat history",
+  "label": "{result}",
+  "control": "message",
+  "states": [
+   "\"Working…\"",
+   "\"Encrypted copy sent. Enter the same passphrase on your other device.\"",
+   "\"Saved to Imported copies on this device.\"",
+   "\"This chat is already here or empty.\"",
+   "\"Removed the copy from Home.\"",
+   "\"Cannot open this copy. Check the passphrase and account.\"",
+   "\"Open the matching local chat first so Skydocked can check for duplicates.\"",
+   "\"Could not save the copy. Check local storage and try again.\"",
+   "\"Open a chat first.\"",
+   "\"Enter the same passphrase of at least 16 characters twice.\"",
+   "\"Open a chat with messages first.\"",
+   "\"Cannot encrypt this chat. Load the full history and check that it fits in 2 MiB.\"",
+   "\"Disconnected.\"",
+   "\"The copy changed. Check Home again.\"",
+   "\"This Home does not support encrypted copies.\"",
+   "\"Could not complete the transfer. Check Home and try again.\""
+  ],
+  "when": "After each step",
+  "source": "app/src/components/dialogs/history-transfer.tsx:90"
+ },
+ {
+  "id": "account.homeSession.account",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "{email}",
+  "control": "value",
+  "note": "Skydocked Cloud, {domain}",
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:102"
+ },
+ {
+  "id": "account.homeSession.signOut",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sign out",
+  "control": "button",
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:103"
+ },
+ {
+  "id": "account.homeSession.signOutDialog",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Sign out on this device?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Sign out"
+  ],
+  "note": "Skydocked will open your local bots. Your Home bots stay in Skydocked Home. Message drafts and unsaved bot changes stay on this device for this account, and come back when you sign in to it again. If you moved this installation, Skydocked keeps the old backup inactive and starts a new local workspace.",
+  "states": [
+   "With unsaved changes it adds, after the second sentence: \"Bot changes that have not saved to Skydocked Home will not appear in local mode.\""
+  ],
+  "when": "After Sign out",
+  "safety": "Says what stays in Home and what stays on the device",
+  "source": "app/src/components/dialogs/home-settings.tsx:91"
+ },
+ {
+  "id": "account.homeSession.bots",
+  "page": "account",
+  "section": "On this device",
+  "label": "{save status of your Bots}",
+  "control": "value",
+  "states": [
+   "\"Checking Skydocked Home…\", with \"Your bot changes are kept on this device.\" when some are unsaved",
+   "\"Saving bot changes…\", \"They are not in Skydocked Home until this finishes.\"",
+   "\"Bots saved to Skydocked Home\"",
+   "\"Bot changes have not saved to Skydocked Home\", \"Skydocked kept them on this device since it last closed. Save them, or reload the saved bots to discard them.\"",
+   "\"Bots changed on another device\", with \"Your changes on this device have not saved. Reload the saved bots to discard them.\" when some are unsaved",
+   "Offline with unsaved changes: \"Bot changes are only on this device\", \"{error} They have not saved to Skydocked Home.\"",
+   "Offline: \"Skydocked Home is offline\", with the error"
+  ],
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "safety": "Never says a change is saved before Home confirmed it",
+  "source": "app/src/components/dialogs/home-settings.tsx:47"
+ },
+ {
+  "id": "account.homeSession.reload",
+  "page": "account",
+  "section": "On this device",
+  "label": "Reload saved bots",
+  "control": "button",
+  "when": "Signed in to Skydocked Home (whole window uses Home), with unsaved Bot changes and not while saving",
+  "source": "app/src/components/dialogs/home-settings.tsx:61"
+ },
+ {
+  "id": "account.homeSession.reloadDialog",
+  "page": "account",
+  "section": "On this device",
+  "label": "Reload saved bots?",
+  "control": "dialog",
+  "options": [
+   "Cancel",
+   "Reload saved bots"
+  ],
+  "note": "This discards bot changes on this device and loads the version in Skydocked Home. Message drafts stay on this device.",
+  "when": "After Reload saved bots",
+  "safety": "Warns before unsaved changes are thrown away",
+  "source": "app/src/components/dialogs/home-settings.tsx:52"
+ },
+ {
+  "id": "account.homeSession.retry",
+  "page": "account",
+  "section": "On this device",
+  "label": "Refresh",
+  "control": "button",
+  "states": [
+   "\"Refresh\"",
+   "Unsaved copy from before a restart: \"Save now\"",
+   "Offline: \"Try again\"",
+   "Disabled while checking or saving",
+   "Hidden after a conflict"
+  ],
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:64"
+ },
+ {
+  "id": "account.homeSession.drafts",
+  "page": "account",
+  "section": "On this device",
+  "label": "{n} message drafts",
+  "control": "value",
+  "states": [
+   "\"No message drafts\", \"A message you start writing is kept on this device until you send it.\"",
+   "\"1 message draft\" or \"{n} message drafts\", \"Kept on this device only. Skydocked Home does not receive a draft until you send it.\""
+  ],
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:71"
+ },
+ {
+  "id": "account.homeSession.about",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Skydocked Home is a shared workspace powered by Skydocked Cloud. It needs a Skydocked Cloud plan and runs on one box from that plan. Conversations and routines run there. Sign in with the same email on your other devices to see the same bots and chats.",
+  "control": "message",
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:110"
+ },
+ {
+  "id": "account.homeSession.billing",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "Plan and billing cannot be changed while you are signed in to Skydocked Home. Sign out of Skydocked Home to manage them in local mode.",
+  "control": "message",
+  "when": "Signed in to Skydocked Home (whole window uses Home)",
+  "source": "app/src/components/dialogs/home-settings.tsx:111"
+ },
+ {
+  "id": "account.homeNotice",
+  "page": "account",
+  "section": "Skydocked Home",
+  "label": "{save status}. Open settings",
+  "control": "message",
+  "states": [
+   "Saving for more than 1.5 seconds: \"Saving bot changes…\"",
+   "Offline, unsaved or conflict: \"{status label}. Open settings\", and with \"Your changes are on this device only.\" after a conflict with unsaved changes",
+   "Second button: \"Save now\" or \"Try again\", hidden after a conflict"
+  ],
+  "when": "Signed in to Skydocked Home (whole window uses Home). A banner above the app, not inside Settings. It opens this page",
+  "source": "app/src/components/dialogs/home-settings.tsx:26"
+ },
+ {
+  "id": "providers.title",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Providers",
+  "control": "heading",
+  "states": [
+   "List: \"Providers\"",
+   "After Add provider: \"Add provider\"",
+   "A provider page: the name of the provider",
+   "\"Add your own agent\""
+  ],
+  "when": "Always",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:440"
+ },
+ {
+  "id": "providers.loading",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Checking",
+  "control": "button",
+  "states": [
+   "Checking: \"Checking\", disabled",
+   "No answer yet: \"Check again\""
+  ],
+  "when": "Before the first answer of agentd. Nothing else is shown",
+  "source": "app/src/components/dialogs/providers.tsx:91"
+ },
+ {
+  "id": "providers.trouble",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "{error text}",
+  "control": "message",
+  "when": "agentd did not answer, or a check of a sign-in or install failed. An older list stays visible below it",
+  "source": "app/src/components/dialogs/providers.tsx:90"
+ },
+ {
+  "id": "providers.count",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "{n} accounts",
+  "control": "value",
+  "states": [
+   "\"1 account\"",
+   "\"0 accounts\", \"2 accounts\""
+  ],
+  "when": "List, not while adding. Accounts whose first sign-in is not over do not count",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:444"
+ },
+ {
+  "id": "providers.add",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Add provider",
+  "control": "button",
+  "states": [
+   "Shows every provider and focuses the search",
+   "Becomes \"Cancel\" on the local computer",
+   "In Skydocked Home it only shows every provider and keeps its name"
+  ],
+  "when": "List, unless the Home is read-only",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:450"
+ },
+ {
+  "id": "providers.search",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Search providers",
+  "control": "search field",
+  "note": "Placeholder: Search {n} providers",
+  "states": [
+   "Finds names and other words such as claude, chatgpt, codex, google, grok, zen, local, LM Studio, custom endpoint, ACP agent"
+  ],
+  "when": "List",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:476"
+ },
+ {
+  "id": "providers.row",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "{provider}",
+  "control": "list",
+  "options": [
+   "OpenAI",
+   "Anthropic",
+   "Gemini",
+   "xAI",
+   "OpenRouter",
+   "OpenCode",
+   "GitHub Copilot",
+   "Pi",
+   "Ollama",
+   "then by name, such as Augment, Cerebras, Chutes, Cohere, DeepInfra, DeepSeek, Factory, Fireworks AI, Goose, Groq, Hugging Face, Kilo, Kiro, Meta (Llama API), MiniMax, Mistral, Moonshot AI (Kimi), Nebius, Novita AI, NVIDIA, OpenAI-compatible server, Perplexity, Poe, Qwen (Alibaba Cloud), Requesty, SambaNova, SiliconFlow, StepFun, Together AI, Upstage, Venice, Vercel AI Gateway, Z.ai (GLM)"
+  ],
+  "states": [
+   "Something waits or is wrong (first): \"Signing in\", \"Installing\", \"Not usable\", \"Install failed\", \"Check setup\"",
+   "Has accounts: \"1 account\" or \"{n} accounts\"",
+   "Works without an account: \"Running\", \"Signed in\", \"Ready\" or \"Key set\"",
+   "Not set up: \"Sign in or API key\", \"Sign in\" or \"API key\"",
+   "\"Unavailable in Home\""
+  ],
+  "when": "List. Without a search only the nine well-known providers and those with an account, a waiting sign-in or a custom agent show",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:98"
+ },
+ {
+  "id": "providers.showAll",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Show all {n} providers",
+  "control": "button",
+  "when": "List without a search, while some providers are hidden",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:482"
+ },
+ {
+  "id": "providers.ownAgent.open",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Add your own agent",
+  "control": "button",
+  "when": "End of the list, on the local computer only",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:485"
+ },
+ {
+  "id": "providers.noMatch",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "No matching providers",
+  "control": "message",
+  "states": [
+   "Search without a match: \"No matching providers\"",
+   "agentd names none: \"No providers reported. Check the connection and try again.\""
+  ],
+  "when": "List is empty",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:480"
+ },
+ {
+  "id": "providers.refresh",
+  "page": "providers",
+  "section": "Provider list",
+  "label": "Check again",
+  "control": "button",
+  "states": [
+   "\"Check again\"",
+   "\"Checking\", disabled"
+  ],
+  "when": "Bottom of the list and of each provider page",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:490"
+ },
+ {
+  "id": "providers.back",
+  "page": "providers",
+  "section": "Provider page",
+  "label": "All providers",
+  "control": "button",
+  "when": "A provider page or Add your own agent",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:442"
+ },
+ {
+  "id": "providers.home.private",
+  "page": "providers",
+  "section": "Skydocked Home",
+  "label": "Providers run on your Home server. Anyone signed in to this Home can use and manage these accounts.",
+  "control": "message",
+  "when": "Home on your own server whose owner allows account changes",
+  "safety": "Says that the accounts are shared",
+  "source": "app/src/components/dialogs/providers.tsx:103"
+ },
+ {
+  "id": "providers.home.managed",
+  "page": "providers",
+  "section": "Skydocked Home",
+  "label": "In Skydocked Home, API keys you enter here are stored on your Skydocked Cloud box. Keys on a local Skydocked stay on that computer and never transfer when you move. A Skydocked Cloud box does not support CLI sign-in or install. Use an API key.",
+  "control": "message",
+  "when": "Home hosted by Skydocked Cloud. Only API keys are offered and Ollama is hidden (it is hidden in every Home)",
+  "safety": "Keys on a local Skydocked never transfer",
+  "source": "app/src/components/dialogs/providers.tsx:79"
+ },
+ {
+  "id": "providers.home.readOnly",
+  "page": "providers",
+  "section": "Skydocked Home",
+  "label": "Provider settings are read-only. The server owner can allow all signed-in devices to manage accounts by restarting agentd with SKYDOCKED_PRIVATE_HOME_CLI=1. Then check again.",
+  "control": "message",
+  "when": "Home on your own server whose owner did not allow changes. No Add provider button, no forms",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:454"
+ },
+ {
+  "id": "providers.home.readOnlyRow",
+  "page": "providers",
+  "section": "Skydocked Home",
+  "label": "{way in} · {status}",
+  "control": "value",
+  "when": "Provider page in a read-only Home, with the model switches below it",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:467"
+ },
+ {
+  "id": "providers.home.noCli",
+  "page": "providers",
+  "section": "Skydocked Home",
+  "label": "Subscription sign-in is unavailable here. Ask the Home owner to enable sign-in and install the provider’s CLI on the server.",
+  "control": "message",
+  "when": "Provider page in Home for OpenAI, Anthropic, xAI or OpenCode when its program is not offered",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:457"
+ },
+ {
+  "id": "providers.price.plan",
+  "page": "providers",
+  "section": "Prices",
+  "label": "{plan} (US list price)",
+  "control": "link",
+  "options": [
+   "ChatGPT Plus · $20/month (US list price)",
+   "Claude Pro · $20/month (US list price)",
+   "Copilot Pro · $10/user/month (US list price)"
+  ],
+  "when": "Provider page of OpenAI, Anthropic and GitHub Copilot",
+  "source": "app/src/components/dialogs/provider-setup.tsx:32"
+ },
+ {
+  "id": "providers.price.api",
+  "page": "providers",
+  "section": "Prices",
+  "label": "API usage rates",
+  "control": "link",
+  "when": "Provider page of OpenAI, Gemini and OpenRouter",
+  "source": "app/src/components/dialogs/provider-setup.tsx:33"
+ },
+ {
+  "id": "providers.price.example",
+  "page": "providers",
+  "section": "Prices",
+  "label": "API pricing example",
+  "control": "disclosure",
+  "states": [
+   "\"{model} · USD per million tokens\"",
+   "\"Input $… · Output $… · Cached input $…\"",
+   "OpenAI: GPT-6.3 Astra (up to 272k input tokens), 8.00 / 40.00 / 0.40",
+   "Anthropic: Claude Opus 5.6, 4.00 / 20.00 / 0.20",
+   "Gemini: Gemini Carbon (paid tier), 4.00 / 20.00 / 0.20",
+   "Z.ai: GLM-5.4, 1.40 / 4.40 / 0.26",
+   "MiniMax: MiniMax-M4 (official hosting), 0.80 / 3.10 / 0.05"
+  ],
+  "when": "API card of these five providers",
+  "source": "app/src/components/dialogs/provider-pricing.tsx:17"
+ },
+ {
+  "id": "providers.price.source",
+  "page": "providers",
+  "section": "Prices",
+  "label": "Standard rates",
+  "control": "link",
+  "note": "Standard rates checked Dec 31, 2026. Other models, endpoints and plans may differ.",
+  "when": "Inside API pricing example",
+  "source": "app/src/components/dialogs/provider-pricing.tsx:20"
+ },
+ {
+  "id": "providers.price.none",
+  "page": "providers",
+  "section": "Prices",
+  "label": "Token rates unavailable. Check your provider’s billing page.",
+  "control": "message",
+  "when": "API card of every other provider with a key",
+  "source": "app/src/components/dialogs/provider-pricing.tsx:14"
+ },
+ {
+  "id": "providers.named.open",
+  "page": "providers",
+  "section": "Provider page",
+  "label": "Add named account",
+  "control": "button",
+  "when": "Provider page on the local computer, when a sign-in or key is possible",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:464"
+ },
+ {
+  "id": "providers.named.title",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Add account",
+  "control": "heading",
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
+  "source": "app/src/components/dialogs/provider-setup.tsx:77"
+ },
+ {
+  "id": "providers.named.label",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Account name",
+  "control": "text field",
+  "note": "Placeholder: Work",
+  "states": [
+   "Required, at most 60 characters"
+  ],
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
+  "source": "app/src/components/dialogs/provider-setup.tsx:78"
+ },
+ {
+  "id": "providers.named.method",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Authentication method",
+  "control": "menu",
+  "options": [
+   "{program} · Sign in with browser",
+   "{program} · Use a device code",
+   "{provider} API key",
+   "{agent key name}, such as Kilo API key",
+   "Server with optional API key"
+  ],
+  "states": [
+   "Only methods that this provider has"
+  ],
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
+  "source": "app/src/components/dialogs/provider-setup.tsx:79"
+ },
+ {
+  "id": "providers.named.endpoint",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Server address",
+  "control": "text field",
+  "note": "Use HTTPS or a local server like LM Studio. Only send keys to a trusted server.",
+  "states": [
+   "Placeholder: http://localhost:1234/v1",
+   "Required"
+  ],
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up, for OpenAI-compatible server",
+  "source": "app/src/components/dialogs/provider-setup.tsx:85"
+ },
+ {
+  "id": "providers.named.key",
+  "page": "providers",
+  "section": "Add account",
+  "label": "{provider} API key",
+  "control": "password field",
+  "states": [
+   "Required",
+   "OpenAI-compatible server: \"API key (optional)\"",
+   "Emptied when the form is sent"
+  ],
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up, when the method is a key",
+  "source": "app/src/components/dialogs/provider-setup.tsx:88"
+ },
+ {
+  "id": "providers.named.hint",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Skydocked checks the model list. Some providers verify keys on the first message.",
+  "control": "message",
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up, when the method is an API key or a server",
+  "safety": "Does not promise that the key works",
+  "source": "app/src/components/dialogs/provider-setup.tsx:91"
+ },
+ {
+  "id": "providers.named.error",
+  "page": "providers",
+  "section": "Add account",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "\"Could not list models. Check the key and server address, then try again.\"",
+   "\"Choose a different name for this account.\"",
+   "\"Cannot start sign-in. Check the login method and any pending sign-in.\""
+  ],
+  "when": "Adding failed. The key must be typed again",
+  "source": "app/src/components/dialogs/provider-setup.tsx:92"
+ },
+ {
+  "id": "providers.named.cancel",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Cancel",
+  "control": "button",
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
+  "source": "app/src/components/dialogs/provider-setup.tsx:94"
+ },
+ {
+  "id": "providers.named.submit",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Verify and save",
+  "control": "button",
+  "states": [
+   "API key or server: \"Verify and save\"",
+   "Sign-in: \"Sign in\"",
+   "Key of an agent: \"Save key\"",
+   "Busy: \"Connecting…\""
+  ],
+  "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
+  "safety": "An API key or server is saved only after its model list could be read",
+  "source": "app/src/components/dialogs/provider-setup.tsx:95"
+ },
+ {
+  "id": "providers.named.setUpProgram",
+  "page": "providers",
+  "section": "Add account",
+  "label": "Set up {program} for sign-in",
+  "control": "button",
+  "when": "Add account is open and the program of this provider is not installed or not usable",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:462"
+ },
+ {
+  "id": "providers.card.name",
+  "page": "providers",
+  "section": "Account card",
+  "label": "{way in}",
+  "control": "value",
+  "states": [
+   "Claude Code: \"Works with your Claude subscription\"",
+   "Codex: \"Works with your ChatGPT subscription\"",
+   "Grok: \"Works with your Grok subscription\"",
+   "OpenCode: \"Has some models that need no account\"",
+   "Agent: its description, such as \"The Kiro coding agent\"",
+   "API: \"Uses an API key, billed per use\"",
+   "Ollama: \"Runs on your own computer\"",
+   "OpenAI-compatible server: its address, or \"Set up in config.json\""
+  ],
+  "when": "Provider page, one card for each way in (a program such as Codex, or the API), unless Home is read-only",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:250"
+ },
+ {
+  "id": "providers.card.status",
+  "page": "providers",
+  "section": "Account card",
+  "label": "{status}",
+  "control": "value",
+  "options": [
+   "Signed in",
+   "Signed out",
+   "Signing in",
+   "Installing",
+   "Install failed",
+   "Not installed",
+   "Not usable",
+   "Unknown",
+   "Disabled",
+   "Ready",
+   "Key set",
+   "No key",
+   "Running",
+   "Set up",
+   "Check setup",
+   "Unavailable in Home"
+  ],
+  "states": [
+   "With two or more accounts it starts with \"Default · \"",
+   "Hidden for a provider that is only not set up yet"
+  ],
+  "when": "Provider page, one card for each way in (a program such as Codex, or the API), unless Home is read-only",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:251"
+ },
+ {
+  "id": "providers.card.signInName",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Account name (optional)",
+  "control": "text field",
+  "note": "Placeholder: Work or Personal",
+  "states": [
+   "Without a name agentd names it \"Account\", \"Account 2\" and so on"
+  ],
+  "when": "The program is installed and has a sign-in, and no sign-in waits",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:256"
+ },
+ {
+  "id": "providers.card.signIn",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Sign in",
+  "control": "button",
+  "states": [
+   "No account: \"Sign in\"",
+   "With accounts: \"Add account\"",
+   "Opens the sign-in page by itself on the desktop"
+  ],
+  "when": "The program is installed and has a sign-in, and no sign-in waits",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:263"
+ },
+ {
+  "id": "providers.card.otherMethod",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Use a code on another device",
+  "control": "button",
+  "states": [
+   "\"Use a code on another device\"",
+   "\"Sign in with this computer's browser\""
+  ],
+  "when": "The program has a second way to sign in. On the card, and inside an open program account",
+  "source": "app/src/components/dialogs/provider-cli.tsx:155"
+ },
+ {
+  "id": "providers.card.addKey",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Add API key",
+  "control": "button",
+  "when": "This way in takes a key. Not for an OpenAI-compatible server with its own address",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:260"
+ },
+ {
+  "id": "providers.card.keyForm.label",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Account name (optional)",
+  "control": "text field",
+  "note": "Placeholder: Work or Personal",
+  "states": [
+   "Without a name agentd names it \"API key\", \"API key 2\" and so on"
+  ],
+  "when": "After Add API key",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:152"
+ },
+ {
+  "id": "providers.card.keyForm.key",
+  "page": "providers",
+  "section": "Account card",
+  "label": "{provider} API key",
+  "control": "password field",
+  "note": "Placeholder: Paste your {provider} API key",
+  "states": [
+   "Required"
+  ],
+  "when": "After Add API key",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:154"
+ },
+ {
+  "id": "providers.card.keyForm.cancel",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Cancel",
+  "control": "button",
+  "when": "After Add API key, Rename, Replace key or Remove",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:156"
+ },
+ {
+  "id": "providers.card.keyForm.save",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Save key",
+  "control": "button",
+  "states": [
+   "\"Save key\"",
+   "Busy: \"Saving…\""
+  ],
+  "when": "After Add API key. Unlike Add named account, this does not check the key first",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:148"
+ },
+ {
+  "id": "providers.card.plan",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Reported plan · {plan}",
+  "control": "value",
+  "when": "The program names its plan",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:268"
+ },
+ {
+  "id": "providers.card.issue",
+  "page": "providers",
+  "section": "Account card",
+  "label": "{problem}",
+  "control": "message",
+  "states": [
+   "Such as \"Gemini did not accept the API key.\", \"{provider} did not answer in time\" or \"{host} rejected the API key\""
+  ],
+  "when": "The API has a problem or its model list could not be read",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:269"
+ },
+ {
+  "id": "providers.card.localOnly",
+  "page": "providers",
+  "section": "Account card",
+  "label": "This agent requires sign-in on the server. Use local Skydocked or choose an agent with device sign-in or an API key.",
+  "control": "message",
+  "when": "Skydocked Home, an agent that only signs in with a browser",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:270"
+ },
+ {
+  "id": "providers.card.homeRemove",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Remove an added account to delete its sign-in from the server. Removing the server’s own account only disconnects it from Skydocked.",
+  "control": "message",
+  "when": "Home on your own server that allows changes, program cards",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:272"
+ },
+ {
+  "id": "providers.card.keyless",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Start Ollama on the computer running agentd. Local models need no key.",
+  "control": "message",
+  "states": [
+   "Ollama: \"Start Ollama on the computer running agentd. Local models need no key.\"",
+   "OpenAI-compatible server: \"This server uses the connection in config.json.\""
+  ],
+  "when": "A way in without a key and without an account",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:164"
+ },
+ {
+  "id": "providers.card.error",
+  "page": "providers",
+  "section": "Account card",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "\"Could not list models. Check the key and server address, then try again.\"",
+   "\"Set up this provider first.\"",
+   "\"Choose a different name for this account.\"",
+   "\"Sign in to this account before you make it the default.\"",
+   "\"Cancel the sign-in before removing this account.\""
+  ],
+  "when": "An account action failed",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:338"
+ },
+ {
+  "id": "providers.card.restore",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Use the {program} sign-in of this computer",
+  "control": "button",
+  "states": [
+   "Program: \"Use the {program} sign-in of this computer\"",
+   "Program in Home: \"Use the {program} sign-in of the server\"",
+   "API: \"Use the key of this computer\""
+  ],
+  "when": "The computer's own sign-in or environment key was removed from Skydocked",
+  "safety": "A removed sign-in of the computer can be used again",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:341"
+ },
+ {
+  "id": "providers.card.whereModels",
+  "page": "providers",
+  "section": "Account card",
+  "label": "The models of {provider} show up in the model picker once you have an account.",
+  "control": "message",
+  "when": "No account, and this is the only way in",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:344"
+ },
+ {
+  "id": "providers.card.defaultBroken",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Connect {account} or set a connected account as default to load its models.",
+  "control": "message",
+  "states": [
+   "Program, or any account in Home: \"Connect {account} or set a connected account as default to load its models.\"",
+   "API on the local computer: \"Choose another API account in the model picker to load its models.\""
+  ],
+  "when": "Two or more accounts and the default one has no key or is signed out",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:347"
+ },
+ {
+  "id": "providers.card.configured",
+  "page": "providers",
+  "section": "Account card",
+  "label": "Configured model · {model} · {effort}",
+  "control": "value",
+  "options": [
+   "Low",
+   "Medium",
+   "High",
+   "Extra High",
+   "Max"
+  ],
+  "states": [
+   "The effort is left out when none is set"
+  ],
+  "when": "config.json uses this way in",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:350"
+ },
+ {
+  "id": "providers.install.start",
+  "page": "providers",
+  "section": "Install",
+  "label": "Install and sign in",
+  "control": "button",
+  "note": "Spoken name: {label}: {program}",
+  "states": [
+   "Has a sign-in: \"Install and sign in\"",
+   "Otherwise: \"Install\"",
+   "After a failure, a timeout or a cancel: \"Try again\"",
+   "While installing: \"Cancel\""
+  ],
+  "when": "The program is not installed or not usable",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:265"
+ },
+ {
+  "id": "providers.install.state",
+  "page": "providers",
+  "section": "Install",
+  "label": "Installing {program}. Sign-in starts when it is done.",
+  "control": "message",
+  "states": [
+   "\"Installing {program}. Sign-in starts when it is done.\" or only \"Installing {program}.\"",
+   "\"The install failed.\"",
+   "\"The install took too long.\"",
+   "\"Install cancelled.\"",
+   "The installer's own error",
+   "\"The installer finished, but agentd finds {path} first and can't use it. Remove or update that one, then check again.\"",
+   "\"The installer finished, but agentd can't find {program}. Check again.\""
+  ],
+  "when": "While installing, or after an install that did not give a usable program",
+  "source": "app/src/components/dialogs/provider-cli.tsx:119"
+ },
+ {
+  "id": "providers.install.output",
+  "page": "providers",
+  "section": "Install",
+  "label": "Installer output",
+  "control": "log",
+  "states": [
+   "Last lines of the installer, follows the end"
+  ],
+  "when": "While installing and after a failure",
+  "source": "app/src/components/dialogs/provider-cli.tsx:115"
+ },
+ {
+  "id": "providers.install.details",
+  "page": "providers",
+  "section": "Install",
+  "label": "Program details",
+  "control": "disclosure",
+  "states": [
+   "\"{version} · {path}\"",
+   "The problem, such as \"{program} cannot be used: …\"",
+   "Not usable: \"Install runs {command}\"",
+   "OpenCode: \"It can also reach OpenRouter and DeepSeek models once you connect them in a terminal with opencode auth login.\"",
+   "Open by itself when the program is not installed or not usable"
+  ],
+  "when": "Program cards",
+  "safety": "Shows the exact install command before it runs",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:352"
+ },
+ {
+  "id": "providers.login.waiting",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Waiting for the sign-in page from {program}",
+  "control": "message",
+  "when": "A sign-in waits. On the card, or in the account that it belongs to, before there is a page",
+  "source": "app/src/components/dialogs/provider-cli.tsx:85"
+ },
+ {
+  "id": "providers.login.step",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Open the sign-in page and follow its steps.",
+  "control": "message",
+  "states": [
+   "With a code: \"Open the sign-in page and enter this code.\"",
+   "Without: \"Open the sign-in page and follow its steps.\""
+  ],
+  "when": "A sign-in waits. On the card, or in the account that it belongs to",
+  "source": "app/src/components/dialogs/provider-cli.tsx:88"
+ },
+ {
+  "id": "providers.login.code",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "{device code}",
+  "control": "value",
+  "when": "Sign-in with a code",
+  "source": "app/src/components/dialogs/provider-cli.tsx:91"
+ },
+ {
+  "id": "providers.login.copyCode",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Copy code",
+  "control": "button",
+  "note": "Toast: Copied device code",
+  "when": "Sign-in with a code",
+  "source": "app/src/components/dialogs/provider-cli.tsx:92"
+ },
+ {
+  "id": "providers.login.open",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Open sign-in page",
+  "control": "link",
+  "when": "A sign-in waits. On the card, or in the account that it belongs to",
+  "source": "app/src/components/dialogs/provider-cli.tsx:96"
+ },
+ {
+  "id": "providers.login.copyLink",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Copy link",
+  "control": "button",
+  "note": "Toast: Copied sign-in link",
+  "when": "A sign-in waits. On the card, or in the account that it belongs to",
+  "source": "app/src/components/dialogs/provider-cli.tsx:97"
+ },
+ {
+  "id": "providers.login.url",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "{address}",
+  "control": "value",
+  "when": "A sign-in waits. On the card, or in the account that it belongs to",
+  "safety": "The full address of the sign-in page is visible",
+  "source": "app/src/components/dialogs/provider-cli.tsx:99"
+ },
+ {
+  "id": "providers.login.codeField",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Sign-in code for {program}",
+  "control": "text field",
+  "note": "Placeholder: Paste the code from the page",
+  "when": "The page gives a code back",
+  "source": "app/src/components/dialogs/provider-cli.tsx:72"
+ },
+ {
+  "id": "providers.login.submitCode",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Submit code",
+  "control": "button",
+  "states": [
+   "Disabled while empty or busy"
+  ],
+  "when": "The page gives a code back",
+  "source": "app/src/components/dialogs/provider-cli.tsx:79"
+ },
+ {
+  "id": "providers.login.cancel",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "Cancel",
+  "control": "button",
+  "note": "Spoken name: Cancel: {program}",
+  "when": "A sign-in waits. On the card, or in the account that it belongs to. Cancelling a new account removes it again",
+  "source": "app/src/components/dialogs/provider-cli.tsx:143"
+ },
+ {
+  "id": "providers.login.ended",
+  "page": "providers",
+  "section": "Sign-in steps",
+  "label": "The sign-in failed. Start again.",
+  "control": "message",
+  "states": [
+   "The error of the program, or",
+   "\"The sign-in failed. Start again.\"",
+   "\"The sign-in took too long. Start again.\"",
+   "\"Sign-in cancelled.\""
+  ],
+  "when": "After a sign-in that did not finish",
+  "source": "app/src/components/dialogs/provider-cli.tsx:35"
+ },
+ {
+  "id": "providers.accounts.search",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Find an account",
+  "control": "search field",
+  "when": "More than five accounts",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:283"
+ },
+ {
+  "id": "providers.accounts.none",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "No matching accounts",
+  "control": "message",
+  "when": "The search finds none",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:334"
+ },
+ {
+  "id": "providers.accounts.row",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "{account name}",
+  "control": "list",
+  "states": [
+   "The computer's own: \"This computer\", \"Saved key\" or the variable name such as OPENAI_API_KEY",
+   "Dot with the spoken and hover text \"Signing in\", \"Check sign-in\", \"Signed in\", \"Server saved\", \"Key saved\", \"No key\" or \"Not checked\", or the status of the card for the default account",
+   "Visible text only for \"Signing in\" and \"Check sign-in\"",
+   "Opens and closes its details"
+  ],
+  "when": "In the list of accounts on a card",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:295"
+ },
+ {
+  "id": "providers.accounts.default",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Default",
+  "control": "value",
+  "when": "In the list of accounts on a card, on the default account when there are two or more",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:302"
+ },
+ {
+  "id": "providers.accounts.setDefault",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Set default",
+  "control": "button",
+  "note": "Spoken name: Set {account} as default",
+  "when": "In the list of accounts on a card, on the others when there are two or more",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:303"
+ },
+ {
+  "id": "providers.accounts.endpoint",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "{server address}",
+  "control": "value",
+  "when": "In an opened account of an OpenAI-compatible server that is not the default. The default shows its address at the top of the card",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:312"
+ },
+ {
+  "id": "providers.accounts.keySource",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "The key is saved and encrypted on the computer that runs agentd.",
+  "control": "message",
+  "states": [
+   "\"The key is saved and encrypted on the computer that runs agentd.\"",
+   "\"The key is in secrets.json on the computer that runs agentd, without encryption.\"",
+   "\"The key comes from the environment of agentd. It wins over a key you save here.\"",
+   "\"{variable} in the environment of agentd wins over the key you saved. Remove the variable to use the saved key.\"",
+   "\"No key is set.\""
+  ],
+  "when": "In an opened account, the computer's own key",
+  "safety": "Says whether the key is encrypted, and which key wins",
+  "source": "app/src/components/dialogs/provider-keys.tsx:60"
+ },
+ {
+  "id": "providers.accounts.newKey",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "{provider} API key",
+  "control": "password field",
+  "states": [
+   "\"Paste a new key\"",
+   "Without a saved key: \"Paste the key\""
+  ],
+  "when": "In an opened account, the key that Skydocked saved for the computer",
+  "source": "app/src/components/dialogs/provider-keys.tsx:104"
+ },
+ {
+  "id": "providers.accounts.newKeySave",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Replace key",
+  "control": "button",
+  "note": "Toast: Saved the {provider} key",
+  "states": [
+   "\"Replace key\"",
+   "A key that cannot be saved shows the reason under the field"
+  ],
+  "when": "In an opened account, the key that Skydocked saved for the computer",
+  "source": "app/src/components/dialogs/provider-keys.tsx:105"
+ },
+ {
+  "id": "providers.accounts.state",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "{status}",
+  "control": "value",
+  "options": [
+   "Signed in",
+   "Key saved"
+  ],
+  "when": "In an opened account, not the default, when it is connected",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:318"
+ },
+ {
+  "id": "providers.accounts.test",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Test connection",
+  "control": "button",
+  "when": "In an opened account, API on the local computer",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:319"
+ },
+ {
+  "id": "providers.accounts.tested",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Model list received",
+  "control": "message",
+  "states": [
+   "\"Model list received\"",
+   "Simulated build: \"Sample models only. Test in the desktop app.\"",
+   "Failure: \"Could not list models. Check the key and server address, then try again.\""
+  ],
+  "when": "After Test connection",
+  "safety": "Says only what was checked: the model list",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:320"
+ },
+ {
+  "id": "providers.accounts.reconnect",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Reconnect",
+  "control": "button",
+  "note": "Spoken name: Reconnect: {program}",
+  "states": [
+   "Signed in: \"Reconnect\"",
+   "Otherwise: \"Sign in\"",
+   "While a sign-in waits: \"Cancel\""
+  ],
+  "when": "In an opened account, program with a sign-in. Not for the server's own sign-in in Home",
+  "source": "app/src/components/dialogs/provider-cli.tsx:152"
+ },
+ {
+  "id": "providers.accounts.replace",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Replace key",
+  "control": "button",
+  "when": "In an opened account, added accounts with a key. Opens one key field with Cancel and Replace key",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:322"
+ },
+ {
+  "id": "providers.accounts.rename",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Rename",
+  "control": "button",
+  "when": "In an opened account",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:323"
+ },
+ {
+  "id": "providers.accounts.renameForm",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Account name",
+  "control": "text field",
+  "states": [
+   "Buttons: \"Cancel\" and \"Save name\"",
+   "Required, at most 60 characters"
+  ],
+  "when": "After Rename",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:153"
+ },
+ {
+  "id": "providers.accounts.remove",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Remove",
+  "control": "button",
+  "when": "In an opened account, not while a sign-in waits",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:324"
+ },
+ {
+  "id": "providers.accounts.removeAsk",
+  "page": "providers",
+  "section": "Accounts",
+  "label": "Remove {account}? Bots using this account will need another one.",
+  "control": "message",
+  "options": [
+   "Cancel",
+   "Remove"
+  ],
+  "states": [
+   "Computer's own sign-in adds: \"You stay signed in to {program} outside Skydocked.\"",
+   "Environment key adds: \"{variable} stays in the environment of agentd.\"",
+   "A key that Skydocked saved is deleted, and the text does not say so"
+  ],
+  "when": "After Remove, in place",
+  "safety": "Asks first. Says when something stays on the computer",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:151"
+ },
+ {
+  "id": "providers.models.toggle",
+  "page": "providers",
+  "section": "Models",
+  "label": "{n} models",
+  "control": "button",
+  "note": "Spoken name: {provider}: {n} models",
+  "states": [
+   "\"1 model\"",
+   "\"{n} models\"",
+   "Some are off: \"{on} of {n} on\""
+  ],
+  "when": "A way in that lists models, also in a read-only Home",
+  "source": "app/src/components/dialogs/provider-row.tsx:96"
+ },
+ {
+  "id": "providers.models.filter",
+  "page": "providers",
+  "section": "Models",
+  "label": "Filter models",
+  "control": "search field",
+  "note": "Spoken name: Filter {provider} models",
+  "when": "Opened, nine models or more",
+  "source": "app/src/components/dialogs/provider-row.tsx:29"
+ },
+ {
+  "id": "providers.models.switch",
+  "page": "providers",
+  "section": "Models",
+  "label": "{model}",
+  "control": "switch",
+  "options": [
+   "On",
+   "Off"
+  ],
+  "states": [
+   "On: the model is offered in the model picker",
+   "Hover shows the model ID"
+  ],
+  "when": "Opened, once per model",
+  "source": "app/src/components/dialogs/provider-row.tsx:44"
+ },
+ {
+  "id": "providers.models.rates",
+  "page": "providers",
+  "section": "Models",
+  "label": "${input} input · ${output} output per 1M tokens (USD)",
+  "control": "value",
+  "when": "Under a model whose provider lists its price",
+  "source": "app/src/components/dialogs/provider-row.tsx:42"
+ },
+ {
+  "id": "providers.models.none",
+  "page": "providers",
+  "section": "Models",
+  "label": "No matching models",
+  "control": "message",
+  "when": "The filter finds none",
+  "source": "app/src/components/dialogs/provider-row.tsx:48"
+ },
+ {
+  "id": "providers.agent.registry",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Search the ACP registry",
+  "control": "disclosure",
+  "note": "Choose from the bundled list or load a registry file for this visit. Review imported packages and arguments before adding them.",
+  "states": [
+   "Closed at first"
+  ],
+  "when": "Local computer, on Add your own agent",
+  "source": "app/src/components/dialogs/provider-agent.tsx:105"
+ },
+ {
+  "id": "providers.agent.search",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Search agents",
+  "control": "search field",
+  "when": "Local computer, on Add your own agent, in the registry",
+  "source": "app/src/components/dialogs/provider-agent.tsx:106"
+ },
+ {
+  "id": "providers.agent.file",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Add registry source (JSON file)",
+  "control": "file field",
+  "states": [
+   "\"Choose a valid JSON registry file.\"",
+   "\"Could not read this registry. Choose a JSON file smaller than 2 MB.\"",
+   "\"Could not read this registry. Choose a registry with at most 5,000 agents.\"",
+   "\"Could not read this registry. No compatible agents. Choose a registry with pinned npm versions and no preset environment variables.\"",
+   "The file is used for this visit only"
+  ],
+  "when": "Local computer, on Add your own agent, in the registry",
+  "safety": "Takes only packages with a fixed version",
+  "source": "app/src/components/dialogs/provider-agent.tsx:107"
+ },
+ {
+  "id": "providers.agent.count",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "{n} matches",
+  "control": "value",
+  "states": [
+   "\"1 match\"",
+   "\"{n} matches\""
+  ],
+  "when": "Local computer, on Add your own agent, in the registry",
+  "source": "app/src/components/dialogs/provider-agent.tsx:113"
+ },
+ {
+  "id": "providers.agent.bundled",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "{agent}",
+  "control": "button",
+  "options": [
+   "Gemini CLI",
+   "GitHub Copilot",
+   "Pi",
+   "Kilo",
+   "Goose",
+   "Mistral Vibe",
+   "Kiro",
+   "Factory Droid",
+   "Kimi Code",
+   "Auggie",
+   "GLM Agent"
+  ],
+  "states": [
+   "Opens the page of that provider"
+  ],
+  "when": "Local computer, on Add your own agent, in the registry",
+  "source": "app/src/components/dialogs/provider-agent.tsx:114"
+ },
+ {
+  "id": "providers.agent.review",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Review {agent} · {package}",
+  "control": "button",
+  "states": [
+   "Fills the form below"
+  ],
+  "when": "Local computer, on Add your own agent, after loading a file",
+  "source": "app/src/components/dialogs/provider-agent.tsx:116"
+ },
+ {
+  "id": "providers.agent.more",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Show more agents",
+  "control": "button",
+  "when": "More than 50 agents from a file",
+  "source": "app/src/components/dialogs/provider-agent.tsx:118"
+ },
+ {
+  "id": "providers.agent.reviewing",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Reviewing {package}",
+  "control": "message",
+  "when": "After Review",
+  "source": "app/src/components/dialogs/provider-agent.tsx:120"
+ },
+ {
+  "id": "providers.agent.clear",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Clear selection",
+  "control": "button",
+  "when": "After Review",
+  "source": "app/src/components/dialogs/provider-agent.tsx:120"
+ },
+ {
+  "id": "providers.agent.form",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Custom command · This computer",
+  "control": "message",
+  "note": "Only use a trusted ACP agent. It runs in a Linux sandbox with internet access and can read its program folder and its own account.",
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "safety": "Says what the agent can reach",
+  "source": "app/src/components/dialogs/provider-agent.tsx:42"
+ },
+ {
+  "id": "providers.agent.name",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Name",
+  "control": "text field",
+  "note": "Placeholder: My agent",
+  "states": [
+   "Required, at most 60 characters"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:44"
+ },
+ {
+  "id": "providers.agent.command",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "npm package with its version, or full path of a program",
+  "control": "text field",
+  "note": "Placeholder: my-agent@1.2.3",
+  "states": [
+   "Required, at most 500 characters"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:45"
+ },
+ {
+  "id": "providers.agent.args",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Argument {n}",
+  "control": "text field",
+  "note": "Enter one argument per field. Spaces and quotes stay as typed. Keep keys and passwords out of these fields.",
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added, one field per argument",
+  "source": "app/src/components/dialogs/provider-agent.tsx:50"
+ },
+ {
+  "id": "providers.agent.argRemove",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Remove",
+  "control": "button",
+  "note": "Spoken name: Remove argument {n}",
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added, beside each argument",
+  "source": "app/src/components/dialogs/provider-agent.tsx:52"
+ },
+ {
+  "id": "providers.agent.argAdd",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Add argument",
+  "control": "button",
+  "states": [
+   "Disabled at 50 arguments"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:60"
+ },
+ {
+  "id": "providers.agent.accent",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Accent color (optional)",
+  "control": "text field",
+  "note": "Placeholder: #246aff",
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:61"
+ },
+ {
+  "id": "providers.agent.advanced",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Advanced settings",
+  "control": "disclosure",
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:63"
+ },
+ {
+  "id": "providers.agent.folder",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Working folder inside the sandbox",
+  "control": "text field",
+  "note": "Each session gets an empty folder. Your workspace stays outside the sandbox.",
+  "states": [
+   "Placeholder: work"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added, in Advanced settings",
+  "safety": "The workspace stays outside the sandbox",
+  "source": "app/src/components/dialogs/provider-agent.tsx:64"
+ },
+ {
+  "id": "providers.agent.keyVariable",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Environment variable for the account API key",
+  "control": "text field",
+  "note": "Enter only the variable name. Add the key through Accounts after setup. The agent receives that key when it runs.",
+  "states": [
+   "Placeholder: MY_AGENT_API_KEY"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added, in Advanced settings",
+  "source": "app/src/components/dialogs/provider-agent.tsx:66"
+ },
+ {
+  "id": "providers.agent.environment",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "ACP_REGION",
+  "control": "text field",
+  "options": [
+   "ACP_REGION",
+   "ACP_MODEL",
+   "LANG",
+   "TZ",
+   "NO_COLOR"
+  ],
+  "note": "Optional environment settings are saved as plain text. Use only non-sensitive values.",
+  "states": [
+   "One field for each of the five names"
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added, in Advanced settings",
+  "safety": "Warns that these values are not encrypted",
+  "source": "app/src/components/dialogs/provider-agent.tsx:9"
+ },
+ {
+  "id": "providers.agent.trust",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "I trust this program and allow it to run on this computer when Skydocked checks providers or starts a chat.",
+  "control": "checkbox",
+  "states": [
+   "Must be ticked to save"
+  ],
+  "when": "The command is a path, the form was filled from a registry file, or an agent is edited. Missing for an npm package typed by hand",
+  "safety": "Asks for consent before the program runs",
+  "source": "app/src/components/dialogs/provider-agent.tsx:72"
+ },
+ {
+  "id": "providers.agent.error",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "\"Enter an npm package with its version, such as my-agent@1.2.3, or the full path of a program.\"",
+   "\"Use a separate variable for the API key.\"",
+   "\"Remove this agent’s accounts before editing it, or add a separate agent.\"",
+   "\"Agents of your own need Skydocked on Linux.\""
+  ],
+  "when": "Saving failed",
+  "source": "app/src/components/dialogs/provider-agent.tsx:74"
+ },
+ {
+  "id": "providers.agent.save",
+  "page": "providers",
+  "section": "Add your own agent",
+  "label": "Add agent",
+  "control": "button",
+  "states": [
+   "\"Add agent\"",
+   "Editing: \"Save changes\"",
+   "Busy: \"Saving…\""
+  ],
+  "when": "Add your own agent, and Edit agent on the page of an agent that you added",
+  "source": "app/src/components/dialogs/provider-agent.tsx:75"
+ },
+ {
+  "id": "providers.agentPage.status",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "This computer · {status}",
+  "control": "value",
+  "states": [
+   "\"Disabled\"",
+   "The problem, such as \"Cannot find this program. Edit the agent and check its path.\"",
+   "\"Connected · 1 model\" or \"Connected · {n} models\"",
+   "\"Check your account\"",
+   "\"Install to connect\"",
+   "A dot in the accent color when one is set"
+  ],
+  "when": "Page of an agent that you added, on the local computer",
+  "source": "app/src/components/dialogs/provider-agent.tsx:148"
+ },
+ {
+  "id": "providers.agentPage.edit",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "Edit agent",
+  "control": "button",
+  "states": [
+   "\"Edit agent\"",
+   "Open: \"Cancel edit\""
+  ],
+  "when": "Page of an agent that you added, on the local computer",
+  "source": "app/src/components/dialogs/provider-agent.tsx:150"
+ },
+ {
+  "id": "providers.agentPage.disable",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "Disable agent",
+  "control": "button",
+  "states": [
+   "\"Disable agent\"",
+   "Disabled: \"Enable agent\""
+  ],
+  "when": "Page of an agent that you added, on the local computer",
+  "source": "app/src/components/dialogs/provider-agent.tsx:152"
+ },
+ {
+  "id": "providers.agentPage.test",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "Test connection",
+  "control": "button",
+  "states": [
+   "Disabled while the agent is disabled, edited or not installed"
+  ],
+  "when": "Page of an agent that you added, on the local computer",
+  "source": "app/src/components/dialogs/provider-agent.tsx:153"
+ },
+ {
+  "id": "providers.agentPage.result",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "{result}",
+  "control": "message",
+  "states": [
+   "\"Checking…\"",
+   "\"ACP connected. {n} models. Accepts images.\" or \"… Text only.\"",
+   "\"Agent updated.\"",
+   "\"Could not refresh the connection. Reload Providers to check its status.\"",
+   "The error text"
+  ],
+  "when": "After Enable, Disable, Test connection or Save changes",
+  "source": "app/src/components/dialogs/provider-agent.tsx:155"
+ },
+ {
+  "id": "providers.agentPage.remove",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "Remove this agent",
+  "control": "button",
+  "when": "Page of an agent that you added, on the local computer",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:373"
+ },
+ {
+  "id": "providers.agentPage.removeAsk",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "Remove {agent} and its accounts from Skydocked? Bots using it will need another model.",
+  "control": "message",
+  "options": [
+   "Cancel",
+   "Remove agent"
+  ],
+  "when": "After Remove this agent, in place",
+  "safety": "Asks first",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:367"
+ },
+ {
+  "id": "providers.agentPage.removeError",
+  "page": "providers",
+  "section": "Your agent",
+  "label": "{error text}",
+  "control": "message",
+  "when": "Removing failed",
+  "source": "app/src/components/dialogs/provider-accounts.tsx:374"
+ },
+ {
+  "id": "providers.old.help",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Update agentd to manage multiple accounts for each provider.",
+  "control": "message",
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider",
+  "source": "app/src/components/dialogs/providers.tsx:129"
+ },
+ {
+  "id": "providers.old.program",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "{program}",
+  "control": "list",
+  "states": [
+   "Same statuses, install, sign-in steps and second method as a program card, all in the row"
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider",
+  "source": "app/src/components/dialogs/provider-cli.tsx:168"
+ },
+ {
+  "id": "providers.old.keyRow",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "{provider}",
+  "control": "list",
+  "options": [
+   "OpenAI",
+   "Anthropic",
+   "Gemini",
+   "xAI",
+   "OpenRouter",
+   "Ollama"
+  ],
+  "note": "API key / Runs on your computer / {default model} · {effort}",
+  "states": [
+   "\"Default\"",
+   "\"Key set\"",
+   "\"No key\"",
+   "\"Running\"",
+   "\"Not in use\""
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider",
+  "source": "app/src/components/dialogs/providers.tsx:15"
+ },
+ {
+  "id": "providers.old.setUp",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Set up",
+  "control": "button",
+  "note": "Spoken name: Set up {provider}",
+  "states": [
+   "Opens or closes the key form or the steps"
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider",
+  "source": "app/src/components/dialogs/providers.tsx:33"
+ },
+ {
+  "id": "providers.old.key",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "{provider} API key",
+  "control": "password field",
+  "note": "The {provider} models show up in the model menu once the key works.",
+  "states": [
+   "\"Paste the key\"",
+   "\"Paste a new key\""
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider, after Set up",
+  "source": "app/src/components/dialogs/provider-keys.tsx:104"
+ },
+ {
+  "id": "providers.old.saveKey",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Save key",
+  "control": "button",
+  "states": [
+   "\"Save key\"",
+   "\"Replace key\""
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider, after Set up",
+  "source": "app/src/components/dialogs/provider-keys.tsx:105"
+ },
+ {
+  "id": "providers.old.deleteKey",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Delete key",
+  "control": "button",
+  "note": "Toast: Deleted the {provider} key",
+  "states": [
+   "No confirmation"
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider, after Set up, when a key is saved",
+  "source": "app/src/components/dialogs/provider-keys.tsx:108"
+ },
+ {
+  "id": "providers.old.steps",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "On the computer that runs agentd:",
+  "control": "message",
+  "states": [
+   "Starts with \"Skydocked can't save keys yet. \" when agentd does not report the API",
+   "1. \"Set {variable} in the environment of agentd, or add it to secrets.json in the agentd home and give the file mode 600.\" Anthropic: \"…, or run ant auth login.\"",
+   "2. \"Set provider.kind to {provider} in config.json, with a model.\"",
+   "3. \"Restart agentd.\"",
+   "Ollama when agentd does not report the API, step 1: \"Start Ollama. It needs no key.\"",
+   "Ollama: \"Start Ollama on the computer that runs agentd. It needs no key, and its models then show up in the model menu.\""
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider, after Set up, when no key can be saved",
+  "source": "app/src/components/dialogs/provider-keys.tsx:39"
+ },
+ {
+  "id": "providers.old.copyVariable",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Copy variable name",
+  "control": "button",
+  "note": "Toast: Copied {variable}",
+  "when": "Under those steps",
+  "source": "app/src/components/dialogs/provider-keys.tsx:54"
+ },
+ {
+  "id": "providers.old.server",
+  "page": "providers",
+  "section": "Older agentd",
+  "label": "Your own server",
+  "control": "value",
+  "states": [
+   "\"Set up\"",
+   "\"Not usable\" with the problem"
+  ],
+  "when": "An agentd too old for several accounts. The whole page is then one list with one sign-in or key per provider, for a server that only config.json sets up",
+  "source": "app/src/components/dialogs/providers.tsx:53"
+ }
+]
