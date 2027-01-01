@@ -7,8 +7,10 @@ let ids = 0;
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const at = (a, v, more = "") => `data-a="${a}"${v === undefined ? "" : ` data-v="${esc(v)}"`} ${more}`;
 
+// A voice command uses the words on the button, so the longer name has them too.
+const spoken = (label, name) => (name.toLowerCase().includes(label.toLowerCase()) ? name : `${label}: ${name}`);
 export const btn = (label, a, v, { main, bad, ic, off, name, busy } = {}) =>
-  `<button type="button" class="pill${main ? " main" : ""}${bad ? " bad" : ""}" ${at(a, v)} data-f="${esc(`${a}:${v ?? ""}:${label}`)}"${off ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}${name ? ` aria-label="${esc(name)}"` : ""}>${ic ? icon(ic) : ""}<span>${esc(label)}</span></button>`;
+  `<button type="button" class="pill${main ? " main" : ""}${bad ? " bad" : ""}" ${at(a, v)} data-f="${esc(`${a}:${v ?? ""}:${label}`)}"${off ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}${name ? ` aria-label="${esc(spoken(label, name))}"` : ""}>${ic ? icon(ic) : ""}<span>${esc(label)}</span></button>`;
 export const ib = (ic, label, a, v, { off, tip = label, pressed, sm } = {}) =>
   `<button type="button" class="ib${sm ? " sm" : ""}" ${at(a, v)} data-f="${esc(`${a}:${v ?? ""}`)}" aria-label="${esc(label)}" data-tip="${esc(tip)}"${off ? " disabled" : ""}${pressed === undefined ? "" : ` aria-pressed="${pressed}"`}>${icon(ic)}</button>`;
 

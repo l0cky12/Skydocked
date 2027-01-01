@@ -7,7 +7,9 @@ const makeBoxes = () => [
   { id: "box1", name: "Box 1", state: "Running", note: "A Debian 13 computer. It stays on when this one is off." },
   { id: "box2", name: "Box 2", state: "Running", home: true, note: "Skydocked Home runs on this box. Sign in to Skydocked Home to use it." },
 ];
-let boxes = makeBoxes(), certs = [{ id: "c1", name: "Harbor Hall internal CA", date: "14 March 2029" }], queue = [{ id: "q1", text: "Ask the caterer for the new price", chat: "Marlow" }, { id: "q2", text: "Sort the photos of Saturday", chat: "Pip" }];
+let boxes, certs, queue;
+export const resetAccount = () => { boxes = makeBoxes(); certs = [{ id: "c1", name: "Harbor Hall internal CA", date: "14 March 2029" }]; queue = [{ id: "q1", text: "Ask the caterer for the new price", chat: "Marlow" }, { id: "q2", text: "Sort the photos of Saturday", chat: "Pip" }]; };
+resetAccount();
 const PEM = "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIUsample0000notreal0000\n-----END CERTIFICATE-----";
 const SYNCED = "Theme, accent, density, spell check and word wrap stay the same on all your devices. Chats, keys and sign-ins stay on this one.";
 
@@ -58,7 +60,7 @@ function manage() {
       + (s === "conflict" ? `<table class="diff"><caption class="sr">Settings that differ</caption><thead><tr><th scope="col">Setting</th><th scope="col">This device</th><th scope="col">Home</th></tr></thead><tbody>${diff.map((d) => `<tr><th scope="row">${d[0]}</th><td>${d[1]}</td><td>${d[2]}</td></tr>`).join("")}</tbody></table>` + row("Which version should win when both changed?", "Changes to different settings are combined by themselves.", btn("Use Home", "setSync", "on") + btn("Use this device", "setSync", "on")) : ""))
     + section("Connected account", row(MAIL, "home.example.com. Disconnecting stops sync and keeps your settings on this device.", btn("Disconnect", "setSync", "off")) + fact("Sync device ID", '<span class="mono">d-41f7-sample</span>'))
     + section("Transfer chat history", row("One encrypted copy", "Sends a read-only copy of the open chat through Home. The original stays here. The other device runs no commands from it.", btn("Check for a copy", "put", "copyAt=none", { off: !!V.copyAt }))
-      + (V.copyAt === "none" ? sheet(`Send the chat with ${botOf("marlow").name}`, `<p class="about">Home has no copy. Read the chat for anything private before you send it to ${MAIL}.</p>` + two(field("Copy passphrase", "fPass1", { type: "password", need: true, note: "At least 16 characters. Home cannot recover it.", err: V.fErr, auto: "new-password" }), field("Repeat passphrase", "fPass2", { type: "password", need: true, auto: "new-password" })), "sendCopy", "Encrypt and send", { cancel: "put" }) : "")
+      + (V.copyAt === "none" ? sheet(`Send the chat with ${botOf("marlow").name}`, `<p class="about">Home has no copy. Read the chat for anything private before you send it to ${MAIL}.</p>` + two(field("Copy passphrase", "fPass1", { type: "password", need: true, note: "At least 16 characters. Home cannot recover it.", err: V.fErr, auto: "new-password" }), field("Repeat passphrase", "fPass2", { type: "password", need: true, auto: "new-password" })), "sendCopy", "Encrypt and send", { cancel: "noCopy" }) : "")
       + (V.copyAt === "there" ? sheet("A copy is available", field("Copy passphrase", "fPass1", { type: "password", need: true, note: "The passphrase that you chose on the other device. The copy becomes an ordinary chat here." }), "takeCopy", "Import copy") + row("Copy on Home", "Other devices can download it", btn("Remove from Home", "sure", "copy")) + (V.sure === "copy" ? sure("Remove the copy from Home? Other devices can no longer download it. Copies that are already on a device stay there.", "Remove copy", "dropCopy") : "") : ""));
 }
 function atHome() {
@@ -90,6 +92,7 @@ Object.assign(acts, {
   homeIn: () => { V.busy = "home"; acts.draw(); later(1100, () => { V.busy = ""; wipe(); if (V.homeWay === "sync") return acts.setSync("on"); V.deep = null; set("where", "home"); toast("You work in Skydocked Home now"); }); },
   dropQueued: (id) => { queue = queue.filter((q) => q.id !== id); V.sure = null; acts.draw(); toast("Queued message canceled"); },
   sendCopy: () => { V.fErr = V.fPass1.length < 16 ? "Use at least 16 characters." : V.fPass1 !== V.fPass2 ? "The two passphrases are different." : ""; if (V.fErr) return acts.draw("in:fPass1"); wipe(); acts.put("copyAt", "there"); toast("Copy sent. Use the same passphrase on your other device."); },
+  noCopy: () => { wipe(); acts.put("copyAt", ""); },
   takeCopy: () => { wipe(); acts.put("copyAt", "there"); toast("Saved to Imported copies on this device"); },
   dropCopy: () => { V.sure = null; acts.put("copyAt", "none"); toast("Removed the copy from Home"); },
   homeOut: () => { V.sure = null; set("where", "desktop"); toast("You work on this computer now"); },

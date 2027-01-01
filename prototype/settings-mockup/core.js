@@ -48,7 +48,7 @@ export function openPage(id, { part, k, keep } = {}) {
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
   target.scrollIntoView({ block: k ? "center" : "start", behavior: "instant" });
   if (k) { target.classList.add("found"); setTimeout(() => target.classList.remove("found"), 1800); }
-  const to = (k && target.dataset.part === undefined && (target.matches("button") ? target : $("button:not([disabled]),input,textarea", target))) || $("h2,h3", target); to?.focus({ preventScroll: true });
+  const to = (k && target.dataset.part === undefined && (target.matches("button") ? target : $("button:not([disabled]),input,textarea", target))) || $("h2,h3", target) || target; if (!to.matches("button,input,textarea")) to.tabIndex = -1; to.focus({ preventScroll: true });
 }
 acts.page = (id) => openPage(id);
 acts.part = (v) => { const [id, part] = v.split("/"); openPage(id, { part }); };
@@ -86,7 +86,7 @@ settings.addEventListener("click", (e) => {
   const el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
   acts[el.dataset.a]?.(el.dataset.v, el);
 });
-settings.addEventListener("submit", (e) => { e.preventDefault(); const [name, v] = e.target.dataset.form.split(":"); for (const el of $$("input,textarea", e.target)) if (el.required && !el.value.trim()) { el.value = ""; return el.reportValidity(); } acts[name](v); });
+settings.addEventListener("submit", (e) => { e.preventDefault(); const [name, v] = e.target.dataset.form.split(":"); for (const el of $$("[data-in]", e.target)) V[el.dataset.in] ??= ""; for (const el of $$("input,textarea", e.target)) if (el.required && !el.value.trim()) { el.value = ""; return el.reportValidity(); } acts[name](v); });
 settings.addEventListener("input", (e) => { const n = e.target.dataset.in; if (!n) return; V[n] = e.target.type === "checkbox" ? e.target.checked : e.target.value; if (changed[n]) return changed[n](); if (e.target.type === "checkbox" || e.target.dataset.live !== undefined) acts.draw(); });
 settings.addEventListener("keydown", (e) => {
   const radio = e.target.closest("[role=radio]"); if (!radio || !/^Arrow/.test(e.key)) return;

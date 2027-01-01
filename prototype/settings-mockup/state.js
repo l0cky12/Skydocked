@@ -24,6 +24,9 @@ export const facts = {
   // The bar outside the app sets these, so that each state can be seen.
   where: "desktop", data: "ready", vault: "open", mic: "ok", provider: "connected", boxes: "some", rules: "some", cloud: "in", sync: "off", memory: "some", usage: "some", hypr: false, people: "everyday",
 };
+// What people type into the forms. Each form clears its own fields when it opens.
+for (const k of "Err Name Pass1 Pass2 Max Site Pass When User Text Service Folder Fact At Zip Run Pem Kind Import Args About Street Street2 Region Exp DropCode Country Code City BillStreet BillCity Key Token Node Store Image Net Tail Accent KeyVar Env".split(" ")) V[`f${k}`] = "";
+Object.assign(V, { fSame: true, fTrust: false });
 export const start = structuredClone(V);
 /** A name that changes to a hard one when the bar asks for the worst case. */
 export const worst = () => facts.people === "worst";

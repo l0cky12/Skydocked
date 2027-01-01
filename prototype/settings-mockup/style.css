@@ -31,7 +31,7 @@
 .sw i{width:40px;height:24px;border-radius:12px;background:color-mix(in srgb,var(--dim) 72%,var(--paper));position:relative;flex:none;transition:background .18s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--paper);transition:transform .22s var(--out)}.sw[aria-checked=true] i{background:var(--brand)}.sw[aria-checked=true] i::after{transform:translateX(16px)}
 .sw:hover:not([disabled]) b,.head:hover b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 #settings .levels{margin:0;background:var(--stone);flex:none;gap:2px}#settings .levels button{padding:5px 13px;white-space:nowrap;color:var(--dim)}#settings .levels [aria-checked=true]{background:var(--paper);color:var(--text);font-weight:600}
-.pick-one{display:flex;align-items:center;gap:7px;background:var(--stone);border-radius:12px;padding:6px 9px 6px 13px;font-size:14px;font-weight:500;max-width:100%}.pick-one span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick-one:hover{background:var(--hover)}.pick-one svg{width:15px;height:15px;color:var(--dim)}
+.pick-one{display:flex;align-items:center;gap:7px;background:var(--stone);border-radius:12px;padding:6px 9px 6px 13px;font-size:14px;font-weight:500;max-width:100%}.pick-one span{min-width:0;overflow-wrap:anywhere;text-align:start}.pick-one:hover{background:var(--hover)}.pick-one svg{width:15px;height:15px;color:var(--dim)}
 #settings .pill{display:inline-flex;align-items:center;gap:7px;min-height:34px;white-space:nowrap}#settings .pill svg{width:16px;height:16px}#settings .pill.main:hover{background:color-mix(in srgb,var(--ink) 86%,var(--paper))}#settings .pill.bad{background:var(--bad);border-color:var(--bad);color:var(--paper)}
 kbd{font:500 12.5px/1 var(--font);background:var(--stone);border-radius:7px;padding:6px 8px}
 .val{font-size:14px;color:var(--dim);overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}.mono{font-family:var(--mono);font-size:13.5px!important}.st{font-size:13.5px;color:var(--dim);white-space:nowrap}.st.on{color:var(--text);font-weight:600}.st.ask{color:var(--ask);font-weight:600}.st.bad,.err{color:var(--bad)!important}
@@ -44,7 +44,7 @@ kbd{font:500 12.5px/1 var(--font);background:var(--stone);border-radius:7px;padd
 .sheet .levels{background:var(--hover)!important;width:max-content;max-width:100%}.sheet .set{border-top:0}
 .fld{display:block;margin-top:12px;min-width:0}.fld label,.lbl{display:block;font-size:13.5px;font-weight:500;margin-bottom:5px}.fld small{display:block;font-size:13px;color:var(--dim);margin-top:5px;line-height:1.4}
 #settings .fld :is(input,textarea),.add-line input{width:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:13px;padding:8px 13px;font-size:15px;color:var(--text);resize:vertical;min-height:40px}#settings :is(.fld,.add-line) :is(input,textarea):focus-visible{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}.fld [aria-invalid]{border-color:var(--bad)!important}
-.say textarea{width:100%;border:0;background:none;outline:0;resize:none;font-size:15.5px;line-height:1.5;color:var(--text);field-sizing:content;min-height:48px}.sheet.say:focus-within{border-color:var(--dim)}
+.say textarea{width:100%;border:0;background:none;outline:0;resize:none;font-size:15.5px;line-height:1.5;color:var(--text);field-sizing:content;min-height:48px}.sheet.say:has(textarea:focus-visible){outline:2px solid var(--brand);outline-offset:-1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.grow{flex:1}
 .add-line{display:flex;gap:8px;margin:6px 0 12px}.add-line .pill{flex:none}
 .sure{border:1.5px solid var(--bad);border-radius:18px;padding:12px 16px;margin:10px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sure p{margin:0;flex:1 1 240px;font-size:14.5px}.sure .btns{display:flex;gap:8px}
@@ -107,3 +107,4 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset[disabled] :is(button,t
 .faces small{white-space:nowrap}.tell:has(>.pill){align-items:center}.tell:has(>.pill) .icon{margin-top:0}.howto .code-line{margin-top:4px}
 
 #paper .btns:has(>[data-a=leave]),#paper .btns:has(>[data-v="step="]){justify-content:flex-end}
+.way>.st{min-width:0;flex:0 1 auto;max-width:45%;white-space:normal;text-align:end}
