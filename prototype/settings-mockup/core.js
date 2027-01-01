@@ -21,7 +21,7 @@ acts.draw = (focus) => {
 // A button that the press removed hands the focus to what replaced it, so that the keyboard keeps its place.
 const nearby = (key) => $(`[data-v="${CSS.escape(key.split(":").slice(1, -1).join(":"))}"]`, settings) ?? $("#paper h1", settings);
 acts.put = (name, v, focus) => {
-  if (v === undefined) { const i = name.indexOf("="); [name, v] = [name.slice(0, i), name.slice(i + 1)]; }
+  if (v === undefined || v instanceof Element) { const i = name.indexOf("="); [name, v] = [name.slice(0, i), name.slice(i + 1)]; }
   V[name] = v; acts.draw(focus);
 };
 acts.sub = (sub) => { V.sub = sub; V.sure = null; changed.fill?.(sub); acts.draw(); const first = $(".sheet :is(input,textarea):not([disabled])", settings); first?.focus({ preventScroll: true }); $(".sheet", settings)?.scrollIntoView({ block: "nearest", behavior: still() ? "instant" : "smooth" }); };

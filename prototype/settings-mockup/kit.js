@@ -24,7 +24,7 @@ const lists = new Map();
 export function pick(label, name, options, { set, value = V[name] } = {}) {
   lists.set(name, { options: options.map((o) => (Array.isArray(o) ? o : [o, o])), set, value });
   const now = lists.get(name).options.find((o) => o[0] === value);
-  return `<button type="button" class="pick-one" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(`${label}: ${now?.[1] ?? value}`)}" ${at("pick", name)} data-f="pick:${esc(name)}"><span>${esc(now?.[1] ?? value)}</span>${icon("chevronDown")}</button>`;
+  return `<button type="button" class="pick-one" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(`${label}: ${now?.[1] ?? (value || "Choose")}`)}" ${at("pick", name)} data-f="pick:${esc(name)}"><span>${esc(now?.[1] ?? (value || "Choose"))}</span>${icon("chevronDown")}</button>`;
 }
 acts.pick = (name, el) => {
   const { options, set, value } = lists.get(name);

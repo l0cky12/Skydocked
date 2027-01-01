@@ -55,7 +55,7 @@ function customModel() {
   const server = V.customKind === "server";
   return sheet("Add your own model", `<div class="fld"><span class="lbl">Where is it?</span>${seg("Where is the model?", "customKind", [["file", "File or folder"], ["server", "Speech server"]])}</div>${server ? field("Address on this computer", "customAt", { hint: "http://127.0.0.1:8080", need: true, err: V.customErr }) + field("Model name", "customName", { need: true }) : field("Path of the model", "customAt", { hint: "/home/sam/models/ggml-base.bin", need: true, err: V.customErr }) + field("whisper-cli program", "customCli", { hint: "Skydocked finds it if it is installed" })}`, "addModel", "Add model", { cancel: "back" });
 }
-const wordList = (name, title, note) => section(title, `<form class="add-line" data-form="addWord:${name}"><label class="sr" for="f-${name}Draft">Add to ${title.toLowerCase()}</label><input type="text" id="f-${name}Draft" data-in="${name}Draft" data-f="in:${name}Draft" placeholder="Names and words, with commas between them" value="${esc(V[`${name}Draft`])}" autocomplete="off"><button class="pill" data-f="submit:${name}">Add</button></form>${V[name].length ? `<ul class="words" aria-label="${title}">${V[name].map((w) => `<li>${esc(w)}${ib("close", `Remove ${w}`, "dropWord", `${name}:${w}`, { sm: true, tip: "Remove" })}</li>`).join("")}</ul>` : '<p class="none2">No words yet</p>'}`, { note });
+const wordList = (name, title, note) => section(title, `<form class="add-line" data-form="addWord:${name}"><label class="sr" for="f-${name}Draft">Add to ${title.toLowerCase()}</label><input type="text" id="f-${name}Draft" data-in="${name}Draft" data-f="in:${name}Draft" placeholder="Words, with commas between" value="${esc(V[`${name}Draft`])}" autocomplete="off"><button class="pill" data-f="submit:${name}">Add</button></form>${V[name].length ? `<ul class="words" aria-label="${title}">${V[name].map((w) => `<li>${esc(w)}${ib("close", `Remove ${w}`, "dropWord", `${name}:${w}`, { sm: true, tip: "Remove" })}</li>`).join("")}</ul>` : '<p class="none2">No words yet</p>'}`, { note });
 function cleanup() {
   return section("Transcript cleanup", toggle("Clean up transcripts", "Fixes punctuation and slips. Sends the transcript and the nearby draft text to the cleanup model. The audio is never sent.", "cleanup")
     + (V.cleanup ? row("Instructions", "", seg("Instructions", "cleanupKind", [["built", "Built-in"], ["own", "Your own"]])) + (V.cleanupKind === "own" ? field("Your instructions", "cleanupText", { area: true, hint: "Keep my short sentences. Write numbers as digits." }) : "")
@@ -71,7 +71,7 @@ function readAloud() {
 }
 const calls = () => section("Calls",
   toggle("Offline calls only", "Uses speech and voices on this computer and an Ollama model. Your Bots cannot use tools during these calls.", "offlineCalls")
-  + toggle("Keep calls ready", "Calls connect at once. Uses up to 900 MB of memory.", "callsReady")
+  + toggle("Keep calls ready", V.callsReady ? "Calls connect at once. Between calls the microphone is open but does not record. Uses up to 900 MB of memory." : "Calls take a few seconds to connect", "callsReady")
   + row("Call privacy", V.callPrivacy === "Keep a transcript" ? "The words stay in the chat. The sound is never kept." : "Nothing stays after the call ends", pick("Call privacy", "callPrivacy", ["Keep a transcript", "Keep nothing"])));
 
 export const voice = () => microphone() + speech() + readAloud() + (desktop() ? calls() : "")

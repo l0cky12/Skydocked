@@ -35,7 +35,7 @@ shell.paint = () => {
   const list = $("#set-list"), top = list.scrollTop, q = V.q.trim();
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
   const apart = !!pageOf(V.page).apart; $("#set-title").textContent = apart ? "Apps" : "Settings"; $(".set-foot", settings).hidden = $(".set-find", settings).hidden = apart;
-  const p = pageOf(V.page), inner = p.sub?.();
+  const p = pageOf(V.page), inner = p.render.sub?.();
   $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div><div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
   const parts = $$("#paper [data-part]"), host = $("#set-parts");

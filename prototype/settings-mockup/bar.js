@@ -16,7 +16,7 @@ const STATES = {
   provider: ["Providers", { connected: "Connected", failing: "One fails", none: "None" }], boxes: ["Boxes", { some: "Running", starting: "One starts", broken: "One fails", none: "None", off: "Not allowed" }],
   rules: ["Rules", { some: "Some", none: "None" }], cloud: ["Cloud", { in: "Signed in", out: "Signed out", plans: "No plan", due: "Payment failed", hold: "On hold", ended: "Ended", off: "Not set up" }], sync: ["Sync", { off: "Off", on: "On", waiting: "Waiting", offline: "Offline", conflict: "Needs review", expired: "Signed out", damaged: "Damaged" }], memory: ["Memory", { some: "Some", none: "Empty" }], usage: ["Usage", { some: "Some", none: "Empty" }], hypr: ["Desktop", { false: "Other", true: "Hyprland" }], people: ["Text", { everyday: "Everyday", worst: "Worst case" }],
 };
-const RESET = { rules: resetRules, vault: resetVault, provider: resetProviders, boxes: resetBoxes, memory: resetMemory, usage: resetUsage };
+export const RESET = { rules: resetRules, vault: resetVault, provider: resetProviders, boxes: resetBoxes, memory: resetMemory, usage: resetUsage };
 const seg = (name, opts, now) => `<span class="set" role="group" aria-label="${name}">${Object.entries(opts).map(([v, t]) => `<button type="button" data-bar="${name}=${v}" aria-pressed="${now === v}">${t}</button>`).join("")}</span>`;
 export function bar() {
   const shown = V.theme === "system" ? "" : V.theme;

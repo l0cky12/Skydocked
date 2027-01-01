@@ -39,7 +39,7 @@ function network() {
 const SYNC = { on: ["Up to date", "on"], waiting: ["Changes waiting to sync", ""], offline: ["Offline. You can keep working on this device.", ""], conflict: ["Two versions. Choose one.", "ask"], expired: ["Sign-in expired", "bad"], damaged: ["Cannot read the sync sign-in", "bad"] };
 function sync() {
   const off = facts.sync === "off", [text, kind] = SYNC[facts.sync] ?? [];
-  return section("Sync settings", way(off ? "Sync settings" : MAIL, off ? SYNCED : "Settings are shared through Skydocked Home", "home", { k: "sync-settings", lead: `<span class="ic">${icon("refresh")}</span>`, right: off ? '<span class="st">Off</span>' : status(text, kind) }), { k: "sync" });
+  return section("Sync settings", way("Same settings on every device", off ? SYNCED : `Shared through Skydocked Home as ${MAIL}`, "home", { k: "sync-settings", lead: `<span class="ic">${icon("refresh")}</span>`, right: off ? '<span class="st">Off</span>' : status(text, kind) }), { k: "sync" });
 }
 const WAYS = [["sync", "Sync settings only", "Your Bots and chats stay on this computer."], ["open", "Work in a remote workspace", "Switches this window to the Bots and chats on Skydocked Home. Services on this computer pause until you sign out."], ["move", "Move this Skydocked to Home", "Sends Bots, chats, memories, rooms, routines, run history and tasks to an empty Skydocked Home. The copy here stays offline as a backup."]];
 function signIn() {
@@ -69,7 +69,7 @@ function atHome() {
       + row("3 message drafts", "They stay on this device until you send them"));
 }
 const RESET = { desktop: "Start over? Every conversation is emptied. Routines you made here, meeting notes and Google Meet sign-ins are deleted. Only the Chief of Staff and imported copies stay, and your settings go back to how they first were. You cannot undo this.", web: "Start over? Your Bots, messages and settings in this browser are replaced with the first ones. You cannot undo this." };
-const over = () => section("Start over", row("Start over", facts.where === "web" ? "Replaces everything that Skydocked saved in this browser" : "Empties every conversation and keeps only the Chief of Staff", btn("Start over", "sure", "reset"), { k: "reset" }) + (V.sure === "reset" ? sure(RESET[facts.where] ?? RESET.desktop, "Delete and start over", "reset") : ""));
+const over = () => section("Start over", row("Delete everything", facts.where === "web" ? "Replaces everything that Skydocked saved in this browser" : "Empties every conversation and keeps only the Chief of Staff", btn("Start over", "sure", "reset"), { k: "reset" }) + (V.sure === "reset" ? sure(RESET[facts.where] ?? RESET.desktop, "Delete and start over", "reset") : ""));
 
 export const account = () => wait("your account", () => (facts.where === "home" ? atHome() : cloud() + (facts.cloud === "in" ? network() : "") + (facts.where === "desktop" ? sync() : "") + over()));
 account.sub = () => (V.deep === "home" ? { title: "Skydocked Home", html: ["off", "damaged"].includes(facts.sync) ? signIn() : manage() } : null);

@@ -1,5 +1,5 @@
 import { V, facts, start } from "../state.js";
-import { acts, btn, changed, esc, fact, field, later, pick, row, say2, section, seg, sheet, sure, toast, toggle } from "../kit.js";
+import { acts, btn, changed, esc, fact, field, later, pick, row, say2, section, seg, sheet, sure, toast, toggle, way } from "../kit.js";
 import { copy, root } from "../../chat-mockup/app.js";
 
 export const ACCENTS = { bot: "Bot color", red: "Red", orange: "Orange", amber: "Amber", green: "Green", teal: "Teal", blue: "Blue", purple: "Purple", pink: "Pink" };
@@ -12,7 +12,8 @@ function appearance() {
   return section("Appearance",
     row("Theme", "", seg("Theme", "theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]]))
     + row("Accent", ACCENTS[V.accent], swatches("Accent", "accent"))
-    + row("Density", "Space between messages and list rows", seg("Density", "density", [["cozy", "Cozy"], ["compact", "Compact"]])));
+    + row("Density", "Space between messages and list rows", seg("Density", "density", [["cozy", "Cozy"], ["compact", "Compact"]]))
+    + (facts.where === "home" ? "" : way("Use this look on your other devices", "Sync settings is in Account", "account/Sync settings", { a: "part", k: "to-sync" })));
 }
 function typing() {
   return section("Typing",
@@ -46,7 +47,8 @@ function conversations() {
     row("Backup and import", "Save conversations as files, or read a file back in", btn("Open", "say", "The real app opens Backup and import here", { name: "Open Backup and import" }))
     + row("Set up Skydocked", "Connect an AI account and check that your Bots can answer", btn("Open", "say", "The real app opens the setup steps here", { name: "Open setup" }))
     + toggle("Suggest routines", "Skydocked can suggest a schedule when it sees you ask for the same thing again. It uses your private reminders, Google Tasks and today’s calendar, and keeps times and sources for up to 21 days.", "suggest")
-    + row("Dismissed routine suggestions", V.dismissed ? "Clear your dismissal history" : "Nothing to clear", btn("Clear", "put", "dismissed=", { off: !V.dismissed, name: "Clear dismissed suggestions" })));
+    + row("Dismissed routine suggestions", V.dismissed ? "Clear your dismissal history" : "Nothing to clear", btn("Clear", "put", "dismissed=", { off: !V.dismissed, name: "Clear dismissed suggestions" }))
+    + (facts.where === "home" ? "" : way("Delete everything", "Start over is in Account", "account/Start over", { a: "part", k: "to-reset" })));
 }
 function help() {
   const u = { ready: ["Update ready", "Version 0.42.0 is downloaded", btn("Restart to update", "update", "restart", { main: true })], checking: ["Updates", "Checking…", btn("Checking…", "update", "", { off: true })], current: ["Updates", "Skydocked is up to date", btn("Check for updates", "update", "check")], failed: ["Updates", '<span class="err">Could not reach the update server. Check your connection.</span>', btn("Try again", "update", "check")], download: ["Update available", "Version 0.42.0, 84 MB", btn("Download", "update", "download", { main: true })] }[V.update];
@@ -68,7 +70,7 @@ Object.assign(acts, {
   say: (t) => toast(t),
   editKeys: () => { V.shortcutDraft = ""; acts.sub("shortcut"); },
   shortcut: () => { V.shortcut = V.shortcutDraft.trim(); V.shortcutState = /^super space$/i.test(V.shortcut) ? "taken" : "set"; acts.back(); },
-  bug: () => { V.bugText = ""; acts.back(); toast("Report saved to Downloads"); },
+  bug: () => { V.bugText = ""; acts.back(); toast("Report saved. Find it in About Skydocked, under My reports."); },
   copyHypr: () => copy("windowrule = float, title:^(Quick Chat)$\nwindowrule = pin, title:^(Quick Chat)$"),
   copyDiag: () => copy("Skydocked 0.41.2\nagentd connected\nno keys, tokens or messages"),
   update: (what) => {
