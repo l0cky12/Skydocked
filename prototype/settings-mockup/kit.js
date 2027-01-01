@@ -75,7 +75,7 @@ acts.sure = (key) => acts.put("sure", key || null);
 export const section = (title, body, { note, side = "", k } = {}) =>
   `<section class="part" data-part="${esc(title)}" data-k="${k ?? slug(title)}" aria-labelledby="h-${slug(title)}"><header><h2 id="h-${slug(title)}" tabindex="-1">${esc(title)}</h2>${side}</header>${note ? `<p class="about">${note}</p>` : ""}${body}</section>`;
 export const fact = (label, value, k) => row(label, "", `<span class="val">${value}</span>`, { k });
-export const say2 = (kind, text, button = "") => `<div class="tell ${kind}" role="${kind === "bad" ? "alert" : "status"}">${icon(kind === "bad" ? "warn" : kind === "ok" ? "check" : "info")}<p>${text}</p>${button}</div>`;
+export const say2 = (kind, text, button = "") => `<div class="tell ${kind}" role="${kind.startsWith("bad") ? "alert" : "status"}">${icon(kind.startsWith("bad") ? "warn" : kind === "ok" ? "check" : "info")}<p>${text}</p>${button}</div>`;
 export const status = (text, kind = "") => `<span class="st ${kind}">${esc(text)}</span>`;
 export const meter = (label, part, total, kind = "") => `<div class="meter ${kind}" role="meter" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${Math.min(part, total)}"><i style="width:${Math.min(100, (part / total) * 100)}%"></i></div>`;
 export const shut = () => { hidePop(true); };
@@ -83,7 +83,8 @@ export const shut = () => { hidePop(true); };
 /** What a page shows while its data is on the way, or when it did not come. */
 export function wait(what, body) {
   if (facts.data === "loading") return `<div class="loading" role="status"><p>Loading ${what}…</p><i></i><i></i><i></i><i></i></div>`;
-  if (facts.data === "error") return say2("bad", `Skydocked could not load ${what}. Your settings are safe.`, btn("Try again", "reload"));
+  if (facts.data === "old") return say2("warn", `Update your Home server to use ${what.replace("your ", "")} here. Nothing was changed.`);
+  if (facts.data === "error") return say2("bad", `Skydocked could not load ${what}. Your settings are safe. Check your connection${facts.where === "home" ? " and that your Home server is up to date" : ""}, then try again.`, btn("Try again", "reload"));
   return body();
 }
 export const later = (ms, run) => setTimeout(run, ms);

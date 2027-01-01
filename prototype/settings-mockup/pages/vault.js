@@ -12,11 +12,11 @@ const GETS = {
   key: ["Keys", "A Bot sees only the name. An MCP server that you set up with a key can use it."],
 };
 const make = () => [
-  { id: "me", kind: "contact", name: "Sam Okafor", email: "sam@example.com", phone: "555 0134", street: "12 Pier Road", city: "Port Ellis", region: "CA", country: "United States", zip: "94110" },
+  { id: "me", kind: "contact", name: "Sam Okafor", email: "sam@example.com", phone: "555 0134", street: "12 Pier Road", city: "Port Ellis", region: "CA", country: "United States", zip: "94110", used: "Juno, yesterday" },
   { id: "library", kind: "login", name: "City Library", site: "library.example.com", user: "sam.okafor", code: true },
   { id: "grocer", kind: "login", name: "Corner Grocer", site: "grocer.example.com", user: "sam@example.com", weak: true },
   { id: "visa", kind: "card", name: "Visa ending in 4242", holder: "Sam Okafor", number: "4242", expires: "08/29", zip: "94110" },
-  { id: "gh", kind: "key", name: "GITHUB_TOKEN", label: "GitHub", test: true },
+  { id: "gh", kind: "key", name: "GITHUB_TOKEN", label: "GitHub", test: true, used: "an MCP server, 2 hours ago" },
   { id: "weather", kind: "key", name: "WEATHER_KEY", label: "Environment secret" },
 ];
 const makeSites = () => [{ id: "s1", site: "venues.example.com", user: "sam@example.com" }, { id: "s2", site: "www.cityhall.example.com", user: "sam.okafor" }];
@@ -40,7 +40,7 @@ function open(i) {
     card: () => plain("Name on the card", i.holder) + hidden("Card number") + plain("Expires", i.expires) + plain("Billing ZIP", i.zip),
     contact: () => plain("Full name", i.name) + plain("Email", i.email) + plain("Phone", i.phone) + plain("Address", [i.street, i.street2].filter(Boolean).join(", ")) + plain("City", [i.city, i.region, i.zip].filter(Boolean).join(", ")) + plain("Country", i.country) + row("Billing address", "", `<span class="val">${i.billing ? esc(i.billing) : "The same"}</span>`),
     key: () => hidden("Value") + (i.test ? row("Test key", V.tested === i.id ? "GitHub accepts this key" : "Asks GitHub if it accepts this key", (V.tested === i.id ? status("Works", "on") : "") + btn(V.tested === i.id ? "Test again" : "Test", "put", `tested=${i.id}`, { name: "Test this key" })) : "") };
-  return `${i.weak ? say2("warn", "This password is too short or too common. Skydocked cannot hide it if a tool prints it. Change it on the website, then edit it here.") : ""}${body[i.kind]()}${V.sure === `item:${i.id}` ? sure(`Delete ${i.name}? Only a backup can bring it back.${i.kind === "key" ? " An MCP server that runs now keeps the key until it restarts." : ""}`, "Delete", "dropItem", i.id) : `<div class="btns end">${btn("Delete", "sure", `item:${i.id}`, { name: `Delete ${i.name}` })}${btn("Edit", "sub", `edit:${i.id}`, { name: `Edit ${i.name}` })}</div>`}`;
+  return `${i.weak ? say2("warn", "This password is too short or too common. Skydocked cannot hide it if a tool prints it. Change it on the website, then edit it here.") : ""}${body[i.kind]()}${i.used ? plain("Last used by", i.used) : ""}${V.sure === `item:${i.id}` ? sure(`Delete ${i.name}? Only a backup can bring it back.${i.kind === "key" ? " An MCP server that runs now keeps the key until it restarts." : ""}`, "Delete", "dropItem", i.id) : `<div class="btns end">${btn("Delete", "sure", `item:${i.id}`, { name: `Delete ${i.name}` })}${btn("Edit", "sub", `edit:${i.id}`, { name: `Edit ${i.name}` })}</div>`}`;
 }
 const address = (p) => field("Address", `${p}Street`, { auto: "off" }) + field("Address line 2", `${p}Street2`) + two(field("City", `${p}City`), field("State or region", `${p}Region`)) + two(field("ZIP or postal code", `${p}Zip`), field("Country", `${p}Country`));
 const secret = (label, name, need, kept) => field(label, name, { type: V.showing === name ? "text" : "password", need, hint: kept, auto: "new-password" }) + `<div class="under">${btn(V.showing === name ? "Hide what I type" : "Show what I type", "put", `showing=${V.showing === name ? "" : name}`, { ic: V.showing === name ? "eyeOff" : "eye" })}</div>`;
@@ -71,7 +71,7 @@ function tools() {
     + section("Used by Skydocked itself", row("Hetzner API token", "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud")), { note: "Bots cannot see or use this" }));
 }
 function webLogins() {
-  const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password.";
+  const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password." + (!desktop() ? "" : facts.vault === "plain" ? " This computer has no keychain, so the logins are encrypted in the folder of the service, with the key in the same folder. Anyone who can read that folder can read them." : " They are encrypted with the keychain of this computer.");
   if (!desktop()) return section("Website logins", say2("info", "Website logins need the desktop app"), { note });
   return section("Website logins", (sites.map((s) => row(s.site, `Signs in as ${esc(s.user)}`, V.sure === `site:${s.id}` ? "" : btn("Delete", "sure", `site:${s.id}`, { name: `Delete the login for ${s.site}` }), { k: s.id, lead: `<span class="ic">${icon("globe")}</span>` }) + (V.sure === `site:${s.id}` ? sure(`Delete the login for ${s.site}? A page that is already open stays signed in.`, "Delete", "dropSite", s.id) : "")).join("") || '<p class="none2">No logins saved</p>')
     + (V.sub === "site" ? sheet("Add a website login", two(field("Website", "fSite", { hint: "https://example.com", need: true, err: V.fErr, note: "example.com and www.example.com are two sites" }), field("User name", "fUser", { need: true })) + secret("Password", "fPass", true, "8 characters or more"), "saveSite", "Save login", { cancel: "back" }) : ""),

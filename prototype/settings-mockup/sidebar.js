@@ -1,6 +1,6 @@
 import { $, $$, S, bayNow, cutPath, esc, icon, narrow, select, still } from "../chat-mockup/app.js";
 import { V } from "./state.js";
-import { acts, ib } from "./kit.js";
+import { acts, esc as esc2, ib, say2 } from "./kit.js";
 import { forget, openPage, pageOf, results, settings, shell } from "./core.js";
 
 /** Settings take the place of the Bots in the sidebar. The open page keeps the same cut in the edge. */
@@ -36,7 +36,7 @@ shell.paint = () => {
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
   const apart = !!pageOf(V.page).apart; $("#set-title").textContent = apart ? "Apps" : "Settings"; $(".set-foot", settings).hidden = $(".set-find", settings).hidden = apart;
   const p = pageOf(V.page), inner = p.render.sub?.();
-  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div><div class="body">${inner?.html ?? p.render()}</div></div>`;
+  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
   const parts = $$("#paper [data-part]"), host = $("#set-parts");
   if (host && parts.length > 1) host.innerHTML = parts.map((el) => `<button type="button" data-a="part" data-v="${esc(`${V.page}/${el.dataset.part}`)}" data-f="part:${esc(el.dataset.part)}">${esc(el.dataset.part)}</button>`).join("");

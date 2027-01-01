@@ -108,3 +108,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset[disabled] :is(button,t
 
 #paper .btns:has(>[data-a=leave]),#paper .btns:has(>[data-v="step="]){justify-content:flex-end}
 .way>.st{min-width:0;flex:0 1 auto;max-width:45%;white-space:normal;text-align:end}
+.tell.not-saved{position:sticky;top:0;z-index:3;background:var(--paper);margin:0 0 12px}
+.pre-copy{border-inline-start:2px solid var(--line);padding:2px 0 2px 14px;margin:0 0 14px;display:grid;gap:6px;font-size:14px}
+.change{display:grid;gap:4px}

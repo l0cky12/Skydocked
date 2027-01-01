@@ -5,11 +5,11 @@ const require = createRequire(new URL("../../node_modules/", import.meta.url));
 export const { chromium } = require("playwright-core");
 
 const one = (name, values) => values.map((v) => ({ [name]: v }));
-const CLOUD = one("cloud", ["out", "plans", "due", "hold", "ended", "off"]), SYNC = one("sync", ["on", "waiting", "offline", "conflict", "expired", "damaged"]);
-const ANY = [{}, { data: "loading" }, { data: "error" }, { people: "worst" }, { where: "web" }, { where: "home" }];
+const CLOUD = one("cloud", ["out", "plans", "due", "hold", "leaving", "ended", "off"]), SYNC = one("sync", ["on", "waiting", "offline", "conflict", "expired", "damaged", "old"]);
+const ANY = [{}, { data: "loading" }, { data: "error" }, { data: "old" }, { save: "fails" }, { save: "changed" }, { people: "worst" }, { where: "web" }, { where: "home" }];
 export const STATES = {
-  general: [...ANY, { hypr: true }], account: [...ANY, ...CLOUD, ...SYNC, { where: "home", sync: "on" }, { where: "web", cloud: "out" }], providers: [...ANY, ...one("provider", ["failing", "none"])], voice: [...ANY, ...one("mic", ["blocked", "none"])],
-  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off"])], permissions: [...ANY, { rules: "none" }], vault: [...ANY, ...one("vault", ["locked", "empty"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "web", vault: "locked" }],
+  general: [...ANY, { hypr: true }, ...one("update", ["available", "download", "busy", "current", "refused", "offline"]), { provider: "none" }], account: [...ANY, ...CLOUD, ...SYNC, { where: "home", sync: "on" }, { where: "web", cloud: "out" }], providers: [...ANY, ...one("provider", ["failing", "none", "readonly"])], voice: [...ANY, ...one("mic", ["blocked", "none"]), { provider: "none" }],
+  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off", "managed"])], permissions: [...ANY, { rules: "none" }], vault: [...ANY, ...one("vault", ["locked", "empty", "plain"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "web", vault: "locked" }],
   memory: [...ANY, { memory: "none" }], usage: [...ANY, { usage: "none" }], skills: ANY,
 };
 
