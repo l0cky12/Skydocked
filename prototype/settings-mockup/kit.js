@@ -1,0 +1,71 @@
+import { $, avatar, botOf, esc, hidePop, icon, menu, shownBots, toast } from "../chat-mockup/app.js";
+import { V, facts } from "./state.js";
+
+export { avatar, botOf, esc, icon, shownBots, toast };
+export const acts = {}, changed = {};
+let ids = 0;
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const at = (a, v, more = "") => `data-a="${a}"${v === undefined ? "" : ` data-v="${esc(v)}"`} ${more}`;
+
+export const btn = (label, a, v, { main, bad, ic, off, name, busy } = {}) =>
+  `<button type="button" class="pill${main ? " main" : ""}${bad ? " bad" : ""}" ${at(a, v)} data-f="${esc(`${a}:${v ?? ""}:${label}`)}"${off ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}${name ? ` aria-label="${esc(name)}"` : ""}>${ic ? icon(ic) : ""}<span>${esc(label)}</span></button>`;
+export const ib = (ic, label, a, v, { off, tip = label, pressed, sm } = {}) =>
+  `<button type="button" class="ib${sm ? " sm" : ""}" ${at(a, v)} data-f="${esc(`${a}:${v ?? ""}`)}" aria-label="${esc(label)}" data-tip="${esc(tip)}"${off ? " disabled" : ""}${pressed === undefined ? "" : ` aria-pressed="${pressed}"`}>${icon(ic)}</button>`;
+
+/** A setting: its name and what it does on the left, its control on the right. */
+export function row(label, note, control = "", { k, lead = "", state = "", wide, tag = "" } = {}) {
+  const id = `r${++ids}`;
+  return `<div class="set${wide ? " wide" : ""}${state ? ` is-${state}` : ""}" data-k="${k ?? slug(label)}" role="group" aria-labelledby="${id}">${lead}<div class="t"><b id="${id}">${esc(label)}${tag}</b>${note ? `<small>${note}</small>` : ""}</div>${control ? `<div class="c">${control}</div>` : ""}</div>`;
+}
+export const toggle = (label, note, name, { k, off } = {}) =>
+  `<button type="button" class="set sw" role="switch" aria-checked="${!!V[name]}" data-k="${k ?? slug(label)}" ${at("flip", name)} data-f="flip:${name}"${off ? " disabled" : ""}><span class="t"><b>${esc(label)}</b>${note ? `<small>${note}</small>` : ""}</span><i></i></button>`;
+/** A choice from a short list that opens as a menu. Options are texts or [value, label, note]. */
+const lists = new Map();
+export function pick(label, name, options, { set, value = V[name] } = {}) {
+  lists.set(name, { options: options.map((o) => (Array.isArray(o) ? o : [o, o])), set, value });
+  const now = lists.get(name).options.find((o) => o[0] === value);
+  return `<button type="button" class="pick-one" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(`${label}: ${now?.[1] ?? value}`)}" ${at("pick", name)} data-f="pick:${esc(name)}"><span>${esc(now?.[1] ?? value)}</span>${icon("chevronDown")}</button>`;
+}
+acts.pick = (name, el) => {
+  const { options, set, value } = lists.get(name);
+  menu(el, options.map(([v, label, note], i) => ({
+    run: () => (set ? set(v) : acts.put(name, v)),
+    html: `<button class="mi" role="menuitemradio" aria-checked="${v === value}" data-mi="${i}"><span class="l">${esc(label)}${note ? `<small>${esc(note)}</small>` : ""}</span>${v === value ? icon("check") : ""}</button>`,
+  })), "down-end");
+};
+/** Two to four short choices, all in view. */
+export const seg = (label, name, options) =>
+  `<div class="levels" role="radiogroup" aria-label="${esc(label)}">${options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o], on = V[name] === v; return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" ${at("seg", `${name}=${v}`)} data-f="seg:${name}=${esc(v)}">${esc(t)}</button>`; }).join("")}</div>`;
+acts.seg = (pair) => { const i = pair.indexOf("="); acts.put(pair.slice(0, i), pair.slice(i + 1)); };
+acts.flip = (name) => acts.put(name, !V[name]);
+
+export const field = (label, name, { type = "text", note = "", hint = "", area, need, err, auto = "off", live, rows = 3, max, hide } = {}) => {
+  const id = `f-${name}`, about = [note && `${id}-n`, err && `${id}-e`].filter(Boolean).join(" ");
+  const common = `id="${id}" data-in="${name}" data-f="in:${name}"${live ? " data-live" : ""} placeholder="${esc(hint)}" autocomplete="${auto}"${need ? " required" : ""}${about ? ` aria-describedby="${about}"` : ""}${err ? ' aria-invalid="true"' : ""}${max ? ` maxlength="${max}"` : ""}`;
+  return `<div class="fld"><label for="${id}"${hide ? ' class="sr"' : ""}>${esc(label)}${need || hide ? "" : ""}</label>${area ? `<textarea ${common} rows="${rows}">${esc(V[name] ?? "")}</textarea>` : `<input ${common} type="${type}" value="${esc(V[name] ?? "")}">`}${note ? `<small id="${id}-n">${note}</small>` : ""}${err ? `<small class="err" id="${id}-e" role="alert">${esc(err)}</small>` : ""}</div>`;
+};
+export const finder = (label, name) => `<div class="find-in">${icon("search")}<input type="text" id="f-${name}" data-in="${name}" data-f="in:${name}" data-live aria-label="${esc(label)}" placeholder="${esc(label)}" value="${esc(V[name] ?? "")}" autocomplete="off">${V[name] ? ib("close", "Clear search", "put", `${name}=`, { sm: true }) : ""}</div>`;
+/** The place where you fill something in. It is stone, like the message box. */
+export const sheet = (title, body, done, label, { cancel, off, bad } = {}) =>
+  `<form class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
+/** A question before something that cannot be undone. */
+export const sure = (text, yes, a, v, no) => `<div class="sure" role="alertdialog" aria-label="${esc(text)}"><p>${esc(text)}</p><div class="btns">${btn("Cancel", no ?? "sure")}${btn(yes, a, v, { bad: true })}</div></div>`;
+acts.sure = (key) => acts.put("sure", key || null);
+
+/** `quiet` hides the title for the eye when the first row says the same. */
+export const section = (title, body, { note, side = "", k } = {}) =>
+  `<section class="part" data-part="${esc(title)}" data-k="${k ?? slug(title)}" aria-labelledby="h-${slug(title)}"><header><h2 id="h-${slug(title)}" tabindex="-1">${esc(title)}</h2>${side}</header>${note ? `<p class="about">${note}</p>` : ""}${body}</section>`;
+export const fact = (label, value, k) => row(label, "", `<span class="val">${value}</span>`, { k });
+export const say2 = (kind, text, button = "") => `<div class="tell ${kind}" role="${kind === "bad" ? "alert" : "status"}">${icon(kind === "bad" ? "warn" : kind === "ok" ? "check" : "info")}<p>${text}</p>${button}</div>`;
+export const status = (text, kind = "") => `<span class="st ${kind}">${esc(text)}</span>`;
+export const meter = (label, part, total, kind = "") => `<div class="meter ${kind}" role="meter" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${Math.min(part, total)}"><i style="width:${Math.min(100, (part / total) * 100)}%"></i></div>`;
+export const shut = () => { hidePop(true); };
+
+/** What a page shows while its data is on the way, or when it did not come. */
+export function wait(what, body) {
+  if (facts.data === "loading") return `<div class="loading" role="status"><p>Loading ${what}…</p><i></i><i></i><i></i><i></i></div>`;
+  if (facts.data === "error") return say2("bad", `Skydocked could not load ${what}. Your settings are safe.`, btn("Try again", "reload"));
+  return body();
+}
+export const later = (ms, run) => setTimeout(run, ms);
+export const focusOn = (f) => setTimeout(() => $(`#settings [data-f="${CSS.escape(f)}"]`)?.focus(), 0);

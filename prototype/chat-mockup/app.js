@@ -17,6 +17,8 @@ $$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 
 const S = { bots: 7, day: "normal", size: "desktop", offline: false, sel: "marlow", fold: false, find: null, panel: null, search: null };
 let bots = [], chats = new Map();
+// The Settings mock-up adds its own menu item, keys and bar here. This page alone leaves it empty.
+export const plug = { account: [], open: () => false, controls: null };
 const botOf = (id) => bots.find((b) => b.id === id) ?? BOTS.find((b) => b.id === id);
 // A hidden bot only leaves the lists. Its messages and groups still need its name and face.
 const shownBots = () => bots.filter((b) => !b.hidden);
@@ -555,7 +557,7 @@ $("#main").addEventListener("click", (e) => {
   const id = el.closest(".m")?.dataset.id; A[el.dataset.act](cur().msgs.find((m) => m.id === id), el);
 });
 // When the button you pressed is gone, typing goes on in the message box. A phone keeps its keyboard closed.
-document.addEventListener("click", (e) => { if (e.target.closest?.("button")) setTimeout(() => { const at = document.activeElement; if ((at === document.body || at?.closest?.("#toast")) && !narrow() && matchMedia("(hover:hover)").matches) input.focus({ preventScroll: true }); }); });
+document.addEventListener("click", (e) => { if (!plug.open() && e.target.closest?.("button")) setTimeout(() => { const at = document.activeElement; if ((at === document.body || at?.closest?.("#toast")) && !narrow() && matchMedia("(hover:hover)").matches) input.focus({ preventScroll: true }); }); });
 function fitMail() {
   const mail = $(".mail", shelf); if (!mail) return;
   const stick = held(), top = mail.scrollTop;
@@ -760,14 +762,15 @@ function setFold(v) { S.fold = v; app.classList.toggle("fold", v); $("#fold").se
 $("#fold").onclick = () => setFold(!S.fold);
 $("#back").onclick = () => { app.classList.remove("in-chat"); renderList(); $(".row[aria-current]", list)?.focus(); };
 $("#new").onclick = (e) => menu(e.currentTarget, [{ icon: "bot", label: "New bot", run: newBot }, { icon: "people", label: "New group", run: newGroup }]);
-$("#account").onclick = (e) => menu(e.currentTarget, [!$("#update-badge") ? { icon: "check", label: "Skydocked is up to date", off: true } : { icon: "update", label: "Update Skydocked", note: "Ready to install", run: () => { $("#update-badge").remove(); toast("Skydocked is up to date"); } }, { icon: root.dataset.theme === "dark" ? "sun" : "moon", label: root.dataset.theme === "dark" ? "Use light colors" : "Use dark colors", run: () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; controls(); } }, { icon: "keyboard", label: "Keyboard shortcuts", run: keysDialog }]);
+$("#account").onclick = (e) => menu(e.currentTarget, [!$("#update-badge") ? { icon: "check", label: "Skydocked is up to date", off: true } : { icon: "update", label: "Update Skydocked", note: "Ready to install", run: () => { $("#update-badge").remove(); toast("Skydocked is up to date"); } }, { icon: root.dataset.theme === "dark" ? "sun" : "moon", label: root.dataset.theme === "dark" ? "Use light colors" : "Use dark colors", run: () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; controls(); } }, { icon: "keyboard", label: "Keyboard shortcuts", run: keysDialog }, ...plug.account]);
 
 const SETS = [
   ["bots", "Bots", [[1, "1"], [7, "7"], [30, "30"]]], ["day", "Day", [["quiet", "Quiet"], ["normal", "Normal"], ["busy", "Busy"]]],
   ["size", "Size", [["desktop", "Full"], ["phone", "Phone"]]], ["theme", "", [["light", "Light"], ["dark", "Dark"]]], ["tint", "", [["stone", "Stone"], ["dusk", "Dusk"]]], ["motion", "", [["full", "Motion"], ["reduced", "No motion"]]], ["offline", "", [[false, "Online"], [true, "Offline"]]],
 ];
 const valueOf = (k) => (k in S ? S[k] : root.dataset[k]);
-function controls() { $("#controls").innerHTML = `<b>Mock-up</b><button id="try" aria-haspopup="menu">Things to try</button>${SETS.map(([k, label, opts]) => `<span class="set" role="group" aria-label="${label || k}">${label ? `<span>${label}</span>` : ""}${opts.map(([v, t], i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${String(valueOf(k)) === String(v)}">${t}</button>`).join("")}</span>`).join("")}`; }
+const setSize = (v) => { S.size = v; $("#stage").classList.toggle("phone", v === "phone"); if (v === "phone") { setFold(false); app.classList.add("in-chat"); } renderList(); renderChat(); };
+function controls() { if (plug.controls) return plug.controls(); $("#controls").innerHTML = `<b>Mock-up</b><button id="try" aria-haspopup="menu">Things to try</button>${SETS.map(([k, label, opts]) => `<span class="set" role="group" aria-label="${label || k}">${label ? `<span>${label}</span>` : ""}${opts.map(([v, t], i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${String(valueOf(k)) === String(v)}">${t}</button>`).join("")}</span>`).join("")}`; }
 // Each example first puts its chat back to the state it describes.
 const goTo = (id, ready, run) => () => {
   if (S.offline) { S.offline = false; for (const c of chats.values()) next(c); }
@@ -785,13 +788,13 @@ $("#controls").addEventListener("click", (e) => {
   const [k, , opts] = SETS.find((s) => s[0] === d.set), v = opts[d.i][0];
   if (k in S) S[k] = v; else root.dataset[k] = v;
   if (k === "bots" || k === "day") { begin(); S.panel = null; closeFind(); renderList(); renderChat(); }
-  if (k === "size") { $("#stage").classList.toggle("phone", v === "phone"); if (v === "phone") { setFold(false); app.classList.add("in-chat"); } renderList(); renderChat(); }
+  if (k === "size") setSize(v);
   if (k === "offline") { for (const c of chats.values()) next(c); redraw(cur()); }
   controls(); $(`[data-set="${k}"][data-i="${d.i}"]`).focus();
 });
 
 document.addEventListener("keydown", (e) => {
-  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, k = e.key.toLowerCase(); if (dialog.open) return;
+  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, k = e.key.toLowerCase(); if (dialog.open || plug.open()) return;
   const run = mod && { k: openSearch, f: () => (S.find ? $("#find-input").select() : openFind()), b: () => !narrow() && setFold(!S.fold), d: startDictation }[k];
   if (run) { e.preventDefault(); return run(); }
   if (e.altKey && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); const all = shownBots(), i = all.findIndex((b) => b.id === S.sel); select(all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].id); return $(".row[aria-current]", list)?.scrollIntoView({ block: "nearest" }); }
@@ -807,3 +810,6 @@ new ResizeObserver(() => { if (held()) toEnd(); jump(); }).observe(scroller);
 root.dataset.theme ||= matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"; root.dataset.tint = "stone"; root.dataset.motion = "full";
 app.classList.add("in-chat"); begin(); controls(); renderList(); renderChat(); setFold(false);
 document.fonts?.ready.then(() => { grow(); cut(); toEnd(); }); if (!narrow()) input.focus({ preventScroll: true });
+
+export const bayNow = () => bay;
+export { $, $$, PATHS, S, app, avatar, botOf, copy, cut, cutPath, dialog, esc, hidePop, icon, input, keysDialog, menu, narrow, openDialog, pop, root, say, select, setSize, shownBots, side, still, toast };
