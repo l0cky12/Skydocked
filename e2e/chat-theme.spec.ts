@@ -8,6 +8,18 @@ const QUICK = { palette: [680, 420], panel: [400, 680], card: [380, 460], strip:
 const background = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
 
+/** Contrast of a border with the fill next to it. */
+const edgeContrast = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el) => {
+    const light = (color: string) => {
+      const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map((part) => Number(part) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+    };
+    const { borderLeftColor, backgroundColor } = getComputedStyle(el);
+    const [edge, fill] = [light(borderLeftColor), light(backgroundColor)];
+    return Math.max(edge, fill) / Math.min(edge, fill);
+  });
+
 /** The chat used to have its own blue greys. Saturated colors, such as an app icon or an accent, are not surfaces. */
 const coolSurfaces = (page: Page) =>
   page.evaluate(() => {
@@ -117,13 +129,20 @@ for (const theme of THEMES) {
       await openApp(page, `/?demo&theme=${theme}`);
       const composer = page.locator("#composer");
       await composer.locator("textarea").focus();
-      await expect(composer).toHaveCSS("border-bottom-color", await page.locator(".composer-button").first().evaluate((el) => getComputedStyle(el).color));
+      expect(await edgeContrast(page, "#composer")).toBeGreaterThan(3);
       await page.locator(".msg").last().hover();
       await page.locator('.msg [data-action="reply"]').last().click();
       await expect(composer).toHaveCSS("border-top-left-radius", "0px");
+      expect(await edgeContrast(page, "#reply-bar")).toBeGreaterThan(3);
       await composer.evaluate((el) => el.before(document.createElement("p")));
       await expect(composer).toHaveCSS("border-top-left-radius", "20px");
       await expect(page.locator("#reply-bar")).toHaveCSS("border-bottom-left-radius", "20px");
+    });
+
+    test("a draft that waits for you is stone", async ({ page }) => {
+      await openApp(page, `/?demo&theme=${theme}&bot=pip`);
+      expect(await background(page, ".card.draft")).toBe(await background(page, "#sidebar"));
+      await expectNoAxeFaults(page, ".card.draft");
     });
 
     test("a picked answer that the Bot recommends stays readable", async ({ page }) => {

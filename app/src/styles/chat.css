@@ -1,5 +1,5 @@
 /* Stone is where you act, paper is where you read. Its menus open outside `.chat`, and a call and the run history show its waiting cards. */
-.chat, .chat-menu, .picker-menu, .card:is(.approval, .question) {
+.chat, .chat-menu, .picker-menu, .card:is(.approval, .question, .access, .draft, .vault-form, .draft-send:not([data-state="sent"], [data-state="discarded"])) {
   --bg-center: var(--bg-chat);
   --bg-sidebar: var(--stone);
   --text: var(--ink);
@@ -335,7 +335,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* A card that waits for you is stone, like the message box. It loses its fill after you answer. */
-.card:is(.approval, .question) { border: 1.5px solid var(--line); background: var(--stone); box-shadow: none; }
+.card:is(.approval, .question, .access, .draft, .vault-form, .draft-send:not([data-state="sent"], [data-state="discarded"])) { border: 1.5px solid var(--line); background: var(--stone); box-shadow: none; }
 .card.question:not([data-state="open"]) { border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: none; }
 .question { padding-bottom: 8px; }
 .clarification .card-title { font-weight: var(--weight-strong); }
