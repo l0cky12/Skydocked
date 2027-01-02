@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { packs, recommendedPack, storageOf, type VoicePack } from "../../core/voice/local-speech";
 import type { Hardware } from "../../core/voice/recommend";
-import type { HostedSpeech } from "../../core/voice/read-aloud";
+import { rateOf, type HostedSpeech } from "../../core/voice/read-aloud";
 import { CATALOG, defaultVoice, hostedOf, isSourceReady, packOf, sourceNames, voiceModelOf, VOICE_SOURCES, type VoiceSource } from "../../core/voice/voices";
 import { createStore, useStore } from "../../lib/store";
 import { isNative, isWindows, shell, troubleOf, type DownloadProgress } from "../../native/bridge";
@@ -25,13 +25,6 @@ type Operation =
 // Downloads continue when the settings close.
 const library = createStore<{ operation: Operation | null }>({ operation: null });
 const CANCELLED = "The offline voice download was cancelled.";
-
-const rates: Readonly<Record<HostedSpeech, string>> = {
-  xai: "$15 per million characters",
-  gemini: "$0.50 per million input tokens and $9 per million audio tokens through Dec 31, 2026",
-  elevenlabs: "About $0.04 per thousand characters on Flash",
-  deepgram: "About $0.03 per thousand characters on Aura-2",
-};
 
 async function work(pack: VoicePack, act: () => Promise<void>) {
   const { operation } = library.get();
@@ -128,7 +121,7 @@ const count = (source: VoiceSource) => `${CATALOG[source].length} voice${CATALOG
 
 function noteOf(source: VoiceSource, ready: boolean | null, arch: string | undefined): string {
   const hosted = hostedOf(source);
-  if (hosted) return `${count(source)}. Sends the text of each reply to ${sourceNames[source]}. ${rates[hosted]}.`;
+  if (hosted) return `${count(source)}. Sends the text of each reply to ${sourceNames[source]}. ${rateOf(hosted)}.`;
   const pack = packOf(source);
   if (pack) return `${count(source)}. ${packs[pack].description} ${storageOf(pack, !!ready, arch, isWindows())}`;
   return ready === false ? "This computer has no system voice." : "The voice that this computer already has. No key and no download.";

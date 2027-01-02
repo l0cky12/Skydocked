@@ -152,6 +152,7 @@ See [local-first desktop parity](local-first.md), [remote deployment parity](hom
 | Open the desktop of a box, and connect a phone | `POST /v1/byo-boxes/:cloud/boxes/:box/connect` | `npx vitest run test/byo-boxes.test.ts -t "gives a link with a ticket that the bridge of the box accepts, and an address and token for the phone"` |
 | Destroy a box and its files | `DELETE /v1/byo-boxes/:cloud/boxes/:box` | `npm run verify:live -- byo-boxes`, `npx vitest run test/byo-boxes.test.ts -t "is created, stopped, started and destroyed"` |
 | Cloud tokens stay private | `agentd` | `npx vitest run test/byo-boxes.test.ts -t "keeps every token out of answers, logs and readable files, from the first save to the end"` |
+| Give control of the desktop of a box back with two presses of Alt | The desktop of a box in the browser | `node --test scripts/box-viewer.test.mjs` |
 
 ### Connectors
 
@@ -726,6 +727,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | See the state of this computer and agentd | Details, Computer | `node tools/visual/saving.mjs "the computer view shows this computer and a running agentd" "the computer view says when agentd is stopped"`, `npx vitest run test/diagnostics.test.ts -t "names the workspace that config.json chooses"` |
 | Open on the last Bot after the window closes or Skydocked quits | Start of the app | `node tools/visual/saving.mjs "closing the desktop window" "the desktop app starts on the last Bot"` |
 | Chat in a small window in one of four layouts | Super Space, tray menu, `skydocked --quick-chat`; the layout is in Settings, Quick Chat | `node tools/visual/saving.mjs "the picker fits every Quick Chat window"` |
+| Start a voice chat each time Quick Chat opens, and end it when the window hides | Settings, General | `node --test app/test/quick-chat-call.test.mjs`, `cargo test --test capabilities` |
 | Choose whether to send crash and health reports | Settings | `node tools/visual/saving.mjs "crash and health reports are off until the user turns them on"` |
 | Choose the Stable or Nightly update channel, check for an update, read its notes, and update and restart | Settings, Updates | `node tools/visual/saving.mjs "the desktop Updates section shows the installed version" "notes as text and installs with progress" "an update check that fails says why" "updates apply only to the desktop app"` |
 | Add, search and delete saved facts | Settings, Memory | `node tools/visual/saving.mjs "the Memory page adds, finds and deletes a fact"` |

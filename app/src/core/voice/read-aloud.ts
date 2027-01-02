@@ -68,3 +68,27 @@ export function passagesOf(text: string): readonly Passage[] {
   }
   return passages.filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end)));
 }
+
+interface Rate {
+  /** The UTC day on which the service starts to charge this. */
+  readonly from: string;
+  readonly text: string;
+}
+
+/** Each list goes from old to new, so a price that a service announces can be added before its day comes. */
+const RATES: Readonly<Record<HostedSpeech, readonly [Rate, ...Rate[]]>> = {
+  xai: [{ from: "", text: "$15 per million characters" }],
+  // gemini-3.8-flash-tts on https://ai.google.dev/gemini-api/docs/pricing
+  gemini: [
+    { from: "", text: "$0.50 per million input tokens and $9 per million audio tokens" },
+    { from: "2027-01-01", text: "$1 per million input tokens and $18 per million audio tokens" },
+  ],
+  elevenlabs: [{ from: "", text: "About $0.04 per thousand characters on Flash" }],
+  deepgram: [{ from: "", text: "About $0.03 per thousand characters on Aura-2" }],
+};
+
+export function rateOf(service: HostedSpeech, now = new Date()): string {
+  const today = now.toISOString().slice(0, 10);
+  const [first, ...later] = RATES[service];
+  return (later.findLast(({ from }) => from <= today) ?? first).text;
+}

@@ -332,3 +332,37 @@ async fn continuous_speech_ends_at_the_duration_limit_and_listening_continues() 
     assert_eq!(heard, [CallEvent::Transcript { text: "768044 bytes".into(), goes_on: false }, CallEvent::Speech]);
     computer.voice.stop_call(17).await;
 }
+
+#[tokio::test]
+async fn the_call_of_quick_chat_ends_with_its_window() {
+    let computer = Computer::new("echo 'two words'");
+    let calls = crate::quick_chat::Calls::default();
+    assert!(!calls.can_start(&computer.voice).await, "the window is hidden");
+    assert!(!calls.starts(17));
+
+    calls.opened();
+    assert!(calls.can_start(&computer.voice).await);
+    assert!(calls.starts(17));
+    let (pcm, mut events) = computer.call().await;
+    assert!(calls.has(17));
+    calls.closed(&computer.voice);
+    assert!(!calls.has(17));
+    assert_eq!(timeout(LIMIT, events.recv()).await.unwrap(), None);
+    drop(pcm);
+
+    calls.opened();
+    assert!(calls.can_start(&computer.voice).await, "the last call let the microphone go");
+}
+
+#[tokio::test]
+async fn quick_chat_leaves_a_call_of_the_main_window_alone() {
+    let computer = Computer::new("echo 'two words'");
+    let calls = crate::quick_chat::Calls::default();
+    let (_pcm, mut events) = computer.call().await;
+    calls.opened();
+    assert!(!calls.can_start(&computer.voice).await, "the microphone is in use");
+    calls.closed(&computer.voice);
+    quiet(&mut events).await;
+    assert!(computer.voice.is_busy());
+    computer.voice.stop_call(17).await;
+}

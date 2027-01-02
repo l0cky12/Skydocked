@@ -49,6 +49,8 @@ Open **Bot assignments**, and select a Bot:
 
 Bots in one box share its files and programs. Each has its own screen and its own browser sign-ins. To watch a Bot work, or to sign in to a site for it, open its screen.
 
+While you control that screen, press Alt twice to give control back. You can still watch, and **Take control** lets you type and click again. A box made before this version needs a new image for it.
+
 These things do not move with a Bot:
 
 - This PC runs the Bot and manages its approvals, so it must be awake. If you approve a **Website Login**, the selected box receives that login for the browser. Only use a box and administrator you trust. See [Vault access](vault-parity.md).
