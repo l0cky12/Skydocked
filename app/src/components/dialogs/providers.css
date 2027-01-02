@@ -1,4 +1,3 @@
-.settings-look .provider-mark { color: var(--text); }
 .settings-look .provider-mark .brand-logo { display: grid; place-items: center; width: 20px; height: 20px; }
 .settings-look .provider-mark .brand-logo i { display: contents; }
 .settings-look .provider-mark .brand-logo svg { width: 20px; height: 20px; }
@@ -10,3 +9,4 @@
 .settings-look .installer-output { max-height: 180px; overflow-y: auto; }
 .settings-look .agent-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
 .settings-look .setting-card .s-mono { overflow-wrap: anywhere; }
+.settings-look :is(.s-log, .s-about, .s-tell, .s-sure) + .setting-row { border-top-color: transparent; }
