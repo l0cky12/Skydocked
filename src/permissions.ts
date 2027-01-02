@@ -161,6 +161,9 @@ function level(settings: Permissions, action: Action, facts: Facts): Rule {
   return impact === 'ordinary' && (risk === 'ordinary' || action.secret) ? 'allow' : 'ask';
 }
 
+/** Built-in lookups on the public web. They run without a review, unless a saved rule of the user stops them. */
+export const LOOKUPS: ReadonlySet<string> = new Set(['web_search', 'browser_open']);
+
 export function decide(settings: Permissions, action: Action, answer?: Verdict): Decision {
   const { name, tool, rule, secret } = action;
   const server = /^(mcp__[A-Za-z0-9-]+)__/.exec(name)?.[1];
@@ -168,13 +171,16 @@ export function decide(settings: Permissions, action: Action, answer?: Verdict):
   if (rule === 'deny' || group === 'deny') return 'deny';
   if (!tool) return null;
   // A positive exception alone cannot change an action that already runs.
-  const checks = settings.askFirst.length || settings.neverAllow.length ||
+  const checks = settings.askFirst.length || settings.neverAllow.length || (LOOKUPS.has(name) && settings.mode === 'auto' && settings.neverAsk.length) ||
     settings.neverAsk.some(rule => /\bnever\s+allow\b/i.test(rule));
   if (checks && !answer) return 'review';
-  if (answer === 'unclear') return 'ask';
+  const isLookup = LOOKUPS.has(name) && !secret && !action.outside;
+  const lookUp = tool.access === 'safe' ? null : 'allow';
+  if (answer === 'unclear') return isLookup ? lookUp : 'ask';
   // A small reviewer can name a rule that nobody saved.
   if (answer && !checks && !settings.neverAsk.length && answer.match !== 'none') return decide(settings, action, { ...answer, match: 'none' });
   if (answer?.match === 'block') return 'deny';
+  if (isLookup) return answer?.match === 'ask' ? 'ask' : lookUp;
   const outcome = settings.mode === 'auto' && answer && 'impact' in answer ? level(settings, action, answer) : undefined;
   if (outcome === 'deny') return 'deny';
   if (name === VAULT_FORM_TOOL || (calendarWrite(name, action.input) && !isOwnEvent(name, action.input)) || answer?.match === 'ask') return 'ask';
@@ -233,6 +239,8 @@ export async function reviewAction(provider: Provider, settings: Permissions, ac
     const parsed: unknown = JSON.parse(answer.text);
     if (settings.mode === 'run') return LegacyAnswer.parse(parsed);
     const facts = ReviewAnswer.parse(parsed);
+    // An unclear answer lets a lookup run, so a rule that matched must survive the checks below.
+    if (LOOKUPS.has(action.name) && !action.secret && (facts.match === 'block' || facts.match === 'ask')) return facts;
     if (facts.secret !== undefined && facts.secret !== action.secret) return 'unclear';
     if (facts.authority === 'routine') {
       const saved = action.routine && messages[0];

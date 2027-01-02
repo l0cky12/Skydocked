@@ -16,13 +16,12 @@ import { chromiumsOf, control, isTestSite, mainChromiumsOf, MARLOW, PAGES, PIP, 
 vi.setConfig({ maxConcurrency: 2 });
 
 describe.skipIf(program === null)('the browser of a Bot', { concurrent: true }, () => {
-  it('opens a page after approval, and shows its text and controls', async ({ expect }) => {
+  it('opens a page without a card, and shows its text and controls', async ({ expect }) => {
     const { api, url, site, visits } = await startBrowsing();
     const session = await Session.create(api);
     const asked = await session.send(call('browser_open', { url }));
-    expect(asked.approvals).toMatchObject([{ tool: 'browser_open' }]);
-    expect(visits).toEqual([]);
-    await session.approveAll();
+    expect(asked.approvals).toEqual([]);
+    expect(visits).not.toEqual([]);
     const [{ status, output } = { status: '', output: '' }] = await session.results();
     expect(status).toBe('ok');
     for (const text of ['data from the internet', `Site: ${site}`, 'Title: Shop', '# Fresh fruit', 'Apples cost 3 euros.']) expect(output).toContain(text);
@@ -238,12 +237,24 @@ describe.skipIf(program === null)('the browser of a Bot', { concurrent: true }, 
     const session = await Session.create(api);
     await run(api, session, 'browser_open', { url });
     await session.post(call('browser_open', { url: `${url}/slow` }));
-    await session.decide((await session.settled()).approvals[0]?.callId ?? '', 'approve');
     await until('the site to be asked', () => visits.some(({ path }) => path === '/slow'));
     await api.call('POST', `/v1/sessions/${session.id}/stop`, {});
     await session.settled();
     await new Promise((resolve) => setTimeout(resolve, SLOW_PAGE_MS + 500));
     expect((await run(api, session, 'browser_read', {})).output).toContain('Title: Shop');
+  });
+
+  it('does not open a page a second time when agentd stops while it loads', async ({ expect }) => {
+    const { home, api, daemon, url, visits } = await startBrowsing();
+    const session = await Session.create(api);
+    await session.post(call('browser_open', { url: `${url}/slow` }));
+    const asked = () => visits.filter(({ path }) => path === '/slow').length;
+    await until('the site to be asked', () => asked() === 1);
+    await daemon.stop();
+    const again = new Session((await startInProcess(home, undefined, { isBrowsable: isTestSite })).api, session.id);
+    await again.settled();
+    expect((await again.results()).at(-1)).toMatchObject({ status: 'interrupted' });
+    expect(asked()).toBe(1);
   });
 
   it('closes the page used longest ago when a seventh chat opens one', async ({ expect }) => {
@@ -379,7 +390,6 @@ describe('what the browser needs', () => {
     const { api, daemon } = await startInProcess(home, undefined, { browserArgs: [program] });
     const session = await Session.create(api);
     await session.post(call('browser_open', { url: 'http://127.0.0.1/' }));
-    await session.decide((await session.settled()).approvals[0]?.callId ?? '', 'approve');
     return { daemon, session, profile: join(home.path, 'chromium-profile') };
   };
   const answering = (answer: string) => `

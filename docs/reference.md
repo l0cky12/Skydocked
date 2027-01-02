@@ -268,21 +268,21 @@ The `agentd` in a box also has these routes. The `agentd` that holds the convers
 
 The table describes a user-started chat in Auto-review. Auto-review uses three levels for built-ins and all connected apps. Requested, low-impact work can run. Saved rules apply within their limits, with Never allow before Ask first before Never ask. Significant changes and messages to people need your decision unless specifically pre-approved. Spending and possible loss of access always stop. The reviewer treats tool descriptions as hints. A failed check asks you. A Bot can propose a new rule, and only your approval saves it. See [approval order and exceptions](../SECURITY.md#approvals).
 
-In the Access column, `safe` describes the tool’s default classification. Auto-review still checks the requested action and your rules.
+In the Access column, `safe` describes the tool’s default classification. Auto-review still checks the requested action and your rules. `web_search` and `browser_open` are the exceptions. They run without a review unless you have saved rules, and then only a matching rule can stop them.
 
 | Tool | Access | Input |
 |---|---|---|
 | `propose_permission_rule` | always asks | On desktop, propose the exact `rule` and `list` you requested. Only your tap saves it. |
 | `open_in_browser` | safe, for a message from the user | Opens an http or https `url` in a new tab of the default browser. Windows only. It shows a card once the conversation holds text from outside. |
 | `weather_forecast` | safe | Public `city`, optional two-letter `country` code and `region` name. Open-Meteo supplies the location, current conditions and local daily forecast. |
-| `web_search` | safe | `query`, up to 500 characters. Skydocked sends the search terms to Bing. |
+| `web_search` | safe | `query`, up to 500 characters. Skydocked sends the search terms to Bing. It runs without asking, except in Auto-review when an outside event started the run. |
 | `read_file` | safe | `path`, and `containing` for only the lines that have this exact text |
 | `list_files` | safe | `path` |
 | `write_file` | auto-review | `path`, and either `content` for the whole file or `find` and `replace` for one exact match |
 | `ask_question` | safe | `questions`, 1 to 8, each with `id`, `prompt`, 1 to 9 `options` of `{id, label, style?}`, `select?`, `allowCustom?` |
 | `run_command` | simple reads allowed, otherwise auto-review | `program`, `args`, `cwd`, `env`, `timeoutMs` |
 | `run_command_with_network` | auto-review | Same arguments as `run_command`. Scheduled runs ask by default. |
-| `browser_open` | auto-review | `url`, which starts with `http://` or `https://` |
+| `browser_open` | auto-review | `url`, which starts with `http://` or `https://`. The site receives the whole address. It runs without asking, except in Auto-review when an outside event started the run. |
 | `browser_read` | safe | `from`, the line to start at, optional. Without it, a repeated read can return only the lines that changed. |
 | `browser_click` | auto-review | `site`, `element`, `label` |
 | `browser_type` | auto-review | `site`, `element`, `label`, `text`, and `submit` to press Enter afterwards |
