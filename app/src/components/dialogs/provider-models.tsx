@@ -49,7 +49,7 @@ export function Models({ group: { brand, entries }, overview }: { group: Provide
       {configured && <Fact label="Set in config.json" value={`${configured.name}${effort ? `, ${EFFORT_NAMES[effort].toLowerCase()} effort` : ""}`} />}
       {models.length >= FILTER_FROM && <div className="s-bar"><Finder label="Filter models" value={query} onType={setQuery} /></div>}
       {parts.map(({ provider, title, own }) => (
-        <div key={provider}>
+        <div key={provider} className="provider-models">
           {parts.length > 1 && <h4 className="s-group">{title}</h4>}
           {own.map((model) => (
             <SwitchRow key={model.key} label={model.name} note={costOf(model)} on={!disabled.includes(model.key)} data={{ "data-model-switch": model.key }} onToggle={() => toggleModel(model.key)} />
