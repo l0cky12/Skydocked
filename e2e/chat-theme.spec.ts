@@ -161,6 +161,7 @@ for (const theme of THEMES) {
         await expectNoAxeFaults(page, `.from-${from} .bubble`);
         await page.keyboard.press("Tab");
         await page.locator(`.from-${from} a.cite`).first().focus();
+        await expect(page.locator(`.from-${from} a.cite`).first()).toHaveCSS("outline", /^2px solid /);
         expect(await edgeContrast(page, `.from-${from} .bubble:has(.cite)`, "a.cite")).toBeGreaterThan(3);
       }
     });

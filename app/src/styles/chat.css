@@ -293,10 +293,13 @@
 .from-user .tasks li[data-done="true"]::before { background: none; }
 .from-user .tasks li[data-done="true"]::after { border-color: currentColor; }
 .msg[data-jumped] :is(.bubble, .question), .msg-event[data-jumped] { outline: 2px solid #f8b13c; outline-offset: 2px; }
-::highlight(find) { background: rgba(250, 176, 48, 0.36); }
-.from-user .bubble::highlight(find), .from-user .bubble *::highlight(find) { background: rgb(0 0 0 / 0.35); }
+/* Marks darken the accent fill of my bubble. A code block in it has its own surface and keeps the usual marks. */
+.from-user .bubble { --mark: rgb(0 0 0 / 0.35); }
+.from-user .bubble .code { --mark: initial; }
+::highlight(find) { background: var(--mark, rgba(250, 176, 48, 0.36)); }
 ::highlight(find-current) { background: #f8b13c; color: #141414; }
-::highlight(reading) { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+::highlight(reading) { background: var(--mark, color-mix(in srgb, var(--accent) 38%, transparent)); }
+.code ::highlight(find), .code ::highlight(reading) { color: var(--text); }
 
 .card {
   width: var(--bubble-max);
@@ -401,7 +404,7 @@ textarea.draft-text { margin: 8px -9px 0; width: calc(100% + 18px); padding: 7px
 .steps { list-style: none; padding: 0 var(--card-pad-x) 0; }
 .steps li { display: flex; align-items: center; gap: 9px; height: 29px; color: var(--text-soft); font-size: var(--label-size); }
 .steps li:last-child { margin-bottom: 11px; }
-.steps li[data-state="waiting"] { color: var(--text-faint); opacity: 0.65; }
+.steps li[data-state="waiting"] { color: var(--text-faint); }
 .steps li[data-state="active"] { color: var(--text); }
 .steps small { margin-left: auto; }
 .step-mark { display: grid; place-items: center; flex: none; width: 20px; color: var(--text-faint); }
