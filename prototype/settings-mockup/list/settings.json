@@ -13672,10 +13672,10 @@
   ],
   "source": "app/src/components/boxes/BoxesPage.tsx:265",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. Renamed, because a find-it tester took New computer for the way to connect a machine they own.",
   "now": {
    "page": "boxes",
-   "text": "New computer"
+   "text": "Create computer"
   }
  },
  {
@@ -13708,7 +13708,7 @@
   ],
   "source": "app/src/components/boxes/BoxesPage.tsx:271",
   "verdict": "keep",
-  "reason": "Same empty state, with New computer or Add host.",
+  "reason": "Same empty state, with Create computer or Add host.",
   "now": {
    "page": "boxes",
    "text": "No computers yet. Your Bots work directly on this PC. To give them a computer of their own, attach a platform or add a host first."
@@ -14755,10 +14755,10 @@
   "note": "Skydocked creates the computer and sets up its desktop.",
   "source": "app/src/components/boxes/Computer.tsx:113",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. Renamed, because a find-it tester took New computer for the way to connect a machine they own.",
   "now": {
    "page": "boxes",
-   "text": "New computer"
+   "text": "Create computer"
   }
  },
  {
