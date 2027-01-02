@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","19",null,"Skills in Apps"],["click","10",null,"Who can use Work skills: Mixed"],["pick","Who can use Work skills dropdown in Skills in Apps, choose one Bot (e.g. Marlow only)",null,"Who can use Work skills: Mixed"]]
+[["open",null,null,""],["click","17",null,"Memory"],["click","19",null,"Search memory"],["scroll","up",null,"Search memory"],["click","16",null,"Skills in Apps"],["pick","Who can use button in Skills in Apps (Who can use Work skills, or each skill's Who can use)",null,"Skills in Apps"]]

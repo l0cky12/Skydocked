@@ -93,7 +93,9 @@ providers.sub = () => {
 const clear = () => { for (const k of ["fName", "fKey", "fAt", "fRun", "fArgs", "fAccent", "fFolder", "fKeyVar", "fEnv", "fErr", "fCode"]) V[k] = ""; V.fTrust = false; };
 const here = () => V.deep?.split(":")[1];
 const join = (a) => { accounts.push({ id: `a${Date.now()}`, p: here(), main: !own(here()).length, ...a }); if (facts.provider === "none") { facts.provider = "connected"; acts.bar(); } };
-const wasDeep = changed.deep; changed.deep = (v) => { wasDeep?.(v); clear(); V.login = V.tested = null; V.modelQ = V.accQ = V.agentQ = ""; };
+const wasDeep = changed.deep; changed.deep = (v) => { wasDeep?.(v); clear(); V.login = V.tested = null; V.modelQ = V.accQ = V.agentQ = "";
+  // One account has nothing to choose from, so it starts open.
+  const one = v?.startsWith("p:") ? own(v.slice(2)) : []; V.item = V.shown = one.length === 1 ? one[0].id : null; };
 Object.assign(acts, {
   testAgent: (id) => acts.put("tested", id),
   addRegistry: () => toast("The real app opens a file window"),

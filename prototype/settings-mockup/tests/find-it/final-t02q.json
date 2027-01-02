@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["pick","Rules section in Permissions: Rule field with 'Never allow' radio and Add rule button",null,"Rules"]]
+[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["pick","Permissions > Rules: Rule field with 'Never allow' selected, then Add rule (an existing rule already blocks the Photos folder)",null,"Rules"]]

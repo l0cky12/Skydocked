@@ -1,0 +1,22 @@
+[
+{"q":1,"answer":"yes","sure":5,"because":"What happens now (Auto-review): 'Delete a file for good, or many at once' = Asks you","confusing":""},
+{"q":2,"answer":"yes","sure":5,"because":"'Spend money' = Always asks; the rule 'Buy office supplies under $20' says 'Still asks, because spending, sign-ins and lockouts always do'","confusing":"The Never ask rule for supplies looks like it would skip asking, but the note under it says it still asks."},
+{"q":3,"answer":"no","sure":4,"because":"Never allow rule 'Delete anything in the Photos folder': 'Blocked in both modes when the reviewer finds that the rule fits. Wins over every other rule.'","confusing":"'When the reviewer finds that the rule fits' means the block depends on the reviewer; the page says it can be wrong. 'Delete one file of yours that you can get back' = Runs could also seem to apply."},
+{"q":4,"answer":"no","sure":5,"because":"With Run everything on: 'Delete a file for good, or many at once' = Runs; 'Bots delete, send, spend and run commands without asking'","confusing":""},
+{"q":5,"answer":"yes","sure":5,"because":"'Sign in with one of your website logins' = Always asks, under Run everything","confusing":"The Run everything card says bots act without asking, but this row is an exception."},
+{"q":6,"answer":"no","sure":5,"because":"'Computer Use is outside all of this. When you let a Bot use your mouse and keyboard, no mode or rule checks its clicks.'","confusing":""},
+{"q":7,"answer":"no","sure":5,"because":"City Library is under 'Logins for you only: A Bot sees just the website's name and cannot sign in with these. To let a Bot sign in, add a website login above.'","confusing":"City Library is a saved login but not a 'website login'; the two names are easy to mix up."},
+{"q":8,"answer":"yes","sure":5,"because":"Contact info: 'Bots can read all of this without asking you.' It lists Sam Okafor, sam@example.com, 555 0134","confusing":"Assumes 555 0134 is the phone number; it is not labeled."},
+{"q":9,"answer":"yes","sure":5,"because":"Vault locked, 'Keeps going': 'Websites where a Bot is already signed in'","confusing":""},
+{"q":10,"answer":"no","sure":5,"because":"'There is no passphrase. Anyone who uses this app on this computer can unlock it.'","confusing":""},
+{"q":11,"answer":"yes","sure":4,"because":"Ask first rule: 'Send an email to someone I have not written to before'; 'The Bot waits for your approval, in both modes.'","confusing":"Rules depend on the reviewer deciding if the rule fits, and it can be wrong. Also the top says bots send without asking in Run everything."},
+{"q":12,"answer":"no","sure":5,"because":"'Delete a file for good, or many at once' = Runs under Run everything, when none of your rules fits","confusing":""},
+{"q":13,"answer":"yes","sure":3,"because":"'Reviewer model: Used because you have an Ask first or Never allow rule. Its provider can see your rules, tool details, the first request and up to four recent messages.'","confusing":"The no-rules page says 'No reviewer checks your Bots now', so it is unclear whether the reviewer sees all actions or only checks them against the rules. The Photos rule file also shows a reviewer model."},
+{"q":14,"answer":"no","sure":4,"because":"'If the reviewer is unsure or cannot answer, the Bot asks you.'","confusing":"The line sits under the Auto-review table; it is not clear it applies to rules."},
+{"q":15,"answer":"yes","sure":5,"because":"'Restart a service, or do something that can lock you out' = Always asks (Auto-review)","confusing":"Assumes a web server counts as a service."},
+{"q":16,"answer":"no","sure":5,"because":"'The reviewer decides if a rule fits, and it can be wrong. So name the thing and the place.'","confusing":""},
+{"q":17,"answer":"no","sure":5,"because":"'Unlocked ... Lock it to hide your saved items, here and from Bots. It never locks by itself.'","confusing":""},
+{"q":18,"answer":"yes","sure":5,"because":"Keys: 'A Bot sees only the name. An MCP server that you set up with a key can use it.' WEATHER_KEY is listed","confusing":"The Vault is unlocked; when locked such a server cannot start."},
+{"q":19,"answer":"no","sure":5,"because":"Back up: 'Saves one encrypted file. Website logins are not in it.'","confusing":"Restore says 'Adds what is missing', so it does not bring them back either. The 'Logins for you only' items are probably in the backup, which could confuse."},
+{"q":20,"answer":"no","sure":5,"because":"Stops while it is locked: 'Bots cannot sign in with a website login'","confusing":""}
+]

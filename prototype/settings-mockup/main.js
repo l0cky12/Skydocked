@@ -23,7 +23,7 @@ const draw = acts.draw; acts.draw = (...a) => { draw(...a); homeNote(); };
 // What opened inside the page closes before the page does: a small form, a list, a row. Each has its own button for it.
 function closeOne() {
   const all = (q) => [...document.querySelectorAll(`#paper ${q}`)], says = (b, ...w) => w.includes(b.textContent.trim());
-  const b = all(".sheet button").find((b) => says(b, "Cancel", "Close")) ?? all("button").find((b) => says(b, "Close list", "Hide list")) ?? all(".bar button").find((b) => says(b, "Done")) ?? all(".item.open .head")[0];
+  const b = all(".sheet button").find((b) => says(b, "Cancel", "Close")) ?? all("button").find((b) => says(b, "Close list", "Hide list")) ?? all(".bar button").find((b) => says(b, "Done")) ?? (V.item === V.shown ? undefined : all(".item.open .head")[0]);
   b?.click(); return b;
 }
 // This runs before the keys of the chat, so that Escape leaves one thing at a time.
