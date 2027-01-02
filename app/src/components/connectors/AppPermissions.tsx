@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { Connector } from "../../core/connectors/types";
 import { troubleOf, type AppToolChange, type PermissionSettings, type ToolRule } from "../../native/bridge";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
+import { MarketIcon } from "./MarketArt";
 import { Icon } from "../Icon";
 import { ask } from "../dialogs/form";
 import { client } from "../dialogs/rules-client";
@@ -13,7 +14,8 @@ const choices = [
   { value: "deny", label: "Never allow" },
 ] as const;
 type Choice = { value: AppToolChange["rule"]; label: string };
-type Catalog = { tools: readonly ToolRule[]; settings: PermissionSettings };
+type Action = ToolRule & { label: string };
+type Catalog = { tools: readonly Action[]; settings: PermissionSettings };
 type Props = { server: string; label?: string; sample?: Connector["tools"]; note?: string };
 
 const shortName = (name: string) => name.slice(name.indexOf("__", 5) + 2);
@@ -22,21 +24,36 @@ function title(name: string) {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : shortName(name);
 }
 
-function summary(tools: readonly ToolRule[]) {
+function summary({ tools, settings }: Catalog, server: string) {
+  const blocks = (group: string) => settings.groups[`mcp__${server}:${group}`] === "deny";
+  const active = tools.filter(tool => !blocks(tool.readOnly ? "reads" : "writes"));
   if (!tools.length) return "No available actions";
   const labels = { allow: "always allowed", deny: "blocked", default: "default" };
-  return choices.flatMap(({ value }) => {
-    const count = tools.filter(tool => tool.rule === value).length;
-    return count ? [`${count} ${labels[value ?? "default"]}`] : [];
-  }).join(" · ");
+  return choices
+    .flatMap(({ value }) => {
+      const count = active.filter(tool => tool.rule === value).length;
+      return count ? [`${count} ${labels[value ?? "default"]}`] : [];
+    })
+    .concat(
+      ["reads", "writes"]
+        .filter(group => blocks(group) && tools.some(tool => !!tool.readOnly === (group === "reads")))
+        .map(group => (group === "reads" ? "Reads blocked in Settings" : "Writes blocked in Settings")),
+    )
+    .join(" · ");
 }
 
-function ActionGroup({ label, tools, disabled, blocked, change }: {
+function ActionGroup({
+  label,
+  tools,
+  disabled,
+  blocked,
+  change,
+}: {
   label: string;
-  tools: readonly ToolRule[];
+  tools: readonly Action[];
   disabled: boolean;
   blocked: boolean;
-  change(tools: readonly ToolRule[], choice: Choice, bulk?: boolean): void;
+  change(tools: readonly Action[], choice: Choice, bulk?: boolean): void;
 }) {
   const id = useId();
   const [open, setOpen] = useState(true);
@@ -45,33 +62,59 @@ function ActionGroup({ label, tools, disabled, blocked, change }: {
     <div className="permission-group">
       <div className="permission-heading">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          <Icon name="chevronRight" size={15} />{label}<span>{tools.length}</span>
+          <Icon name="chevronRight" size={15} />
+          {label}
+          <span>{tools.length}</span>
         </button>
-        <select aria-label={`Set all ${label} permissions`} disabled={disabled} value="" onChange={event => {
-          const choice = choices.find(({ value }) => (value ?? "default") === event.target.value);
-          if (choice) change(tools, choice, true);
-        }}>
-          <option disabled value="">Set all…</option>
-          {choices.map(({ value, label }) => <option key={label} disabled={blocked && value === "allow"} value={value ?? "default"}>{label}</option>)}
+        <select
+          aria-label={`Set all ${label} permissions`}
+          data-bulk={label === "Reads" ? 0 : 1}
+          disabled={disabled || blocked}
+          value=""
+          onChange={event => {
+            const choice = choices.find(({ value }) => (value ?? "default") === event.target.value);
+            if (choice) change(tools, choice, true);
+          }}
+        >
+          <option disabled value="">
+            Set all…
+          </option>
+          {choices.map(({ value, label }) => (
+            <option key={label} disabled={blocked && value === "allow"} value={value ?? "default"}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
-      {blocked && <p>This group is blocked in Settings. Individual choices cannot override that block.</p>}
+      {blocked && <p>Settings blocks this group. Saved choices apply when the block is lifted.</p>}
       <div id={id} hidden={!open}>
         {tools.map(tool => (
           <div className="permission-action" key={tool.name}>
             <details>
-              <summary>{title(tool.name)}</summary>
-              <small>{tool.description} <code>{shortName(tool.name)}</code></small>
+              <summary>
+                {tool.label}
+                <MarketIcon name="chevron-down" />
+              </summary>
+              <small>
+                {tool.description} <code>{shortName(tool.name)}</code>
+              </small>
             </details>
-            <div className="permission-choices" role="radiogroup" aria-label={title(tool.name)}>
+            <select
+              aria-label={tool.label}
+              value={tool.rule ?? "default"}
+              data-rule={tool.rule ?? "default"}
+              disabled={disabled || blocked}
+              onChange={event => {
+                const choice = choices.find(({ value }) => (value ?? "default") === event.target.value);
+                if (choice) change([tool], choice);
+              }}
+            >
               {choices.map(({ value, label }) => (
-                <label key={label}>
-                  <input type="radio" name={id + tool.name} value={value ?? "default"} checked={tool.rule === value}
-                    disabled={disabled || (blocked && value === "allow")} onChange={() => change([tool], { value, label })} />
-                  <span>{label}</span>
-                </label>
+                <option key={label} value={value ?? "default"}>
+                  {label}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
         ))}
       </div>
@@ -86,14 +129,26 @@ export function AppPermissions({ server, label: app = server, sample, note }: Pr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const prefix = `mcp__${server}__`;
-  async function load() {
+  async function load(failure = "") {
     setBusy(true);
-    setError("");
+    setError(failure);
     try {
       const [list, settings] = await Promise.all([client.list({ server, tools: sample }), client.getPermissions()]);
-      setCatalog({ tools: list.filter(tool => tool.available && tool.name.startsWith(prefix)), settings });
+      const tools = list.filter(tool => tool.available && tool.name.startsWith(prefix));
+      const titles = new Map<string, number>();
+      for (const tool of tools) {
+        const label = title(tool.name);
+        titles.set(label, (titles.get(label) ?? 0) + 1);
+      }
+      setCatalog({
+        settings,
+        tools: tools.map(tool => {
+          const label = title(tool.name);
+          return { ...tool, label: titles.get(label) === 1 ? label : `${label} (${shortName(tool.name)})` };
+        }),
+      });
     } catch (cause) {
-      setError(troubleOf(cause));
+      setError([failure, troubleOf(cause)].filter(Boolean).join(" "));
     } finally {
       setBusy(false);
     }
@@ -103,55 +158,93 @@ export function AppPermissions({ server, label: app = server, sample, note }: Pr
     try {
       const settings = await client.setPermissions(update);
       const names = new Set(update.actions.map(action => action.name));
-      setCatalog(current => current && ({
-        settings, tools: current.tools.map(tool => names.has(tool.name) ? { ...tool, rule: update.rule } : tool),
-      }));
+      setCatalog(
+        current =>
+          current && {
+            settings,
+            tools: current.tools.map(tool => (names.has(tool.name) ? { ...tool, rule: update.rule } : tool)),
+          },
+      );
     } catch (cause) {
-      setError(troubleOf(cause));
+      await load(troubleOf(cause));
     } finally {
       setBusy(false);
     }
   }
-  function change(tools: readonly ToolRule[], { value, label }: Choice, bulk = false) {
-    const actions = tools.filter(tool => tool.rule !== value).map(({ name, rule, readOnly }) => ({ name, previous: rule, readOnly: !!readOnly }));
-    if (!actions.length) return;
+  function change(tools: readonly Action[], { value, label }: Choice, bulk = false) {
+    const changed = tools.filter(tool => tool.rule !== value);
+    const actions = changed.map(({ name, rule, readOnly }) => ({ name, previous: rule, readOnly: !!readOnly }));
+    if (!actions.length || busy || locked || error) return;
     const apply = () => void save({ actions, rule: value });
     const runsByDefault = value === null && catalog?.settings.mode === "run";
     if (!bulk && value !== "allow" && !runsByDefault) return apply();
     ask({
+      className: "dialog-small dialog-template",
+      focusClose: true,
       title: `${label} for ${actions.length} ${actions.length === 1 ? "action" : "actions"}?`,
-      text: `This affects all Bots and accounts on ${app}. ` + (value === "allow" || runsByDefault
-        ? "These actions can run without review in chats. Required checks still apply."
-        : "Only the listed actions will change."),
-      fields: <ul className="permission-confirm">{actions.map(({ name }) => <li key={name}>{title(name)} <code>{shortName(name)}</code></li>)}</ul>,
+      text:
+        `This affects all Bots and accounts on ${app}. ` +
+        (value === "allow" || runsByDefault
+          ? "These actions can run without review in chats. Required checks still apply."
+          : "Only the listed actions will change."),
+      fields: (
+        <ul className="permission-confirm">
+          {changed.map(tool => (
+            <li key={tool.name}>{tool.label}</li>
+          ))}
+        </ul>
+      ),
       confirm: value === null ? "Use default" : label,
       onSubmit: apply,
     });
   }
   return (
-    <details className="setting-card app-permissions" onToggle={event => {
-      if (event.target === event.currentTarget && event.currentTarget.open && !busy) void load();
-    }}>
+    <details
+      open
+      className="setting-card app-permissions"
+      onToggle={event => {
+        if (event.target === event.currentTarget && event.currentTarget.open && !busy) void load();
+      }}
+    >
       <summary>
         <Icon name="shield" size={22} />
-        <span>Permissions<small aria-live="polite">{busy ? "Updating…" : catalog ? summary(catalog.tools) : "Review what Bots can do"}</small></span>
+        <span>
+          Permissions
+          <small aria-live="polite">{busy ? "Updating…" : catalog ? summary(catalog, server) : "Review what Bots can do"}</small>
+        </span>
         <Icon name="chevronRight" size={17} />
       </summary>
       <div className="permission-body">
-        {error && <p role="alert">{error} <button className="pill is-quiet" disabled={busy} onClick={() => void load()}>Reload</button></p>}
-        {catalog && <>
-          <p>Default follows {catalog.settings.mode === "run" ? "Run everything" : "Auto-review"}. Choices apply to all Bots and accounts on this connection. Bot blocks and required checks still apply. Scheduled runs keep their review rules.</p>
-          {access.kind === "unavailable" && <p role="alert">{access.message}</p>}
-          {locked && access.kind === "home" && <p>Only the server owner can change permissions.</p>}
-          {note && <p>{note}</p>}
-          {(["reads", "writes"] as const).map(group => (
-            <ActionGroup key={group} label={group === "reads" ? "Reads" : "Writes & mixed"}
-              tools={catalog.tools.filter(tool => !!tool.readOnly === (group === "reads"))}
-              blocked={catalog.settings.groups[`mcp__${server}:${group}`] === "deny"}
-              disabled={busy || locked || !!error} change={change} />
-          ))}
-          {!catalog.tools.length && <p>Check the connection and reopen Permissions to refresh the action list.</p>}
-        </>}
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            <button className="pill is-quiet" disabled={busy} onClick={() => void load()}>
+              Reload
+            </button>
+          </p>
+        )}
+        {catalog && (
+          <>
+            <p>
+              Default follows {catalog.settings.mode === "run" ? "Run everything" : "Auto-review"}. Choices apply to all Bots and
+              accounts on this connection. Bot blocks and required checks still apply. Scheduled runs keep their review rules.
+            </p>
+            {access.kind === "unavailable" && <p role="alert">{access.message}</p>}
+            {locked && access.kind === "home" && <p>Only the server owner can change permissions.</p>}
+            {note && <p>{note}</p>}
+            {(["reads", "writes"] as const).map(group => (
+              <ActionGroup
+                key={group}
+                label={group === "reads" ? "Reads" : "Writes & mixed"}
+                tools={catalog.tools.filter(tool => !!tool.readOnly === (group === "reads"))}
+                blocked={catalog.settings.groups[`mcp__${server}:${group}`] === "deny"}
+                disabled={busy || locked || !!error}
+                change={change}
+              />
+            ))}
+            {!catalog.tools.length && <p>Check the connection and reopen Permissions to refresh the action list.</p>}
+          </>
+        )}
       </div>
     </details>
   );

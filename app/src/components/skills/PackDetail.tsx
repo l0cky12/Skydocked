@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { hasUpdate, isDockerPack, packChange, packUpdate, type PackChange, type PackEntry } from "../../core/skills/packs";
 import { troubleOf } from "../../native/bridge";
 import { toast } from "../../ui/overlay-state";
@@ -42,16 +42,9 @@ function Preview({ text, problem }: SkillPreview) {
 }
 
 function DockerHeader({ entry, children }: { entry: PackEntry; children: ReactNode }) {
-  const slot = useRef<HTMLElement>(null);
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([header]) => setCompact(!header?.isIntersecting));
-    observer.observe(slot.current!);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <header ref={slot}>
-      <div className={compact ? "is-compact" : undefined}>
+    <header>
+      <div>
         <PackMark entry={entry} /><h2>{entry.pack.name}</h2>{children}
       </div>
     </header>

@@ -10,7 +10,7 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 
 const { agentdSlack } = await load("/src/components/connectors/slack/client.ts");
 const { sampleSlack } = await load("/src/components/connectors/slack/sample.ts");
-const { SlackDetails, SlackRow } = await load("/src/components/connectors/slack/SlackSection.tsx");
+const { SlackDetails } = await load("/src/components/connectors/slack/SlackSection.tsx");
 const { TriggerForm, WorkspaceForm } = await load("/src/components/connectors/slack/SlackForms.tsx");
 const { filterText, NEW_APP_URL, readTerms } = await load("/src/components/connectors/slack/words.ts");
 
@@ -23,18 +23,27 @@ const render = (component, props) => renderToStaticMarkup(createElement(componen
 const details = (more) => render(SlackDetails, { overview: overview(more) });
 const count = (text, part) => text.split(part).length - 1;
 
-test("the Slack row offers Connect first, then Manage without workspace names or health", () => {
-  const empty = render(SlackRow, { overview: overview({ workspaces: [] }) });
-  assert.match(empty, /<svg[^>]*viewBox="0 0 122.8 122.8"/);
-  assert.match(empty, /aria-label="Connect Slack"/);
-  assert.doesNotMatch(empty, /connector-badge/);
-  const both = render(SlackRow, { overview: overview() });
-  assert.doesNotMatch(both, /Acme|Beta/);
-  assert.match(both, /aria-label="Manage Slack"/);
-  const broken = render(SlackRow, { overview: overview({ workspaces: [workspace(), { ...beta, state: "problem", problem: "This token was revoked in Slack." }] }) });
-  assert.match(broken, /aria-label="Manage Slack"/);
-  assert.doesNotMatch(both + broken, /connector-badge|data-health/);
-  assert.doesNotMatch(broken, /Beta|revoked/);
+test("the Slack listing shows connection status without exposing workspace names or errors", async (t) => {
+  const { ConnectorsPage } = await load("/src/components/connectors/ConnectorsPage.tsx");
+  const { slack } = await load("/src/components/connectors/slack/client.ts");
+  const { changeSlack } = await load("/src/components/connectors/slack/state.ts");
+  const broken = { ...beta, state: "problem", problem: "This token was revoked in Slack." };
+  for (const [workspaces, status] of [
+    [[], "Available"],
+    [[workspace(), beta], "Connected"],
+    [[workspace(), broken], "Needs attention"],
+  ]) {
+    t.mock.method(slack, "overview", async () => overview({ workspaces }));
+    await changeSlack(async () => {});
+    const html = render(ConnectorsPage, { initial: "All" });
+    const row = html.match(/<button class="item" data-app="slack".*?<\/button>/s)?.[0];
+    assert.ok(row);
+    assert.match(row, /<svg[^>]*viewBox="0 0 122.8 122.8"/);
+    assert.match(row, /View <\/i><b>Slack<\/b>/);
+    assert.ok(row.includes(status));
+    assert.doesNotMatch(html, /Acme|Beta|revoked|connector-badge|data-health/);
+    slack.overview.mock.restore();
+  }
 });
 
 test("each workspace has its own health, Remove and delivery list, below them is a way to add another", () => {

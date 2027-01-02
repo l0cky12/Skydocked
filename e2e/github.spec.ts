@@ -33,7 +33,8 @@ test("GitHub Connect opens a local tab and follows the remote account without a 
   });
   await openApp(page, "/?demo&agentd");
   await page.keyboard.press("Control+Shift+M");
-  for (const label of ["Connect GitHub", "Sign in"]) {
+  await page.getByRole("button", {name:"View GitHub"}).click();
+  for (const label of ["Connect", "Sign in"]) {
     const opened = context.waitForEvent("page");
     await page.getByRole("button", { name: label, exact: true }).click();
     const tab = await opened;
@@ -41,7 +42,7 @@ test("GitHub Connect opens a local tab and follows the remote account without a 
     await tab.close();
     await expect(page.getByText("ABCD-EFGH")).toBeVisible();
     await expect(page.locator(".dialog-connector input")).toHaveCount(0);
-    if (label === "Connect GitHub") await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    if (label === "Connect") await page.getByRole("button", { name: "Cancel", exact: true }).click();
   }
   connector.login = null;
   connector.status = "connected";
@@ -82,7 +83,8 @@ for (const method of ["cli", "token"] as const) {
     });
     await openApp(page, "/?demo&agentd");
     await page.keyboard.press("Control+Shift+M");
-    await page.getByRole("button", { name: "Connect GitHub" }).click();
+  await page.getByRole("button", {name:"View GitHub"}).click();
+    await page.getByRole("button", { name: "Connect", exact:true }).click();
     const token = page.getByLabel("Personal access token");
     await expect(token).toHaveAttribute("type", "password");
     expect(writes).toEqual([]);
@@ -91,7 +93,7 @@ for (const method of ["cli", "token"] as const) {
       await page.getByRole("button", { name: "Use this sign-in" }).click();
     } else {
       await token.fill("test-token");
-      await page.getByRole("button", { name: "Connect", exact: true }).click();
+      await page.getByRole("dialog", {name:"Connect GitHub"}).getByRole("button", { name: "Connect", exact: true }).click();
     }
     await expect(page.getByRole("dialog", { name: "GitHub", exact: true })).toContainText(method === "cli" ? "Uses the sign-in of gh" : "Token saved");
     expect(writes).toEqual([["/v1/connectors", method === "cli" ? { preset: "github", cli: true } : { preset: "github", values: { token: "test-token" } }]]);
@@ -127,13 +129,14 @@ test("GitHub App opens the broker once and shows personal and organization repos
   });
   await openApp(page, "/?demo&agentd");
   await page.keyboard.press("Control+Shift+M");
+  await page.getByRole("button", {name:"View GitHub"}).click();
   const opened = context.waitForEvent("page");
   await page.getByRole("button", { name: "Sign in with GitHub" }).click();
   const tab = await opened;
   await expect(tab).toHaveURL(url);
   expect(context.pages()).toHaveLength(2);
   await tab.close();
-  const dialog = page.getByRole("dialog", { name: "GitHub", exact: true });
+  const dialog = page.getByRole("region", { name: "GitHub", exact: true });
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   const retry = context.waitForEvent("page");
   await dialog.getByRole("button", { name: "Sign in with GitHub" }).click();
@@ -167,33 +170,35 @@ test("GitHub keeps its catalog description and moves controls behind Manage", as
   await openApp(page);
   await page.keyboard.press("Control+Shift+M");
   const apps = page.getByRole("dialog", { name: "Apps" });
-  const row = apps.locator(".setting-row").filter({ has: page.getByRole("button", { name: "View GitHub details" }) });
-  const description = await row.locator("small").innerText();
-  await row.getByRole("button", { name: "Connect GitHub" }).click();
-  const dialog = page.getByRole("dialog", { name: "GitHub", exact: true });
-  await expect(dialog.getByText("Connected, 3 tools")).toBeVisible();
+  const row = apps.locator(".item[data-app=github]");
+  const description = await row.locator(".copy > span").innerText();
+  await page.getByRole("button", {name:"View GitHub"}).click();
+  await page.getByRole("button", { name: "Connect", exact:true }).click();
+  const dialog = page.getByRole("region", { name: "GitHub", exact: true });
+  await expect(dialog.locator(".connector-page")).toContainText("Connected");
+  await expect(dialog.locator(".connector-page")).toContainText("3 tools");
   await dialog.getByRole("button", { name: "Check now" }).click();
   await expect(dialog.getByText(/Answered in 42 ms/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await apps.getByRole("combobox").fill("pull requests");
-  await apps.getByRole("combobox").press("Tab");
-  await expect(row.locator("small")).toHaveText(description);
-  await expect(row.locator("button")).toHaveCount(2);
-  await expect(row).not.toContainText(/Connected|checked at|\d+ tools|\d+ ms/);
+  await apps.getByRole("combobox",{name:/^Search/}).fill("pull requests");
+  await apps.getByRole("combobox",{name:/^Search/}).press("Tab");
+  await expect(row.locator(".copy > span")).toHaveText(description);
+  await expect(row).toHaveCount(1);
+  await expect(row).not.toContainText(/checked at|\d+ tools|\d+ ms/);
   await page.setViewportSize({ width: 390, height: 800 });
   expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  const manage = row.getByRole("button", { name: "Manage GitHub" });
+  const manage = apps.getByRole("button", { name: "Manage GitHub" });
   await manage.click();
   const detail = apps.getByRole("region", { name: "GitHub", exact: true });
-  await expect(dialog).toBeHidden();
+  await expect(page.locator(".dialog-connector")).toHaveCount(0);
   await expect(detail.locator(".app-permissions > summary")).toBeVisible();
   await detail.getByRole("switch", { name: "Use github" }).click();
   await expect(detail.getByText("Turned off")).toBeVisible();
   await expect(detail.locator(".app-permissions")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(detail).toBeHidden();
-  await expect(row.locator("small")).toHaveText(description);
+  await expect(row.locator(".copy > span")).toHaveText(description);
   await expect(manage).toBeVisible();
   await expect(row.getByRole("switch")).toHaveCount(0);
 });

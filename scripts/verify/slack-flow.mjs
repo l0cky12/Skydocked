@@ -73,10 +73,10 @@ async function useTab(tab, { agent, step, folder, slack, routine }) {
 
   await step('Connect apps has a Slack row that connects a workspace over Socket Mode', async () => {
     await tab.key('M', { ctrl: true, shift: true });
-    await shows('.dialog-apps [data-slack-open]');
-    await tab.evaluate(`document.querySelector('[data-slack-open]').scrollIntoView({ block: 'center' })`);
+    await shows('.dialog-apps .item[data-app="slack"]');
+    await tab.evaluate(`document.querySelector('.item[data-app="slack"]').scrollIntoView({ block: 'center' })`);
     await shoot('1-connected-apps');
-    await tab.click('[data-slack-open]');
+    await tab.click('.item[data-app="slack"]');
     await tab.click('[data-slack-add]');
     await shows('.dialog-slack [name="appToken"]');
     await shoot('2-connect-form');
@@ -94,18 +94,18 @@ async function useTab(tab, { agent, step, folder, slack, routine }) {
     await tab.key('Escape');
     await hides('.slack-page');
     const search = async (words) => {
-      await tab.evaluate(`document.querySelector('.dialog-apps [aria-label="Search apps"]').select()`);
+      await tab.evaluate(`document.querySelector('.dialog-apps [aria-label="Search marketplace"]').select()`);
       await tab.type(words);
     };
-    await tab.click('.dialog-apps [aria-label="Search apps"]');
+    await tab.click('.dialog-apps [aria-label="Search marketplace"]');
     await search('vercel');
-    await hides('[data-slack-open]');
+    await hides('.item[data-app="slack"]');
     for (const words of ['slack', 'acme']) {
       await search(words);
-      await shows('[data-slack-open]');
+      await shows('.item[data-app="slack"]');
       await hides('.dialog-apps [data-preset="vercel"]');
     }
-    await tab.click('[data-slack-open]');
+    await tab.click('.item[data-app="slack"]');
     await shows('.slack-page');
   });
   await step('a second workspace connects through the Events API and shows its request path', async () => {

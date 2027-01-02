@@ -25,10 +25,10 @@ test("added apps retain their catalog description and only offer Manage in every
     connectors = [{ name: "github", preset: "github", status, toolCount: 47, error: "private error", health }];
     await change(async () => {});
     const html = renderToStaticMarkup(createElement(ConnectorsPage, { initial: "All" }));
-    assert.equal(html.match(/<b>GitHub<\/b><small>(.*?)<\/small>/)?.[1], github.description, status);
-    assert.equal(html.split('aria-label="View GitHub details"').length - 1, 1);
-    assert.match(html, /aria-label="Manage GitHub">Manage<\/button>/);
-    assert.ok(html.includes('aria-label="Connect Vercel"'));
+    assert.equal(html.match(/<b>GitHub<\/b><span>(.*?)<\/span>/)?.[1], github.description.replace(/\.$/, ""), status);
+    assert.equal(html.split('Manage </i><b>GitHub</b>').length - 1, 1);
+    assert.doesNotMatch(html, /data-preset="github"/);
+    assert.ok(html.includes('View </i><b>Vercel</b>'));
     assert.doesNotMatch(html, /data-health|data-enable|data-reconnect|role="switch"|private error|checked at|407 ms|\d+ connected/);
   }
 });
@@ -38,7 +38,15 @@ test("custom apps without a catalog entry never use the server error as a descri
   t.mock.method(client, "overview", async () => ({ presets: [], connectors: [custom] }));
   await change(async () => {});
   const html = renderToStaticMarkup(createElement(ConnectorsPage, { initial: "All" }));
-  assert.match(html, /<b>tickets<\/b><small>Custom MCP server<\/small>/);
-  assert.match(html, /aria-label="Manage tickets"/);
+  assert.match(html, /<b>tickets<\/b><span>Custom MCP server<\/span>/);
+  assert.match(html, /Manage <\/i><b>tickets<\/b>/);
   assert.doesNotMatch(html, /private error|Reconnect/);
+});
+
+test("templates lead Categories and stay separate from the app directory", () => {
+  const html = renderToStaticMarkup(createElement(ConnectorsPage, { initial: "All" }));
+  assert.ok(html.includes('data-nav="Skills"'));
+  assert.match(html, /<h2>Categories<\/h2><button data-nav="Bot templates"/);
+  assert.doesNotMatch(html, /data-template=/);
+  assert.match(html, /aria-label="Directory" aria-pressed="true"/);
 });

@@ -35,20 +35,6 @@ function ConnectButton() {
   );
 }
 
-/** Connect turns all the skills on, so the page opens too, where the user can turn them off again. */
-export function ObsidianButton({ openDetail = openAppDetail }: { openDetail?: OpenAppDetail }) {
-  const { list, changingObsidian } = useSkills();
-  const onClick = () => {
-    openObsidian(openDetail);
-    if (!list?.obsidian) void setConnected(true);
-  };
-  return (
-    <button className="pill is-quiet" aria-label={list?.obsidian ? "Manage Obsidian" : "Connect Obsidian"} disabled={!list || changingObsidian} onClick={onClick}>
-      {list?.obsidian ? "Manage" : "Connect"}
-    </button>
-  );
-}
-
 function ObsidianDetail() {
   const own = useSkills();
   const pulled = usePulledSkills();
@@ -56,7 +42,7 @@ function ObsidianDetail() {
   useEffect(() => void pulledSkills.load(), []);
   const access = own.list?.obsidian ? pulled.list?.groups?.obsidian : undefined;
   return (
-    <AppDetail appId="obsidian" label="Obsidian" note="Skills for notes, Bases and Canvas." lead={<img src={obsidianLogo} width="48" alt="" />} action={<ConnectButton />}>
+    <AppDetail status={own.list?.obsidian ? "Connected" : undefined} appId="obsidian" label="Obsidian" note="Skills for notes, Bases and Canvas." lead={<img src={obsidianLogo} width="48" alt="" />} action={<ConnectButton />}>
       <p className="obsidian-about">
         Connecting turns on seven skills. It does not link a vault or give your Bots new files to read. Four of the skills also need a separate program.
       </p>

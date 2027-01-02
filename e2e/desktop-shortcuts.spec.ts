@@ -86,23 +86,24 @@ test("Ctrl+L carries selected text once, keeps the existing draft and ignores di
 test("Your apps stays clear of the Close button across window sizes", async ({ page }) => {
   await page.keyboard.press("Control+Shift+M");
   const apps = page.getByRole("dialog", { name: "Apps" });
-  const filter = apps.getByRole("button", { name: "Your apps", exact: true });
+  const filter = apps.locator('[data-nav="Your apps"]:visible');
   const close = apps.getByRole("button", { name: "Close", exact: true });
   await expect(filter).toBeVisible();
   for (const width of [1280, 838, 621, 620, 390]) {
     await page.setViewportSize({ width, height: 668 });
-    const [left, right] = await Promise.all([filter.boundingBox(), close.boundingBox()]);
+    const [left, right] = await Promise.all([(width <= 800 ? apps.locator("#menu") : filter).boundingBox(), close.boundingBox()]);
     expect(left!.x + left!.width, `Your apps at ${width}px`).toBeLessThan(right!.x);
   }
+  await apps.locator("#menu").click();
   await filter.click();
-  await expect(filter).toHaveAttribute("aria-pressed", "true");
+  await expect(apps.locator("h1")).toHaveText("Your apps");
   await close.click();
   await expect(apps).toBeHidden();
 });
 
 test("Escape clears catalog search before dismissing the dialog", async ({ page }) => {
   await page.keyboard.press("Control+Shift+w");
-  const search = page.getByRole("combobox", { name: "Search apps" });
+  const search = page.getByRole("combobox", { name: "Search marketplace" });
   await search.fill("calendar");
   await search.press("Escape");
   await expect(search).toHaveValue("");

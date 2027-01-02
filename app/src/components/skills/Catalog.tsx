@@ -49,5 +49,5 @@ function useCatalogRefresh() {
 export function useCatalog() {
   useCatalogRefresh();
   const { market: data, loading } = useMarket();
-  return { packs: packEntries(data), loading };
+  return { packs: packEntries(data), loading, templates: [...(data.builtIn ?? []), ...data.catalogs].flatMap(catalog => catalog.templates.map(template => ({ ...template, repository: catalog.repository }))) };
 }

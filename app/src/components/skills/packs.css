@@ -63,23 +63,6 @@
   padding-inline: 1.05em;
 }
 .docker-detail .docker-mark { width: 4.2em; height: 4.2em; }
-.docker-detail header .is-compact {
-  position: absolute;
-  inset: 0 0 auto;
-  margin: auto;
-  width: fit-content;
-  height: 68px;
-  font-size: 16px;
-  padding: 0;
-}
-.docker-detail .is-compact .docker-mark { width: 2em; height: 2em; }
-.docker-detail .is-compact .pill { min-width: 4.2em; height: 2.25em; padding: 0 .8em; font-size: 1em; }
-@media (max-width: 620px), (max-height: 600px) {
-  .docker-detail header .is-compact { height: 52px; font-size: 14px; }
-}
-@media (max-width: 370px) {
-  .docker-detail .is-compact .docker-mark { display: none; }
-}
 .docker-detail h2 { flex: 1; font-size: 1.3em; font-weight: 500; }
 .docker-detail .pill { min-width: 7.6em; height: 2.57em; border-radius: 99px; font-size: 1.05em; font-weight: 400; }
 .docker-detail > p { margin: .9em 1em 0; font-size: 1.05em; color: var(--secondary); }
