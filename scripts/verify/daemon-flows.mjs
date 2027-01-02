@@ -190,7 +190,7 @@ const skills = {
     await step('the approval of an older app or agentctl is refused, and the skill stays as it was', async () => {
       const { id: version } = await pulled('review');
       await assert.rejects(agent.cli('skill', 'reject', version), /agentctl skill off/);
-      await assert.rejects(agent.http('POST', `/v1/pulled-skills/${version}/decision`, { decision: 'reject' }), /Settings/);
+      await assert.rejects(agent.http('POST', `/v1/pulled-skills/${version}/decision`, { decision: 'reject' }), /Apps, Skills/);
       assert.equal((await pulled('review')).enabled, true);
     });
     await step('a saved skill wins over a provider skill with the same slug', async () => {
