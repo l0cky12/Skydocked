@@ -53,12 +53,14 @@ print(json.loads(made.stdout)['Id'])
 PY
 )
 
-is_idle() {
+# Prints true or false, and fails if Home does not answer.
+is_working() {
   docker exec "$1" node --input-type=module -e '
     import { realpathSync } from "node:fs";
     const { ApiClient } = await import(new URL("client.js", `file://${realpathSync("/usr/local/bin/agentctl")}`));
     const { working } = await ApiClient.local(process.env.AGENTD_HOME).call("GET", "/v1/working");
-    process.exit(working === false ? 0 : 1);'
+    if (typeof working !== "boolean") process.exit(1);
+    console.log(working);'
 }
 is_healthy() {
   for ((i = 0; i < tries; i++)); do
@@ -83,6 +85,7 @@ finish() {
     while read -r volume; do
       mv "$volume" "$work/failed-data-$((n++))" || { echo "Could not restore $volume. Its backup is $work/volumes.tar" >&2; exit 1; }
     done <"$work/volumes"
+    echo "What the new version saved is in $work/failed-data-*" >&2
     tar --acls --xattrs --numeric-owner -xpf "$work/volumes.tar" -C / || { echo "Could not restore the data. Its backup is $work/volumes.tar" >&2; exit 1; }
   fi
   docker rm -f "$new" >/dev/null
@@ -96,7 +99,7 @@ finish() {
 trap finish EXIT
 trap 'exit 1' HUP INT TERM
 
-if ! is_idle "$old"; then
+if ! working=$(is_working "$old") || [[ $working != false ]]; then
   echo 'A Bot is working, or Home does not answer. Try again when the Bot is done.' >&2
   exit 1
 fi
@@ -110,6 +113,7 @@ docker rename "$new" "$name"
 step=started
 docker start "$new" >/dev/null
 is_healthy "$new"
-is_idle "$new"
+# Home must answer, but a Bot may already work on a message or a routine. Going back then could hide the message and run the routine again.
+is_working "$new" >/dev/null
 step=finished
 echo "Home runs $revision. The old version is the stopped container $name-before-$stamp, and its data is in $work"
