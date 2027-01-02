@@ -77,6 +77,18 @@ it.for(['queued', 'retry'])('drops a settled approval before a %s delivery', asy
   expect(notifications.collect('phone')).toEqual([]);
 });
 
+it('announces a reply after the clock of the computer went back', async ({ expect }) => {
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(Date.now() + 2 * 60 * 60_000);
+  const { send, log } = setup();
+  vi.useRealTimers();
+  log.append('chat', [
+    { kind: 'session_created', title: 'Test', origin: { kind: 'chat' } },
+    { kind: 'turn_started', turnId: 't', text: 'hi', context: '' },
+    { kind: 'turn_ended', turnId: 't', status: 'completed', reason: '' },
+  ]);
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+});
+
 it('announces after a start what a crash held back, once, and nothing old', async ({ expect }) => {
   const { home, db, secrets, notifications, send, log, apns } = setup();
   const startAgain = () => new Notifications({ home, db, log: new EventLog(db, secrets), secrets, apns, logger: { info() {}, error() {} } });

@@ -64,7 +64,8 @@ export class Notifications {
   readonly #lastSend = new Map<string, Promise<unknown>>();
   #kept: KeptBots | null = null;
   #cursor: number;
-  readonly #oldest = Date.now() - MISSED_MS;
+  /** The events up to this one came before the start. Only they can be too old, because the clock of a computer can be wrong at first. */
+  readonly #startedAt: number;
 
   constructor(deps: { home: string; db: Db; log: EventLog; secrets: Secrets; logger: Logger; apns: Apns | null; isSignedIn?: (homeSession: string) => boolean }) {
     this.#db = deps.db;
@@ -76,7 +77,8 @@ export class Notifications {
     this.#homeSessions = new HomeSessions(deps.home, deps.isSignedIn ?? (() => true));
     deps.db.exec('CREATE TABLE IF NOT EXISTS notification_cursor (singleton INTEGER PRIMARY KEY CHECK (singleton = 1), seq INTEGER NOT NULL) STRICT');
     const saved = deps.db.prepare<[], { seq: number }>('SELECT seq FROM notification_cursor').get()?.seq;
-    this.#cursor = Math.min(saved ?? Infinity, this.#lastSeq());
+    this.#startedAt = this.#lastSeq();
+    this.#cursor = Math.min(saved ?? Infinity, this.#startedAt);
     this.#unsubscribe = deps.log.subscribe(() => this.#readNew());
   }
 
@@ -177,7 +179,7 @@ export class Notifications {
         for (const event of page) {
           this.#cursor = event.seq;
           if (!ANNOUNCED.has(event.kind)) continue;
-          if (Date.parse(event.at) >= this.#oldest) this.#announce(event);
+          if (event.seq > this.#startedAt || Date.parse(event.at) >= Date.now() - MISSED_MS) this.#announce(event);
           this.#saveCursor();
         }
       }
