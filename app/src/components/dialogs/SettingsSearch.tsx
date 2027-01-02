@@ -142,7 +142,7 @@ export function SettingsSearch({ pages, onPick, top, children }: SearchProps) {
                 key={each.key} role="option" id={`${id}${at}`} aria-selected={at === index}
                 onMouseMove={({ movementX, movementY }) => { if (movementX || movementY) setActive(each.key); }} onClick={() => pick(each)}
               >
-                <Icon name={pages.find((page) => page.id === each.target.page)!.icon} size={17} />
+                <Icon name={pages.find((page) => page.id === each.target.page)?.icon ?? "star"} size={17} />
                 <span>
                   <b><Marked text={each.label} query={query} /></b>
                   <small>{each.path.length ? <Marked text={each.path.join(" › ")} query={query} /> : "Settings page"}</small>
@@ -200,7 +200,7 @@ const INPUTS = ["click", "keydown", "pointerdown", "wheel", "touchstart"] as con
  * Goes to the setting, or to its section until the page shows the setting.
  * A page that still loads can move or replace the setting, or take the focus, so this holds it for a moment or until the user does something.
  */
-export function useReveal(page: RefObject<HTMLDivElement | null>, target: Target | undefined) {
+export function useReveal(page: RefObject<HTMLDivElement | null>, target: Pick<Target, "seek"> | undefined) {
   useEffect(() => {
     const root = page.current;
     if (!root || !target) return;

@@ -7,6 +7,7 @@ import { hasRecordings } from "../recordings/client";
 import { MeetingsPage } from "../recordings/MeetingsPage";
 import { VaultPage } from "../vault/VaultPage";
 import { Account, HOME } from "./account";
+import { openSkills, openSkillsFromSettings } from "./apps";
 import { General } from "./general";
 import { Memory } from "./memory";
 import { Permissions } from "./permissions";
@@ -74,6 +75,7 @@ function Settings({ first, find, target, startsInPage }: SettingsProps) {
   };
   /* A page reads `find` once, so a result with one opens the page anew. Other results keep what is typed on an open page. */
   const jump = (target: Target) => {
+    if (target.page === "skills") return openSkillsFromSettings();
     setShown({ id: target.page, find: target.find, visit: shown.visit + (target.find === undefined && target.page === shown.id ? 0 : 1), target });
     setInPage(true);
   };
@@ -119,4 +121,5 @@ const show = (props: SettingsProps) =>
 export const openSettings = (page?: SettingsPage, find?: string) => show({ first: page ?? "general", find, startsInPage: page !== undefined });
 
 /** Opens Settings at what a search found. */
-export const openSetting = (target: Target) => show({ first: target.page, find: target.find, target, startsInPage: true });
+export const openSetting = (target: Target) =>
+  target.page === "skills" ? openSkills() : show({ first: target.page, find: target.find, target, startsInPage: true });

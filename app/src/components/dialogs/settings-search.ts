@@ -59,6 +59,8 @@ const PAGE_WORDS: Readonly<Record<SettingsPage, string>> = {
   vault: "passwords logins cards payments secrets credentials 2fa contact",
 };
 
+const SKILLS: Entry = { label: "Skills", words: "skill abilities categories packs commands teach marketplace claude code codex grok opencode" };
+
 const GROUPS: readonly Group[] = [
   {
     page: "general", path: ["Appearance"], words: "look style display",
@@ -316,7 +318,8 @@ const GROUPS: readonly Group[] = [
 ];
 
 export interface Target {
-  readonly page: SettingsPage;
+  /** Skills are in Apps, and Settings links to them. */
+  readonly page: SettingsPage | "skills";
   readonly find?: string | undefined;
   /** Texts or selectors to look for, the best first. Empty means the start of the page. */
   readonly seek: readonly { readonly text: string; readonly at?: string | undefined; readonly under?: string | undefined }[];
@@ -340,14 +343,14 @@ const wordsIn = (text: string) => plain(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 const OWN = 3;
 const WEIGHTS = [0, 1, 4, 2];
 
-const place = (kind: Place["kind"], page: SettingsPage, path: readonly string[], { label, note = "", words = "" }: Entry, target: Omit<Target, "page">): Indexed => ({
+const place = (kind: Place["kind"], page: Target["page"], path: readonly string[], { label, note = "", words = "" }: Entry, target: Omit<Target, "page">): Indexed => ({
   key: [...path, label].join(" › "), kind, label, path, note, target: { page, ...target },
   fields: [label, words, note, path.join(" ")].map(wordsIn),
 });
 
 export function placesIn(pages: readonly { readonly id: SettingsPage; readonly label: string }[], facts: Facts): readonly Indexed[] {
   const shown = (entry: Pick<Entry, "when">) => entry.when?.(facts) ?? true;
-  return pages.flatMap(({ id, label: name }) => [
+  const places = pages.flatMap(({ id, label: name }) => [
     place("page", id, [], { label: name, words: PAGE_WORDS[id] }, { seek: [] }),
     ...GROUPS.filter((group) => group.page === id && shown(group)).flatMap(({ path, find, rows = [], ...group }) => {
       const title = path.at(-1);
@@ -359,6 +362,7 @@ export function placesIn(pages: readonly { readonly id: SettingsPage; readonly l
       ];
     }),
   ]);
+  return [...places, place("page", "skills", ["Apps"], SKILLS, { seek: [] })];
 }
 
 /** Every word of the query has to start a word of the place. */

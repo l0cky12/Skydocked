@@ -91,6 +91,17 @@ export function hasUpdate({ download, pack }: PackEntry) {
   return !!download && download.pack.version !== pack.version;
 }
 
+/** What the version in the catalog changes in the downloaded one. */
+export function packUpdate({ download, pack }: PackEntry) {
+  if (!download) return { added: [], changed: [], removed: [] };
+  const before = new Map(download.pack.skills.map((skill) => [skill.id, skill.sha256]));
+  return {
+    added: pack.skills.filter(({ id }) => !before.has(id)),
+    changed: pack.skills.filter(({ id, sha256 }) => before.has(id) && before.get(id) !== sha256),
+    removed: download.pack.skills.filter(({ id }) => download.skills.includes(id) && !pack.skills.some((skill) => skill.id === id)),
+  };
+}
+
 const same = (a: readonly string[] | null, b: readonly string[] | null) =>
   a === b || (!!a && !!b && a.length === b.length && a.every((id) => b.includes(id)));
 

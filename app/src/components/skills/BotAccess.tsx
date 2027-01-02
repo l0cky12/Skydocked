@@ -51,10 +51,17 @@ function BotList({ start, onPick }: { start: Bots; onPick: (bots: Access["bots"]
   );
 }
 
-export function BotPicker({ title, bots, onPick, disabled }: { title: string; bots: Bots; onPick: (bots: Access["bots"]) => void; disabled?: boolean }) {
+interface PickerProps {
+  readonly title: string;
+  readonly bots: Bots;
+  readonly onPick: (bots: Access["bots"]) => void;
+  readonly className?: string;
+}
+
+export function BotPicker({ title, bots, onPick, className = "access-pill" }: PickerProps) {
   const label = whoCan(bots, useWorld((state) => state.bots));
   return (
-    <button type="button" className="access-pill" aria-haspopup="dialog" aria-label={`${title}: ${label}`} disabled={disabled}
+    <button type="button" className={className} aria-haspopup="dialog" aria-label={`${title}: ${label}`}
       onClick={({ currentTarget }) => openMenu(currentTarget, [{ body: <BotList start={bots} onPick={onPick} /> }], { side: "end", width: 220, focus: "first", dialogLabel: title })}>
       <span><bdi>{label}</bdi></span>
       <Icon name="chevronDown" size={14} />

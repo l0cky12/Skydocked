@@ -163,7 +163,7 @@ describe('provider skills in agentd', () => {
     const { api } = await startInProcess(makeHome());
     const { id } = find(await overview(api), 'review');
     for (const decision of ['approve', 'reject']) {
-      await expect(api.call('POST', `/v1/pulled-skills/${id}/decision`, { decision })).rejects.toThrow(/409.*no longer asks.*Settings, Skills/);
+      await expect(api.call('POST', `/v1/pulled-skills/${id}/decision`, { decision })).rejects.toThrow(/409.*no longer asks.*Apps, Skills/);
     }
     expect(await usable(api)).toEqual(['review']);
   });

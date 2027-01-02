@@ -756,7 +756,7 @@ check("the order of the Library survives a reload", async (t) => {
 const servicesShown = (t) => t.evaluate(`[...document.querySelectorAll('dialog[open] [data-google-service]')].map((el) => el.dataset.googleService)`);
 const presetsShown = (t) => t.evaluate(`[...document.querySelectorAll('dialog[open] [data-preset]')].map((el) => el.dataset.preset)`);
 const PRESETS = ["cloudflare", "github", "tailscale", "vercel"];
-check("Apps lists Google and the connectors, and Settings has the installed skills", async (t) => {
+check("Apps lists Google and the connectors, and Settings links to the skills", async (t) => {
   await t.key("M", { ctrl: true, shift: true });
   await t.see(OPEN_DIALOG, "Google Sites");
   await t.see(OPEN_DIALOG, "Tailscale");
@@ -767,7 +767,12 @@ check("Apps lists Google and the connectors, and Settings has the installed skil
   await t.key(",", { ctrl: true });
   await t.see(OPEN_DIALOG, "Theme");
   equal(await has(t, '[data-page="connectors"]'), false, "Connectors page in Settings");
-  equal(await has(t, '[data-page="skills"]'), true, "Skills page in Settings");
+  equal(await has(t, '[data-page="skills"]'), false, "Skills page in Settings");
+  await press(t, '.dialog-settings [data-action="skills"]');
+  await t.until(`document.querySelector('.dialog-apps .skills-look [data-item="own:weekly-report"]')`);
+  await press(t, '[data-action="settings-back"]');
+  await t.gone(".dialog-apps");
+  await t.see(OPEN_DIALOG, "Theme");
 });
 check("the search in Apps filters Google and the connectors", async (t) => {
   await t.open_apps();
@@ -1629,54 +1634,59 @@ async function openProviders(t) {
   await t.until(`document.querySelector('.providers[aria-busy="false"] .provider')`);
 }
 
-const skillNames = (t) => t.evaluate(`[...document.querySelectorAll(".skills [data-skill]")].map((el) => el.dataset.skill)`);
+const ownSkill = (slug) => `[data-item="own:${slug}"]`;
+const programSkill = (slug) => `[data-item="program:${slug}"]`;
+const openItem = (t, item) => press(t, `${item} .s-item-head`);
+const skillNames = (t) => t.evaluate(`[...document.querySelectorAll('.skills-look [data-item^="own:"]')].map((el) => el.dataset.item.slice(4))`);
 async function openSkills(t) {
-  await t.open_apps();
+  await t.key("M", { ctrl: true, shift: true });
   await press(t, '[data-action="app-categories"]');
   await t.pick("Skills");
-  await t.until(`document.querySelector('.skills[aria-busy="false"] [data-skill]')`);
+  await t.until(`document.querySelector('.skills-look [data-item^="own:"]') && document.querySelector('.skills-look [data-item^="program:"]')`);
 }
 async function fillSkill(t, fields) {
   for (const [name, value] of Object.entries(fields)) {
-    await t.evaluate(`document.querySelector('.skill-editor [name="${name}"]').select()`);
+    await t.evaluate(`document.querySelector('.skill-sheet [name="${name}"]').select()`);
     await t.type(value);
   }
 }
-const saveSkill = (t) => t.click(".skill-editor footer .is-solid");
+const saveSkill = (t) => t.click('.skill-sheet [type="submit"]');
 
 check("Apps creates, edits and deletes a skill", async (t) => {
   await openSkills(t);
   await t.act("new-skill");
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
-  await fillSkill(t, { name: "Trip plan", description: "Use for travel.", instructions: "Ask for the dates." });
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="folder"]').value`), "trip-plan", "the suggested folder");
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
   await saveSkill(t);
-  await t.see(".skills", "Use for travel.");
+  await t.see(".skill-sheet", "Fill in \u201cName\u201d.");
+  await fillSkill(t, { name: "Trip plan", description: "Use for travel.", instructions: "Ask for the dates." });
+  equal(await t.evaluate(`document.querySelector('.skill-sheet [name="folder"]').value`), "trip-plan", "the suggested folder");
+  await saveSkill(t);
+  await t.see(ownSkill("trip-plan"), "Use for travel.");
   equal(await skillNames(t), ["meeting-notes", "trip-plan", "weekly-report"], "skills after the create");
 
-  await press(t, '[data-skill="trip-plan"]');
-  await t.until(`document.querySelector('.skill-editor [name="instructions"]')?.value === "Ask for the dates."`);
+  await openItem(t, ownSkill("trip-plan"));
+  await t.act("edit-skill");
+  await t.until(`document.querySelector('.skill-sheet [name="instructions"]')?.value === "Ask for the dates."`);
   await fillSkill(t, { name: "Travel plan" });
   await saveSkill(t);
-  await t.see(".skills", "Travel plan");
+  await t.see(ownSkill("trip-plan"), "Travel plan");
   equal(await skillNames(t), ["meeting-notes", "trip-plan", "weekly-report"], "skills after the edit");
 
-  await press(t, '[data-skill="trip-plan"]');
-  await press(t, ".skill-editor .is-danger");
-  await t.see(".dialog-small", "Delete Travel plan?");
-  await t.click(".dialog-small .is-danger");
-  await t.until(`document.querySelector(".skills") && !document.querySelector('[data-skill="trip-plan"]')`);
+  await t.act("delete-skill");
+  await t.see(".s-sure", "Delete Travel plan?");
+  await t.click(".s-sure .is-danger");
+  await t.gone(ownSkill("trip-plan"));
   equal(await skillNames(t), ["meeting-notes", "weekly-report"], "skills after the delete");
 });
 
 check("a new skill never replaces one with the same folder", async (t) => {
   await openSkills(t);
   await t.act("new-skill");
-  await t.until(`document.querySelector(".skill-editor")`);
+  await t.until(`document.querySelector(".skill-sheet")`);
   await fillSkill(t, { name: "Weekly report", description: "Another one.", instructions: "Replace it." });
   await saveSkill(t);
-  await t.see('.skill-editor [role="alert"]', "already exists");
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="instructions"]').value`), "Replace it.", "the typed text");
+  await t.see('.skill-sheet [role="alert"]', "already exists");
+  equal(await t.evaluate(`document.querySelector('.skill-sheet [name="instructions"]').value`), "Replace it.", "the typed text");
 });
 
 /** The user's own two skills and the ones from providers. */
@@ -1738,7 +1748,7 @@ check("the skill picker says when nothing matches, keeps Tab inside and closes w
   await t.until(`document.activeElement.matches('[data-action="composer-menu"]')`);
   await openSkillPicker(t);
   await t.act("manage-skills");
-  await t.see(".dialog-apps .skills", "Weekly report");
+  await t.see(".dialog-apps .skills-look", "Weekly report");
 });
 
 const skillPickerFits = (t, menu = ".skill-menu") => t.evaluate(`(() => {
@@ -1753,98 +1763,85 @@ check("the skill picker fits a narrow window", async (t) => {
 
 check("Apps shows where a skill comes from, and Escape goes back to it", async (t) => {
   await openSkills(t);
-  await t.see(".skills .setting-row", "skills/weekly-report/SKILL.md");
-  await press(t, '[data-skill="weekly-report"]');
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
-  await t.see(".skill-editor", "skills/weekly-report/SKILL.md");
+  await openItem(t, ownSkill("weekly-report"));
+  await t.act("edit-skill");
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
+  await t.see(".skill-sheet", "skills/weekly-report/SKILL.md");
   await t.key("Escape");
-  await t.until(`document.activeElement.dataset.skill === "weekly-report"`);
+  await t.until(`document.activeElement.dataset.action === "edit-skill"`);
   await t.act("new-skill");
-  await t.until(`document.querySelector(".skill-editor")`);
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
   await t.key("Escape");
   await t.until(`document.activeElement.dataset.action === "new-skill"`);
-  await press(t, '[data-skill="weekly-report"]');
-  await press(t, ".skill-editor .is-danger");
-  await t.click(".dialog-small .is-danger");
-  await t.gone(".dialog-small");
+  await t.act("delete-skill");
+  await t.click(".s-sure .is-danger");
+  await t.gone(ownSkill("weekly-report"));
   await t.until(`document.activeElement.dataset.action === "new-skill"`);
   await t.key("Escape");
   await t.gone("dialog[open]");
 });
 
-async function openSkillSettings(t) {
-  await t.evaluate(`void Skydocked.openSettings("skills")`);
-  await t.until(`document.querySelector(".skill-tiles")`);
-}
 async function searchSkills(t, text) {
-  await t.click('[aria-label="Search skills"]');
+  await t.click('.skills-look [aria-label="Search skills"]');
   await t.type(text);
 }
-const isOn = (t, label) => t.evaluate(`document.querySelector(${js(`.switch[aria-label="${label}"]`)}).ariaChecked === "true"`);
-const flip = (t, label) => press(t, `.switch[aria-label="${label}"]`);
+const toggle = (label) => `.skills-look .switch[aria-label="${label}"]`;
+const isOn = (t, label) => t.evaluate(`document.querySelector(${js(toggle(label))}).ariaChecked === "true"`);
+const flip = (t, label) => press(t, toggle(label));
 
-check("provider skills are on in Settings, and a switch or the Bot menu changes who has them", async (t) => {
-  await openSkillSettings(t);
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-tiles b")].map((el) => el.innerText)`), ["Work", "Personal", "Other"], "the categories");
-  await press(t, '[data-category="work"]');
-  await t.until(`document.activeElement.innerText === "Work"`);
-  await t.see(".access-bar", "All Bots");
-  equal(await isOn(t, "Release notes"), true, "a skill that the user never touched");
+check("provider skills are on, and a switch or the Bot menu changes who has them", async (t) => {
+  await openSkills(t);
+  equal(await t.evaluate(`[...document.querySelectorAll(".skills-look [data-category]")].map((el) => el.dataset.category)`), ["work", "personal", "other"], "the categories");
+  const releaseNotes = programSkill("release-notes");
+  await t.see(releaseNotes, "All Bots");
 
-  await press(t, ".access-bar .access-pill");
+  await press(t, '[aria-label^="Who can use Work skills"]');
   await press(t, '.access-list [data-bot="quill"]');
   await t.key("Escape");
-  await t.see(".access-bar", "Quill only");
-  await flip(t, "Work skills");
-  await t.until(`document.querySelector(".skill-rows .switch").disabled`);
-  equal(await isOn(t, "Release notes"), false, "a skill in a category that is off");
-  await flip(t, "Work skills");
-  await t.see(".access-bar", "Quill only");
-  equal(await isOn(t, "Release notes"), true, "a skill after its category is on again");
+  await t.see(releaseNotes, "Quill only");
+  await flip(t, "Use work skills");
+  await t.see(releaseNotes, "Off");
+  await openItem(t, releaseNotes);
+  await t.until(`document.querySelector(${js(toggle("Bots can use this skill"))}).disabled`);
+  equal(await isOn(t, "Bots can use this skill"), false, "a skill in a category that is off");
+  await flip(t, "Use work skills");
+  await t.see(releaseNotes, "Quill only");
+  equal(await isOn(t, "Bots can use this skill"), true, "a skill after its category is on again");
 
-  await press(t, '[data-skill="release-notes"]');
-  await t.see(".skill-row dl", "From Claude Code");
+  await t.see(releaseNotes, "From Claude Code");
   await press(t, '[aria-label="Read Release notes"]');
-  await t.see(".skill-editor", "SKILL.md");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-editor textarea")].map((el) => [el.readOnly, el.value.split("\\n").at(-1)])`),
-    [[true, "Then do the work in small steps."], [true, "## Fixed"]], "the text of the skill");
-  await t.key("Escape");
+  await t.until(`document.querySelectorAll(".skill-text pre").length === 2`);
+  equal(await t.evaluate(`[...document.querySelectorAll(".skill-text pre")].map((el) => el.textContent.split("\\n").at(-1))`),
+    ["Then do the work in small steps.", "## Fixed"], "the text of the skill");
   await press(t, '[aria-label="Category: Work"]');
   await t.pick("Personal");
-  await t.gone('[data-skill="release-notes"]');
-  await press(t, ".settings-back");
-  await t.until(`document.activeElement.dataset.category === "work"`);
-  await press(t, '[data-category="personal"]');
-  await t.see(".skill-rows", "Quill only");
+  await t.until(`document.querySelector(${js(`[data-category="personal"] ${releaseNotes}`)})`);
+  await t.see(releaseNotes, "Quill only");
+  await t.until(`document.activeElement.closest(${js(releaseNotes)})`);
 });
 
 check("the Skills page finds a new skill by itself, and its search opens a skill", async (t) => {
-  await openSkillSettings(t);
-  await t.see('[data-category="other"]', "4 skills");
+  await openSkills(t);
   await searchSkills(t, "complaint");
-  await t.see(".skill-rows", "Bug report");
-  await press(t, '[data-skill="bug-report"]');
-  await t.see(".skill-row dl", "From Grok");
+  await t.see(programSkill("bug-report"), "Bug report");
+  equal(await t.evaluate(`document.querySelectorAll('.skills-look [data-item^="program:"]').length`), 1, "the skills that match");
+  await openItem(t, programSkill("bug-report"));
+  await t.see(programSkill("bug-report"), "From Grok");
 });
 
-check("the Skills page says when your own skill is used, and never offers a provider skill in Apps", async (t) => {
-  await openSkillSettings(t);
-  await searchSkills(t, "meeting-notes");
-  await press(t, '[data-skill="meeting-notes"]');
-  await t.see(".skill-row dl", "Bots get your own meeting-notes skill instead.");
-  await t.key("Escape");
-  await t.gone("dialog[open]");
+check("the Skills page says when your own skill is used, and never asks for an approval", async (t) => {
   await openSkills(t);
-  equal(await skillNames(t), ["meeting-notes", "weekly-report"], "skills in Apps");
-  equal(await t.evaluate(`/waiting for your approval|release notes/i.test(document.querySelector(".dialog-apps").innerText)`), false, "a provider skill in Apps");
+  await openItem(t, programSkill("meeting-notes"));
+  await t.see(programSkill("meeting-notes"), "Bots get your own meeting-notes skill instead.");
+  equal(await skillNames(t), ["meeting-notes", "weekly-report"], "your own skills");
+  equal(await t.evaluate(`/waiting for your approval/i.test(document.querySelector(".dialog-apps").innerText)`), false, "an approval");
 });
 
 for (const width of [380, 1100]) check(`the Skills page fits a window of ${width}px`, async (t) => {
-  await openSkillSettings(t);
-  await press(t, '[data-category="work"]');
-  await press(t, '[data-skill="slide-deck"]');
-  await t.see(".skill-row dl", "Codex has a different version, which is not used.");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skills-page button")].every((button) => {
+  await openSkills(t);
+  await openItem(t, programSkill("slide-deck"));
+  await t.see(programSkill("slide-deck"), "Codex has a different version, which is not used.");
+  equal(await t.evaluate(`[...document.querySelectorAll(".skills-look button")].every((button) => {
     const box = button.getBoundingClientRect();
     return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
   })`), true, "every button inside the window");
@@ -1852,12 +1849,12 @@ for (const width of [380, 1100]) check(`the Skills page fits a window of ${width
 
 check("a skill that loads late does not replace the new skill the user started", async (t) => {
   await openSkills(t);
-  await t.evaluate(`document.querySelector('[data-skill="weekly-report"]').click(); document.querySelector('[data-action="new-skill"]').click()`);
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
+  await openItem(t, ownSkill("weekly-report"));
+  await t.until(`document.querySelector('[data-action="edit-skill"]')`);
+  await t.evaluate(`document.querySelector('[data-action="edit-skill"]').click(); document.querySelector('[data-action="new-skill"]').click()`);
+  await t.until(`document.querySelectorAll(".skill-sheet").length === 2`);
   await t.evaluate(`new Promise((resolve) => setTimeout(resolve, 300))`);
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="name"]')?.value`), "", "the name in the new skill");
-  await t.key("Escape");
-  await t.until(`document.activeElement.dataset.action === "new-skill"`);
+  equal(await t.evaluate(`document.activeElement === document.querySelector('.skill-sheet [name="name"]') && document.activeElement.value`), "", "the name in the new skill");
 });
 
 async function openPalette(t, text) {
@@ -1871,15 +1868,17 @@ check("the palette finds a skill and shows it in Apps", async (t) => {
   await t.see(".palette-row[aria-selected=true]", "Weekly report");
   await t.key("Enter");
   await t.until(`document.querySelector('.dialog-apps [data-category="Skills"][aria-pressed="true"]')`);
-  await t.until(`document.activeElement.dataset.skill === "weekly-report"`);
+  await t.until(`document.activeElement.closest('[data-item="own:weekly-report"]')`);
+  await t.until(`document.querySelector('[data-item="own:weekly-report"] [data-action="edit-skill"]')`);
 });
 
-check("the palette shows a provider skill in Settings, and an Obsidian skill on its own page", async (t) => {
+check("the palette shows a provider skill in Apps, and an Obsidian skill on its own page", async (t) => {
   await openPalette(t, "slide deck");
   await t.see(".palette-row[aria-selected=true]", "Slide deck");
   await t.key("Enter");
-  await t.see('.dialog-settings [aria-current="page"]', "Skills");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-rows [data-skill]")].map((el) => el.dataset.skill)`), ["slide-deck"], "the skill on the page");
+  await t.see(programSkill("slide-deck"), "Codex has a different version");
+  await t.until(`document.activeElement.closest(${js(programSkill("slide-deck"))})`);
+  await t.until(`(() => { const box = document.activeElement.getBoundingClientRect(); return box.top > 0 && box.bottom < innerHeight; })()`);
   await t.key("Escape");
   await t.gone("dialog[open]");
   await t.open_apps();
@@ -1916,9 +1915,9 @@ check("skills that load late join the palette and leave the marked row alone", a
   await t.see(".palette-list", "Skills · by description");
   await t.see(".palette-row[aria-selected=true]", "Vault skill 37");
   await t.key("Enter");
-  await t.until(`document.activeElement.dataset.skill === "skill-37"`);
+  await t.until(`document.activeElement.closest('[data-item="own:skill-37"]')`);
   await t.until(`(() => {
-    const row = document.activeElement.closest(".setting-row").getBoundingClientRect();
+    const row = document.activeElement.closest(".s-item-head").getBoundingClientRect();
     const pane = document.activeElement.closest(".scrolls").getBoundingClientRect();
     return row.top >= pane.top && row.bottom <= pane.bottom;
   })()`);
@@ -2382,16 +2381,16 @@ check("Apps says when skills load, cannot be read or are missing", async (t) => 
   await t.key("M", { ctrl: true, shift: true });
   await press(t, '[data-action="app-categories"]');
   await t.pick("Skills");
-  await t.see('.skills [role="status"]', "Loading skills");
+  await t.see('.skills-look [role="status"]', "your skills");
   await answerSkills(t, "reject", NO_ANSWER);
-  await t.see('.skills [role="alert"]', "agentd did not answer");
-  equal(await has(t, ".skills .empty"), false, "the empty state after an error");
+  await t.see('.skills-look [role="alert"]', "agentd did not answer");
+  equal(await has(t, ".skills-look .s-none"), false, "the empty state after an error");
   await t.act("retry-skills");
   await answerSkills(t, "resolve", { skills: [], broken: [BROKEN] });
-  await t.see(".skills .empty", "No skills yet");
-  await t.see(".skills .setting-row", BROKEN.problem);
-  equal(await has(t, ".skills [role=alert]"), false, "the error after a retry");
-  await t.until(`document.activeElement.matches(".skills")`);
+  await t.see(".skills-look .s-none", "No skills yet");
+  await t.see(".skills-look", BROKEN.problem);
+  equal(await has(t, ".skills-look [role=alert]"), false, "the error after a retry");
+  await t.until(`document.activeElement.matches('[data-action="new-skill"]')`);
 });
 
 check("the skill picker says when skills load, cannot be read or are missing", async (t) => {

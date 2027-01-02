@@ -39,6 +39,9 @@
   { "query": "approval history", "top": "Permissions › Approval history" },
   { "query": "passwords", "top": "Vault" },
   { "query": "service keys", "top": "Vault › Service keys" },
+  { "query": "skills", "top": "Apps › Skills" },
+  { "query": "packs", "top": "Apps › Skills" },
+  { "query": "skill categories", "top": "Apps › Skills" },
   { "query": "zebra", "top": null },
   { "query": "theme zebra", "top": null }
 ]

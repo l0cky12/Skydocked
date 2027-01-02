@@ -11,7 +11,7 @@ const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'SwitchRow', 'PickRow', 'Level
 /** What a Settings page imports for a dialog, a form, a saved item or another page. Search leads to the place that opens them. */
 const ELSEWHERE = [
   'artifacts/', 'boxes/', 'byo-boxes/', 'chat/', 'connectors/', 'details/', 'onboarding/', 'question-card/', 'routines/Routines', 'routines/events/',
-  'sidebar/', 'skills/PackDetail', 'vault/EntryRow', 'dialogs/computer.tsx', 'dialogs/export-parts', 'dialogs/skills',
+  'sidebar/', 'skills/OwnSkills', 'skills/PackDetail', 'skills/PackList', 'skills/ProgramSkills', 'vault/EntryRow', 'dialogs/computer.tsx', 'dialogs/export-parts',
   'dialogs/setting-rows',
 ];
 

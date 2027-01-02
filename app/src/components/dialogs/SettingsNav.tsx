@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { calm } from "../../lib/calm";
 import type { IconName } from "../../lib/icon-paths";
 import { useMedia, watchMedia } from "../../ui/session";
-import { openSkills } from "./apps";
+import { openSkillsFromSettings } from "./apps";
 import { Icon } from "../Icon";
 import { Notch } from "../sidebar/Notch";
 import type { SettingsPage } from "./settings";
@@ -85,7 +85,7 @@ interface NavProps {
 
 const Foot = () => (
   <div className="settings-foot">
-    <button type="button" className="settings-row" data-action="skills" onClick={() => openSkills()}>
+    <button type="button" className="settings-row" data-action="skills" onClick={openSkillsFromSettings}>
       <Icon name="star" size={20} />
       <span>Skills</span>
       <small>In Apps</small>

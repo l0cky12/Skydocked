@@ -6,11 +6,18 @@ import { openPreset } from "../connectors/ConnectorForm";
 import { useOverview } from "../connectors/state";
 import { oauthOf } from "../connectors/words";
 
+/** Leads to the GitHub connection that the catalogs are read with. */
+export function useGitHub() {
+  const overview = useOverview();
+  const connected = overview?.connectors.find(({ preset }) => preset === "github");
+  const preset = overview?.presets.find(({ id }) => id === "github");
+  if (connected) return { isConnected: true, open: () => openConnector(connected.name) };
+  return preset && { isConnected: false, open: () => openPreset(preset) };
+}
+
 export function CatalogStatus() {
   const { loading, market: { problems }, trouble } = useMarket();
-  const github = useOverview();
-  const connected = github?.connectors.find(({ preset }) => preset === "github");
-  const preset = github?.presets.find(({ id }) => id === "github");
+  const github = useGitHub();
   if (loading) return <p className="catalog-status" role="status">Checking catalogs…</p>;
   if (!trouble && !problems.length) return null;
   return (
@@ -19,11 +26,7 @@ export function CatalogStatus() {
         {trouble && <p>{trouble}</p>}
         {problems.map(({ repository, message }) => <p key={repository}>{repository} · {message}</p>)}
       </div>
-      {problems.length > 0 && (connected || preset) && (
-        <button onClick={() => connected ? openConnector(connected.name) : preset && openPreset(preset)}>
-          {connected ? "Manage GitHub" : "Connect GitHub"}
-        </button>
-      )}
+      {problems.length > 0 && github && <button onClick={github.open}>{github.isConnected ? "Manage GitHub" : "Connect GitHub"}</button>}
       <button onClick={() => void market.refresh()}>Retry</button>
     </div>
   );

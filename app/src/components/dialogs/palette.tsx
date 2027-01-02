@@ -11,7 +11,6 @@ import { skills as skillStore, useBotSkills } from "../../ui/skills";
 import { Avatar } from "../Avatar";
 import { askNewSection } from "../sidebar/section-dialogs";
 import { Icon } from "../Icon";
-import { openObsidian } from "../connectors/ObsidianDetail";
 import { openRoutines } from "../routines/Routines";
 import { openApps, openSkills } from "./apps";
 import { openCreateBot } from "./bot-dialogs";
@@ -62,13 +61,8 @@ const COMMANDS: readonly Result[] = [
 
 const GROUP_LIMIT = 5;
 
-function openSkill(skill: SkillSummary) {
-  if (!skill.pack && skill.provider === "Obsidian") openObsidian();
-  else openSkills(skill);
-}
-
 const skillResult = (skill: SkillSummary): Result => ({
-  key: `skill ${skill.slug}`, group: "Skills", label: skill.name, note: skill.description, face: "page", run: () => openSkill(skill),
+  key: `skill ${skill.slug}`, group: "Skills", label: skill.name, note: skill.description, face: "page", run: () => openSkills(skill),
 });
 
 interface Searched extends Pick<World, "bots" | "conversations" | "library"> {
@@ -78,7 +72,7 @@ interface Searched extends Pick<World, "bots" | "conversations" | "library"> {
 }
 const settingResult = (place: Place, query: string): Result => ({
   key: `setting ${place.key}`, group: "Settings", label: place.label, trail: place.path.join(" › ") || "Settings", note: reasonFor(place, query),
-  face: settingsPages.find(({ id }) => id === place.target.page)!.icon, run: () => openSetting(place.target),
+  face: settingsPages.find(({ id }) => id === place.target.page)?.icon ?? "star", run: () => openSetting(place.target),
 });
 
 export function search(query: string, { bots, skills, conversations, library, found, places = [] }: Searched): readonly Result[] {

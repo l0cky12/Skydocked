@@ -13,31 +13,12 @@
 .pack-mark[data-mark="humanizer"] { --ink: #45b595; }
 .apps-grid .catalog-row:has(.pack-mark) .app-tile { background: color-mix(in srgb, var(--ink) 18%, var(--field)); }
 
-.catalog-controls, .catalog-controls button, .catalog-status { display: flex; align-items: center; gap: .8em; }
-.catalog-controls { flex-wrap: wrap; gap: .6em; }
-.apps-group .catalog-controls button { gap: .3em; padding: 4px; min-height: 30px; }
-.catalog-controls button:disabled { opacity: .5; }
-.catalog-filter span { max-width: min(14em, 48vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.catalog-status { display: flex; align-items: center; gap: .8em; }
 .catalog-status { margin: 1em 0; font-size: .9em; line-height: 1.5; color: var(--secondary); flex-wrap: wrap; overflow-wrap: anywhere; }
 .catalog-status > div { flex: 1 1 260px; }
-.apps-group .catalog-jump, .catalog-status button { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.apps-group:has(.apps-grid:empty) header { margin-bottom: 0; }
+.catalog-status button { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .catalog-status + .apps-group { margin-top: 2em; }
 
-.apps-results > .skills { margin-top: 2.5em; }
-.apps-results .skills > header { margin: 0 0 12px; padding: 1.5em 0 0; gap: 10px; border-top: 1px solid var(--panel-border); }
-.apps-results .skills > header > div { flex: 1; }
-.apps-results .skills > header h3 { margin-bottom: .25em; }
-.apps-results .skills > header p { font-size: .92em; }
-.apps-results .skills section { margin-top: 1.65em; }
-.apps-results .skills h3 { font-size: 1.05em; font-weight: 500; margin-bottom: .85em; }
-.apps-results .skills .setting-row b { overflow-wrap: anywhere; }
-.apps-results .skills .setting-row small { font-size: .9em; color: var(--secondary); line-height: 1.45; }
-.apps-results .skills .setting-row { padding-block: .8em; }
-.apps-results .skills .empty { margin-top: 2em; text-align: center; }
-.dialog.dialog-skill { width: 680px; overflow-y: auto; }
-.dialog-skill .skill-editor { padding: 0 22px 22px; }
-.dialog-skill .skill-editor h3 { font-weight: 500; padding: 0 14px; overflow-wrap: anywhere; }
 .dialog.dialog-create:has([name="instructions"]) { overflow-y: auto; }
 .template-source { margin: 0 12px 10px; color: var(--text-soft); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
 
@@ -57,14 +38,7 @@
 .pack-more { display: block; width: 100%; padding: 10px 12px; text-align: end; color: var(--text-soft); }
 .pack-more:hover { color: var(--text); }
 
-@media (max-width: 720px) {
-  .apps-results .skills > header { flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .apps-results .skills > header > div { flex-basis: 100%; }
-}
 @media (max-width: 470px) {
-  .dialog-skill .skill-editor { padding: 0 12px 14px; }
-  .dialog-skill .skill-editor footer { flex-wrap: wrap; }
-  .catalog-controls { gap: .4em; }
   .apps-grid .catalog-row .pill { padding-inline: .55em; }
 }
 

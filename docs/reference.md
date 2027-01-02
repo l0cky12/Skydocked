@@ -433,7 +433,7 @@ The daemon also finds the skills that you installed for the CLI providers, which
 
 If the environment of the daemon sets `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, `OPENCODE_CONFIG_DIR`, or `XDG_CONFIG_HOME`, the daemon uses that folder.
 
-Your Bots can use each of these skills right away, on every provider. You do not approve them. Open Settings, Skills to see them, sorted into Work, Personal and Other:
+Your Bots can use each of these skills right away, on every provider. You do not approve them. Open Apps, Skills to see them, sorted into Work, Personal and Other:
 
 - The switch on a category or a skill keeps it from every Bot. A skill that you turn off stays off when it changes.
 - The Bot menu limits a category or a skill to the Bots that you pick. The switch keeps that choice. Picking Bots for a category sets them for each skill in it.
@@ -443,7 +443,7 @@ The provider of `approvalReviewer`, or your default provider, chooses the catego
 
 **Read a skill before you install it.** Whatever is in these folders can give instructions to all your Bots. See [who can write to those folders](design.md#who-can-write-to-those-folders).
 
-- The daemon looks once when it starts, and again when you open Settings, Skills or run `agentctl skill refresh`.
+- The daemon looks once when it starts, and again when you open Apps, Skills or run `agentctl skill refresh`.
 - A chat keeps the text of a skill that it has already read, also after you turn the skill off or it changes. Start a new chat to leave that text out.
 - If two providers have different skills with the same slug, the Bots get the one that comes first in the table. The page names the providers whose version is not used.
 - If a saved skill, a pack or a connected Obsidian skill has the same slug, the Bots get that one.
