@@ -164,21 +164,21 @@
    "18q": "found, 1 steps"
   }
  },
- "final": {
+ "first": {
   "runs": 36,
   "found": 36,
   "steps": 63,
-  "wrongTurns": 19,
-  "runsWithAWrongTurn": 10,
+  "wrongTurns": 9,
+  "runsWithAWrongTurn": 4,
   "first10": {
    "found": 20,
    "steps": 31,
-   "wrongTurns": 4
+   "wrongTurns": 0
   },
   "last8": {
    "found": 16,
    "steps": 32,
-   "wrongTurns": 15
+   "wrongTurns": 9
   },
   "detail": {
    "01p": "found, 2 steps",
@@ -187,13 +187,13 @@
    "02q": "found, 2 steps",
    "03p": "found, 1 steps",
    "03q": "found, 1 steps",
-   "04p": "found, 3 steps, wrong: Add item / Card",
-   "04q": "found, 2 steps, wrong: Add item",
+   "04p": "found, 3 steps",
+   "04q": "found, 2 steps",
    "05p": "found, 1 steps",
    "05q": "found, 1 steps",
    "06p": "found, 1 steps",
    "06q": "found, 2 steps",
-   "07p": "found, 2 steps, wrong: Change the voice",
+   "07p": "found, 2 steps",
    "07q": "found, 2 steps",
    "08p": "found, 1 steps",
    "08q": "found, 1 steps",
@@ -203,12 +203,12 @@
    "10q": "found, 2 steps",
    "11p": "found, 2 steps",
    "11q": "found, 2 steps",
-   "12p": "found, 1 steps, wrong: Use this look on your other devices Sync settings is in Account",
-   "12q": "found, 3 steps, wrong: Computer Use / Appearance / Use this look on your other devices Sync settings is in Account",
-   "13p": "found, 4 steps, wrong: O OpenRouter API key Not connected / Vault / Service keys",
-   "13q": "found, 6 steps, wrong: Invite teammates / Vault / Keys 2 / O OpenRouter API key Not connected",
-   "14p": "found, 2 steps, wrong: A Anthropic 2 accounts, 3 models Connected",
-   "14q": "found, 2 steps, wrong: O OpenAI Personal, 3 models Connected",
+   "12p": "found, 1 steps",
+   "12q": "found, 3 steps, wrong: Computer Use / Appearance",
+   "13p": "found, 4 steps, wrong: Vault / Service keys",
+   "13q": "found, 6 steps, wrong: Invite teammates / Vault / Keys 2",
+   "14p": "found, 2 steps",
+   "14q": "found, 2 steps",
    "15p": "found, 1 steps",
    "15q": "found, 1 steps",
    "16p": "found, 1 steps",
@@ -271,6 +271,41 @@
    "17p": "found, 1 steps",
    "17q": "found, 1 steps",
    "18p": "found, 3 steps",
+   "18q": "found, 2 steps"
+  }
+ },
+ "second": {
+  "runs": 16,
+  "found": 14,
+  "steps": 25,
+  "wrongTurns": 2,
+  "runsWithAWrongTurn": 2,
+  "first10": {
+   "found": 0,
+   "steps": 0,
+   "wrongTurns": 0
+  },
+  "last8": {
+   "found": 14,
+   "steps": 25,
+   "wrongTurns": 2
+  },
+  "detail": {
+   "11p": "found, 1 steps",
+   "11q": "found, 1 steps",
+   "12p": "found, 1 steps",
+   "12q": "found, 1 steps",
+   "13p": "found, 3 steps",
+   "13q": "found, 3 steps",
+   "14p": "found, 2 steps",
+   "14q": "found, 2 steps",
+   "15p": "missed: picked New computer, 2 steps, wrong: New computer",
+   "15q": "missed: picked New computer, 2 steps, wrong: New computer",
+   "16p": "found, 1 steps",
+   "16q": "found, 1 steps",
+   "17p": "found, 1 steps",
+   "17q": "found, 1 steps",
+   "18p": "found, 1 steps",
    "18q": "found, 2 steps"
   }
  }
