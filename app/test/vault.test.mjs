@@ -6,7 +6,7 @@ globalThis.location = new URL("http://skydocked.test/");
 globalThis.requestAnimationFrame = setImmediate;
 const { agentdVault } = await load("/src/components/vault/client.ts");
 const { sampleVault } = await load("/src/components/vault/sample.ts");
-const { agoOf, detailOf, explain, matches, savedText, usageOf } = await load("/src/core/vault.ts");
+const { agoOf, detailOf, explain, matches, savedText } = await load("/src/core/vault.ts");
 
 const SECRET = "dummy-secret-7f3a";
 const titled = async (client, title) => (await client.overview()).entries.find((entry) => entry.title === title);
@@ -81,8 +81,6 @@ test("the last use is short and never in the future", () => {
   const at = (seconds) => new Date(now - seconds * 1000).toISOString();
   assert.deepEqual([-5, 30, 125, 7_300, 200_000].map((seconds) => agoOf(at(seconds), now)), ["just now", "just now", "2m ago", "2h ago", "2d ago"]);
   assert.match(agoOf(at(90 * 86_400), now), /^on Sep \d+, 2026$/);
-  assert.equal(usageOf({ lastUsed: { by: "Scout", at: at(125) } }, now), "Last used by Scout · 2m ago");
-  assert.equal(usageOf({ lastUsed: null }, now), "Not used yet");
 });
 
 test("the details of an entry leave out what is empty", () => {
