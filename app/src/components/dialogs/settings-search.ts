@@ -293,30 +293,42 @@ const GROUPS: readonly Group[] = [
   {
     page: "permissions", path: ["Approvals"], words: "ask confirm",
     rows: [
-      { label: "Review mode", words: "auto-review run everything yolo automatic" },
+      { label: "Review mode", at: '[data-pick="review-mode"]', words: "auto-review run everything yolo automatic" },
       { label: "Reviewer model", when: (facts) => facts.reviewer, words: "auto-review" },
     ],
   },
+  { page: "permissions", path: ["What happens now"], words: "spend money delete files send email computer use" },
   {
-    page: "permissions", path: ["Rules"], at: '.permissions section[aria-label="Rules"]', words: "exceptions",
+    page: "permissions", path: ["Rules"], words: "exceptions add",
     rows: [
-      { label: "Ask first", note: "Wait for my approval.", words: "confirm" },
-      { label: "Never ask", note: "Pre-approve only what the rule covers.", words: "always allow" },
-      { label: "Never allow", note: "Block these actions.", words: "deny forbid blocked" },
+      { label: "Never allow", at: '[data-rules="neverAllow"]', words: "deny forbid blocked" },
+      { label: "Ask first", at: '[data-rules="askFirst"]', words: "confirm" },
+      { label: "Never ask", at: '[data-rules="neverAsk"]', words: "always allow" },
     ],
   },
-  { page: "permissions", path: [], rows: [{ label: "Approval history", words: "export csv json log audit" }] },
+  {
+    page: "permissions", path: ["Approval history"], words: "export csv json log audit",
+    rows: [{ label: "Save a copy", note: "Every action that was approved, blocked or sent to you", words: "csv json download" }],
+  },
 
+  { page: "vault", path: ["Lock"], when: openVault, rows: [{ label: "Lock Vault", at: '[data-action="toggle-vault-lock"]', words: "secure passwords" }] },
   {
     page: "vault", path: [], when: local,
     rows: [
-      { label: "Lock Vault", when: openVault, at: '[data-action="toggle-vault-lock"]', words: "secure passwords" },
       { label: "Unlock Vault", when: (facts) => facts.vaultLocked === true, at: '[data-action="toggle-vault-lock"]', words: "open passwords service keys website logins tools back up" },
     ],
   },
-  { page: "vault", path: ["Vault tools"], when: openVault, words: "back up backup restore" },
-  { page: "vault", path: ["Service keys"], when: openVault, words: "tools tokens environment" },
   { page: "vault", path: ["Website logins"], when: openVault, words: "browser sign in password" },
+  { page: "vault", path: ["Saved items"], when: openVault, words: "passwords logins cards payments contact info keys add find" },
+  {
+    page: "vault", path: ["Vault tools"], when: openVault,
+    rows: [
+      { label: "Import", note: "From a .env file, 1Password, Bitwarden or Chrome", words: "csv passwords" },
+      { label: "Back up", words: "backup export save encrypted file" },
+      { label: "Restore", note: "Adds what is missing and keeps the newer version of each item. Deletes nothing.", words: "backup" },
+    ],
+  },
+  { page: "vault", path: ["Service keys"], when: openVault, words: "tools tokens environment" },
 ];
 
 export interface Target {

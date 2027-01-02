@@ -700,24 +700,73 @@ check("Boxes keeps the last scan when returning from host setup or bot assignmen
     equal(await t.evaluate(`document.querySelector(${js(status)}).innerText`), "Detected just now", action);
   }
 });
+const NEVER_ALLOW = '.s-permissions [data-rules="neverAllow"]';
 check("Permissions keeps a connected app block after reopening Settings", async (t) => {
   const open = async () => {
     await t.key(",", { ctrl: true });
     await t.click('.settings-nav [data-page="permissions"]');
-    await t.until('document.querySelector(".permissions")');
-    for (const key of ["reads", "writes"]) equal(await has(t, `.permissions [data-toggle="${key}"]`), false, key);
-    await t.see(".permissions", "Never allow");
+    await t.until('document.querySelector(".s-permissions")');
+    for (const key of ["reads", "writes"]) equal(await has(t, `.s-permissions [data-toggle="${key}"]`), false, key);
+    await t.see(NEVER_ALLOW, "Never allow");
   };
   const rule = "Never create Calendar events";
   await open();
-  await t.click('button[aria-label="Add Never allow rule"]');
+  await t.click('.s-permissions [data-pick="rule-list"] button:first-child');
+  await t.click(".s-permissions [name=rule]");
   await t.type(rule);
   await t.key("Enter");
-  await t.see(".permission-rule", rule);
+  await t.see(`${NEVER_ALLOW} li`, rule);
   await t.key("Escape");
   await t.gone("dialog[open]");
   await open();
-  await t.see(".permission-rule", rule);
+  await t.see(`${NEVER_ALLOW} li`, rule);
+});
+
+const MODE = '.s-permissions [data-pick="review-mode"]';
+const RUN = `${MODE} button:last-child`;
+const savedMode = (t) => t.evaluate('JSON.parse(sessionStorage.getItem("skydocked.demo.permissions") ?? "{}").mode ?? "auto"');
+async function openPermissions(t) {
+  await t.key(",", { ctrl: true });
+  await t.click('.settings-nav [data-page="permissions"]');
+  await t.until(`document.querySelector(${js(MODE)})`);
+}
+check("Run everything turns on only after a yes", async (t) => {
+  await openPermissions(t);
+  const stays = async (way) => {
+    equal(await savedMode(t), "auto", way);
+    equal(await t.evaluate(`document.querySelector(${js(RUN)}).ariaChecked`), "false", way);
+    await t.until(`document.activeElement === document.querySelector(${js(RUN)})`);
+  };
+  for (const way of ["Cancel", "Escape", "arrow key"]) {
+    if (way === "arrow key") {
+      await t.evaluate(`document.querySelector(${js(MODE)}).querySelector("button").focus()`);
+      await t.key("ArrowDown");
+    } else await t.click(RUN);
+    await t.see(".s-sure", "without asking you");
+    equal(await savedMode(t), "auto", `${way}, before an answer`);
+    if (way === "Cancel") await t.click(".s-sure .pill:not(.is-danger)");
+    else await t.key("Escape");
+    await t.gone(".s-sure");
+    await stays(way);
+  }
+  await t.click(RUN);
+  await t.click(".s-sure .is-danger");
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "true"`);
+  equal(await savedMode(t), "run", "after the yes");
+  await t.until(`document.activeElement === document.querySelector(${js(RUN)})`);
+});
+check("a saved Run everything opens without a question, and lowering it needs none", async (t) => {
+  await t.evaluate(`sessionStorage.setItem("skydocked.demo.permissions", JSON.stringify({ mode: "run", askFirst: [], neverAsk: [], neverAllow: [], computer: "auto", groups: {}, routeThroughComputer: false, certs: [], routeActive: false, cloud: true }))`);
+  await reload(t);
+  await openPermissions(t);
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "true"`);
+  equal(await has(t, ".s-sure"), false, "question on opening");
+  await t.click(RUN);
+  equal(await has(t, ".s-sure"), false, "question for the mode that is already on");
+  await t.click(`${MODE} button:first-child`);
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "false"`);
+  equal(await has(t, ".s-sure"), false, "question on lowering");
+  equal(await savedMode(t), "auto", "after lowering");
 });
 check("every switch in Settings keeps its new position", async (t) => {
   const flipped = {};
@@ -6796,21 +6845,27 @@ check("the Vault saves and deletes a website login and never shows its password"
   await openUsedDesktop(t, heldBrowser);
   await t.key(",", { ctrl: true });
   await t.click('.settings-nav [data-page="vault"]');
-  await t.until(`document.querySelector(".vault-tools summary") !== null`);
-  await t.click('.vault-tools summary');
-  await t.see(".site-logins", "No logins saved");
+  await t.act("add-site-login");
+  const section = '[data-part="Website logins"]';
+  await t.see(section, "No logins saved");
   await fill(t, "site", "example");
   await fill(t, "username", "ada");
   await fill(t, "password", "fake-password-1");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins-trouble", "is not a website");
+  await t.click(".s-vault-form [type=submit]");
+  await t.see(".s-vault-form .s-tell.is-bad", "is not a website");
   await fill(t, "site", "example.com");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins", "example.com");
-  await t.until(`document.querySelector('.site-logins [name="password"]').value === ""`);
+  await t.click(".s-vault-form [type=submit]");
+  await t.gone(".s-vault-form");
+  await t.see(section, "example.com");
   equal([await t.evaluate("savedPassword"), await t.evaluate(`document.body.innerText.includes("fake-password-1")`)], ["fake-password-1", false], "the password");
   await t.click('[data-delete-login="example.com"]');
-  await t.see(".site-logins", "No logins saved");
+  await t.see(".s-sure", "Delete the login for example.com?");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
+  await t.see(section, "example.com");
+  await t.click('[data-delete-login="example.com"]');
+  await t.click(".s-sure .is-danger");
+  await t.see(section, "No logins saved");
 });
 /** Keeps draft cards like agentd, and counts the messages that a connector would send. */
 function draftCards() {

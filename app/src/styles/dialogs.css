@@ -93,14 +93,6 @@
 .dialog-browser .browser { padding: 14px; }
 .dialog-browser .browser-bar { padding-right: 40px; }
 
-.site-logins-note, .site-logins-trouble { margin: 8px 15px 0; font-size: var(--small-size); line-height: var(--small-line); }
-.site-logins-note { color: var(--text-faint); }
-.site-logins-trouble { color: var(--danger); }
-.site-logins-trouble::first-letter { text-transform: uppercase; }
-.setting-card > .site-logins-note { margin: 14px; }
-.site-logins .setting-row .pill { height: 30px; }
-.site-logins form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 28px; }
-.site-logins form .pill { grid-column: 1 / -1; justify-self: end; height: 32px; }
 
 .dialog-wide { width: 900px; height: 700px; }
 .dialog-routines .settings-nav { display: flex; flex: none; flex-direction: column; gap: 2px; width: 215.4px; padding: 10.7px 12.5px 13px; border-right: 1px solid var(--dialog-border); }
@@ -136,18 +128,8 @@
 .setting-row .round:disabled { opacity: 0.4; }
 .memory-search { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .memory-search .library-search { flex: 1; }
-.permissions .rules-intro { margin: 0 0 10px; padding: 0 15px; color: var(--text-soft); font-size: var(--label-size); line-height: 17px; }
 .permissions .rules-trouble { padding: 0 15px 8px; color: var(--danger); font-size: var(--label-size); }
-.permissions .rule-tool { font: 13px/18px var(--font-mono); overflow-wrap: anywhere; }
 .permissions .setting-row .pill { height: 30px; }
-.rule-choice { display: flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--field-border); border-radius: 11px; background: var(--menu); }
-.rule-choice label { position: relative; min-width: 54px; padding: 0 9px; border-radius: 8px; color: var(--text-soft); font-size: var(--label-size); line-height: 26px; text-align: center; transition: background var(--time-hover); }
-.rule-choice label:hover:not(:has(:checked, :disabled)) { background: var(--menu-hover); }
-.rule-choice label:has(:checked) { background: var(--accent-fill); color: #fff; }
-.rule-choice label[data-rule="deny"]:has(:checked) { background: var(--danger); }
-.rule-choice label:has(:disabled:not(:checked)) { opacity: 0.4; }
-.rule-choice label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-.rule-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; }
 .setting-row code { color: var(--text-faint); font: 12px/17px var(--font-mono); overflow-wrap: anywhere; }
 .picker-menu.skill-menu { width: min(460px, calc(100vw - 16px)); }
 .skill-picker { display: flex; flex-direction: column; height: min(340px, calc(100vh - 110px)); }
@@ -222,7 +204,6 @@
   .dialog-routines .settings-page { padding: 0 14px 24px; border-top: 1px solid var(--dialog-border); }
   .dialog-routines .settings-page h2 { padding-top: 20px; }
   .keys-grid { grid-template-columns: minmax(0, 1fr); gap: 19.5px; }
-  .permissions .setting-row:has(.rule-choice) { flex-wrap: wrap; }
 }
 
 .home-window { display: flex; flex-direction: column; height: 100%; }
@@ -253,11 +234,6 @@
   color: #161616;
 }
 .permission-mark[data-ask="true"] { background: var(--bot-amber); }
-.permission-rule + .setting-row, .setting-row + .permission-rule > .setting-row,
-.permission-rule + .permission-rule > .setting-row { border-top: 1px solid var(--hairline); }
-.permission-rule b { overflow-wrap: anywhere; }
-.permission-rule .pill, .permission-rule .round { flex: none; }
-.permission-editor .field { flex: 1; min-width: 0; width: auto; }
 .permission-link {
   display: inline-flex;
   align-items: center;

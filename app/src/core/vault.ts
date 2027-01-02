@@ -139,8 +139,6 @@ export function agoOf(at: string, now = Date.now()): string {
   return step ? `${Math.floor(seconds / step.seconds)}${step.unit} ago` : "just now";
 }
 
-export const usageOf = ({ lastUsed }: Pick<VaultEntry, "lastUsed">, now?: number) => (lastUsed ? `Last used by ${lastUsed.by} · ${agoOf(lastUsed.at, now)}` : "Not used yet");
-
 export const hostOf = (url: string) => {
   const text = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`;
   return URL.canParse(text) ? new URL(text).hostname.replace(/^www\./, "") : url;

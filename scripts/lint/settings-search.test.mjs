@@ -23,16 +23,17 @@ const NOT_SETTINGS = new Set([
   'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: Include the recent log', 'dialogs/bug-report.tsx: A security problem',
   'dialogs/cloud-network.tsx: Tailscale',
   'recordings/MeetingsPage.tsx: Saved Google profiles',
-  'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
   'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
   'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
   'dialogs/voice-cleanup.tsx: Manage providers', 'dialogs/voice-models.tsx: Spoken language',
+  'vault/VaultPage.tsx: Unlocked',
 ]);
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
   'dialogs/updates.tsx: guide.complete ? "What changed since your last update" : "Recent changes"',
   'dialogs/update-guide.tsx: version ? `Version ${version}` : "This version"',
+  'vault/VaultPage.tsx: isHome ? "Home Vault" : "Lock"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);

@@ -9,7 +9,7 @@ import { closeDialog } from "../../ui/overlay-state";
 import { mode, preferences, routineSuggestions, useView } from "../../ui/session";
 import { Icon } from "../Icon";
 import { vault } from "../vault/state";
-import { readPermissions } from "./permissions";
+import { hasReviewer, readPermissions } from "./permissions";
 import type { SettingsPage } from "./settings";
 import { findSettings, markedParts, placesIn, reasonFor, type Facts, type Place, type Target } from "./settings-search";
 import { staged } from "./updates";
@@ -32,8 +32,8 @@ export function usePlaces(pages: SearchPages, searching: boolean) {
     if (!searching) return;
     let active = true;
     // Without an answer, search leaves out the settings that depend on it.
-    readPermissions().then(({ cloud, mode: review }) => {
-      if (active) setPermissions({ cloudNetwork: Boolean(cloud), reviewer: review === "auto" });
+    readPermissions().then((settings) => {
+      if (active) setPermissions({ cloudNetwork: Boolean(settings.cloud), reviewer: hasReviewer(settings) });
     }).catch(() => {});
     if (mode.kind !== "home") {
       vault.overview().then(({ locked }) => {
