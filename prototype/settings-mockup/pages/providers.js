@@ -1,4 +1,5 @@
 import { V, facts, worst } from "../state.js";
+import LOGOS from "virtual:logos";
 import { acts, btn, changed, chip, code, esc, fact, field, finder, icon, item, later, lbl, pick, row, say2, section, sheet, status, sure, tick, toast, toggle, two, wait, way } from "../kit.js";
 
 // [id, name, program, plan, ways in, models]. The first nine are the ones that most people use.
@@ -14,6 +15,7 @@ const DATA = [
   ["ollama", "Ollama", "", "", [["llama-local 8B", "", ""]]],
   ...["AI21", "Amazon Bedrock", "Azure OpenAI", "Cerebras", "Cloudflare", "Cohere", "DeepInfra", "DeepSeek", "Fireworks", "Groq", "Hugging Face", "Hyperbolic", "LM Studio", "MiniMax", "Mistral", "Moonshot", "Nebius", "Novita", "NVIDIA", "Perplexity", "Qwen", "Replicate", "SambaNova", "SiliconFlow", "Together", "Vercel", "Vertex AI", "Volcengine", "Z.ai"].map((n) => [n.toLowerCase().replace(/\W/g, ""), n, "", "", [[`${n} default`, "", ""]]]),
 ].map(([id, name, program, plan, models]) => ({ id, name, program, plan, models: models.map(([m, i, o]) => ({ id: `${id}:${m}`, name: m, in: i, out: o, on: true })) }));
+const LOGO = { copilot: "github-copilot" };
 const KEYLESS = new Set(["ollama"]);
 const makeAccounts = () => [
   { id: "a1", p: "anthropic", name: "Personal", way: "Claude Code", plan: "Pro", main: true },
@@ -29,7 +31,8 @@ const broken = (a) => facts.provider === "failing" && a.p === "openai";
 const home = () => facts.where === "home";
 const word = (p) => { const n = own(p.id); return !n.length ? ["Not connected", "off"] : n.some(broken) ? ["Needs attention", "bad"] : ["Connected", "on"]; };
 const sub = (p) => { const n = own(p.id).length; return n ? `${n === 1 ? esc(own(p.id)[0].name) : `${n} accounts`}, ${p.models.filter((m) => m.on).length} ${p.models.length === 1 ? "model" : "models"}` : KEYLESS.has(p.id) ? "Runs on your own computer, no key" : p.plan ? `${p.plan}, or an API key` : "API key"; };
-const mark = (p) => `<span class="ic mark-p" aria-hidden="true">${esc(p.name[0])}</span>`;
+// The logos of the real app. A provider without one shows its first letter, as there.
+const mark = (p) => { const logo = LOGOS[LOGO[p.id] ?? p.id] ?? (/goose/i.test(p.name) ? LOGOS.goose : ""); return `<span class="ic mark-p" aria-hidden="true">${logo ? logo.replace(/<title>.*?<\/title>/, "") : esc(p.name[0])}</span>`; };
 const line = (p) => way(p.name, sub(p), `p:${p.id}`, { lead: mark(p), right: status(...word(p)), k: `provider-${p.id}` });
 
 function list() {
@@ -44,7 +47,7 @@ function signing(p) {
   const L = V.login; if (L?.p !== p.id) return "";
   if (L.step === "install") return say2("info", `Installing ${p.program}. Sign-in starts when it is done.`, btn("Cancel", "stopLogin")) + `<details class="log"><summary>Installer output</summary><pre class="code">npm install -g ${esc(PACKAGE[p.id] ?? p.id)}\nDownloading ${esc(p.program)}…\nChecking the signature…</pre></details>`;
   if (L.step === "wait") return say2("info", `Waiting for the sign-in page from ${p.program}…`, btn("Cancel", "stopLogin"));
-  return `<form class="sheet" data-form="submitCode" aria-label="Sign in with ${esc(p.program)}"><h3>Sign in with ${esc(p.program)}</h3>${L.device ? `<p class="about">Open the page on any device and type this code.</p>${code("WXYZ-1234", "Copy code")}` : '<p class="about">Open the sign-in page and follow its steps. If it gives you a code, paste it here.</p>'}<div class="btns start">${btn("Open sign-in page", "say", "The real app opens the sign-in page in your browser", { main: true })}${btn("Copy link", "copyText", "https://login.example.com/device")}</div><p class="about">The page opens at <span class="mono">https://login.example.com/device</span>. Check the address before you sign in.</p>${L.device ? "" : field(`Sign-in code for ${p.program}`, "fCode", {})}<div class="btns">${btn("Cancel", "stopLogin")}<button class="pill" data-f="submit:code">${L.device ? "I signed in" : "Submit code"}</button></div></form>`;
+  return `<form novalidate class="sheet" data-form="submitCode" aria-label="Sign in with ${esc(p.program)}"><h3>Sign in with ${esc(p.program)}</h3>${L.device ? `<p class="about">Open the page on any device and type this code.</p>${code("WXYZ-1234", "Copy code")}` : '<p class="about">Open the sign-in page and follow its steps. If it gives you a code, paste it here.</p>'}<div class="btns start">${btn("Open sign-in page", "say", "The real app opens the sign-in page in your browser", { main: true })}${btn("Copy link", "copyText", "https://login.example.com/device")}</div><p class="about">The page opens at <span class="mono">https://login.example.com/device</span>. Check the address before you sign in.</p>${L.device ? "" : field(`Sign-in code for ${p.program}`, "fCode", {})}<div class="btns">${btn("Cancel", "stopLogin")}<button class="pill" data-f="submit:code">${L.device ? "I signed in" : "Submit code"}</button></div></form>`;
 }
 function account(p, a) {
   const bad = broken(a), key = a.way === "API key";
@@ -73,7 +76,7 @@ const REGISTRY = ["Gemini CLI", "Kilo", "Goose", "Mistral Vibe", "Kiro", "Factor
 function agentForm(g) {
   const q = (V.agentQ ?? "").toLowerCase();
   return (g ? "" : section("Find an agent", `<div class="bar">${finder("Search agents", "agentQ")}</div><div class="chips">${REGISTRY.slice(0, V.moreAgents || q ? undefined : 6).filter((n) => n.toLowerCase().includes(q)).map((n) => btn(n, "fillAgent", n, { name: `Use ${n}` })).join("") || '<p class="none2">No agent matches</p>'}</div><div class="under">${btn(V.moreAgents ? "Show fewer agents" : "Show more agents", "flip", "moreAgents")}${btn("Add a list from a JSON file", "addRegistry")}</div>`, { note: "From the ACP registry. A list of your own needs fixed npm versions, and Skydocked uses it for this visit only." }))
-    + `<form class="sheet" data-form="saveAgent" aria-label="Agent"><p class="about">Only add an agent that you trust. It runs in a Linux sandbox with internet access, and can read its program folder and its own account.</p>${two(field("Name", "fName", { need: true }), field("Command", "fRun", { need: true, hint: "package@1.2.3", note: "An npm package with its version, or the full path of a program" }))}${field("Arguments", "fArgs", { area: true, rows: 2, note: "One on each line" })}
+    + `<form novalidate class="sheet" data-form="saveAgent" aria-label="Agent"><p class="about">Only add an agent that you trust. It runs in a Linux sandbox with internet access, and can read its program folder and its own account.</p>${two(field("Name", "fName", { need: true }), field("Command", "fRun", { need: true, hint: "package@1.2.3", note: "An npm package with its version, or the full path of a program" }))}${field("Arguments", "fArgs", { area: true, rows: 2, note: "One on each line" })}
     <details class="log"${V.more ? " open" : ""}><summary>Advanced settings</summary>${field("Accent color", "fAccent", { hint: "#5b3bd6, optional" })}${field("Working folder inside the sandbox", "fFolder", {})}${field("Environment variable for the account API key", "fKeyVar", { hint: "AGENT_API_KEY" })}${field("Other environment variables", "fEnv", { area: true, rows: 3, hint: "ACP_MODEL=…", note: "ACP_REGION, ACP_MODEL, LANG, TZ and NO_COLOR, one on each line" })}</details>
     ${tick("I trust this program. It may run on this computer when Skydocked checks providers or starts a chat.", "fTrust")}${V.fErr ? `<small class="err" role="alert">${esc(V.fErr)}</small>` : ""}<div class="btns">${btn("Cancel", "leave")}<button class="pill main" data-f="submit:agent">${g ? "Save agent" : "Add agent"}</button></div></form>`;
 }

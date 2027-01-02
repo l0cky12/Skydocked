@@ -5252,7 +5252,7 @@
   "reason": "The two tick boxes became three plain choices, each with its own explanation.",
   "now": {
    "page": "account",
-   "text": "Skydocked Home is a shared workspace on one box of your Skydocked Cloud plan."
+   "text": "Skydocked Home runs day and night on one box of your Skydocked Cloud plan."
   }
  },
  {
@@ -5447,7 +5447,9 @@
   "reason": "Same rule in shorter words.",
   "now": {
    "page": "account",
-   "text": "Send or cancel them before you move. The list includes chats that are no longer in your sidebar."
+   "text": "Send or cancel them before you move. The list includes chats that are no longer in your sidebar.",
+   "facts": {},
+   "steps": "acts.deep(\"home\");V.homeWay=\"move\";V.queue=true;acts.draw()"
   }
  },
  {
@@ -5485,7 +5487,9 @@
   "reason": "Rows show the chat name instead of chat and message IDs.",
   "now": {
    "page": "account",
-   "text": "In the chat with Marlow"
+   "text": "In the chat with Marlow",
+   "facts": {},
+   "steps": "acts.deep(\"home\");V.homeWay=\"move\";V.queue=true;acts.draw()"
   }
  },
  {
@@ -5503,7 +5507,9 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Cancel queued message"
+   "text": "Cancel queued message",
+   "facts": {},
+   "steps": "acts.deep(\"home\");V.homeWay=\"move\";V.queue=true;acts.draw()"
   }
  },
  {
@@ -5569,7 +5575,9 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Refresh list"
+   "text": "Refresh list",
+   "facts": {},
+   "steps": "acts.deep(\"home\");V.homeWay=\"move\";V.queue=true;acts.draw()"
   }
  },
  {
@@ -5584,7 +5592,9 @@
   "reason": "The queue is now a list under the move choice, so 'Back to move' became 'Hide list'.",
   "now": {
    "page": "account",
-   "text": "Hide list"
+   "text": "Hide list",
+   "facts": {},
+   "steps": "acts.deep(\"home\");V.homeWay=\"move\";V.queue=true;acts.draw()"
   }
  },
  {
@@ -5879,7 +5889,11 @@
   "reason": "Same two cases in plainer words; 'Home cannot recover it' stays, 'keep it safe' is dropped.",
   "now": {
    "page": "account",
-   "text": "Home has no copy. Read the chat for anything private before you send it to sam@example.com."
+   "text": "Home has no copy. Read the chat for anything private before you send it to sam@example.com.",
+   "facts": {
+    "sync": "on"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"none\";acts.draw()"
   }
  },
  {
@@ -5897,7 +5911,11 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Copy passphrase"
+   "text": "Copy passphrase",
+   "facts": {
+    "sync": "on"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"none\";acts.draw()"
   }
  },
  {
@@ -5912,7 +5930,11 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Repeat passphrase"
+   "text": "Repeat passphrase",
+   "facts": {
+    "sync": "on"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"none\";acts.draw()"
   }
  },
  {
@@ -5932,7 +5954,11 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Encrypt and send"
+   "text": "Encrypt and send",
+   "facts": {
+    "sync": "on"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"none\";acts.draw()"
   }
  },
  {
@@ -5947,7 +5973,11 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "account",
-   "text": "Remove from Home"
+   "text": "Remove from Home",
+   "facts": {
+    "sync": "on"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"there\";acts.draw()"
   }
  },
  {
@@ -6004,7 +6034,12 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
-   "text": "Cannot open this copy. Check the passphrase and the account."
+   "text": "Cannot open this copy. Check the passphrase and the account.",
+   "facts": {
+    "sync": "on",
+    "save": "fails"
+   },
+   "steps": "acts.deep(\"home\");V.copyAt=\"there\";acts.draw();V.fPass1=\"a pass\";acts.draw();document.querySelector(\"#settings form[data-form=takeCopy]\").requestSubmit()"
   }
  },
  {
@@ -8336,7 +8371,11 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
-   "text": "The agent was not saved"
+   "text": "The agent was not saved",
+   "facts": {
+    "save": "fails"
+   },
+   "steps": "acts.deep(\"g:g1\");acts.sub(\"editAgent\");document.querySelector(\"[data-form=saveAgent]\").requestSubmit()"
   }
  },
  {
@@ -12176,7 +12215,7 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "memory",
-   "text": "Keep with one Bot"
+   "text": "Keep with Pip only"
   }
  },
  {
@@ -14658,7 +14697,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Is this your server?", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
+   "text": "Is this your server?",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()"
+  }
  },
  {
   "id": "boxes.trust.fingerprint",
@@ -14673,7 +14715,10 @@
   "reason": "Same fingerprint to compare, now with a copy button.",
   "now": {
    "page": "boxes",
-   "text": "Copy fingerprint", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
+   "text": "Copy fingerprint",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()"
+  }
  },
  {
   "id": "boxes.trust.where",
@@ -14694,7 +14739,10 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
-   "text": "Skydocked has not sent your token yet", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
+   "text": "Skydocked has not sent your token yet",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()"
+  }
  },
  {
   "id": "boxes.trust.confirm",
@@ -14708,7 +14756,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Trust this server", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
+   "text": "Trust this server",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()"
+  }
  },
  {
   "id": "boxes.ready",
@@ -14725,7 +14776,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Host connected", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()" }
+   "text": "Host connected",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()"
+  }
  },
  {
   "id": "boxes.ready.save",
@@ -14738,7 +14792,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Save host", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()" }
+   "text": "Save host",
+   "facts": {},
+   "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()"
+  }
  },
  {
   "id": "boxes.new.title",

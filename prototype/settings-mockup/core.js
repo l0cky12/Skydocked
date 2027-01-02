@@ -30,8 +30,10 @@ acts.put = (name, v, focus) => {
   if (v === undefined || v instanceof Element) { const i = name.indexOf("="); [name, v] = [name.slice(0, i), name.slice(i + 1)]; }
   V[name] = v; acts.draw(focus);
 };
-acts.sub = (sub) => { V.sub = sub; V.sure = null; changed.fill?.(sub); acts.draw(); const first = $(".sheet :is(input,textarea):not([disabled])", settings); first?.focus({ preventScroll: true }); $(".sheet", settings)?.scrollIntoView({ block: "nearest", behavior: still() ? "instant" : "smooth" }); };
-acts.back = (focus) => { const was = V.sub; V.sub = null; V.fErr = ""; acts.draw(focus || undefined); if (!focus) $(`[data-a="sub"][data-v="${CSS.escape(was ?? "")}"]`, settings)?.focus(); };
+// Cancel, Escape and Save give the focus back to the control that opened the form.
+let opener = null;
+acts.sub = (sub) => { if (!V.sub) opener = keyOf(document.activeElement); V.sub = sub; V.sure = null; changed.fill?.(sub); acts.draw(); const first = $(".sheet :is(input,textarea):not([disabled])", settings); first?.focus({ preventScroll: true }); $(".sheet", settings)?.scrollIntoView({ block: "nearest", behavior: still() ? "instant" : "smooth" }); };
+acts.back = (focus) => { const was = V.sub; V.sub = null; V.fErr = ""; acts.draw(focus || undefined); if (!focus) ($(`[data-f="${CSS.escape(opener ?? "")}"]`, settings) ?? $(`[data-a="sub"][data-v="${CSS.escape(was ?? "")}"]`, settings))?.focus(); };
 // A deeper page has its own title. `sub` stays free for the form that is open on it.
 acts.deep = (v) => { V.saveErr = ""; V.deep = v; V.sub = V.sure = V.item = null; V.fErr = ""; changed.deep?.(v); acts.draw(); paper().scrollTop = 0; $("#paper h1", settings)?.focus({ preventScroll: true }); };
 acts.reload = () => { facts.data = "loading"; acts.bar(); acts.draw(); setTimeout(() => { facts.data = "ready"; acts.bar(); acts.draw(); }, 800); };
@@ -51,13 +53,14 @@ export function apply() {
 
 /** A message belongs to the page where it came up. */
 export const hush = () => $("#toast").classList.remove("on");
-export function openPage(id, { part, k, keep } = {}) {
+export function openPage(id, { part, k, keep, hit } = {}) {
+  if (pageOf(id)?.apart && V.page !== id) V.backTo = V.page;
   if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.saveErr = ""; hidePop(); hush();
   acts.draw(); if (paper()) paper().scrollTop = 0; shell.moved(part);
   const target = (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
   target.scrollIntoView({ block: k ? "center" : "start", behavior: "instant" });
-  if (k) { target.classList.add("found"); setTimeout(() => target.classList.remove("found"), 1800); }
+  if (k || hit) { const mark = k ? target : $("h2", target); mark.classList.add("found"); setTimeout(() => mark.classList.remove("found"), 1800); }
   const to = (k && target.dataset.part === undefined && (target.matches("button") ? target : $("button:not([disabled]),input,textarea", target))) || $("h2,h3", target) || target; if (!to.matches("button,input,textarea")) to.tabIndex = -1; to.focus({ preventScroll: true });
 }
 acts.page = (id) => openPage(id);
@@ -68,8 +71,8 @@ let places = null;
 /** Reads the pages themselves, so a result can never lead to a setting that is not there. */
 export function index() {
   const box = document.createElement("div"), place = (kind, page, path, label, note, go) => ({ key: [...path, label].join(" › "), kind, label, path, note, target: { page: page.id, ...go }, fields: [label, WORDS[label] ?? "", note, path.join(" ")].map(words) });
-  const own = [V.sub, V.deep], found = [...(shell.extra ?? [])].map((e) => place("page", { id: e.id }, [], e.label, e.note, {})); V.sub = V.deep = null;
-  for (const e of found) e.fields[1] = words(shell.extra.find((x) => x.label === e.label).words);
+  const own = [V.sub, V.deep], extra = shell.extra(), found = extra.map((e) => place("page", { id: e.id }, e.path ?? [], e.label, e.note, { act: e.act, icon: e.icon })); V.sub = V.deep = null;
+  found.forEach((e, i) => { e.fields[1] = words(extra[i].words); });
   for (const page of shell.pages) {
     if (page.apart) continue;
     found.push(place("page", page, [], page.label, "", {})); box.innerHTML = page.render();
@@ -84,13 +87,30 @@ export function index() {
   }
   [V.sub, V.deep] = own; return (places = found);
 }
-export const find = (q) => findSettings(q, places ?? index());
+// "Speech to text" and "text to speech" have the same words, so the first one gets a word of its own.
+export const find = (q) => findSettings(q.replace(/(?:speech|voice)[\s-]*to[\s-]*text/gi, "stt"), places ?? index());
 export const forget = () => (places = null);
 export function results(q) {
   const hits = find(q).slice(0, 12), mark = (t) => markedParts(t, q).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
-  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || (pageOf(h.target.page)?.apart ? "In Apps" : "Page"))}</small>${reasonFor(h, q) ? `<small class="why">${mark(reasonFor(h, q))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
+  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(h.target.icon ?? pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || (h.target.act ? "Below the pages" : pageOf(h.target.page)?.apart ? "In Apps" : "Page"))}</small>${reasonFor(h, q) ? `<small class="why">${mark(reasonFor(h, q))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
 }
-acts.go = (i) => { const h = find(V.q)[i]; V.q = ""; openPage(h.target.page, h.target); };
+acts.go = (i) => { const h = find(V.q)[i]; V.q = ""; if (!h.target.act) return openPage(h.target.page, { ...h.target, hit: true }); acts.clearQ(); acts[h.target.act](); };
+
+// What is missing shows under its field, in the same place and look as every other error.
+function missing(form) {
+  const bad = $$("input,textarea", form).filter((el) => { if (!el.value.trim()) el.value = ""; return !el.validity.valid; });
+  for (const el of $$("input,textarea", form)) fine(el);
+  for (const el of bad) {
+    const name = $(`label[for="${CSS.escape(el.id)}"]`, form)?.textContent ?? "", note = document.createElement("small"); note.className = "err need"; note.id = `${el.id}-need`; note.setAttribute("role", "alert");
+    note.textContent = el.validity.valueMissing ? `Fill in “${name}”.` : el.type === "email" ? "Enter an email address, such as sam@example.com." : "Enter an address that starts with https://.";
+    el.ariaInvalid = "true"; el.setAttribute("aria-describedby", `${el.getAttribute("aria-describedby") ?? ""} ${note.id}`.trim()); (el.closest(".fld") ?? el.parentElement).append(note);
+  }
+  bad[0]?.focus(); return bad.length;
+}
+function fine(el) {
+  const note = $(`#${CSS.escape(el.id)}-need`, settings); if (!note) return;
+  note.remove(); el.removeAttribute("aria-invalid"); el.setAttribute("aria-describedby", el.getAttribute("aria-describedby").replace(`${el.id}-need`, "").trim());
+}
 
 // A press that the chosen state refuses leaves everything as it was and says why.
 function press(name, v, el) {
@@ -102,8 +122,8 @@ settings.addEventListener("click", (e) => {
   const el = e.target.closest("[data-a]"); if (!el || el.disabled) return;
   press(el.dataset.a, el.dataset.v, el);
 });
-settings.addEventListener("submit", (e) => { e.preventDefault(); const [name, v] = e.target.dataset.form.split(":"); for (const el of $$("[data-in]", e.target)) V[el.dataset.in] ??= ""; for (const el of $$("input,textarea", e.target)) if (el.required && !el.value.trim()) { el.value = ""; return el.reportValidity(); } press(name, v, e.target); });
-settings.addEventListener("input", (e) => { const n = e.target.dataset.in; if (!n) return; V[n] = e.target.type === "checkbox" ? e.target.checked : e.target.value; if (changed[n]) return changed[n](); if (e.target.type === "checkbox" || e.target.dataset.live !== undefined) acts.draw(); });
+settings.addEventListener("submit", (e) => { e.preventDefault(); const [name, v] = e.target.dataset.form.split(":"); for (const el of $$("[data-in]", e.target)) V[el.dataset.in] ??= ""; if (missing(e.target)) return; press(name, v, e.target); });
+settings.addEventListener("input", (e) => { const n = e.target.dataset.in; if (!n) return; fine(e.target); V[n] = e.target.type === "checkbox" ? e.target.checked : e.target.value; if (changed[n]) return changed[n](); if (e.target.type === "checkbox" || e.target.dataset.live !== undefined) acts.draw(); });
 settings.addEventListener("keydown", (e) => {
   const radio = e.target.closest("[role=radio]"); if (!radio || !/^Arrow/.test(e.key)) return;
   e.preventDefault(); const all = $$("[role=radio]", radio.closest("[role=radiogroup]")), next = all[(all.indexOf(radio) + (/Right|Down/.test(e.key) ? 1 : all.length - 1)) % all.length]; next.click(); $(`[data-f="${CSS.escape(next.dataset.f)}"]`, settings)?.focus();

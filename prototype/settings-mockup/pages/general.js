@@ -48,7 +48,7 @@ function conversations() {
   return section("Conversations",
     way("Backup and import", "Save conversations as files, or read a file back in", "backup")
     + way("Set up Skydocked", "Connect an AI account and check that your Bots can answer", "setup")
-    + toggle("Suggest routines", "Skydocked can suggest a schedule when it sees you ask for the same thing again. It uses your private reminders, Google Tasks and today’s calendar, and keeps times and sources for up to 21 days.", "suggest")
+    + toggle("Suggest routines", "Skydocked can suggest a schedule when it sees you ask for the same thing again. It uses your private reminders, Google Tasks and today’s calendar, and keeps times and sources for up to 21 days.", "suggest", { off: facts.data !== "ready" })
     + (facts.data === "error" ? say2("bad", "Skydocked could not read your routine suggestions. They stay as they were.") : "")
     + row("Dismissed routine suggestions", V.dismissed ? "Clear your dismissal history" : "Nothing to clear", btn("Clear", "put", "dismissed=", { off: !V.dismissed, name: "Clear dismissed suggestions" }))
     + (facts.where === "home" ? "" : way("Delete everything", "Start over is in Account", "account/Start over", { a: "part", k: "to-reset" })));

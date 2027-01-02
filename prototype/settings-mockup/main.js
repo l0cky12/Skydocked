@@ -3,7 +3,7 @@ import { $, S, dialog, hidePop, plug, pop } from "../chat-mockup/app.js";
 import { V, facts } from "./state.js";
 import { acts } from "./kit.js";
 import { apply, forget, look, openPage, settings } from "./core.js";
-import { close, open } from "./sidebar.js";
+import { leave, open } from "./sidebar.js";
 import { bar, RESET } from "./bar.js";
 import { refusal, refusals, refuse } from "./saves.js";
 import "./pages.js";
@@ -20,6 +20,12 @@ function homeNote() {
 $("#home-note").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.note === "open") return open("account", { part: "On this device" }); const no = refusal("saveBots"); if (no) refuse(no); else { V.saveErr = ""; acts.saveBots(); } homeNote(); $("#home-note button:last-child")?.focus(); });
 plug.controls = acts.bar = () => { bar(); homeNote(); };
 const draw = acts.draw; acts.draw = (...a) => { draw(...a); homeNote(); };
+// What opened inside the page closes before the page does: a small form, a list, a row. Each has its own button for it.
+function closeOne() {
+  const all = (q) => [...document.querySelectorAll(`#paper ${q}`)], says = (b, ...w) => w.includes(b.textContent.trim());
+  const b = all(".sheet button").find((b) => says(b, "Cancel", "Close")) ?? all("button").find((b) => says(b, "Close list", "Hide list")) ?? all(".bar button").find((b) => says(b, "Done")) ?? all(".item.open .head")[0];
+  b?.click(); return b;
+}
 // This runs before the keys of the chat, so that Escape leaves one thing at a time.
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === ",") { e.preventDefault(); if (dialog.open) return; return settings.hidden ? open() : $("#set-q").focus(); }
@@ -30,8 +36,9 @@ document.addEventListener("keydown", (e) => {
   if (V.sure) return acts.sure(null);
   if (V.ruleEdit) return acts.stopRule();
   if (V.sub) return acts.back();
+  if (closeOne()) return;
   if (V.deep) return acts.leave();
-  close();
+  leave();
 }, true);
 acts.open = () => open();
 apply(); acts.bar();

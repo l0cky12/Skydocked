@@ -49,7 +49,7 @@ export const field = (label, name, { type = "text", note = "", hint = "", area, 
 export const finder = (label, name) => `<div class="find-in">${icon("search")}<input type="text" id="f-${name}" data-in="${name}" data-f="in:${name}" data-live aria-label="${esc(label)}" placeholder="${esc(label)}" value="${esc(V[name] ?? "")}" autocomplete="off">${V[name] ? ib("close", "Clear search", "put", `${name}=`, { sm: true }) : ""}</div>`;
 /** The place where you fill something in. It is stone, like the message box. */
 export const sheet = (title, body, done, label, { cancel, off, bad, also = "" } = {}) =>
-  `<form class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}${also}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
+  `<form novalidate class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}${also}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
 /** A row that opens in place, with its actions inside. `side` stays in view beside it. */
 export const item = (id, title, note, body, { ic, lead = `<span class="ic">${icon(ic)}</span>`, tag = "", right = "", side = "", mono, k = `item-${id}` } = {}) => {
   const on = V.item === id;

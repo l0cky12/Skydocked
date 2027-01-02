@@ -43,7 +43,7 @@ shell.paint = () => {
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
   const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; foot.hidden = $(".set-find", settings).hidden = apart;
   const p = pageOf(V.page), inner = p.render.sub?.();
-  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
+  $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? (V.backTo ? "Back to Settings" : "Back to the chat") : "All settings", p.apart ? "away" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
   const parts = $$("#paper [data-part]"), host = $("#set-parts");
   if (host && parts.length > 1) host.innerHTML = parts.map((el) => `<button type="button" data-a="part" data-v="${esc(`${V.page}/${el.dataset.part}`)}" data-f="part:${esc(el.dataset.part)}">${esc(el.dataset.part)}</button>`).join("");
@@ -67,6 +67,7 @@ acts.invite = () => acts.say("The real app opens Invite teammates here");
 
 let built = false, from = null;
 export function open(id = V.page, more) {
+  V.page = id; V.backTo = null;
   from = document.activeElement?.closest?.("#app") ? document.activeElement : $("#account"); const keep = bayNow();
   if (!built) {
     built = true; settings.innerHTML = shell.frame();
@@ -85,7 +86,10 @@ export function open(id = V.page, more) {
   bay = keep; openPage(id, more); if (!more && narrow()) { settings.classList.remove("in-page"); $("#set-list .row[aria-current]").focus(); }
 }
 export function close() {
+  if (pageOf(V.page).apart) V.page = V.backTo ?? "general";
   settings.hidden = true; hush(); V.q = ""; for (const el of ["#side", "#main", "#panel"]) $(el).inert = false;
   select(S.sel, true); const to = from?.isConnected && from.offsetParent ? from : $("#account"); to.focus({ preventScroll: true });
 }
 acts.close = close;
+/** Skills stands in Apps. When Settings led there, the way back leads to Settings. */
+export const leave = acts.away = () => (V.backTo && pageOf(V.page).apart ? openPage(V.backTo) : close());
