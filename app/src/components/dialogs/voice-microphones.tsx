@@ -4,49 +4,62 @@ import { shell } from "../../native/bridge";
 import { TEST_SECONDS, testMicrophone, type MicrophoneTest, type TestStep } from "../../native/microphone-test";
 import { useView } from "../../ui/session";
 import { changeVoice } from "../../ui/voice";
+import { cssVars } from "../Avatar";
 import { Icon } from "../Icon";
+import { IconButton, Status, Tell } from "./setting-parts";
 import { Row, Section } from "./setting-rows";
 import { useAnswer } from "./voice-state";
+import "./voice-extras.css";
 
-const STATE_NAMES: Readonly<Record<RankedMicrophone["state"], string>> = { "in-use": "In use", connected: "", missing: "Not connected" };
+const STATE_NAMES: Readonly<Record<RankedMicrophone["state"], string>> = { "in-use": "In use", connected: "Connected", missing: "Not connected" };
 const NONE: readonly Microphone[] = [];
 
-const noteOf = (step: TestStep | null) => {
-  switch (step?.step) {
-    case "opening": return "Opening the microphone";
-    case "recording": return `Say something. ${TEST_SECONDS - step.seconds} seconds left.`;
-    case "loading": return "Preparing the sound";
-    case "playing": return "This is how you sound";
-    default: return `Records ${TEST_SECONDS} seconds and plays them back. The sound stays on this computer and is not kept.`;
+type Test =
+  | { readonly step: "idle" | "done" }
+  | { readonly step: "failed"; readonly reason: string }
+  | TestStep;
+
+const noteOf = (test: Test) => {
+  switch (test.step) {
+    case "opening": return "Opening the microphone…";
+    case "recording": return `Say something. It stops by itself after ${TEST_SECONDS} seconds.`;
+    case "loading": return "Preparing the sound…";
+    case "playing": return "Playing back what you said";
+    case "done": return "That was you. If it sounded clear, you are ready.";
+    case "failed": return <span className="is-trouble" role="alert">{test.reason}</span>;
+    case "idle": return `Records ${TEST_SECONDS} seconds and plays them back. The sound stays on this computer and is not kept.`;
   }
 };
 
+const BARS = Array.from({ length: 48 }, (_, index) => cssVars({
+  "--h": (0.2 + 0.8 * Math.abs(Math.sin(index * 1.3) * Math.cos(index * 0.5))).toFixed(2),
+  "--d": `${-(index * 91) % 700}ms`,
+}));
+
 function TestRow({ microphones }: { microphones: readonly string[] }) {
   const calling = useView((v) => v.voiceChat !== null);
-  const [step, setStep] = useState<TestStep | null>(null);
-  const [trouble, setTrouble] = useState<string | null>(null);
-  const test = useRef<MicrophoneTest>(null);
-  useEffect(() => () => test.current?.cancel(), []);
+  const [test, setTest] = useState<Test>({ step: "idle" });
+  const running = useRef<MicrophoneTest>(null);
+  useEffect(() => () => running.current?.cancel(), []);
+  const isRunning = test.step === "opening" || test.step === "recording" || test.step === "loading" || test.step === "playing";
   const start = () => {
-    setTrouble(null);
-    test.current = testMicrophone(microphones, { onStep: setStep, onTrouble: setTrouble });
+    running.current = testMicrophone(microphones, {
+      onStep: (step) => setTest((last) => step ?? { step: last.step === "playing" ? "done" : "idle" }),
+      onTrouble: (reason) => setTest({ step: "failed", reason }),
+    });
   };
   return (
     <>
-      <Row label="Test microphone" note={calling ? "End the call before testing the microphone" : noteOf(step)}>
-        {step?.step === "recording" && (
-          <div className="meter" role="progressbar" aria-label="Recording" aria-valuemin={0} aria-valuemax={TEST_SECONDS} aria-valuenow={step.seconds}>
-            <i style={{ width: `${((step.seconds + 1) / TEST_SECONDS) * 100}%` }} />
-          </div>
-        )}
+      <Row label="Test microphone" note={calling ? "End the call before testing the microphone" : noteOf(test)}>
         <button
-          className="pill is-quiet" data-action="test-microphone" disabled={calling || step?.step === "opening" || step?.step === "loading"}
-          onClick={() => (step ? test.current?.next() : start())}
+          type="button" className="pill" data-action="test-microphone" disabled={calling || test.step === "opening" || test.step === "loading"}
+          onClick={() => (isRunning ? running.current?.next() : start())}
         >
-          {step ? "Stop" : "Test"}
+          {!isRunning && <Icon name="mic" size={16} />}
+          {isRunning ? "Stop" : test.step === "done" ? "Test again" : "Test"}
         </button>
       </Row>
-      {trouble && <p className="voice-trouble" role="alert">{trouble}</p>}
+      {test.step === "recording" && <div className="s-level" aria-hidden="true">{BARS.map((style, index) => <i key={index} style={style} />)}</div>}
     </>
   );
 }
@@ -55,27 +68,31 @@ export function Microphones({ saved }: { saved: readonly Microphone[] }) {
   const { value, trouble, askAgain } = useAnswer(shell.listMicrophones);
   const ranked = rankMicrophones(saved, value ?? NONE);
   const move = (from: number, by: 1 | -1) => changeVoice({ microphones: moveMicrophone(ranked, from, by) });
+  const lookAgain = <button type="button" className="pill" data-action="refresh-microphones" onClick={askAgain}>Look again</button>;
+  const isMissing = value?.length === 0;
   return (
-    <Section title="Microphones">
-      <Row label="Priority" note={trouble ? "The system chooses the microphone for now" : "Dictate records with the first one that is connected, or with the next one if it does not open"}>
-        <button className="round" data-action="refresh-microphones" aria-label="Look for microphones again" title="Look for microphones again" onClick={askAgain}>
-          <Icon name="refresh" size={16} />
-        </button>
-      </Row>
-      {value && ranked.map(({ id, name, state }, index) => (
-        <Row key={id} label={`${index + 1}. ${name}`}>
-          <span className="fact" data-microphone={id}>{STATE_NAMES[state]}</span>
-          <button className="round" aria-label={`Move ${name} up`} disabled={index === 0} onClick={() => move(index, -1)}>
-            <Icon name="chevronUp" size={16} />
-          </button>
-          <button className="round" aria-label={`Move ${name} down`} disabled={index === ranked.length - 1} onClick={() => move(index, 1)}>
-            <Icon name="chevronDown" size={16} />
-          </button>
-        </Row>
-      ))}
-      {value && !ranked.length && <Row label="No microphone was found" note="Connect one, then look again">{null}</Row>}
-      {trouble && <p className="voice-trouble" role="alert">{trouble}</p>}
-      <TestRow microphones={saved.map(({ id }) => id)} />
+    <Section title="Microphone">
+      {trouble && <Tell kind="bad" side={lookAgain}>{trouble} The system chooses the microphone for now.</Tell>}
+      {isMissing && <Tell kind="bad" side={lookAgain}>No microphone was found. Connect one, then look again.</Tell>}
+      {!isMissing && <TestRow microphones={saved.map(({ id }) => id)} />}
+      {value && ranked.length > 0 && (
+        <>
+          <Row label="Priority" note="Skydocked records with the first one that is connected, or with the next one if it does not open">
+            {!isMissing && <IconButton icon="refresh" label="Look for microphones again" data-action="refresh-microphones" onClick={askAgain} />}
+          </Row>
+          <ol className="s-order" aria-label="Microphones in order">
+            {ranked.map(({ id, name, state }, index) => (
+              <li key={id} data-microphone={id}>
+                <span className="s-number">{index + 1}</span>
+                <span className="s-name">{name}</span>
+                <Status kind={state === "in-use" ? "on" : undefined}>{STATE_NAMES[state]}</Status>
+                <IconButton small icon="chevronUp" label={`Move ${name} up`} title="Move up" disabled={index === 0} onClick={() => move(index, -1)} />
+                <IconButton small icon="chevronDown" label={`Move ${name} down`} title="Move down" disabled={index === ranked.length - 1} onClick={() => move(index, 1)} />
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
     </Section>
   );
 }

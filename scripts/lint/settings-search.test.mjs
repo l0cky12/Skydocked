@@ -24,15 +24,12 @@ const NOT_SETTINGS = new Set([
   "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
   'dialogs/permissions.tsx: Tailscale',
   'dialogs/settings.tsx: Updates',
-  'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
+  'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
   'dialogs/updates.tsx: Check for updates', 'dialogs/updates.tsx: Checking for updates…', 'dialogs/updates.tsx: Skydocked is up to date',
   'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…', 'dialogs/updates.tsx: Revision',
   'dialogs/usage-limits.tsx: Loading limits…', 'dialogs/usage-limits.tsx: Couldn’t load limits',
-  'dialogs/voice-microphones.tsx: No microphone was found',
-  'dialogs/voice-models.tsx: Spoken language', 'dialogs/voice-models.tsx: No model matches',
-  'dialogs/voice-read-aloud.tsx: API key', 'dialogs/voice-read-aloud.tsx: Offline voices are unavailable',
-  'dialogs/voice-settings.tsx: Needs the desktop app',
+  'dialogs/voice-models.tsx: Spoken language',
 ]);
 
 /** Names that the code chooses between. The catalog has those that are settings. */

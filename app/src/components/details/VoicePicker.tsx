@@ -9,7 +9,7 @@ import {
 import { closeDialog, closeMenus, openDialog, openMenu, toast, topDialog, type Anchor } from "../../ui/overlay-state";
 import { useView, useWorld } from "../../ui/session";
 import { Avatar, cssVars } from "../Avatar";
-import { openSettings } from "../dialogs/settings";
+import { openSetting } from "../dialogs/settings";
 import { Icon } from "../Icon";
 import { keepTabInside } from "../overlays/keep-tab-inside";
 import "./voices.css";
@@ -113,7 +113,7 @@ function moveInGrid(event: KeyboardEvent<HTMLElement>, reach: (key: string) => v
 const goToSettings = () => {
   closeMenus();
   if (topDialog()) closeDialog();
-  openSettings("voice", "read-aloud");
+  openSetting({ page: "voice", find: "read-aloud", seek: [{ text: "Read aloud" }] });
 };
 
 const NoVoices = () => (

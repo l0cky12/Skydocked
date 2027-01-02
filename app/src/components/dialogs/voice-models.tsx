@@ -3,14 +3,14 @@ import { isMultilingual, MODELS, modelOf, sizeOf, type VoiceModel } from "../../
 import { CLOUD_NAMES, CLOUD_PROVIDERS, cloudNameOf, LANGUAGES, speechEngine, type CloudProvider, type VoiceConfig } from "../../core/voice/config";
 import { fit, gigabytes, recommend, type Hardware } from "../../core/voice/recommend";
 import { useStore } from "../../lib/store";
-import { shell, type SpeechProvider } from "../../native/bridge";
-import { openDialog } from "../../ui/overlay-state";
+import { shell, troubleOf, type SpeechProvider } from "../../native/bridge";
+import { afterRemoving, lookAgainAt } from "../../ui/bot-voices";
+import { providers } from "../../ui/models";
 import { cancelDownload, changeVoice, downloadAndChoose, downloads, useExisting } from "../../ui/voice";
 import { Icon } from "../Icon";
-import { Field, SubmitForm, textIn } from "./form";
-import { Chip } from "./provider-row";
-import { PickButton, PickRow, Row, Section, type Choice } from "./setting-rows";
-import { CloudKey } from "./voice-cloud";
+import { Chip, Finder, Meter, None, SettingField, Sheet, Status, Tell } from "./setting-parts";
+import { Levels, PickButton, PickRow, Row, Section, type Choice } from "./setting-rows";
+import { OnlineRow, sharedBy } from "./voice-keys";
 import { useAnswer, useVoiceStatus } from "./voice-state";
 
 const FILTERS = {
@@ -26,33 +26,18 @@ const FILTER_CHOICES: readonly Choice<Filter>[] = (Object.keys(FILTERS) as Filte
 const UNKNOWN: Hardware = { cpu: "", cores: 0, memory: 0 };
 
 const describe = ({ cpu, cores, memory }: Hardware) =>
-  [cpu || "Unknown processor", cores && `${cores} cores`, memory && `${gigabytes(memory)} GB of memory`].filter(Boolean).join(", ");
+  [cpu || "Unknown processor", cores && `${cores} cores`, memory && `${gigabytes(memory)} GB memory`].filter(Boolean).join(", ");
 
-function UseButton({ id, name, isActive, disabled, onUse }: { id: string; name: string; isActive: boolean; disabled?: boolean; onUse: () => void }) {
-  return (
-    <button
-      className="pill is-quiet" data-use-model={id} aria-label={isActive ? `${name} is in use` : `Use ${name}`} aria-pressed={isActive}
-      disabled={disabled} onClick={onUse}
-    >
-      {isActive ? "In use" : "Use"}
-    </button>
-  );
+interface UseProps {
+  id: string;
+  name: string;
+  isActive: boolean;
+  disabled?: boolean;
+  onUse: () => void;
 }
-
-function Downloading() {
-  const running = useStore(downloads, (state) => state.running);
-  if (!running) return null;
-  const percent = Math.min(100, Math.floor((running.done / running.total) * 100));
-  return (
-    <>
-      <div className="meter" role="progressbar" aria-label="Download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-        <i style={{ width: `${percent}%` }} />
-      </div>
-      <span className="fact">{percent}%</span>
-      <button className="pill is-quiet" data-action="cancel-download" disabled={running.isCancelled} onClick={cancelDownload}>Cancel</button>
-    </>
-  );
-}
+const Use = ({ id, name, isActive, disabled, onUse }: UseProps) => (isActive ? <Status kind="on">In use</Status> : (
+  <button type="button" className="pill" data-use-model={id} aria-label={`Use ${name}`} disabled={disabled} onClick={onUse}>Use</button>
+));
 
 interface ModelRowProps {
   model: VoiceModel;
@@ -62,79 +47,120 @@ interface ModelRowProps {
   isChosen: boolean;
 }
 function ModelRow({ model, hardware, isRecommended, isInstalled, isChosen }: ModelRowProps) {
-  const downloading = useStore(downloads, ({ running }) => running?.id);
+  const running = useStore(downloads, (state) => state.running);
   const trouble = useStore(downloads, (state) => (state.trouble?.id === model.id ? state.trouble.reason : null));
+  const { id, name } = model;
   const fits = fit(model, hardware);
-  const isFit = "speed" in fits;
-  const use = () => {
-    if (!isInstalled) return void downloadAndChoose(model.id);
-    changeVoice({ engine: "local", model: model.id });
-  };
+  const speed = "speed" in fits && fits.speed !== "Medium" ? `, ${fits.speed.toLowerCase()}` : "";
+  const facts = `${model.languages}. ${model.accuracy} accuracy${speed}. ${sizeOf(model.bytes)}.${isInstalled ? " Downloaded." : ""}${"reason" in fits ? ` ${fits.reason}.` : ""}`;
+  const label = <>{name}{isRecommended && <Chip>Recommended</Chip>}</>;
+  if (running?.id === id) {
+    const percent = Math.min(100, Math.floor((running.done / running.total) * 100));
+    return (
+      <>
+        <Row label={label} note={`Downloading, ${percent}% of ${sizeOf(model.bytes)}`}>
+          <button type="button" className="pill" data-action="cancel-download" aria-label={`Cancel the download of ${name}`} disabled={running.isCancelled} onClick={cancelDownload}>Cancel</button>
+        </Row>
+        <Meter label={`Download of ${name}`} part={percent} total={100} />
+      </>
+    );
+  }
   return (
-    <Row
-      label={
-        <>
-          {model.name}
-          {isRecommended && <Chip tone="good">Recommended for this device</Chip>}
-          {isFit && fits.speed === "Fast" && <Chip tone="quiet">Faster</Chip>}
-          {model.accuracy === "High" && <Chip tone="quiet">More accurate</Chip>}
-        </>
-      }
-      note={
-        <>
-          {model.languages}. {model.accuracy} accuracy. {isFit ? `${fits.speed} speed` : fits.reason}. {sizeOf(model.bytes)}{isInstalled ? ", downloaded" : ""}.
-          {trouble && <span className="voice-trouble" role="alert"><br />{trouble}</span>}
-        </>
-      }
-    >
-      {downloading === model.id
-        ? <Downloading />
-        : <UseButton id={model.id} name={model.name} isActive={isChosen && isInstalled} disabled={!isInstalled && (!isFit || downloading !== undefined)} onUse={use} />}
+    <Row label={label} note={trouble ? <>{facts} <span className="is-trouble" role="alert">{trouble}</span></> : facts}>
+      {isInstalled
+        ? <Use id={id} name={name} isActive={isChosen} onUse={() => changeVoice({ engine: "local", model: id })} />
+        : (
+          <button
+            type="button" className="pill" data-use-model={id} aria-label={trouble ? `Try ${name} again` : `Download ${name}`}
+            disabled={"reason" in fits || running !== null} onClick={() => void downloadAndChoose(id)}
+          >
+            {trouble ? "Try again" : "Download"}
+          </button>
+        )}
     </Row>
   );
 }
 
+const WHERE: readonly Choice<"file" | "server">[] = [{ value: "file", label: "File or folder" }, { value: "server", label: "Speech server" }];
+type CustomId = (typeof WHERE)[number]["value"];
+
+/** As `local` in src-tauri/src/voice.rs, which never sends speech to another computer. */
+function isOnThisComputer(address: string) {
+  try {
+    const { protocol, hostname } = new URL(address);
+    return protocol === "http:" && (hostname === "localhost" || hostname === "[::1]" || /^127(\.\d+){3}$/.test(hostname));
+  } catch {
+    return false;
+  }
+}
+
 /** A folder or a file is copied from its path, and a speech server is only an address. Both then stand in the list. */
-function CustomModel({ voice }: { voice: VoiceConfig }) {
-  const [kind, setKind] = useState<"path" | "server">(voice.model === "server" ? "server" : "path");
-  const fields = useRef<HTMLDivElement>(null);
-  // A dialog gives the focus to its first control, which is the kind and not what the user came to type.
-  useEffect(() => fields.current?.querySelector("input")?.focus(), []);
-  const submit = async (form: FormData) => {
-    const value = (name: string) => textIn(form, name).trim();
-    if (kind === "server") return changeVoice({ engine: "local", model: "server", serverUrl: value("serverUrl"), serverModel: value("serverModel") });
-    changeVoice({ whisperPath: value("whisperPath") });
-    await useExisting(value("path"));
-    changeVoice({ engine: "local" });
+function CustomModel({ voice, editing, onClose }: { voice: VoiceConfig; editing: CustomId | null; onClose: () => void }) {
+  const [kind, setKind] = useState<CustomId>(editing ?? "file");
+  const [path, setPath] = useState(voice.modelPath);
+  const [program, setProgram] = useState(voice.whisperPath);
+  const [address, setAddress] = useState(voice.serverUrl);
+  const [model, setModel] = useState(voice.serverModel);
+  const [busy, setBusy] = useState(false);
+  const [trouble, setTrouble] = useState<string>();
+  const useFile = async () => {
+    if (!path.trim()) return setTrouble("Type the path of the model");
+    setBusy(true);
+    setTrouble(undefined);
+    try {
+      changeVoice({ whisperPath: program.trim() });
+      await useExisting(path.trim());
+      changeVoice({ engine: "local" });
+      onClose();
+    } catch (error) {
+      setTrouble(troubleOf(error));
+      setBusy(false);
+    }
+  };
+  const useServer = () => {
+    if (!isOnThisComputer(address.trim())) return setTrouble("Use an http address on this computer, such as http://127.0.0.1:8080/inference.");
+    changeVoice({ engine: "local", model: "server", serverUrl: address.trim(), serverModel: model.trim() });
+    onClose();
+  };
+  const pick = (next: CustomId) => {
+    setKind(next);
+    setTrouble(undefined);
   };
   return (
-    <SubmitForm confirm={kind === "server" ? "Use server" : "Add model"} busyLabel="Adding" troubleClass="voice-trouble" submit={submit}>
-      <div className="voice-kinds" role="radiogroup" aria-label="Kind of model">
-        {([["path", "File or folder"], ["server", "Speech server"]] as const).map(([value, label]) => (
-          <label key={value}><input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} /><span>{label}</span></label>
-        ))}
+    <Sheet
+      title={editing ? "Edit your model" : "Add your own model"} confirm={busy ? "Adding" : editing ? "Save model" : "Add model"} disabled={busy}
+      onSubmit={() => (kind === "server" ? useServer() : void useFile())} onCancel={onClose}
+    >
+      <div className="s-field">
+        <span className="s-label">Where is it?</span>
+        <Levels label="Where is the model?" name="custom-kind" choices={WHERE} value={kind} onPick={pick} />
       </div>
-      {kind === "path" ? (
-        <div className="voice-custom" key="path" ref={fields}>
-          <Field label="Path of the model" name="path" defaultValue={voice.modelPath} placeholder="/home/you/models/ggml-base.bin" spellCheck={false} required />
-          <p>A whisper.cpp model file, or a folder with one of the models in the list.</p>
-          <Field label="whisper-cli program" name="whisperPath" defaultValue={voice.whisperPath} placeholder="Found by itself when empty" spellCheck={false} />
-        </div>
+      {kind === "file" ? (
+        <>
+          <SettingField label="Path of the model" note="A whisper.cpp model file, or a folder with one of the models in the list" trouble={trouble}>
+            {(ids) => <input {...ids} type="text" name="path" autoFocus spellCheck={false} placeholder="/home/you/models/ggml-base.bin" value={path} onChange={({ target }) => setPath(target.value)} />}
+          </SettingField>
+          <SettingField label="whisper-cli program">
+            {(ids) => <input {...ids} type="text" name="whisperPath" spellCheck={false} placeholder="Skydocked finds it if it is installed" value={program} onChange={({ target }) => setProgram(target.value)} />}
+          </SettingField>
+        </>
       ) : (
-        <div className="voice-custom" key="server" ref={fields}>
-          <Field label="Address on this computer" name="serverUrl" defaultValue={voice.serverUrl} placeholder="http://127.0.0.1:8080/inference" spellCheck={false} required />
-          <p>Any server on this computer that takes OpenAI transcription requests.</p>
-          <Field label="Model name" name="serverModel" defaultValue={voice.serverModel} placeholder="Chosen by the server when empty" spellCheck={false} />
-        </div>
+        <>
+          <SettingField label="Address on this computer" note="Any server on this computer that takes OpenAI transcription requests" trouble={trouble}>
+            {(ids) => <input {...ids} type="text" name="serverUrl" autoFocus spellCheck={false} placeholder="http://127.0.0.1:8080/inference" value={address} onChange={({ target }) => setAddress(target.value)} />}
+          </SettingField>
+          <SettingField label="Model name">
+            {(ids) => <input {...ids} type="text" name="serverModel" spellCheck={false} placeholder="The server chooses when this is empty" value={model} onChange={({ target }) => setModel(target.value)} />}
+          </SettingField>
+        </>
       )}
-    </SubmitForm>
+    </Sheet>
   );
 }
 
-const openCustom = (voice: VoiceConfig, title = "Add custom model") =>
-  openDialog({ className: "dialog-small dialog-custom-model", title, body: <CustomModel voice={voice} /> });
-
 const isChosen = (voice: VoiceConfig, model: string) => voice.engine === "local" && voice.model === model;
+
+const OWN_NAMES: Readonly<Record<string, string>> = { file: "Your whisper.cpp file", server: "Your speech server" };
 
 /** What the user added. Each kind has one place in the saved settings. */
 const customOf = (voice: VoiceConfig) => [
@@ -142,78 +168,116 @@ const customOf = (voice: VoiceConfig) => [
   ...(voice.serverUrl || isChosen(voice, "server") ? [{ id: "server" as const, name: "Your speech server", note: voice.serverUrl || "No address yet" }] : []),
 ];
 
-function CustomRow({ voice, id, name, note }: { voice: VoiceConfig } & ReturnType<typeof customOf>[number]) {
-  const model = voice.model === id ? voice : { ...voice, model: id };
-  return (
-    <Row label={<>{name}<Chip tone="quiet">Custom</Chip></>} note={note}>
-      <button className="pill is-quiet" aria-label={`Edit ${name}`} onClick={() => openCustom(model, `Edit ${name.toLowerCase()}`)}>Edit</button>
-      <UseButton id={id} name={name.toLowerCase()} isActive={isChosen(voice, id)} onUse={() => changeVoice({ engine: "local", model: id })} />
-    </Row>
-  );
-}
-
 type Cloud = SpeechProvider & { id: CloudProvider };
+const isCloud = (provider: SpeechProvider): provider is Cloud => CLOUD_PROVIDERS.some((id) => id === provider.id);
 
-function CloudRow({ provider, voice, onChange }: { provider: Cloud; voice: VoiceConfig; onChange: () => void }) {
-  const { id, key, model } = provider;
+function CloudRow({ provider: { id, key, model }, voice, onChange }: { provider: Cloud; voice: VoiceConfig; onChange: () => void }) {
   const name = CLOUD_NAMES[id];
-  const ready = key?.configured ?? false;
-  const [open, setOpen] = useState(false);
+  const isReady = key?.configured ?? false;
+  const sends = `Sends each recording to ${name}.`;
+  const changed = () => {
+    onChange();
+    void providers.load();
+  };
   return (
-    <>
-      <Row label={<>{name}<Chip tone="quiet">Online</Chip></>} note={`${model}. Sends each recording to ${name}. ${ready ? "Key saved." : "Needs your API key."}`}>
-        <button className="pill is-quiet" data-cloud-key={id} aria-expanded={open} aria-label={`${ready ? "Manage" : "Add"} the ${name} key`} onClick={() => setOpen(!open)}>{ready ? "Key" : "Add key"}</button>
-        <UseButton id={id} name={name} isActive={voice.engine === id} disabled={!ready && voice.engine !== id} onUse={() => changeVoice({ engine: id })} />
-      </Row>
-      {open && <CloudKey provider={provider} onChange={onChange} />}
-    </>
+    <OnlineRow
+      name={name} note={`${model}. ${sends}`} sends={sends} shared={sharedBy(id)} status={key ?? undefined} isReady={isReady} data={{ "data-cloud-key": id }}
+      onSave={async (value) => {
+        await shell.saveSpeechKey(id, value);
+        if (id !== "openai") void lookAgainAt(id);
+        changed();
+      }}
+      onDelete={async () => {
+        await shell.deleteSpeechKey(id);
+        changed();
+      }}
+      onDeleted={() => { if (id !== "openai") void afterRemoving(id); }}
+    >
+      {(isReady || voice.engine === id) && <Use id={id} name={name} isActive={voice.engine === id} onUse={() => changeVoice({ engine: id })} />}
+    </OnlineRow>
   );
 }
 
 const LANGUAGE_NAMES: Readonly<Record<VoiceConfig["language"], string>> = { en: "English", es: "Spanish", de: "German", fr: "French" };
 const LANGUAGE_CHOICES = LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }));
-const OWN_NAMES: Readonly<Record<string, string>> = { file: "Your whisper.cpp file", server: "Your speech server" };
 
-/** The model in use and whether it can hear now. It stays above the list, so a search never hides it. */
-function InUse({ voice, ...status }: { voice: VoiceConfig } & Pick<ReturnType<typeof useVoiceStatus>, "status" | "trouble" | "isChecking">) {
-  const isReady = status.status?.engine.state === "ready";
+interface InUseProps extends Pick<ReturnType<typeof useVoiceStatus>, "status" | "trouble" | "isChecking"> {
+  voice: VoiceConfig;
+  isOpen: boolean;
+  onFlip: () => void;
+}
+/** The model in use and whether it can hear now. */
+function InUse({ voice, status, trouble, isChecking, isOpen, onFlip }: InUseProps) {
+  const isReady = status?.engine.state === "ready";
   const cloud = cloudNameOf(voice);
   const name = cloud ?? modelOf(voice.model)?.name ?? OWN_NAMES[voice.model];
-  const ready = cloud ? "The first dictation shows whether the key works." : "The microphone button and voice calls use it";
-  const missing = name ? status.status?.engine.detail : "Press Use on a model below";
+  const use = cloud ? `Sends each recording to ${cloud}. The first dictation shows whether the key works.` : "Turns your speech into text on this computer, for dictation and for calls";
+  const missing = name ? status?.engine.detail : "Dictation and calls need one. Choose it from the list.";
+  const change = name ? "Change" : "Choose";
   return (
-    <Section>
-      <Row label={name ?? "No model chosen"} note={status.trouble ?? (isReady ? ready : missing)}>
-        <span className="fact" data-check="voice" data-state={status.isChecking ? undefined : isReady ? "ready" : "missing"}>
-          {status.isChecking ? "Checking" : isReady ? (cloud ? "Key saved" : "Ready") : "Not ready"}
+    <>
+      <Row label={name ?? "No model chosen"} note={trouble ?? (isReady || isChecking ? use : missing)}>
+        <span data-check="voice" data-state={isChecking ? undefined : isReady ? "ready" : "missing"}>
+          <Status kind={isChecking ? undefined : isReady ? "on" : "ask"}>{isChecking ? "Checking" : isReady ? (cloud ? "Key saved" : "Ready") : "Not ready"}</Status>
         </span>
+        <button
+          type="button" className="pill" data-action="change-speech-model" aria-expanded={isOpen}
+          aria-label={isOpen ? "Close the list of speech models" : `${change} the speech model`} onClick={onFlip}
+        >
+          {isOpen ? "Close list" : change}
+        </button>
       </Row>
       {isChosen(voice, "canary-180m") && (
         <PickRow
-          label="Spoken language" name="voiceLanguage" note="Canary has to know it before it listens" choices={LANGUAGE_CHOICES} value={voice.language}
+          label="Spoken language" name="voiceLanguage" note="Canary needs to know what you speak" choices={LANGUAGE_CHOICES} value={voice.language}
           onPick={(language) => changeVoice({ language })}
         />
       )}
-    </Section>
+    </>
   );
 }
 
-const isCloud = (provider: SpeechProvider): provider is Cloud => CLOUD_PROVIDERS.some((id) => id === provider.id);
-
 export function Models({ voice }: { voice: VoiceConfig }) {
   const { askAgain, ...status } = useVoiceStatus(speechEngine(voice));
-  const installed = status.status?.installed ?? [];
-  const computer = useAnswer(shell.detectHardware);
   const cloud = useAnswer(shell.speechProviders);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
   const downloading = useStore(downloads, ({ running }) => running?.id);
+  const [isOpen, setOpen] = useState(() => (voice.engine === "local" && !voice.model) || downloading !== undefined);
   useEffect(askAgain, [askAgain, downloading]);
   const { askAgain: readKeys } = cloud;
   const keysChanged = useCallback(() => {
     readKeys();
     askAgain();
   }, [readKeys, askAgain]);
+  return (
+    <Section title="Speech model">
+      {cloud.trouble && <Tell kind="bad">Skydocked could not read your saved keys. Online models may not work until it can. {cloud.trouble}</Tell>}
+      <InUse voice={voice} {...status} isOpen={isOpen} onFlip={() => setOpen(!isOpen)} />
+      {isOpen && <ModelList voice={voice} installed={status.status?.installed ?? []} online={(cloud.value ?? []).filter(isCloud)} onKeys={keysChanged} />}
+    </Section>
+  );
+}
+
+interface ModelListProps {
+  voice: VoiceConfig;
+  installed: readonly string[];
+  online: readonly Cloud[];
+  onKeys: () => void;
+}
+function ModelList({ voice, installed, online, onKeys }: ModelListProps) {
+  const computer = useAnswer(shell.detectHardware);
+  const downloading = useStore(downloads, ({ running }) => running?.id);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [custom, setCustom] = useState<{ readonly editing: CustomId | null } | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const openCustom = (from: HTMLElement, editing: CustomId | null) => {
+    opener.current = from;
+    setCustom({ editing });
+  };
+  const closeCustom = () => {
+    setCustom(null);
+    opener.current?.focus();
+  };
   const hardware = computer.value ?? UNKNOWN;
   const recommended = computer.value ? recommend(computer.value, navigator.language) : undefined;
   const words = query.toLowerCase().split(/\s+/);
@@ -221,35 +285,33 @@ export function Models({ voice }: { voice: VoiceConfig }) {
   const shown = MODELS.filter((model) => model.id === downloading
     || (FILTERS[filter].keeps(model, installed) && matches(`${model.name} ${model.family} ${model.languages} local`)),
   ).toSorted((a, b) => Number(b === recommended) - Number(a === recommended));
-  const custom = customOf(voice).filter(({ name, note }) => (filter === "all" || filter === "downloaded") && matches(`${name} ${note} custom local`));
-  const online = (cloud.value ?? []).filter(isCloud);
+  const own = customOf(voice).filter(({ name, note }) => (filter === "all" || filter === "downloaded") && matches(`${name} ${note} custom local`));
   const clouds = filter === "all" ? online.filter(({ id, model }) => matches(`${CLOUD_NAMES[id]} ${model} online cloud`)) : [];
   return (
-    <>
-      <InUse voice={voice} {...status} />
-      <section>
-        <div className="memory-search">
-          <label className="library-search">
-            <Icon name="search" size={16} />
-            <input type="search" placeholder="Search models" aria-label="Search models" value={query} onChange={({ target }) => setQuery(target.value)} />
-          </label>
-          <PickButton label="Show" name="voice-filter" choices={FILTER_CHOICES} value={filter} onPick={setFilter} />
-          <button className="pill is-quiet" data-action="add-custom-model" onClick={() => openCustom(voice)}><Icon name="plus" size={13} />Add custom model</button>
-        </div>
-        <div className="setting-card" role="group" aria-label="Speech recognition models">
-          {custom.map((each) => <CustomRow key={each.id} voice={voice} {...each} />)}
-          {shown.map((model) => (
-            <ModelRow
-              key={model.id} model={model} hardware={hardware} isRecommended={model === recommended}
-              isInstalled={installed.includes(model.id)} isChosen={isChosen(voice, model.id)}
-            />
-          ))}
-          {clouds.map((provider) => <CloudRow key={provider.id} provider={provider} voice={voice} onChange={keysChanged} />)}
-          {!shown.length && !custom.length && !clouds.length && <Row label="No model matches">{null}</Row>}
-        </div>
-        <p className="voice-hint">{computer.trouble ?? (computer.value ? `This computer: ${describe(computer.value)}` : "Reading the hardware")}</p>
-        {cloud.trouble && <p className="voice-trouble" role="alert">{cloud.trouble}</p>}
-      </section>
-    </>
+    <div className="s-drawer" role="group" aria-label="Speech models">
+      <div className="s-bar">
+        <Finder label="Search models" value={query} onType={setQuery} />
+        <PickButton label="Show" name="voice-filter" choices={FILTER_CHOICES} value={filter} onPick={setFilter} />
+        <button type="button" className="pill" data-action="add-custom-model" onClick={({ currentTarget }) => openCustom(currentTarget, null)}><Icon name="plus" size={16} />Add your own</button>
+      </div>
+      {custom && <CustomModel key={custom.editing} voice={voice} editing={custom.editing} onClose={closeCustom} />}
+      <p className="s-about">
+        {computer.trouble ?? (computer.value ? `This computer: ${describe(computer.value)}.${recommended ? ` ${recommended.name} fits it best.` : ""}` : "Reading the hardware…")}
+      </p>
+      {own.map(({ id, name, note }) => (
+        <Row key={id} label={<>{name}<Chip>Custom</Chip></>} note={note}>
+          <button type="button" className="pill" aria-label={`Edit ${name}`} onClick={({ currentTarget }) => openCustom(currentTarget, id)}>Edit</button>
+          <Use id={id} name={name} isActive={isChosen(voice, id)} onUse={() => changeVoice({ engine: "local", model: id })} />
+        </Row>
+      ))}
+      {shown.map((model) => (
+        <ModelRow
+          key={model.id} model={model} hardware={hardware} isRecommended={model === recommended}
+          isInstalled={installed.includes(model.id)} isChosen={isChosen(voice, model.id)}
+        />
+      ))}
+      {clouds.map((provider) => <CloudRow key={provider.id} provider={provider} voice={voice} onChange={onKeys} />)}
+      {!shown.length && !own.length && !clouds.length && <None>No model matches. Clear the search or show all models.</None>}
+    </div>
   );
 }
