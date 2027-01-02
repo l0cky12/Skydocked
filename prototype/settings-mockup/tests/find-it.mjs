@@ -4,10 +4,10 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const dir = new URL("./find-it/", import.meta.url);
 // Pages and sections that lead to each answer, in every version. Anything else that changes the page is a wrong turn.
 const WAY = {
-  "01": /^(Permissions|Safety|Rules|What may|Which rules)/, "02": /^(Permissions|Safety|Rules|What may|Which rules)/, "03": /^(Voice|Microphone|Which microphone)/, "04": /^(Vault|Safety|Saved items|Which passwords)/,
-  "05": /^(General|Notifications|When does)/, "06": /^(Voice|Microphone|Your dictionary|How are words)/, "07": /^(Voice|Read aloud|Which voice)/, "08": /^(General|Appearance|Density|Compact|How does it look)/,
-  "09": /^(Vault|Safety|Saved items|Which passwords)/, 10: /^(Voice|Microphone|Advanced|Transcript cleanup|How are words)/, 11: /^(Account|Start over|How do I)/, 12: /^(Account|Skydocked Home|Sync|Do my devices)/,
-  13: /^(Providers|Manage OpenRouter|OpenRouter|AI accounts|Which AI)/, 14: /^(Providers|Models|Choose|Claude Code|Which AI)/, 15: /^(Boxes|Computers|Your hosts|Add host|Where do)/, 16: /^(Memory|Activity|Saved facts|What do they|What your Bots|Add a fact)/,
+  "01": /^(Permissions|Safety|Rules|What may|Which rules)/, "02": /^(Permissions|Safety|Rules|What may|Which rules)/, "03": /^(Voice|Microphone|Which microphone)/, "04": /^(Vault|Safety|Saved items|Add item|Card$|Which passwords)/,
+  "05": /^(General|Notifications|When does)/, "06": /^(Voice|Microphone|Your dictionary|How are words)/, "07": /^(Voice|Read aloud|Change the voice|Which voice)/, "08": /^(General|Appearance|Density|Compact|How does it look)/,
+  "09": /^(Vault|Lock|Safety|Saved items|Which passwords)/, 10: /^(Voice|Microphone|Advanced|Transcript cleanup|How are words)/, 11: /^(Account|Start over|How do I)/, 12: /^(Account|Skydocked Home|Sync|Use this look|Do my devices)/,
+  13: /^(Providers|Manage OpenRouter|OpenRouter|O OpenRouter|AI accounts|Which AI)/, 14: /^(Providers|Models|Choose|Claude Code|O OpenAI|A Anthropic|Which AI)/, 15: /^(Boxes|Computers|Your hosts|Add host|Where do)/, 16: /^(Memory|Activity|Saved facts|What do they|What your Bots|Add a fact)/,
   17: /^(Usage|Activity|Weekly limits|How much)/, 18: /^(Skills|Apps|Work|Who can|Which skills)/,
 };
 // Judged by hand against the answer key. Everything else named the right control.

@@ -19,6 +19,7 @@ const makeAccounts = () => [
   { id: "a1", p: "anthropic", name: "Personal", way: "Claude Code", plan: "Pro", main: true },
   { id: "a2", p: "anthropic", name: "Harbor Hall", way: "API key", at: "https://api.anthropic.com" },
   { id: "a3", p: "openai", name: "Personal", way: "Codex CLI", plan: "Plus", main: true },
+  { id: "a5", p: "openrouter", name: "Personal", way: "API key", main: true },
   { id: "a4", p: "ollama", name: "This computer", way: "Local", main: true, at: "http://127.0.0.1:11434" },
 ];
 let accounts = makeAccounts(), agents = [{ id: "g1", name: "Goose", run: "@block/goose@2.1.0", args: ["acp"], on: true, accent: "", folder: "", key: "" }];
@@ -48,7 +49,7 @@ function signing(p) {
 function account(p, a) {
   const bad = broken(a), key = a.way === "API key";
   return item(a.id, a.name, `${esc(a.way)}${a.plan ? `, reported plan ${esc(a.plan)}` : ""}`, () => (bad ? say2("bad", "OpenAI did not accept this sign-in. Bots with this account cannot answer. Sign in again.", btn("Sign in again", "signIn", p.id)) : "")
-    + (a.at ? fact("Server address", `<span class="mono">${esc(a.at)}</span>`) : "") + (key ? '<p class="about">${facts.provider === "failing" ? "The key is in secrets.json on the computer that runs Skydocked’s service, without encryption. A key in the environment of that service wins over it." : "The key is saved and encrypted on the computer that runs Skydocked’s service."}</p>' : "")
+    + (a.at ? fact("Server address", `<span class="mono">${esc(a.at)}</span>`) : "") + (key ? `<p class="about">${facts.provider === "failing" ? "The key is in secrets.json on the computer that runs Skydocked’s service, without encryption. A key in the environment of that service wins over it." : "The key is saved and encrypted on the computer that runs Skydocked’s service."}</p>` : "")
     + (V.sub === `rename:${a.id}` ? sheet("Rename account", field("Account name", "fName", { need: true }), "renameAccount", "Rename", { cancel: "back" }) : V.sub === `key:${a.id}` ? sheet("Replace key", field(`${p.name} API key`, "fKey", { type: "password", need: true }), "replaceKey", "Replace key", { cancel: "back" }) : "")
     + (V.sure === `acc:${a.id}` ? sure(`Remove ${a.name}? Bots that use this account will need another one. ${key ? "Skydocked deletes the key that it saved." : home() ? "This deletes its sign-in from the server. The server’s own account is only disconnected from Skydocked." : a.way === "Local" ? "Ollama stays on this computer." : `You stay signed in to ${a.way} outside Skydocked.`}`, "Remove", "dropAccount", a.id) : `<div class="btns end">${btn("Remove", "sure", `acc:${a.id}`, { name: `Remove ${a.name}` })}${btn("Rename", "sub", `rename:${a.id}`)}${key ? btn("Replace key", "sub", `key:${a.id}`) : a.way === "Local" || bad ? "" : btn("Reconnect", "signIn", p.id)}${btn(V.testing === a.id ? "Testing…" : "Test connection", "testAccount", a.id, { busy: V.testing === a.id })}${a.main ? "" : btn("Set default", "mainAccount", a.id)}</div>${V.tested === a.id ? say2("ok", "Model list received") : ""}`), { lead: "", tag: a.main ? chip("Default") : "", right: status(bad ? "Sign-in failed" : key ? "Key saved" : a.way === "Local" ? "Running" : "Signed in", bad ? "bad" : "on") });
 }

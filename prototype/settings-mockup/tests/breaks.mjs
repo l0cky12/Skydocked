@@ -1,6 +1,7 @@
 // One fault for each check: what to look for in the built file, and what to put there.
 export const BREAKS = {
   list: ["Word wrap", "Wrap"],
+  words: ["Wrap long lines", "Wrap ${long} lines"],
   press: ["testMic:", "testMicGone:"],
   search: ["Check spelling while typing", "Mark wrong words"],
   keys: ['"Escape"', '"Esc"'],

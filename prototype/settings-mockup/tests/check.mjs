@@ -1,5 +1,5 @@
 // Checks the finished mock-up in headless Chrome. Usage: node tests/check.mjs [check,check] [--break name]
-// list, press, search, keys, layout, axe. Every run also fails on a console error.
+// list (with words), press, search, keys, layout, axe. Every run also fails on a console error.
 // --break puts a fault into a copy of the mock-up, to prove that the check can fail. `tests/prove.sh` does this for each check.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -38,6 +38,8 @@ async function listAndPress() {
     }
     results.list.count = list.length;
   }
+  // A text that shows code is a fault of the mock-up.
+  begin("words"); for (const [id, all] of Object.entries(r.corpus)) for (const t of all) { const code = t.match(/\$\{|\[object|=>|\b(undefined|NaN|null)\b/); if (code) fail("words", `${id}: “${t.slice(Math.max(0, code.index - 40), code.index + 60)}”`); }
   if (on("press")) { begin("press"); for (const b of await pressAll(r)) fail("press", `${b.how} ${b.page} ${JSON.stringify(b.state)} ${[...b.path.map((p) => p.id), b.id].join(" > ")}: ${b.why}`); results.press.count = pressAll.count; }
   await r.browser.close();
 }
