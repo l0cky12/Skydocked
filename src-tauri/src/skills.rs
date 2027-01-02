@@ -70,6 +70,8 @@ pub struct Skill {
     files: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     provider: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<String>,
 }
 
 /// An agentd from before the switches sends only the first two fields.
@@ -188,8 +190,14 @@ impl Client {
         understood(self.call(Method::POST, "/v1/skills", Some(draft)).await?)
     }
 
-    pub async fn save_skill(&self, slug: &str, text: &SkillText) -> Result<Skill, ApiError> {
-        understood(self.call(Method::PUT, &path_of(&["skills", slug]), Some(json!(text))).await?)
+    /// Refused if the skill is no longer the `version` that the editor read.
+    pub async fn save_skill(&self, slug: &str, text: &SkillText, version: Option<&str>) -> Result<Skill, ApiError> {
+        let mut path = path_of(&["skills", slug]);
+        if let Some(version) = version {
+            path.push('?');
+            path.push_str(&url::form_urlencoded::Serializer::new(String::new()).append_pair("version", version).finish());
+        }
+        understood(self.call(Method::PUT, &path, Some(json!(text))).await?)
     }
 
     pub async fn delete_skill(&self, slug: &str) -> Result<(), ApiError> {

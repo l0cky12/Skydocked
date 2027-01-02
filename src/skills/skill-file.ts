@@ -26,7 +26,7 @@ const CONTINUES = /^(?:\s|#|-\s|$)/;
 const oneLine = (text: string) => text.replace(/[\s\p{Cc}]+/gu, ' ').trim();
 
 export class SkillError extends Error {
-  readonly kind: 'invalid' | 'missing' | 'exists';
+  readonly kind: 'invalid' | 'missing' | 'exists' | 'changed';
   constructor(kind: SkillError['kind'], message: string) {
     super(message);
     this.kind = kind;

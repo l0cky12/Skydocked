@@ -1191,7 +1191,7 @@ function routes({ tasks, placeOf, home, isPrivateHome, privateHomeCli = false, c
     ['PUT', '/v1/skills/:slug', async (request) => {
       const text = await request.body(SkillText);
       await request.canStoreText();
-      return ok(await skills.save(param(request, 'slug'), text));
+      return ok(await skills.save(param(request, 'slug'), text, { version: request.url.searchParams.get('version') ?? undefined }));
     }],
     ['DELETE', '/v1/skills/:slug', async (request) => removed(await skills.remove(param(request, 'slug')), 'skill')],
     ['GET', '/v1/pulled-skills', async () => ok(await pulledSkills.overview())],
@@ -1365,7 +1365,7 @@ async function slackHook({ slack }: ApiDeps, incoming: IncomingMessage, response
   return slack.receiveHook({ signature: header('x-slack-signature'), timestamp: header('x-slack-request-timestamp'), body: await readBytes(incoming, MAX_BODY_BYTES) });
 }
 
-const SKILL_STATUS: Record<SkillError['kind'], number> = { invalid: 400, missing: 404, exists: 409 };
+const SKILL_STATUS: Record<SkillError['kind'], number> = { invalid: 400, missing: 404, exists: 409, changed: 409 };
 
 const BYO_STATUS: Record<ByoProblem, number> = {
   invalid: 400,

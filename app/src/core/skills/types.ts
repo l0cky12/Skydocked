@@ -18,6 +18,8 @@ export interface SkillSummary {
 export interface Skill extends SkillSummary, SkillText {
   /** The helper files next to SKILL.md. */
   readonly files: readonly string[];
+  /** Names the text that was read, so that a save cannot replace a newer one. An older agentd sends none. */
+  readonly version?: string;
 }
 
 export interface BrokenSkill {
@@ -36,7 +38,7 @@ export interface SkillService {
   listSkills(): Promise<SkillList>;
   loadSkill(slug: string): Promise<Skill>;
   createSkill(slug: string, text: SkillText): Promise<Skill>;
-  saveSkill(slug: string, text: SkillText): Promise<Skill>;
+  saveSkill(slug: string, text: SkillText, version?: string): Promise<Skill>;
   deleteSkill(slug: string): Promise<void>;
 }
 

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { errorMessage } from '../logger.js';
@@ -17,7 +18,8 @@ const MAX_SUMMARY_BYTES = 90;
 export type SkillSummary = { slug: string; name: string; description: string; summary?: string; provider?: string; bots?: string[]; pack?: { repository: string; id: string; bots: string[] | null } };
 export type BrokenSkill = { folder: string; problem: string };
 export type SkillList = { obsidian?: boolean; skills: SkillSummary[]; broken: BrokenSkill[] };
-export type Skill = SkillSummary & { instructions: string; files: string[] };
+/** `version` names the text that was read. Only the user's own skills have one, because nobody edits the others. */
+export type Skill = SkillSummary & { instructions: string; files: string[]; version?: string };
 
 export type SkillSource = {
   packRevision?(scope: Scope): string | undefined;
@@ -76,6 +78,9 @@ function shortCatalog(skills: SkillSummary[]): string {
   return [...lines, byNameOnly(rest.length, cut(rest.join(', '), limit - sizeOf(lines), '…'))].join('\n');
 }
 
+const CHANGED = 'This skill changed on another device. Copy your text, then open the skill again to see the latest version.';
+const versionOf = (source: string) => createHash('sha256').update(source).digest('hex').slice(0, 32);
+
 export class SkillStore implements SkillSource {
   readonly #root: string;
   readonly #secrets: Secrets;
@@ -108,7 +113,7 @@ export class SkillStore implements SkillSource {
     await this.#mustExist(slug);
     const source = await this.#source(slug);
     const { name, description, instructions } = parseSkill(source);
-    return { skill: { slug, name, description, instructions, files: await this.#folder(slug).files() }, source };
+    return { skill: { slug, name, description, instructions, files: await this.#folder(slug).files(), version: versionOf(source) }, source };
   }
 
   async readFile(slug: string, file: string, limit: number): Promise<{ bytes: Buffer; truncated: boolean }> {
@@ -142,11 +147,13 @@ export class SkillStore implements SkillSource {
     return SkillSlug.safeParse(slug).success && (await this.#folders()).includes(slug);
   }
 
-  async save(slug: string, text: SkillText, options: { mustBeNew?: boolean } = {}): Promise<Skill> {
+  /** With `version`, the save fails if the skill is no longer the one that the editor read. */
+  async save(slug: string, text: SkillText, options: { mustBeNew?: boolean; version?: string | undefined } = {}): Promise<Skill> {
     SkillSlug.parse(slug);
     return this.#inTurn(async () => {
       const exists = await this.has(slug);
       if (exists && options.mustBeNew) throw new SkillError('exists', `there is already a skill named ${slug}`);
+      if (options.version !== undefined && (!exists || versionOf(await this.#source(slug)) !== options.version)) throw new SkillError('changed', CHANGED);
       const clean = { name: this.#clean(text.name), description: this.#clean(text.description), instructions: this.#clean(text.instructions) };
       const content = composeSkill(clean, exists ? await this.#otherFields(slug) : '');
       this.#createRoot();

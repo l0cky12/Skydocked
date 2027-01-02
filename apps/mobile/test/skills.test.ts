@@ -80,12 +80,12 @@ test('a new skill is created, and a known one is saved in its own folder', async
   const sent: unknown[] = [];
   const client = {
     createSkill: async (body: unknown) => (sent.push(['create', body]), report),
-    saveSkill: async (slug: string, body: unknown) => (sent.push(['save', slug, body]), report),
+    saveSkill: async (slug: string, body: unknown, version?: string) => (sent.push(['save', slug, body, version]), report),
   };
   await saveDraft(client, { name: ' Weekly report ', description: 'Friday', instructions: 'List it\n', folder: null }, null);
-  await saveDraft(client, { ...draftOf(report), name: 'Renamed' }, report);
+  await saveDraft(client, { ...draftOf(report), name: 'Renamed' }, { ...report, version: 'a1' });
   expect(sent).toEqual([
     ['create', { slug: 'weekly-report', name: 'Weekly report', description: 'Friday', instructions: 'List it' }],
-    ['save', 'weekly-report', { name: 'Renamed', description: report.description, instructions: report.instructions }],
+    ['save', 'weekly-report', { name: 'Renamed', description: report.description, instructions: report.instructions }, 'a1'],
   ]);
 });

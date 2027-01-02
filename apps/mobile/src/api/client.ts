@@ -183,7 +183,8 @@ export class DaemonClient {
   skills = () => this.#call('/v1/skills', SkillList);
   skill = (slug: string) => this.#call(`/v1/skills/${seg(slug)}`, Skill);
   createSkill = (skill: SkillText & { slug: string }) => this.#call('/v1/skills', Skill, { method: 'POST', body: skill });
-  saveSkill = (slug: string, text: SkillText) => this.#call(`/v1/skills/${seg(slug)}`, Skill, { method: 'PUT', body: text });
+  /** Refused if the skill is no longer the `version` that the editor read. */
+  saveSkill = (slug: string, text: SkillText, version?: string) => this.#call(`/v1/skills/${seg(slug)}${version === undefined ? '' : `?version=${seg(version)}`}`, Skill, { method: 'PUT', body: text });
   removeSkill = (slug: string) => this.#call(`/v1/skills/${seg(slug)}`, z.unknown(), { method: 'DELETE' });
 
   draftCard = async (id: string) => (await this.#call(`/v1/draft-cards/${seg(id)}`, DraftCardAnswer)).card;
