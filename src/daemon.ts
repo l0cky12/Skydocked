@@ -1,5 +1,5 @@
 import { ruleTool } from './app-settings/rule.js';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { ApiKeys, savedKeyName } from './api-keys.js';
@@ -260,8 +260,12 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
   const vaultStore = new VaultStore({ home: config.home, openKeychain: openVault, secrets, logger, fetch: override.vaultFetch, isUnfinished: (savedBy) => isUnfinished(log, savedBy) });
   secrets.attach(vaultStore);
   const vault = new Vault(vaultStore, secrets);
+  const siteLogins = new SiteLogins(openVault, secrets, vaultStore.requireUnlocked);
+  // This folder appears with the first secret, so a keyring is not asked to open for nothing.
+  const hidesLogins = !existsSync(join(config.home, 'keychain')) ? undefined
+    : siteLogins.hideSaved().catch((error: unknown) => logger.error('the saved logins could not be read, so their passwords are not hidden yet', describeError(error)));
   const ready = async () => {
-    await Promise.all([vaultStore.ready(), savedKeys.ready()]);
+    await Promise.all([vaultStore.ready(), savedKeys.ready(), hidesLogins]);
   };
   const readsVault = vaultStore.migrate(Object.keys(injectable)).catch((error: unknown) => logger.error('secrets.json was not moved to the Vault', describeError(error))).then(vaultStore.ready);
   readsVault.catch((error: unknown) => logger.error('no Bot can answer until the Vault opens', describeError(error)));
@@ -330,7 +334,6 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
   reloadBrowserTrust = () => {
     void browser.reloadTrust().catch((error: unknown) => logger.error('browser trust could not reload', describeError(error)));
   };
-  const siteLogins = new SiteLogins(openVault, secrets, vaultStore.requireUnlocked);
   chrome.onInstalled(() => browser.recheck());
   chrome.keepUpdated();
   tools.add(browserTools({ browser: hasTools ? browser : null, logins: siteLogins, attachments, config, secrets }));

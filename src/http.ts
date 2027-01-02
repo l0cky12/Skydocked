@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
 import { Readable } from 'node:stream';
 import { ApiKeyValue, savedKeyName } from './api-keys.js';
+import { DISK_FULL, isDiskFull } from './disk.js';
 import type { SlackApps } from './connectors/slack/apps.js';
 import { approvalHistory, toCsv } from './approvals-audit.js';
 import type { Attachments } from './attachments.js';
@@ -1397,6 +1398,7 @@ const BOX_STATUS: Record<BoxProblem, number> = {
 
 function toHttpError(error: unknown): HttpError | null {
   if (error instanceof HttpError) return error;
+  if (isDiskFull(error)) return new HttpError(507, DISK_FULL);
   if (error instanceof OfflineRouteRefused) return new HttpError(400, error.message);
   if (error instanceof KeysLocked) return new HttpError(503, error.message);
   if (error instanceof CloudProblem) return new HttpError(error.kind === 'refused' ? 400 : 502, error.message);

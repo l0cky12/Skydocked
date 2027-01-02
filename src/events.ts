@@ -1,7 +1,9 @@
+import { dirname } from 'node:path';
 import type { Statement } from 'better-sqlite3';
 import { ASK_QUESTION, type SettledCard } from './cards/question/card.js';
 import type { AppForm } from './cards/vault-form/app-forms.js';
 import type { Db } from './db.js';
+import { hasRoom } from './disk.js';
 import type { AccessTrouble, AssistantBlock, StopReason, ToolSpec, Usage } from './provider.js';
 import type { Secrets } from './secrets.js';
 import type { UsageLimit } from './usage-limits.js';
@@ -195,6 +197,11 @@ export class EventLog {
         else timer = setTimeout(publish, wait);
       },
     };
+  }
+
+  /** Whether the disk of the log takes data again after it was full. */
+  hasRoom(): boolean {
+    return hasRoom(dirname(this.#db.name));
   }
 
   watchDrafts(root: string, wake: () => void) {
