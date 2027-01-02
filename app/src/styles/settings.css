@@ -1,18 +1,12 @@
 /* Settings. Stone is where you act, paper is where you read. `.settings-look` also dresses Skills in the Apps window. */
 .settings-look {
-  --stone: #23221f;
   --paper: var(--bg-chat);
-  --line: #4f4c45;
-  --stone-hover: #35322c;
-  --soft: #201f1b;
-  --text: #f2f0ec;
-  --dim: #aeaaa2;
-  --ask: #ffb84d;
-  --bad: #ff8f84;
-  --brand: #b9a5ff;
+  --soft: var(--well);
+  --text: var(--ink);
+  --ask: var(--wait);
+  --brand: var(--signal);
   --found-mark: #3d3216;
   --found-word: #6a5212;
-  --shade: 0 1px 2px #0006, 0 12px 34px #0009;
   --usage-1: #338ced;
   --usage-2: #e76624;
   --usage-3: #00a888;
@@ -57,18 +51,8 @@
   scrollbar-color: var(--line) transparent;
 }
 :root[data-theme="light"] .settings-look {
-  --stone: #eae8e3;
-  --line: #c0bcb1;
-  --stone-hover: #dedbd3;
-  --soft: #f1f0ec;
-  --text: #1a1916;
-  --dim: #59564f;
-  --ask: #8a4b00;
-  --bad: #a8261c;
-  --brand: #5b3bd6;
   --found-mark: #ffe9ad;
   --found-word: #ffe08a;
-  --shade: 0 1px 2px #2a251a14, 0 10px 30px #2a251a24;
   --usage-1: #257de0;
   --usage-2: #f47230;
   --usage-3: #00b894;

@@ -16,6 +16,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - A log that says which step of a request, call, meeting, reminder or routine failed and why. It stays on this computer, survives a restart, takes up to 25 MB for 30 days, and leaves out messages, names, links and files. **Debug mode** in **Settings > General** keeps more details
 - **Report a problem**, which sends your description, facts about the computer and the recent log to the Skydocked team in private. You need no GitHub account, you can read everything first, and **My reports** shows how far each report is
 - Skydocked as a native Linux app, with several Bots, a details pane, search, and dark and light themes ([#11], [#13])
+- The chat, rooms and Quick Chat have the same warm colors as the sidebar and the details pane, in dark and light. Your messages and the **Voice** and **Send** buttons show the accent color
 - Nine accent colors as swatches in the settings, and a **Compact** chat density next to the usual **Cozy** one
 - Hands-free Computer Use keeps working while you move your mouse, waits while you click or type, and ends by itself when the task is done
 - Computer Use on Hyprland and Sway, with hands-free sessions and switching between apps. **Esc** stops it without a line in your configuration

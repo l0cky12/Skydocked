@@ -18,7 +18,7 @@ import { cancelSetup, submitRoutine } from "../routines/RoutineSetup";
 import { Icon } from "../Icon";
 import { PickerTrigger } from "../models/PickerTrigger";
 import { keepEndAboveFiles, onPasteFiles, sendWithFiles, useFileDrop, usePending } from "./attachments";
-import { PendingFiles } from "./AttachmentViews";
+import { FilePickers, PendingFiles } from "./AttachmentViews";
 import { ChatFollowUpList, useChatFollowUps } from "./ChatFollowUps";
 import { foldCall } from "../overlays/call-stage";
 import { useSelection } from "./use-selection";
@@ -114,6 +114,7 @@ export function Composer({ bot, mode, alwaysShowSend = false }: { bot: Bot; mode
         />
         {mode === "dictate" ? <DictationControls /> : <MessageControls canSend={canSend} showSend={showSend} />}
       </form>
+      <FilePickers botId={bot.id} />
     </>
   );
 }

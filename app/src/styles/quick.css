@@ -13,8 +13,7 @@
 .quick-button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--text-soft); }
 .quick-button:hover { background: var(--menu-hover); color: var(--text); }
 
-.quick.is-palette { background: var(--menu); --bg-center: var(--menu); }
-.quick.is-palette .palette-field { flex: none; border-bottom: 1px solid var(--divider); }
+.quick.is-palette .palette-field { flex: none; border-bottom: 1px solid var(--divider); background: var(--stone); }
 .quick.is-palette .palette-list { flex: 1; min-height: 0; max-height: none; padding-top: 6px; }
 .quick.is-palette .status { margin-left: 16px; }
 .quick-keys { display: flex; flex: none; align-items: center; gap: 18px; height: 38px; padding: 0 16px; border-top: 1px solid var(--divider); color: var(--text-faint); font-size: var(--small-size); }

@@ -134,7 +134,7 @@ test.describe("Routine setup in chat", () => {
     await card.getByRole("radio", { name: "6:00 AM" }).click();
     const wear = card.getByRole("checkbox", { name: "What to wear" });
     await wear.click();
-    await expect(wear.locator(".chip")).toHaveCSS("background-color", "rgb(16, 117, 214)");
+    await expect(wear.locator(".chip")).toHaveCSS("background-color", "rgb(10, 135, 69)");
     await page.locator('#sidebar [data-bot="pip"]').click();
     await expect(card).toHaveCount(0);
     await page.locator('#sidebar [data-bot="marlow"]').click();

@@ -60,40 +60,39 @@ function OfficePreview({ botId, saved }: { botId: string; saved: OfficeFile }) {
 
 export function PendingFiles({ botId, files }: { botId: string; files: readonly Pending[] }) {
   useBodyAttr("data-pending-files", files.length > 0);
+  if (files.length === 0) return null;
   return (
-    <>
-      {files.length > 0 && (
-        <ul className="pending-files" aria-label="Files to send">
-          {files.map((saved) => (
-            <li key={saved.path}>
-              {"office" in saved ? (
-                <button type="button" className="office-open" onClick={() => openDialog({
-                  className: "dialog-file", label: saved.file.name, body: <OfficePreview botId={botId} saved={saved} />,
-                })}>
-                  <span>{saved.file.name}</span>
-                  <small>Review text · {saved.office.selected.length} of {saved.office.rows.length} selected</small>
-                </button>
-              ) : <PendingFile saved={saved} />}
-              <button type="button" aria-label={`Remove ${saved.file.name}`} onClick={() => removeFile(botId, saved)}>
-                <Icon name="close" size={11} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(["files", "excerpts"] as const).map((mode) => (
-        <input
-          key={mode} id={PICKER_ID[mode]} type="file" multiple hidden
-          accept={mode === "excerpts" ? ".docx,.xlsx,.pptx" : undefined}
-          onChange={({ currentTarget }) => {
-            void attachFiles(botId, [...(currentTarget.files ?? [])], mode === "files" ? "picker" : mode);
-            currentTarget.value = "";
-          }}
-        />
+    <ul className="pending-files" aria-label="Files to send">
+      {files.map((saved) => (
+        <li key={saved.path}>
+          {"office" in saved ? (
+            <button type="button" className="office-open" onClick={() => openDialog({
+              className: "dialog-file", label: saved.file.name, body: <OfficePreview botId={botId} saved={saved} />,
+            })}>
+              <span>{saved.file.name}</span>
+              <small>Review text · {saved.office.selected.length} of {saved.office.rows.length} selected</small>
+            </button>
+          ) : <PendingFile saved={saved} />}
+          <button type="button" aria-label={`Remove ${saved.file.name}`} onClick={() => removeFile(botId, saved)}>
+            <Icon name="close" size={11} />
+          </button>
+        </li>
       ))}
-    </>
+    </ul>
   );
 }
+
+export const FilePickers = ({ botId }: { botId: string }) =>
+  (["files", "excerpts"] as const).map((mode) => (
+    <input
+      key={mode} id={PICKER_ID[mode]} type="file" multiple hidden
+      accept={mode === "excerpts" ? ".docx,.xlsx,.pptx" : undefined}
+      onChange={({ currentTarget }) => {
+        void attachFiles(botId, [...(currentTarget.files ?? [])], mode === "files" ? "picker" : mode);
+        currentTarget.value = "";
+      }}
+    />
+  ));
 
 function AttachedImage({ file }: { file: SentFile }) {
   const [address, setAddress] = useState<string | null>();

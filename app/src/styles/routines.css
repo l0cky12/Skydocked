@@ -148,8 +148,8 @@
 .routine-setup .chip, .routine-setup .option:hover, .routine-setup .pill:not(.is-solid) { background: var(--setup-hover); }
 .routine-setup .option:hover .chip, .routine-setup .pill:not(.is-solid):hover { background: color-mix(in srgb, var(--text) 14%, var(--card)); }
 .routine-setup .chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent); }
-.routine-setup .option:is([aria-checked="true"], [data-chosen="true"]) .chip { background: #1075d6; color: white; }
 .routine-setup .card-subtitle { line-height: 22px; }
+.routine-setup .option:is([aria-checked="true"], [data-chosen="true"]) .chip { background: var(--fill); color: var(--fill-text); }
 .routine-setup .option-label { padding-bottom: 2px; letter-spacing: 0; }
 .routine-setup .option-other { font-size: var(--chat-size); }
 .routine-setup .pill.is-solid:disabled { opacity: 1; }
