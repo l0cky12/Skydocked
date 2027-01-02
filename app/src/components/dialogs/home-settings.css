@@ -1,0 +1,6 @@
+.settings-look.home-progress { padding: 24px; text-align: center; }
+.settings-look.home-progress[open] { display: grid; justify-items: center; gap: 12px; }
+.settings-look .home-queued { border-top: 1px solid var(--hair); }
+.settings-look .home-queued:first-child, .settings-look .home-queued .setting-row { border-top: 0; }
+.settings-look .home-queued .setting-text b { white-space: pre-wrap; }
+.settings-look [data-part="Skydocked Cloud"] .setting-side > .s-status { margin-right: 8px; }

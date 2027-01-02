@@ -50,7 +50,7 @@ test("without a plan, the page offers each plan with its number of boxes, and no
 
 test("with a plan, the page shows the quota, an upgrade and the boxes", async () => {
   const html = await pageOf(signedIn());
-  assert.match(html, /1 \/ 3 boxes/);
+  assert.match(html, /1 of 3/);
   assert.match(html, /role="meter"[^>]*aria-valuemax="3"[^>]*aria-valuenow="1"/);
   assert.ok(buttonOf(html, "cloud-upgrade"));
   assert.match(html, /data-open-box="b1"/);
@@ -59,10 +59,10 @@ test("with a plan, the page shows the quota, an upgrade and the boxes", async ()
 
 test("a full plan offers no new box and names the plan that has room", async () => {
   const html = await pageOf(signedIn({ boxes: [box(1), box(2), box(3, "provisioning")] }));
-  assert.match(html, /3 \/ 3 boxes/);
-  assert.match(html, /Team has room for 10 boxes/);
+  assert.match(html, /3 of 3/);
+  assert.match(html, /upgrade to Team for 10 boxes/);
   assert.match(buttonOf(html, "cloud-create"), /disabled/);
-  assert.equal(whyNoBox(account({ plan: "team", quota: 1 })), "Your plan is full. Pro has room for 3 boxes.");
+  assert.equal(whyNoBox(account({ plan: "team", quota: 1 })), "Your plan is full. Delete a box, or upgrade to Pro for 3 boxes.");
   assert.equal(buttonOf(await pageOf(signedIn({ plan: "team", quota: 10 })), "cloud-upgrade"), undefined);
 });
 
@@ -111,7 +111,7 @@ test("a plan that ends says when", () => {
 
 test("a new box gets the first free name", () => {
   assert.equal(newBoxName([box(1), box(3)]), "Box 2");
-  assert.equal(quotaOf(account({ quota: 1 })), "1 / 1 box");
+  assert.equal(quotaOf(account({ quota: 1 })), "1 of 1");
 });
 
 test("an action sends one request without a token, opens the page and shows the new state", async () => {
@@ -134,8 +134,8 @@ test("a refused action keeps the page and shows the reason", async () => {
   client.act = async () => Promise.reject(new Error("Your plan includes 3 boxes."));
   await act({ kind: "create_box", name: "Box 4" });
   const html = renderToStaticMarkup(createElement(CloudPage));
-  assert.match(html, /role="alert">Your plan includes 3 boxes\./);
-  assert.match(html, /1 \/ 3 boxes/);
+  assert.match(html, /role="alert">.*Your plan includes 3 boxes\./);
+  assert.match(html, /1 of 3/);
   assert.match(await pageOf(signedIn()), /Your plan includes 3 boxes\./);
 });
 
@@ -148,7 +148,7 @@ test("an answer from before an action does not undo it", async () => {
   await act({ kind: "create_box", name: "Box 2" });
   old.resolve(signedIn());
   await poll;
-  assert.match(renderToStaticMarkup(createElement(CloudPage)), /2 \/ 3 boxes/);
+  assert.match(renderToStaticMarkup(createElement(CloudPage)), /2 of 3/);
 });
 
 test("the box that Skydocked Home runs on cannot be opened or deleted from the plan page", async () => {
@@ -157,7 +157,7 @@ test("the box that Skydocked Home runs on cannot be opened or deleted from the p
   assert.match(html, /data-open-box="b1"/);
   assert.doesNotMatch(html, /data-open-box="b2"/);
   assert.match(html, /Skydocked Home runs on this box/);
-  assert.match(whyNoBox(account({ quota: 1, boxes: [reserved], plan: "starter" })), /Skydocked Home uses one box\. Pro has room for 3 boxes/);
+  assert.match(whyNoBox(account({ quota: 1, boxes: [reserved], plan: "starter" })), /Skydocked Home uses one box\. Upgrade to Pro for 3 boxes/);
 
   const sent = [];
   client.act = async (action) => { sent.push(action); return signedIn({ boxes: [box(1), reserved] }); };
@@ -188,7 +188,7 @@ test("a pending Create disables More and reports stale Restart and Delete action
   assert.match(more(), /disabled/);
   for (const action of [restart, remove]) {
     await act(action);
-    assert.match(renderToStaticMarkup(createElement(CloudPage)), /role="alert">[^<]*in progress/);
+    assert.match(renderToStaticMarkup(createElement(CloudPage)), /role="alert">.*in progress/);
   }
   assert.deepEqual(sent, [create]);
   pending.resolve();

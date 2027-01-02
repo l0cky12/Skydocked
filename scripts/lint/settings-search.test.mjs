@@ -17,12 +17,11 @@ const ELSEWHERE = [
 
 /** Text that is not a setting, or that only some accounts and moments show. Search finds the section or the page around it. */
 const NOT_SETTINGS = new Set([
-  'cloud-subscription/CloudPage.tsx: Plan', 'cloud-subscription/CloudPage.tsx: Boxes', 'cloud-subscription/CloudPage.tsx: New box',
-  'cloud-subscription/CloudPage.tsx: Account',
-  'dialogs/home-settings.tsx: Queued messages on this device', 'dialogs/home-settings.tsx: Skydocked Cloud',
-  'dialogs/home-settings.tsx: Cannot read sync sign-in',
+  'cloud-subscription/CloudPage.tsx: New box',
+  'dialogs/home-settings.tsx: Queued messages', 'dialogs/home-settings.tsx: Cannot read the sync sign-in',
+  'dialogs/history-transfer.tsx: Copy on Home',
   "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
-  'dialogs/permissions.tsx: Tailscale',
+  'dialogs/cloud-network.tsx: Tailscale',
   'dialogs/settings.tsx: Updates',
   'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
@@ -37,9 +36,6 @@ const NOT_SETTINGS = new Set([
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
-  'cloud-subscription/CloudPage.tsx: account.standing === "ended" ? "Your plan has ended" : "Choose a plan"',
-  'cloud-subscription/CloudPage.tsx: planOf(account)?.name ?? "Your plan"',
-  'dialogs/home-settings.tsx: account ? syncLabels[phase] : "Sync settings"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);

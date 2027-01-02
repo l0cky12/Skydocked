@@ -52,7 +52,7 @@ async function claimsOf(token, cloud) {
 
 async function useCloud(tab, { agent, step, folder, cloud }) {
   const shows = (selector) => until(selector, () => tab.evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`));
-  const says = (text) => until(`the page to say ${text}`, () => tab.evaluate(`document.querySelector('.cloud')?.textContent.includes(${JSON.stringify(text)})`));
+  const says = (text) => until(`the page to say ${text}`, () => tab.evaluate(`document.querySelector('.settings-sheet')?.textContent.includes(${JSON.stringify(text)})`));
   const shoot = async (name) => {
     await tab.wait(400);
     writeFileSync(join(folder, `${name}.png`), await tab.screenshot());
@@ -82,7 +82,7 @@ async function useCloud(tab, { agent, step, folder, cloud }) {
     await shoot('1-signed-out');
   });
   await step('a new account sees the plans, and no box', async () => {
-    await tab.click('.cloud-sign-in .is-bare');
+    await tab.click('[data-action="cloud-other-way"]');
     await tab.click('.cloud-sign-in [name="email"]');
     await tab.type(email);
     await tab.click('.cloud-sign-in [name="password"]');
@@ -95,16 +95,16 @@ async function useCloud(tab, { agent, step, folder, cloud }) {
     await tab.click('[data-plan="pro"]');
     await visit(await opened());
     await comeBack();
-    await says('0 / 3 boxes');
+    await says('0 of 3');
   });
   await step('one click creates a box, up to the quota', async () => {
     await create(1);
-    await says('1 / 3 boxes');
+    await says('1 of 3');
     await shoot('3-one-of-three');
     await create(2);
     await create(3);
-    await says('3 / 3 boxes');
-    await says('Team has room for 10 boxes');
+    await says('3 of 3');
+    await says('upgrade to Team for 10 boxes');
     await shoot('4-full');
     await assert.rejects(agent.http('POST', '/v1/cloud', { kind: 'create_box', name: 'Box 4' }), /Your plan includes 3 boxes/);
     assert.deepEqual(await machines(), ['started', 'started', 'started']);
@@ -123,7 +123,7 @@ async function useCloud(tab, { agent, step, folder, cloud }) {
     portal = await opened();
     await visit(`${portal}?price=price_team`);
     await comeBack();
-    await says('3 / 10 boxes');
+    await says('3 of 10');
   });
   await step('a failed payment keeps the boxes on and stops new ones', async () => {
     await visit(`${portal}?status=past_due`);

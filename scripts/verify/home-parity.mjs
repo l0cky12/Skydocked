@@ -154,8 +154,8 @@ try {
       await account();
       await page.locator('[name=server]').fill(server);
       await page.locator('[name=email]').fill(email);
-      await page.locator('.home-settings [name=password]').fill(password);
-      await page.locator('.home-settings [type=submit]').click();
+      await page.locator('.settings-sheet [name=password]').fill(password);
+      await page.locator('.settings-sheet [type=submit]').click();
       if (seed) await page.getByRole('button', { name: 'Upload settings', exact: true }).click();
       await page.getByText('Up to date', { exact: true }).first().waitFor();
       await shoot('sync');
@@ -250,7 +250,7 @@ try {
     if (device === a) {
       await device.page.getByLabel('Repeat passphrase').fill(passphrase);
       await device.page.getByText('Encrypt and send', { exact: true }).click();
-      await device.page.getByText('Encrypted copy sent.', { exact: false }).waitFor();
+      await device.page.getByText('Copy sent.', { exact: false }).waitFor();
     } else {
       await device.page.getByText('Import copy', { exact: true }).click();
       await device.page.getByText('Saved to Imported copies', { exact: false }).waitFor();
@@ -322,8 +322,8 @@ try {
   await a.page.getByText('Up to date', { exact: true }).waitFor();
   await b.restart();
   await b.account();
-  await b.page.getByText('Review changes from another device', { exact: true }).waitFor();
-  assert.match(await b.shoot('conflict'), /This device · Green\s+Home · Pink/);
+  await b.page.getByText('Two versions. Choose one.', { exact: true }).waitFor();
+  assert.match(await b.shoot('conflict'), /Accent\s+Green\s+Pink/);
   await b.page.getByRole('button', { name: 'Use this device' }).click();
   await b.page.getByText('Up to date', { exact: true }).waitFor();
   await a.page.getByText('Sync now', { exact: true }).click();
@@ -349,7 +349,7 @@ try {
   await home.boot();
   await b.account();
   await b.page.getByText('Sync now', { exact: true }).click();
-  await b.page.getByText('Sign-in expired.', { exact: false }).waitFor();
+  await b.page.getByText('Sign-in expired', { exact: false }).waitFor();
   await b.shoot('revoked');
   await a.account();
   await a.page.getByText('Sync now', { exact: true }).click();
@@ -360,7 +360,7 @@ try {
   writeFileSync(accountFile, JSON.stringify(expired));
   await home.boot();
   await a.page.getByText('Sync now', { exact: true }).click();
-  await a.page.getByText('Sign-in expired.', { exact: false }).waitFor();
+  await a.page.getByText('Sign-in expired', { exact: false }).waitFor();
   await a.shoot('expired');
   await tour('expired');
   const disconnect = async () => {

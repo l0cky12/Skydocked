@@ -7,7 +7,6 @@ export interface Facts {
   readonly home: boolean;
   /** Skydocked Home lets this device use BYO Cloud. */
   readonly homeClouds: boolean;
-  readonly sample: boolean;
   readonly hyprland: boolean;
   readonly suggestions: boolean;
   /** The build comes from a release channel that downloads updates before it installs them. */
@@ -199,36 +198,45 @@ const GROUPS: readonly Group[] = [
   },
   { page: "meetings", path: ["Past meetings"], words: "history transcripts reports notes delete" },
 
-  { page: "account", path: ["Skydocked Cloud"], when: local, words: "plan billing subscription payment upgrade boxes sign in sign out password" },
   {
-    page: "account", path: ["Skydocked Home"], when: (facts) => facts.desktop && !facts.home, words: "shared remote workspace move sign in",
-    rows: [{ label: "Sync settings", when: (facts) => !facts.synced, words: "synchronize devices theme accent density sign in" }],
+    page: "account", path: ["Skydocked Cloud"], when: local, words: "plan billing subscription payment upgrade sign in sign out password",
+    rows: [{ label: "Boxes in use", words: "quota box limit" }],
   },
-  { page: "account", find: "home", path: ["Skydocked Home", "Sync settings"], when: synced, words: "synchronize sync now devices theme accent density" },
-  { page: "account", find: "home", path: ["Skydocked Home", "Connected account"], when: synced, words: "disconnect sync sign out device" },
-  {
-    page: "account", find: "home", path: ["Skydocked Home", "Transfer chat history"], when: synced, words: "send copy chats conversations devices",
-    rows: [{ label: "One encrypted copy", note: "Send a read-only copy of the open chat. The original stays here. No commands or approvals run on the other device.", words: "passphrase" }],
-  },
-  { page: "account", path: ["Skydocked Home"], when: (facts) => facts.home, words: "sign out log out plan billing shared workspace" },
-  { page: "account", path: ["On this device"], when: (facts) => facts.home, words: "sync status unsaved drafts" },
   {
     page: "account", path: ["Network"], when: (facts) => facts.cloudNetwork,
     rows: [
-      { label: "Route through this computer", note: "When connected, cloud browsers and commands use this computer’s network.", words: "proxy vpn ip" },
+      { label: "Route through this computer", note: "Browsers and commands in the cloud use this computer’s network", words: "proxy vpn ip" },
       { label: "Active route", words: "proxy vpn" },
     ],
   },
   {
     page: "account", path: ["Trusted cloud certificates"], when: (facts) => facts.cloudNetwork,
-    rows: [{ label: "CA certificates", note: "Trust custom certificate authorities for cloud browsers and commands. Changing certificate trust closes open cloud browser tabs.", words: "tls ssl root" }],
+    rows: [{ label: "CA certificates", note: "For a company network with its own certificate authority. A change closes the browser tabs that are open in the cloud.", words: "tls ssl root" }],
   },
   {
-    page: "account", path: [], when: local,
-    rows: [
-      { label: "Start over", when: (facts) => !facts.sample, words: "reset erase delete clear everything" },
-      { label: "Sample data", when: (facts) => facts.sample, note: "Replace everything saved on this computer", words: "reset erase delete clear start over" },
-    ],
+    page: "account", path: ["Sync settings"], when: (facts) => facts.desktop && !facts.home, words: "skydocked home synchronize devices theme accent density",
+    rows: [{ label: "Same settings on every device", words: "skydocked home" }],
+  },
+  {
+    page: "account", find: "home", path: ["Skydocked Home", "What should Skydocked Home do?"], when: (facts) => facts.desktop && !facts.home && !facts.synced,
+    words: "shared remote workspace move sign in queued messages",
+  },
+  {
+    page: "account", find: "home", path: ["Skydocked Home", "Sync"], when: synced, words: "synchronize sync now conflict version",
+  },
+  {
+    page: "account", find: "home", path: ["Skydocked Home", "Connected account"], when: synced, words: "disconnect sync sign out",
+    rows: [{ label: "Sync device ID" }],
+  },
+  {
+    page: "account", find: "home", path: ["Skydocked Home", "Transfer chat history"], when: synced, words: "send copy chats conversations devices",
+    rows: [{ label: "One encrypted copy", note: "Sends a read-only copy of the open chat through Home. The original stays here. The other device runs no commands from it.", words: "passphrase" }],
+  },
+  { page: "account", path: ["Skydocked Home"], when: (facts) => facts.home, words: "sign out log out plan billing shared workspace" },
+  { page: "account", path: ["On this device"], when: (facts) => facts.home, words: "sync status unsaved drafts" },
+  {
+    page: "account", path: ["Start over"], when: local, words: "reset erase clear sample data",
+    rows: [{ label: "Delete everything", words: "reset erase clear start over sample data" }],
   },
 
   { page: "usage", path: ["This week"], words: "tokens used chart" },
