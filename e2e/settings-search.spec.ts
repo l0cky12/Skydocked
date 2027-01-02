@@ -110,7 +110,7 @@ for (const scheme of ["light", "dark"] as const) {
 /** Rows that stand for saved things and states, not for settings. */
 const DATA = [
   /^Website logins need the desktop app$/, /^Needs the desktop app$/, /^No logins saved$/, /^Updates$/, /^Check for updates$/, /^Skydocked is up to date$/,
-  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^Unlock Home Vault$/, /^Check saved settings on this device/,
+  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^Unlock Home Vault$/, /^(Found|Looking) on /, /^Check saved settings on this device/,
 ];
 
 for (const build of Object.keys(BUILDS) as Build[]) {
@@ -147,7 +147,7 @@ for (const build of Object.keys(BUILDS) as Build[]) {
       }
       const rows = await settings.locator(".settings-page").evaluate((root) => {
         const names = [...root.querySelectorAll("h3, summary, .setting-row b")]
-          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .memory-rules div, .box-details, .vault-list, .account-directory"))
+          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .memory-rules div, [data-bot], [data-host], [data-detected], [data-cloud], .vault-list, .account-directory"))
           .filter((node) => !node.closest('[aria-label="Speech recognition models"]') && !node.querySelector("*"));
         const inList = (node: Element, title: string) => [...(node.closest("section")?.querySelectorAll("h3") ?? [])].some((each) => each.textContent === title);
         return names.filter((node) => node.matches("h3, summary") || !["Roster", "Voice models"].some((title) => inList(node, title))).map((node) => node.textContent!.trim());
@@ -219,13 +219,13 @@ test("a click without a pointer keeps the focus in the menu that it opens", asyn
   await expect(page.locator(".menu")).toBeFocused();
 });
 
-test("Your hosts leaves the form for a new host", async ({ page }) => {
+test("Hosts leaves the form for a new host", async ({ page }) => {
   const { settings, search } = await open(page);
   await settings.locator('[data-page="boxes"]').click();
   await settings.locator('[data-action="add-host"]').click();
-  await search.fill("your hosts");
+  await search.fill("hosts");
   await search.press("Enter");
-  await expect(settings.getByRole("heading", { name: "Your hosts" })).toBeFocused();
+  await expect(settings.getByRole("heading", { name: "Hosts", exact: true })).toBeFocused();
 });
 
 test("Escape from the clear button clears the search first", async ({ page }) => {

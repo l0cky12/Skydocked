@@ -474,10 +474,10 @@ A box is a Debian 13 computer with `agentd` and a desktop, which runs in your ow
 A Fly.io account without a credit card is on a trial, and Fly.io then [stops every Machine after 5 minutes](https://docs.fly.io/about/free-trial), even while you use the box. Its files stay, and **Connect** starts it again.
 
 The daemon keeps the cloud tokens, and a key for each box, in the Secret Service of the computer. Without one, it keeps them in its own encrypted file, and the key of that file is on the same disk. It never writes them in plain text, and never shows a cloud token again.
-Only the computer that created a box has its key, so only that computer can connect to it. A computer with the same cloud token can still list, start, stop, and destroy it.
+Only the computer that created a box has its key, so only that computer can connect to it. A computer with the same cloud token can still list, start, stop, and delete it.
 The daemon does not keep the Tailscale key. Hetzner keeps it in the user data of the server, so use a key that works once.
 
-The daemon checks that everyone can download `byoBoxImage` before it creates anything. It tells you whether the image is missing or private, or whether the registry is busy or down. In the second case, try again in a few minutes. If Fly.io cannot create the whole box, the daemon deletes the parts it made. If that fails too, the box stays in the list as `unhealthy`, and you must destroy it to end its cost.
+The daemon checks that everyone can download `byoBoxImage` before it creates anything. It tells you whether the image is missing or private, or whether the registry is busy or down. In the second case, try again in a few minutes. If Fly.io cannot create the whole box, the daemon deletes the parts it made. If that fails too, the box stays in the list as `unhealthy`, and you must delete it to end its cost.
 On Hetzner, all boxes share a firewall named `orbit-box`. It is free, and the daemon never deletes it.
 A box has a `state` of `starting`, `running`, `stopping`, `stopped`, or `unhealthy`. On Hetzner, `running` means that the server is on. The box in it needs a few more minutes the first time, and never answers if the Tailscale key was used or expired.
 An `unhealthy` box did not start, or is not complete. Its `region` and `size` are `null` if the cloud does not know them.

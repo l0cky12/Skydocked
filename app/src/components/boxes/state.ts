@@ -30,5 +30,5 @@ export async function change(run: (boxes: BoxesClient) => Promise<void>): Promis
 
 export const changeOrTell = (run: (boxes: BoxesClient) => Promise<void>) => change(run).catch((error: unknown) => toast(troubleOf(error)));
 
-export const { usePolling, useTrouble } = polled;
+export const { refresh, usePolling, useTrouble } = polled;
 export const useOverview = () => polled.useValue((data) => data);

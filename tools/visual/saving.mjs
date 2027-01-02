@@ -689,15 +689,28 @@ check("text on every accent is readable in light and dark", async (t) => {
 });
 check("Boxes keeps the last scan when returning from host setup or bot assignments", async (t) => {
   await t.evaluate('Skydocked.openSettings("boxes")');
-  const status = ".box-platforms [role=status]";
-  await t.see(status, "Detected on this PC");
+  const part = "document.querySelector('[data-scan]')";
+  const status = "[data-scan] [role=status]";
+  await t.see(status, "Found on this PC");
   await t.act("scan");
-  await t.see(status, "Detected just now");
-  for (const action of ["add-host", "roster"]) {
-    await t.act(action);
-    await t.click(".box-bar button.box-text");
-    await t.see(status, "Detected");
-    equal(await t.evaluate(`document.querySelector(${js(status)}).innerText`), "Detected just now", action);
+  await t.see(status, "Found on this PC");
+  const found = await t.evaluate(`${part}.innerText`);
+  for (const way of ['[data-action="add-host"]', '[data-way="default"]']) {
+    await t.click(way);
+    await t.until('document.querySelector("[data-action=settings-back]")');
+    equal(await has(t, "[data-scan]"), false, way);
+    // A new scan would first say "Looking on this PC".
+    const shown = await t.evaluate(`(async () => {
+      const said = [];
+      document.querySelector('[data-action="settings-back"]').click();
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise(requestAnimationFrame);
+        said.push(${part}?.innerText);
+      }
+      return said;
+    })()`);
+    equal(shown.at(-1), found, way);
+    equal(shown.some((text) => text?.includes("Looking")), false, way);
   }
 });
 check("Permissions keeps a connected app block after reopening Settings", async (t) => {

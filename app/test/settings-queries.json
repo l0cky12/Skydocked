@@ -34,6 +34,7 @@
   { "query": "saved facts", "top": "Memory › Saved facts" },
   { "query": "find duplicates", "top": "Memory › Saved facts › Find duplicates" },
   { "query": "byo cloud", "top": "Boxes › BYO Cloud" },
+  { "query": "default computer", "top": "Boxes › Bot assignments › Default computer" },
   { "query": "never ask", "top": "Permissions › Rules › Never ask" },
   { "query": "reviewer model", "top": "Permissions › Approvals › Reviewer model" },
   { "query": "approval history", "top": "Permissions › Approval history" },

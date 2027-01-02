@@ -8,7 +8,7 @@ See [Host compatibility and recovery](boxes-parity.md) for prerequisites and wha
 
 ## Add a host
 
-A host is the software that runs the boxes. Skydocked looks for Docker, VirtualBox and Hyper-V on this PC and shows what it finds.
+A host is the software that runs the boxes. Skydocked looks for Docker, VirtualBox and Hyper-V on this PC and shows what it finds. Select **Attach** to use it.
 
 1. Select **Add host**, and choose the platform.
 2. Type a name and the address. Proxmox VE, TrueNAS and VMware vSphere also need an API token or a password, which Skydocked keeps in the keychain of this computer.
@@ -26,7 +26,7 @@ A host is the software that runs the boxes. Skydocked looks for Docker, VirtualB
 
 ## Create a computer
 
-1. Select **New computer**, type a name, and choose the host.
+1. Select **Create computer**, type a name, and choose the host.
 2. Check the review, then create it.
 
 Skydocked creates everything and shows what it is doing. Only TrueNAS and vCenter first need [something from you](vm-hosts.md#the-image). The first box on a Docker host takes several minutes, because the host builds the image when it cannot download it. The next ones take seconds. A new VM takes about ten minutes or more, and it needs the internet.
@@ -41,9 +41,9 @@ Older assignments without an identifier still use their existing name and owner 
 
 ## Choose where a Bot works
 
-Open **Bot assignments**, and select a Bot:
+Under **Bot assignments**, select a Bot:
 
-- **Use default computer** follows the default. That is this PC until you choose another default.
+- **Use the default computer** follows the default. That is this PC until you choose another default.
 - **Use an existing computer** keeps the Bot on one shared box.
 - **Create a private computer** makes a box that no other Bot can use. A Bot can have one.
 

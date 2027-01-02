@@ -103,10 +103,10 @@ export const CLOUDS: Record<CloudId, Cloud> = {
     tokenHelp: 'Open a project on Hetzner, then Security, API tokens. The token needs read and write access.',
     needsTailscaleKey: true,
     wakesOnConnect: false,
-    stoppedCost: 'A stopped server costs the same as a running one. Only Destroy ends the cost.',
+    stoppedCost: 'A stopped server costs the same as a running one. Only Delete ends the cost.',
     priceNote: 'The server is always on. Prices are from December 2026, without VAT.',
     connectHelp:
-      'This computer must be in your tailnet. A new server needs a few minutes. If it never answers, the Tailscale key was probably used or expired. Then destroy the box and create it with a new key.',
+      'This computer must be in your tailnet. A new server needs a few minutes. If it never answers, the Tailscale key was probably used or expired. Then delete the box and create it with a new key.',
     regions: [
       { id: 'nbg1', label: 'Nuremberg, Germany' },
       { id: 'hel1', label: 'Helsinki, Finland' },

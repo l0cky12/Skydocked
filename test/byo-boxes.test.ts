@@ -200,7 +200,7 @@ describe('Fly.io', () => {
   it('still lists a box that it could neither finish nor remove, so the user can destroy it', async () => {
     const { boxes, clouds, provider } = await signedIn('fly');
     clouds.intercept = ({ method, url }) => (method === 'DELETE' || (method === 'POST' && url.pathname.endsWith('/machines')) ? { status: 500, body: { error: 'try later' } } : undefined);
-    await expect(boxes.create('fly', SPECS.fly)).rejects.toThrow('destroy the box in the list');
+    await expect(boxes.create('fly', SPECS.fly)).rejects.toThrow('delete the box in the list');
     clouds.intercept = null;
     expect(boxesOf(await boxes.overview(), 'fly')).toEqual([{ name: 'dev', state: 'unhealthy', region: null, size: null }]);
     await expect(provider.startBox('dev')).rejects.toThrow('did not finish creating');

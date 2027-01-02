@@ -14,7 +14,7 @@ const CLOUDS: readonly Cloud[] = [
   {
     id: "hetzner", label: "Hetzner Cloud", tokenUrl: "https://console.hetzner.cloud/projects", needsTailscaleKey: true, wakesOnConnect: false,
     tokenHelp: "Open a project on Hetzner, then Security, API tokens. The token needs read and write access.",
-    stoppedCost: "A stopped server costs the same as a running one. Only Destroy ends the cost.",
+    stoppedCost: "A stopped server costs the same as a running one. Only Delete ends the cost.",
     priceNote: "The server is always on.",
     connectHelp: "This computer must be in your tailnet.",
     regions: [{ id: "nbg1", label: "Nuremberg, Germany" }],

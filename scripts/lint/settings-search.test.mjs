@@ -156,7 +156,7 @@ test('search knows each section and setting, and its note', () => {
 
 test('each entry of search is in the code of Settings', () => {
   const code = shown.map(([, path]) => readFileSync(path, 'utf8')).join('\n') + readFileSync(join(components, '../ui/build.ts'), 'utf8')
-    + readFileSync(join(components, 'boxes/BoxesPage.tsx'), 'utf8');
+    + ['boxes/Computers.tsx', 'boxes/Assignments.tsx', 'boxes/Hosts.tsx', 'byo-boxes/ByoCloudPage.tsx'].map((file) => readFileSync(join(components, file), 'utf8')).join('\n');
   assert.deepEqual(catalog.filter(({ label }) => !code.includes(label)).map(({ label }) => label), []);
   assert.deepEqual(catalog.filter(({ note }) => note && !code.includes(note)).map(({ label }) => label), []);
 });

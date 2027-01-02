@@ -193,10 +193,10 @@ test("a computer is named by its place, and two hosts on this PC stay apart", ()
   const docker = { name: "this-pc", address: "unix:///var/run/docker.sock", status: ready, boxes: [] };
   const vb = { name: "this-pc-vb", address: "local", platform: "vb", status: ready, boxes: [] };
   const label = (hosts, name) => directory(hosts, none, []).labelOf({ host: name, box: "research" });
-  assert.equal(label([docker, lab], "this-pc"), "research · This PC");
-  assert.equal(label([docker, lab], "homelab"), "research · homelab");
+  assert.equal(label([docker, lab], "this-pc"), "research on This PC");
+  assert.equal(label([docker, lab], "homelab"), "research on homelab");
   assert.notEqual(label([docker, vb], "this-pc"), label([docker, vb], "this-pc-vb"));
-  assert.equal(directory([], none, []).labelOf(null), "Directly on this PC");
+  assert.equal(directory([], none, []).directly, "This PC, directly");
 });
 
 test("a suggested name skips the ones in use", () => {
@@ -237,9 +237,9 @@ test("VM notes explain the host independently of its engine version", () => {
 test("Home labels local sockets, direct execution and remote hosts from the daemon's perspective", () => {
   const docker = { ...host(ready), name: "local-docker", address: "unix:///var/run/docker.sock" };
   const data = directory([docker, lab], { defaultBox: null, assignments: [], privateBoxes: [] }, [], "home");
-  assert.equal(data.labelOf(null), "Directly on the Home server");
-  assert.equal(data.labelOf({ host: docker.name, box: "work" }), "work · Home server");
-  assert.equal(data.labelOf(research), "research · homelab");
+  assert.equal(data.directly, "Home server, directly");
+  assert.equal(data.labelOf({ host: docker.name, box: "work" }), "work on Home server");
+  assert.equal(data.labelOf(research), "research on homelab");
 });
 
 test("a private computer review never substitutes another bot after a roster or reservation change", () => {
