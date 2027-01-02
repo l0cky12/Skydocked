@@ -525,7 +525,7 @@ A schedule is a cron expression with five fields, or six fields when the first o
 
 ## HTTP API
 
-The daemon listens on `127.0.0.1` only. Every request needs the header `Authorization: Bearer <token>`, except `GET /identity`, `GET /oauth/callback`, `GET /share/:token`, and `POST /slack/events`. See the separate request tables for [Pages](pages.md#http-api) and [recorded calls](google-meet.md#http-api).
+The daemon listens on `127.0.0.1` only. Every request needs the header `Authorization: Bearer <token>`, except `GET /identity`, `GET /oauth/callback`, `GET /callback` (the end of a Google sign-in), `GET /share/:token`, `POST /hooks/:id` and `POST /slack/events`. Each of these checks its own one-time or signed value. See the separate request tables for [Pages](pages.md#http-api) and [recorded calls](google-meet.md#http-api).
 Bodies and replies are JSON, except where the table says otherwise. An error reply is `{"error": "<message>"}`. A body can have up to 1 MiB, and one with a screenshot about 5 MB.
 
 | Request | Body | Reply |
