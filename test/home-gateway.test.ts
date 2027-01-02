@@ -284,8 +284,18 @@ it('limits sign-ins for the whole Home and hides whether the email exists', asyn
   expect(wrongEmail.status).toBe(401);
   expect(wrongPassword.status).toBe(401);
   expect(await wrongEmail.json()).toEqual(await wrongPassword.json());
-  for (let i = 0; i < 4; i++) expect((await login(url, {})).status).toBe(401);
+  for (let i = 0; i < 4; i++) expect((await login(url, { email, password: 'wrong' })).status).toBe(401);
   expect((await login(url)).status).toBe(429);
+});
+
+it('lets the owner sign in after many requests that hold no email and password', async ({ expect }) => {
+  const home = makeHome();
+  await initHome(home.path, email, password, 0);
+  const { url } = await start(home, { url: 'http://127.0.0.1:1', token: 'unused' });
+  for (const body of [{}, null, [], { email }, { password }, { email, password: 7 }, { email, password: 'x'.repeat(1025) }]) {
+    expect((await login(url, body)).status).toBe(401);
+  }
+  expect((await login(url)).status).toBe(200);
 });
 
 function rawStatus(url: string, token: string, method: string, path: string) {
