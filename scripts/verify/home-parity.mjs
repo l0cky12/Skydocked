@@ -194,7 +194,7 @@ try {
       if (id === 'providers') await a.page.getByLabel('Search providers').waitFor();
       if (id === 'usage') await a.page.getByText('Loading your usage…').waitFor({ state: 'hidden' });
       if (id === 'vault') await a.page.getByRole('button', { name: 'Add item' }).waitFor();
-      if (id === 'boxes') await a.page.getByText('Nothing attached', { exact: true }).waitFor();
+      if (id === 'boxes') await a.page.getByText('No computers yet.').waitFor();
       if (id === 'skills') await a.page.getByText('Loading your skills.').waitFor({ state: 'hidden' });
       if (id === 'vault' && state !== 'local') await a.page.locator('[data-entry="Training login"]').waitFor();
       assert.doesNotMatch(await a.shoot(state + '-' + id), /No such Home endpoint|not_found/);

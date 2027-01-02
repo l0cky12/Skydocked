@@ -19,7 +19,6 @@ const run = (expression) => (t) => t.evaluate(expression);
 const act = (action, nth = 0) => (t) => t.mark(`[...document.querySelectorAll('[data-action="${action}"]:not(:disabled)')].filter((el) => el.checkVisibility()).at(${nth})`);
 const pick = (label) => (t) => t.mark(`[...document.querySelectorAll(".menu [role^=menuitem]")].findLast((el) => el.innerText.trim().startsWith(${JSON.stringify(label)}))`);
 const type = (text) => (t) => t.type(text);
-const key = (name, held) => (t) => t.key(name, held);
 const wide = [{}, { theme: "light" }];
 const widths = [{}, { theme: "light" }, { width: 1000 }, { width: 800 }, { width: 500 }];
 

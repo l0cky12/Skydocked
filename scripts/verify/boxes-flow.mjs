@@ -28,26 +28,36 @@ async function useTab(tab, { agent, step, folder, address, openDesktop }) {
     await tab.click(selector);
   };
   const fill = async (name, text) => {
-    await click(`.box-form [name="${name}"]`);
-    await tab.evaluate(`document.querySelector('.box-form [name="${name}"]').select()`);
+    const field = `.settings-page .s-sheet [name="${name}"]`;
+    await click(field);
+    await tab.evaluate(`document.querySelector(${JSON.stringify(field)}).select()`);
     await tab.type(text);
   };
-  const choose = (name, value) => tab.evaluate(`(() => {
-    const select = document.querySelector('.box-form [name="${name}"]');
-    select.value = ${JSON.stringify(value)};
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
   // The form that was checked stays in the page behind the review, so only the visible one counts.
-  const submit = async (confirm) => {
-    const button = `[...document.querySelectorAll('.box-form [type="submit"]')].find((each) => each.offsetParent && !each.disabled && each.textContent === ${JSON.stringify(confirm)})`;
-    await becomes(button);
-    await tab.evaluate(`${button}.click()`);
+  const buttonNamed = (name) => `[...document.querySelectorAll('.settings-page button')].find((each) => each.offsetParent && !each.disabled && each.textContent === ${JSON.stringify(name)})`;
+  const press = async (name) => {
+    await becomes(buttonNamed(name));
+    await tab.evaluate(`${buttonNamed(name)}.click()`);
   };
-  const pickMore = async (name, label) => {
-    await click(`[data-more="${name}"]`);
-    const item = `[...document.querySelectorAll('[role="menuitem"]')].find((each) => each.textContent === ${JSON.stringify(label)})`;
+  const pick = async (name, label) => {
+    await click(`[data-pick="${name}"]`);
+    const item = `[...document.querySelectorAll('[role^="menuitem"]')].find((each) => each.textContent === ${JSON.stringify(label)})`;
     await becomes(item);
     await tab.evaluate(`${item}.click()`);
+  };
+  const choose = async (label) => {
+    const choice = `[...document.querySelectorAll('.settings-page [role="radio"]')].find((each) => each.querySelector('b').textContent === ${JSON.stringify(label)})`;
+    await becomes(choice);
+    await tab.evaluate(`${choice}.click()`);
+  };
+  const goBack = () => click('[data-action="settings-back"]');
+  const itemOf = (name) => `[data-item="homelab/${name}"]`;
+  const inComputer = async (name, selector) => {
+    const head = `${itemOf(name)} .s-item-head`;
+    await shows(head);
+    if (await tab.evaluate(`document.querySelector(${JSON.stringify(head)}).ariaExpanded !== 'true'`)) await tab.click(head);
+    await shows(`${itemOf(name)} .s-inside`);
+    return `${itemOf(name)} ${selector}`;
   };
   const isIn = (state, name = box) => shows(`[data-box="${name}"][data-state="${state}"]`);
   const placement = async () => (await agent.http('GET', '/v1/boxes/placement')).placement;
@@ -64,71 +74,72 @@ async function useTab(tab, { agent, step, folder, address, openDesktop }) {
   };
   const closeDialog = async () => {
     await tab.key('Escape');
-    await hides('.dialog-boxes');
+    await hides('[data-connection]');
+    await shows('.settings-page');
   };
 
-  await step('Settings shows this PC, and leads to other hosts and to BYO Cloud', async () => {
+  await step('Settings looks for hosts on this PC, and leads to other hosts and shows BYO Cloud', async () => {
     await tab.evaluate('Skydocked.openSettings("boxes")');
-    for (const place of ['[data-host="this-pc"]', '[data-action="add-host"]', '[data-action="byo-cloud"]']) await shows(place);
+    for (const place of ['[data-scan]', '[data-action="add-host"]', '[data-cloud]']) await shows(place);
     await becomes('!document.querySelector(\'[data-action="scan"]\').disabled');
     await shoot('1-no-hosts');
   });
   await step('a host that does not answer is refused with the reason, and the form stays open', async () => {
     await click('[data-action="add-host"]');
-    await shows('.box-form [name="platform"]');
-    await choose('platform', 'docker');
+    await pick('platform', 'Docker');
     await fill('name', 'homelab');
     await fill('address', 'unix:///run/no-docker-here.sock');
-    await submit('Check connection');
-    await says('.box-form .boxes-trouble', 'Docker is not running at this address');
+    await press('Check connection');
+    await says('.settings-page .s-sheet [role="alert"]', 'Docker is not running at this address');
     await shoot('2-host-refused');
   });
   await step('the check saves nothing, and Save host attaches the host', async () => {
     await fill('address', address);
-    await submit('Check connection');
-    await says('.boxes-page', 'Host connected');
+    await press('Check connection');
+    await says('.settings-page', 'Host connected');
     assert.deepEqual(await hosts(), []);
-    await submit('Save host');
+    await press('Save host');
     await shows('[data-detach="homelab"]');
   });
   await step('a new shared computer is reviewed first, and then sets itself up', async () => {
     await click('[data-action="new-computer"]');
-    await shows('.box-form [name="name"]');
-    await click('.box-form button.box-text');
+    await shows('.settings-page .s-sheet [name="name"]');
+    await goBack();
     await shows('[data-action="scan"]');
     // A second scan would add rows late and move the buttons below them.
     assert.equal(await tab.evaluate('document.querySelector(\'[data-action="scan"]\').disabled'), false);
     await click('[data-action="new-computer"]');
     await fill('name', box);
     await shoot('3-new-computer');
-    await submit('Review computer');
-    await says('.box-form', 'Assign later');
+    await press('Review computer');
+    await says('.settings-page', 'Assign later');
     assert.deepEqual((await hosts())[0].boxes.filter(({ name }) => name === box), []);
-    await submit('Create container');
+    await press('Create container');
     await isIn('running');
     await shoot('4-running');
   });
   if (!realHost) await step('replacing the computer during Bot selection requires a new choice', async () => {
-    await click(`[data-assign="${box}"]`);
-    await says('.box-form', 'Review change');
+    await click(await inComputer(box, `[data-assign="${box}"]`));
+    await shows('.settings-page [data-bot]:enabled');
     const path = '/v1/boxes/hosts/homelab/boxes';
     const previous = (await hosts())[0].boxes.find(({ name }) => name === box);
     await agent.http('DELETE', `${path}/${box}/instances/${previous.instanceId}`);
     const { box: replacement } = await agent.http('POST', path, { name: box });
     assert.notEqual(replacement.instanceId, previous.instanceId);
-    await says('.box-form', 'select it again');
-    await shows('.box-form [type="submit"]:disabled');
+    await says('.settings-page', 'select it again');
+    await hides('.settings-page [data-bot]:enabled');
     assert.deepEqual((await placement()).assignments, []);
-    await click('.box-form button.box-text');
+    await goBack();
     await isIn('running');
   });
   await step('a new default computer names the Bots that move to it', async () => {
-    await click(`[data-default="${box}"]`);
-    await says('.box-form', 'Bots that follow the default');
+    await click(await inComputer(box, `[data-default="${box}"]`));
+    await says('.settings-page', 'Bots that follow the default');
     await shoot('5-change-default');
-    await submit('Change default');
-    await shows(`[data-computer="${box}"] [data-bot]`);
-    bot = await tab.evaluate(`document.querySelector('[data-computer="${box}"] [data-bot]').dataset.bot`);
+    await press('Change default');
+    const screen = await inComputer(box, '[data-screen]');
+    await shows(screen);
+    bot = await tab.evaluate(`document.querySelector(${JSON.stringify(screen)}).dataset.screen`);
     assert.deepEqual((await placement()).defaultBox, target);
     // The desktop app tells agentd its Bots. A page in a browser does not.
     const { id: sessionId } = await agent.http('POST', '/v1/sessions', {});
@@ -143,36 +154,37 @@ async function useTab(tab, { agent, step, folder, address, openDesktop }) {
     await closeDialog();
   });
   await step('a Bot has its own screen', async () => {
-    await click(`[data-screen="${bot}"]`);
+    await click(await inComputer(box, `[data-screen="${bot}"]`));
     const link = await readLink();
     await closeDialog();
     if (realHost) await openDesktop(link);
   });
   await step('Stop stops the computer, and Start runs it again', async () => {
-    await pickMore(box, 'Stop');
+    await click(await inComputer(box, `[data-stop="${box}"]`));
     await isIn('stopped');
     await shoot('8-stopped');
     await click(`[data-start="${box}"]`);
     await isIn('running');
   });
   await step('the default computer is not deleted before its Bots have another place to work', async () => {
-    await pickMore(box, 'Delete');
-    await says('dialog[open].dialog-small', 'Stop using');
+    await click(await inComputer(box, `[data-delete="${box}"]`));
+    await says('.s-sure', 'is the default computer');
     await shoot('9-in-use');
-    await tab.click('dialog[open].dialog-small form [type="submit"]');
-    await submit('Stop using it');
-    await hides(`[data-computer="${box}"] [data-bot]`);
+    await press('Change the default');
+    await press('Stop using a default');
+    await hides(await inComputer(box, '[data-screen]'));
     assert.equal((await placement()).defaultBox, null);
   });
   if (!realHost) await step('a new private reservation interrupts a second setup with a recovery action', async () => {
-    await click('[data-action="roster"]');
-    await click(`.box-group [data-bot="${bot}"]`);
-    await click('.box-option [value="private"]');
-    await shows('.box-form [name="name"]');
+    await click(`.settings-page [data-bot="${bot}"]`);
+    await choose('Create a private computer');
+    await press('Set up computer');
+    await shows('.settings-page .s-sheet [name="name"]');
     const name = `${box}-peer`;
     await agent.http('POST', '/v1/boxes/hosts/homelab/provision', { name, bot, isPrivate: true });
-    await says('.box-form', 'already has a private computer');
-    await shows('.box-form [type="submit"]:disabled');
+    await says('.settings-page', 'already has a private computer');
+    await shows('.settings-page .s-sheet [type="submit"]:disabled');
+    await shoot('10-already-private');
     await click('[data-action="review-reservation"]');
     await isIn('running', name);
     await agent.http('PUT', `/v1/boxes/placement/bots/${bot}`, { target: null });
@@ -181,45 +193,46 @@ async function useTab(tab, { agent, step, folder, address, openDesktop }) {
     await hides(`[data-box="${name}"]`);
   });
   await step('a Bot gets a private computer from its own page', async () => {
-    await click('[data-action="roster"]');
-    await click(`.box-group [data-bot="${bot}"]`);
-    await click('.box-option [value="private"]');
+    await click(`.settings-page [data-bot="${bot}"]`);
+    await choose('Create a private computer');
+    await press('Set up computer');
     await fill('name', own);
-    await shoot('10-private');
-    await submit('Review computer');
-    await submit('Create container');
+    await shoot('11-private');
+    await press('Review computer');
+    await press('Create container');
     await isIn('running', own);
     const { assignments, privateBoxes } = await placement();
     const expected = [{ bot, target: { host: 'homelab', box: own } }];
     assert.deepEqual([assignments, privateBoxes], [expected, expected]);
   });
   await step('the Bot moves to the shared computer, and then back to the default', async () => {
-    await click(`[data-computer="${own}"] [data-bot="${bot}"]`);
-    await click('.box-option [value="shared"]');
-    await submit('Review change');
-    await submit('Save assignment');
-    await shows(`[data-computer="${box}"] [data-bot="${bot}"]`);
+    await click(await inComputer(own, `[data-way="bot:${bot}"]`));
+    await choose('Use an existing computer');
+    await press('Review change');
+    await press('Save assignment');
+    await shows(await inComputer(box, `[data-screen="${bot}"]`));
     assert.deepEqual((await placement()).assignments, [{ bot, target }]);
-    await click(`[data-computer="${box}"] [data-bot="${bot}"]`);
-    await click('.box-option [value="default"]');
-    await submit('Review change');
-    await submit('Save assignment');
-    await hides(`[data-computer="${box}"] [data-bot="${bot}"]`);
+    await click(await inComputer(box, `[data-way="bot:${bot}"]`));
+    await choose('Use the default computer');
+    await press('Review change');
+    await press('Save assignment');
+    await hides(await inComputer(box, `[data-screen="${bot}"]`));
     assert.deepEqual((await placement()).assignments, []);
   });
   await step('Delete asks first, then removes the computer', async () => {
     for (const name of [own, box]) {
-      await pickMore(name, 'Delete');
-      await shows('dialog[open] form .is-danger');
+      await click(await inComputer(name, `[data-delete="${name}"]`));
+      await says('.s-sure', `Delete ${name}?`);
       await isIn('running', name);
-      await tab.click('dialog[open] form .is-danger');
+      await click('.s-sure .is-danger');
       await hides(`[data-box="${name}"]`);
     }
     assert.deepEqual((await hosts())[0].boxes.filter(({ name }) => name === box || name === own), []);
   });
   await step('Detach forgets the host', async () => {
     await click('[data-detach="homelab"]');
-    await click('dialog[open].dialog-small form [type="submit"]');
+    await says('.s-sure', 'keep running');
+    await click('.s-sure .is-solid');
     await hides('[data-detach="homelab"]');
     assert.deepEqual(await hosts(), []);
   });

@@ -50,7 +50,7 @@ test("Vault filters the current section and keeps it after the search is cleared
 
 test("Add item opens a masked entry, supports editing, and confirms removal", async ({ page }) => {
   await page.getByRole("button", { name: "Add item" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Login", "Card", "Contact info", "Environment secret", "Import"]);
+  await expect(page.getByRole("menuitem")).toHaveText([/^Login/, "Card", "Contact info", "Environment secret", "Import"]);
   await page.getByRole("menuitem", { name: "Environment secret" }).click();
   await page.getByLabel("Variable", { exact: true }).fill("DEMO_KEY");
   const fakeValue = "fake-only-for-this-test";

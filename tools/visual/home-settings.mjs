@@ -316,11 +316,11 @@ check("Home Boxes identifies the server and keeps loopback desktop links on it",
   const hosts = [{ name: "lab", address: "local", platform: "vb", status: { state: "ready", engine: "VirtualBox", hasImage: true }, boxes: [{ name: "research", state: "running" }] }];
   await launch(t, true, { capabilities: { deployment: "private", boxes: true, byoBoxes: true }, hosts });
   await openSettings(t, "boxes");
-  await t.see(".box-platforms", "Detected on the Home server");
-  await t.see(".box-details", "Home cannot forward those links");
+  await t.see("[data-scan] [role=status]", "Found on the Home server");
+  await t.see(".settings-page [data-part=Computers]", "Home cannot forward those links");
   assert.equal(await t.evaluate("document.querySelector('[data-connect=research]').disabled"), true);
   await t.act("add-host");
-  await t.see(".box-form", "enter an SSH address reachable from Home");
+  await t.see(".settings-page .s-sheet", "enter an SSH address reachable from Home");
 }, { query: "theme=dark" });
 
 const picture = async (t, name) => {
@@ -342,15 +342,15 @@ for (const [state, connected, hosts, says] of [
     check(`a managed Home shows its network: ${state} at ${width}`, async (t) => {
       await launch(t, true, { capabilities: { deployment: "managed", boxes: true, byoBoxes: true }, hosts, network: { connected, sshKey } });
       await openSettings(t, "boxes");
-      await t.see(".box-network", says);
-      assert.equal(await t.evaluate("document.querySelector('.boxes-page').innerText.includes('Detected on')"), false);
-      assert.equal(await t.evaluate("[...document.querySelectorAll('.box-steps')].some((el) => el.checkVisibility())"), state === "new");
-      await t.evaluate("document.querySelectorAll('.box-network details').forEach((el) => (el.open = true))");
+      await t.see("[data-network]", says);
+      assert.equal(await t.evaluate("document.querySelector('.settings-page').innerText.includes('Found on')"), false);
+      assert.equal(await t.evaluate("[...document.querySelectorAll('.s-howto')].some((el) => el.checkVisibility())"), state === "new");
+      await t.evaluate("document.querySelectorAll('[data-network] details').forEach((el) => (el.open = true))");
       assert.ok(await t.evaluate("document.querySelector('.settings-page').scrollWidth <= document.querySelector('.settings-page').clientWidth"));
       await picture(t, `network-${state}-${width}`);
       if (hosts.length) {
-        await t.click(`[data-host="${pve.name}"]`);
-        await t.see(".box-details", state === "offline" ? "Start the connector" : "Ready to provision");
+        await t.evaluate(`document.querySelector('[data-host="${pve.name}"]').scrollIntoView({ block: "center" })`);
+        await t.see(`[data-host="${pve.name}"]`, state === "offline" ? "Start the connector" : "Ready");
         await picture(t, `host-${state}-${width}`);
       }
     }, { query: "theme=dark", width, height: 860 });
@@ -362,7 +362,7 @@ for (const deployment of ["managed", "private"]) {
     const managed = deployment === "managed";
     await launch(t, true, { capabilities: { deployment, boxes: false, byoBoxes: managed } });
     await openSettings(t, "boxes");
-    await t.see(".boxes-page", managed ? "Your Skydocked Home needs an update" : "Host management is off");
+    await t.see(".settings-page", managed ? "Your Skydocked Home needs an update" : "Host management is off");
     if (managed) await t.until("calls.some(c => c.command === 'byo_clouds')");
     assert.equal(await t.evaluate("calls.some(c => ['box_overview', 'box_placement', 'discover_box_hosts'].includes(c.command))"), false);
     assert.equal(await t.evaluate("calls.some(c => c.command === 'byo_clouds')"), managed);
@@ -372,9 +372,9 @@ for (const deployment of ["managed", "private"]) {
 check("while agentd does not answer, Boxes still shows BYO Cloud and Account still leads to the sign-in", async (t) => {
   await launch(t, false, { down: "agentd does not answer." });
   await openSettings(t, "boxes");
-  await t.see(".boxes-page > .boxes-trouble", "agentd does not answer.");
-  await t.see('.boxes-page [aria-label="BYO Cloud"]', "Run Skydocked on a server in your own cloud account.");
-  assert.equal(await t.evaluate("document.querySelector('.boxes-page [aria-label=\"BYO Cloud\"] h3').innerText"), "BYO Cloud");
+  await t.see(".settings-page [role=alert]", "agentd does not answer.");
+  await t.see('.settings-page [data-part="BYO Cloud"]', "run a box on a server in your own cloud account.");
+  assert.equal(await t.evaluate("document.querySelector('.settings-page [data-part=\"BYO Cloud\"] h3').innerText"), "BYO Cloud");
   await t.click('[data-page="account"]');
   await t.see(".settings-page", "agentd does not answer.");
   assert.ok(await t.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-part=\"Sync settings\"]')).marginTop)") > 16);

@@ -289,11 +289,13 @@ const GROUPS: readonly Group[] = [
   { page: "memory", path: ["Earlier facts"], words: "history old replaced" },
 
   // An empty `find` opens the page anew, so that this also leaves a form such as Add host.
-  { page: "boxes", find: "", path: ["Your hosts"], words: "add host server docker proxmox ssh computers attach" },
+  { page: "boxes", find: "", path: ["Computers"], words: "box boxes desktop vm virtual machine container create" },
   {
-    page: "boxes", find: "BYO Cloud", path: ["BYO Cloud"], when: (facts) => !facts.home || facts.homeClouds,
-    at: '[data-action="byo-cloud"], section[aria-label="BYO Cloud"]', words: "bring your own fly.io hetzner api token",
+    page: "boxes", find: "", path: ["Bot assignments"], words: "which bot computer move default private shared",
+    rows: [{ label: "Default computer", note: "For every Bot without a computer of its own", words: "change stop using" }],
   },
+  { page: "boxes", find: "", path: ["Hosts"], words: "add host server docker proxmox ssh computers attach" },
+  { page: "boxes", find: "", path: ["BYO Cloud"], when: (facts) => !facts.home || facts.homeClouds, words: "bring your own fly.io hetzner api token" },
 
   {
     page: "permissions", path: ["Approvals"], words: "ask confirm",
