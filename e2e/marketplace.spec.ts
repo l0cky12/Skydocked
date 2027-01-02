@@ -167,18 +167,25 @@ test("declining a pack update keeps the installed copy", async ({ page }) => {
     contentType: "text/javascript",
     body: `
       import { createSampleMarket as original } from "/src/core/skills/sample-market.ts?original";
+      const next = (pack) => pack.id === "pstack" ? {
+        ...pack, version: "next", description: "A newer pack",
+        skills: [...pack.skills, { id: "new-skill", name: "New skill", description: "A new entry.", sha256: "sample" }],
+      } : pack;
+      const publish = (market) => ({ ...market, catalogs: market.catalogs.map((catalog) => ({ ...catalog, packs: catalog.packs.map(next) })) });
       export function createSampleMarket() {
         const service = original();
-        return { ...service, async refreshSkillPacks() {
-          const market = await service.refreshSkillPacks();
-          if (!market.downloads.some(({ pack }) => pack.id === "pstack")) return market;
-          return { ...market, catalogs: market.catalogs.map((catalog) => ({
-            ...catalog, packs: catalog.packs.map((pack) => pack.id === "pstack" ? {
-              ...pack, version: "next", description: "A newer pack",
-              skills: [...pack.skills, { id: "new-skill", name: "New skill", description: "A new entry.", sha256: "sample" }],
-            } : pack),
-          })) };
-        } };
+        return {
+          ...service,
+          async refreshSkillPacks() {
+            const market = await service.refreshSkillPacks();
+            return market.downloads.some(({ pack }) => pack.id === "pstack") ? publish(market) : market;
+          },
+          async changeSkillPack(change) {
+            const market = await service.changeSkillPack(change);
+            if (!change.skills?.includes("new-skill")) return market;
+            return { ...publish(market), downloads: market.downloads.map((each) => ({ ...each, pack: next(each.pack) })) };
+          },
+        };
       }
     `,
   }));

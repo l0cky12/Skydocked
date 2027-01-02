@@ -146,13 +146,13 @@ for (const reset of [false, true]) {
     const change = async () => {
       if (reset) {
         const settings = await openSettingsPage(page, "account");
-        await settings.getByRole("button", { name: "Reset", exact: true }).click();
+        await settings.locator('[data-action="start-over"]').click();
       } else {
         await sam.click({ button: "right" });
         await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
       }
-      const confirm = page.getByRole("dialog", { name: reset ? "Start over?" : "Delete Sam?" });
-      await confirm.getByRole("button", { name: reset ? "Reset" : "Delete", exact: true }).click();
+      const confirm = reset ? page.getByRole("alertdialog") : page.getByRole("dialog", { name: "Delete Sam?" });
+      await confirm.getByRole("button", { name: reset ? "Delete and start over" : "Delete", exact: true }).click();
     };
     const problem = page.getByRole("dialog", { name: "Sam has queued messages" });
     await change();
@@ -186,9 +186,9 @@ test("a new Bot keeps its name while Start over checks the queue", async ({ page
     }));
   });
   const settings = await openSettingsPage(page, "account");
-  await settings.getByRole("button", { name: "Reset", exact: true }).click();
-  const confirm = page.getByRole("dialog", { name: "Start over?" });
-  await confirm.getByRole("button", { name: "Reset", exact: true }).click();
+  await settings.locator('[data-action="start-over"]').click();
+  const confirm = page.getByRole("alertdialog");
+  await confirm.getByRole("button", { name: "Delete and start over" }).click();
   await expect(confirm).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+n");

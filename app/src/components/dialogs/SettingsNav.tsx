@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { calm } from "../../lib/calm";
 import type { IconName } from "../../lib/icon-paths";
 import { useMedia, watchMedia } from "../../ui/session";
@@ -33,33 +34,38 @@ function useParts(page: RefObject<HTMLElement | null>) {
   const [titles, setTitles] = useState<readonly string[]>([]);
   const [reading, setReading] = useState<string>();
   const held = useRef(0);
-  useEffect(() => {
-    const root = page.current;
-    if (!root) return;
+  useLayoutEffect(() => {
     const follow = () => {
-      if (performance.now() - held.current < HOLD_MS) return;
+      const root = page.current;
+      if (!root || performance.now() - held.current < HOLD_MS) return;
       const part = readingIn(root);
       setReading(part && titleOf(part));
     };
-    const collect = () => {
-      const next = partsIn(root).map(titleOf);
+    /* Runs before the browser paints, so the pages below never jump. */
+    const collect = () => flushSync(() => {
+      const next = page.current ? partsIn(page.current).map(titleOf) : [];
       setTitles((now) => (isSame(now, next) ? now : next));
       follow();
-    };
+    });
     /* The section with the focus is the one you work in, also when another one is at the top. */
     const work = ({ target }: FocusEvent) => {
       const part = target instanceof Element ? target.closest<HTMLElement>("section[data-part]") : null;
       if (part) hold(titleOf(part));
     };
     const observer = new MutationObserver(collect);
-    observer.observe(root, { childList: true, subtree: true });
-    root.addEventListener("scroll", follow, { passive: true });
-    root.addEventListener("focusin", work);
-    collect();
+    const listening = new AbortController();
+    /* The page stands after this list, so its ref is set only when all layout effects have run. */
+    queueMicrotask(() => {
+      const root = page.current;
+      if (!root || listening.signal.aborted) return;
+      observer.observe(root, { childList: true, subtree: true });
+      root.addEventListener("scroll", follow, { passive: true, signal: listening.signal });
+      root.addEventListener("focusin", work, { signal: listening.signal });
+      collect();
+    });
     return () => {
       observer.disconnect();
-      root.removeEventListener("scroll", follow);
-      root.removeEventListener("focusin", work);
+      listening.abort();
     };
   }, [page]);
   const hold = (title: string) => {

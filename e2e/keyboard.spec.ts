@@ -193,9 +193,9 @@ test.describe("Skydocked keyboard navigation", () => {
     const nav = page.getByRole("dialog", { name: "Settings" }).locator(".settings-nav [data-page]");
     await expect(nav.first()).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(nav.nth(1)).toBeFocused();
+    await expect(page.locator(".settings-parts button").first()).toBeFocused();
     await page.keyboard.press("End");
-    await expect(nav.last()).toBeFocused();
+    await expect(page.locator(".settings-nav .settings-row").last()).toBeFocused();
     await nav.filter({ hasText: "Memory" }).focus();
     await page.keyboard.press("Enter");
     await expect(nav.filter({ hasText: "Memory" })).toHaveAttribute("aria-current", "page");

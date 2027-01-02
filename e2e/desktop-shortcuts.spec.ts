@@ -36,9 +36,8 @@ test("a completed reset clears visits even when the same Bots return", async ({ 
   await page.locator('#sidebar [data-bot="pip"]').click();
   await expect(chat).toContainText("Pip");
   const settings = await openSettingsPage(page, "account");
-  await settings.getByRole("button", { name: "Reset", exact: true }).click();
-  const confirm = page.getByRole("dialog", { name: "Go back to the sample data?" });
-  await confirm.getByRole("button", { name: "Reset", exact: true }).click();
+  await settings.locator('[data-action="start-over"]').click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete and start over" }).click();
   await expect(chat).toContainText("Marlow");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);

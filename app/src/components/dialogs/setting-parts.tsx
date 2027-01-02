@@ -204,6 +204,9 @@ export const Meter = ({ label, part, total, kind }: MeterProps) => (
   </div>
 );
 
+/** The server-side tests have no document. */
+const focused = () => globalThis.document?.activeElement;
+
 interface SureProps {
   /** The question, with what happens. */
   children: ReactNode;
@@ -218,16 +221,14 @@ interface SureProps {
 export function Sure({ children, confirm, plain, busy, onConfirm, onCancel }: SureProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
-  const from = useRef<Element | null>(null);
+  const [opener] = useState(focused);
   useLayoutEffect(() => {
-    from.current = document.activeElement;
     box.current?.querySelector("button")?.focus({ preventScroll: true });
     box.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "instant" : "smooth" });
   }, []);
   const cancel = () => {
     onCancel();
-    const asked = from.current;
-    if (asked instanceof HTMLElement) setTimeout(() => asked.isConnected && asked.focus());
+    if (opener instanceof HTMLElement) setTimeout(() => opener.isConnected && opener.focus());
   };
   return (
     <div className="s-sure" role="alertdialog" aria-labelledby={id} ref={box}>
@@ -254,7 +255,7 @@ interface SheetProps {
 /** The place where you fill something in. */
 export function Sheet({ title, confirm, onSubmit, onCancel, disabled, danger, also, children }: SheetProps) {
   const id = useId();
-  const [opener] = useState(() => globalThis.document?.activeElement);
+  const [opener] = useState(focused);
   // When the form goes away with the focus in it, the button that opened it takes the focus back.
   useEffect(() => () => {
     if (document.activeElement === document.body && opener instanceof HTMLElement && opener.isConnected) opener.focus();

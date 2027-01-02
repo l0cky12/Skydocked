@@ -5119,7 +5119,7 @@ const listedModels = (t) => t.evaluate(`[...document.querySelectorAll("[data-use
 async function openVoice(t) {
   await t.until(`document.querySelector("#sidebar [data-bot]")`);
   await t.key(",", { ctrl: true });
-  await press(t, '.settings-nav [data-page="voice"]');
+  await press(t, `${OPEN_DIALOG} .settings-nav [data-page="voice"]`);
   await t.see(`${OPEN_DIALOG} h2`, "Voice");
 }
 const openModels = (t) => press(t, '[data-action="change-speech-model"][aria-expanded="false"]');

@@ -10,7 +10,7 @@ const ruleSources = Object.keys(localRules).map((name) => readFileSync(new URL(`
 const localVersion = hash('sha256', ruleSources.join('\0'));
 
 export default defineConfig([
-  globalIgnores(['**/dist/', 'artifacts/', 'reference/', 'verification/', 'src-tauri/']),
+  globalIgnores(['**/dist/', 'artifacts/', 'reference/', 'verification/', 'src-tauri/', 'prototype/settings-mockup/']),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
     languageOptions: { parser: tseslint.parser },
