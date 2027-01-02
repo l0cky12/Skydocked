@@ -264,19 +264,23 @@ const GROUPS: readonly Group[] = [
   {
     page: "permissions", path: ["Approvals"], words: "ask confirm",
     rows: [
-      { label: "Review mode", words: "auto-review run everything yolo automatic" },
+      { label: "Review mode", at: '[data-pick="review-mode"]', words: "auto-review run everything yolo automatic" },
       { label: "Reviewer model", when: (facts) => facts.reviewer, words: "auto-review" },
     ],
   },
+  { page: "permissions", path: ["What happens now"], words: "spend money delete files send email computer use" },
   {
-    page: "permissions", path: ["Rules"], at: '.permissions section[aria-label="Rules"]', words: "exceptions",
+    page: "permissions", path: ["Rules"], words: "exceptions add",
     rows: [
-      { label: "Ask first", note: "Wait for my approval.", words: "confirm" },
-      { label: "Never ask", note: "Pre-approve only what the rule covers.", words: "always allow" },
-      { label: "Never allow", note: "Block these actions.", words: "deny forbid blocked" },
+      { label: "Never allow", at: '[data-rules="neverAllow"]', words: "deny forbid blocked" },
+      { label: "Ask first", at: '[data-rules="askFirst"]', words: "confirm" },
+      { label: "Never ask", at: '[data-rules="neverAsk"]', words: "always allow" },
     ],
   },
-  { page: "permissions", path: [], rows: [{ label: "Approval history", words: "export csv json log audit" }] },
+  {
+    page: "permissions", path: ["Approval history"], words: "export csv json log audit",
+    rows: [{ label: "Save a copy", note: "Every action that was approved, blocked or sent to you", words: "csv json download" }],
+  },
 
   {
     page: "vault", path: [], when: local,

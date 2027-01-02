@@ -163,9 +163,7 @@ button.memory-source:hover { text-decoration: underline; }
 .memories .memory-note { padding: 10px 14px; border-bottom: 1px solid var(--hairline); }
 .memories [data-import-preview] .dialog-actions { justify-content: flex-end; margin: 0; padding: 10px 14px 14px; border-top: 1px solid var(--hairline); }
 .memories [data-import-preview] .dialog-actions .pill { flex: none; }
-.permissions .rules-intro { margin: 0 0 10px; padding: 0 15px; color: var(--text-soft); font-size: var(--label-size); line-height: 17px; }
 .permissions .rules-trouble { padding: 0 15px 8px; color: var(--danger); font-size: var(--label-size); }
-.permissions .rule-tool { font: 13px/18px var(--font-mono); overflow-wrap: anywhere; }
 .permissions .setting-row .pill { height: 30px; }
 .rule-choice { display: flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--field-border); border-radius: 11px; background: var(--menu); }
 .rule-choice label { position: relative; min-width: 54px; padding: 0 9px; border-radius: 8px; color: var(--text-soft); font-size: var(--label-size); line-height: 26px; text-align: center; transition: background var(--time-hover); }
@@ -283,7 +281,6 @@ button.memory-source:hover { text-decoration: underline; }
   .dialog-routines .settings-page { padding: 0 14px 24px; border-top: 1px solid var(--dialog-border); }
   .dialog-routines .settings-page h2 { padding-top: 20px; }
   .keys-grid { grid-template-columns: minmax(0, 1fr); gap: 19.5px; }
-  .permissions .setting-row:has(.rule-choice) { flex-wrap: wrap; }
 }
 
 .home-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; overflow-wrap: anywhere; }
@@ -333,11 +330,9 @@ button.memory-source:hover { text-decoration: underline; }
   color: #161616;
 }
 .permission-mark[data-ask="true"] { background: var(--bot-amber); }
-.permission-rule + .setting-row, .setting-row + .permission-rule > .setting-row,
-.permission-rule + .permission-rule > .setting-row, .setting-row + .permission-certificate > .setting-row,
+.setting-row + .permission-certificate > .setting-row,
 .permission-certificate + .permission-certificate > .setting-row { border-top: 1px solid var(--hairline); }
-.permission-rule b, .permission-certificate b { overflow-wrap: anywhere; }
-.permission-rule .pill, .permission-rule .round { flex: none; }
+.permission-certificate b { overflow-wrap: anywhere; }
 .permission-editor .field { flex: 1; min-width: 0; width: auto; }
 .permission-link {
   display: inline-flex;
