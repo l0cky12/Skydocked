@@ -1,0 +1,8 @@
+.settings-look .s-picked { gap: 14px; }
+.settings-look .s-picked .s-tick { margin: 0; }
+.settings-look .s-picked > [role="status"] { flex: 1; color: var(--dim); font-size: 14.5px; }
+.settings-look .s-bar > .s-about { flex: 1; max-width: none; margin: 0; }
+.settings-look .s-sheet .s-buttons.is-start { justify-content: flex-start; }
+.settings-look .s-sheet > .s-buttons + .s-about { margin-top: 14px; }
+.settings-look .s-sheet > .s-rulelist { max-height: 320px; overflow-y: auto; }
+.settings-look .s-log .s-mem:last-child { border-bottom: 0; }

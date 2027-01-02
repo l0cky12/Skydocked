@@ -10,7 +10,7 @@ const SIMILAR_WORDS = 0.8;
 /** Folded words that flip what a fact says. "don't" folds to "don" and "t". */
 const NEGATIONS = new Set(["not", "no", "never", "t", "cannot", "without"]);
 
-export const DUPLICATE_RULE = `Two facts about the same subject are near-duplicates when they match after ignoring capitals, punctuation and spacing, or when every word of one is in the other, they share at least ${SIMILAR_WORDS * 100}% of their words, and the extra words are not "not", "no" or "never".`;
+export const DUPLICATE_RULE = "the same words about the same subject, apart from capitals, spaces and punctuation, or with a few words more";
 
 interface Folded {
   readonly subject: string;

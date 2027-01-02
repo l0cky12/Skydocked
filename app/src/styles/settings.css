@@ -126,8 +126,8 @@
 .s-ib.is-small { width: 28px; height: 28px; border-radius: 9px; }
 .s-ib.is-small .icon { width: 16px; height: 16px; }
 .s-ib:disabled { opacity: 0.35; }
-.settings-look .settings-search, .s-find { display: flex; flex: none; align-items: center; gap: 8px; height: 38px; padding: 0 5px 0 12px; border: 0; border-radius: 13px; color: var(--dim); }
-.settings-look .settings-search { margin: 0 20px 8px; gap: 11px; background: var(--paper); }
+.settings-look .settings-search, .s-find { display: flex; flex: none; align-items: center; gap: 11px; height: 38px; padding: 0 5px 0 12px; border: 0; border-radius: 13px; color: var(--dim); }
+.settings-look .settings-search { margin: 0 20px 8px; background: var(--paper); }
 .s-find { flex: 1; min-width: 150px; background: var(--stone); }
 :is(.settings-look .settings-search, .s-find) input { flex: 1; min-width: 0; font-size: 14.5px; color: var(--text); outline: 0; }
 :is(.settings-look .settings-search, .s-find) .icon { color: var(--dim); }

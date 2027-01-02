@@ -70,11 +70,12 @@ test("Escape clears the search and keeps the page and its scroll position, then 
 test("a result on the open page keeps what is typed there", async ({ page }) => {
   const { settings, search } = await open(page);
   await settings.locator('[data-page="memory"]').click();
+  await settings.getByRole("button", { name: "Add a fact" }).click();
   const fact = settings.getByLabel("Fact", { exact: true });
   await fact.fill("An unsaved fact");
-  await search.fill("memory category");
+  await search.fill("find duplicates");
   await search.press("Enter");
-  await expect(settings.getByRole("button", { name: /^Category/ })).toBeFocused();
+  await expect(settings.getByRole("button", { name: "Find duplicates" })).toBeFocused();
   await expect(fact).toHaveValue("An unsaved fact");
 });
 
@@ -147,7 +148,7 @@ for (const build of Object.keys(BUILDS) as Build[]) {
       }
       const rows = await settings.locator(".settings-page").evaluate((root) => {
         const names = [...root.querySelectorAll("h3, summary, .setting-row b")]
-          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .memory-rules div, .box-details, .vault-list, .account-directory"))
+          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .box-details, .vault-list, .account-directory"))
           .filter((node) => !node.closest('[aria-label="Speech recognition models"]') && !node.querySelector("*"));
         const inList = (node: Element, title: string) => [...(node.closest("section")?.querySelectorAll("h3") ?? [])].some((each) => each.textContent === title);
         return names.filter((node) => node.matches("h3, summary") || !["Roster", "Voice models"].some((title) => inList(node, title))).map((node) => node.textContent!.trim());

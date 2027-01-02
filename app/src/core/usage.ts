@@ -30,7 +30,7 @@ export interface UsageGroup {
   daily: number[];
 }
 
-const sources = { you: "You", routine: "Routines", bot: "Bot", unknown: "Unknown" };
+const sources = { you: "You", routine: "Routines", bot: "Bot to Bot", unknown: "Unknown" };
 const cliNames: Record<string, string> = {
   "claude-cli": "Claude CLI", "codex-cli": "Codex CLI", "grok-cli": "Grok CLI", "opencode-cli": "OpenCode CLI",
 };

@@ -329,7 +329,7 @@ export function BigChoices<T>({ label, name, choices, value, onPick, disabled }:
     <div className="s-bigs" role="radiogroup" aria-label={label} data-pick={name} onKeyDown={moveRadio}>
       {choices.map((choice, index) => (
         <button
-          key={choice.label} type="button" className="s-big" role="radio" aria-checked={choice.value === value} disabled={disabled}
+          key={index} type="button" className="s-big" role="radio" aria-checked={choice.value === value} disabled={disabled}
           tabIndex={choice.value === value || (!known && index === 0) ? 0 : -1} onClick={() => onPick(choice.value)}
         >
           <i />

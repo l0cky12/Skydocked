@@ -19,7 +19,7 @@ const calls: UsageCall[] = [
 ];
 
 const sums: Record<Grouping, Record<string, number>> = {
-  source: { You: 600, Routines: 155, Bot: 245 },
+  source: { You: 600, Routines: 155, "Bot to Bot": 245 },
   bot: { Marlow: 600, Pip: 150, "Deleted Bots": 245, "Unknown Bot": 5 },
   routine: { Digest: 150, "Bot to Bot": 245, "Not from a routine": 600, "Deleted routines": 5 },
   provider: { A: 750, B: 250 },

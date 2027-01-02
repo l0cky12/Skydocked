@@ -192,7 +192,7 @@ try {
     for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'skills', 'boxes', 'permissions', 'vault']) {
       await a.tab(id);
       if (id === 'providers') await a.page.getByRole('button', { name: 'Add provider', exact: true }).waitFor();
-      if (id === 'usage') await a.page.getByText('Loading usage…').waitFor({ state: 'hidden' });
+      if (id === 'usage') await a.page.getByText('Loading your usage…').waitFor({ state: 'hidden' });
       if (id === 'vault') await a.page.getByRole('button', { name: 'Add item' }).waitFor();
       if (id === 'boxes') await a.page.getByText('Nothing attached', { exact: true }).waitFor();
       if (id === 'skills') await a.page.getByText('Loading your skills.').waitFor({ state: 'hidden' });

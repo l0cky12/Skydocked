@@ -295,7 +295,7 @@ for (const [count, text] of [[1001, "記憶"], [1002, "x"], [800, "界".repeat(4
   test(`memory downloads preserve ${count} facts of ${Buffer.byteLength(text)} bytes each across parts`, async () => {
     const rows = facts(count, text);
     const file = exportMemories(rows, exportedAt);
-    assert.match(file.warning, rows.length > 1000 ? /1000 facts/ : /1 MiB/);
+    assert.match(file.warning, rows.length > 1000 ? /1000 facts/ : /1 MB/);
     assert.equal((await readMemoryFile(new Blob([file.text]), [])).ok, false);
     const saved = [];
     for (const part of file.parts) {

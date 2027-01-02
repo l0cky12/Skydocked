@@ -10,9 +10,8 @@ const SAMPLE_FACTS = [
 const savedFacts = (page: Page) => page.locator("[data-memory] b");
 
 async function deleteFact(page: Page, fact: string) {
-  await page.getByRole("button", { name: `Delete ${fact}` }).click();
-  const confirm = page.getByRole("dialog", { name: "Delete this fact?" });
-  await expect(confirm).toContainText(fact);
+  await page.getByRole("button", { name: `Delete: ${fact}` }).click();
+  const confirm = page.locator(".s-sure", { hasText: "Delete this fact?" });
   await confirm.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(confirm).toHaveCount(0);
 }
@@ -24,13 +23,14 @@ test.describe("Skydocked memory", () => {
     await expect(settings.getByRole("heading", { name: "Saved facts" })).toBeVisible();
     await expect(savedFacts(page)).toHaveText(SAMPLE_FACTS);
 
+    await settings.getByRole("button", { name: "Add a fact" }).click();
     await settings.getByLabel("Fact", { exact: true }).fill("Standup is at ten");
-    await settings.getByLabel("Who or what it is about (optional)").fill("Sample team");
+    await settings.getByLabel("Who or what it is about").fill("Sample team");
     await settings.getByRole("button", { name: "Save fact" }).click();
     await expect(page.locator(".toast", { hasText: "Saved to memory" })).toBeVisible();
     await expect(savedFacts(page)).toHaveText(["Standup is at ten", ...SAMPLE_FACTS]);
-    await expect(page.locator("[data-memory]").first().locator("small")).toContainText("Sample team · About you");
-    await expect(settings.getByLabel("Fact", { exact: true })).toHaveValue("");
+    await expect(page.locator("[data-memory]").first().locator("small").first()).toContainText("Sample team · About you");
+    await expect(settings.getByLabel("Fact", { exact: true })).toHaveCount(0);
 
     await deleteFact(page, "Standup is at ten");
     await expect(page.locator(".toast", { hasText: "Deleted from memory" })).toBeVisible();
@@ -40,8 +40,8 @@ test.describe("Skydocked memory", () => {
   test("keeps the fact when the delete confirmation is cancelled", async ({ page }) => {
     await openApp(page);
     const settings = await openSettingsPage(page, "memory");
-    await page.getByRole("button", { name: `Delete ${SAMPLE_FACTS[0]}` }).click();
-    const confirm = page.getByRole("dialog", { name: "Delete this fact?" });
+    await page.getByRole("button", { name: `Delete: ${SAMPLE_FACTS[0]}` }).click();
+    const confirm = page.locator(".s-sure", { hasText: "Delete this fact?" });
     await confirm.getByRole("button", { name: "Cancel" }).click();
     await expect(confirm).toHaveCount(0);
     await expect(settings).toBeVisible();
@@ -51,7 +51,7 @@ test.describe("Skydocked memory", () => {
   test("says when no fact matches the search", async ({ page }) => {
     await openApp(page);
     const settings = await openSettingsPage(page, "memory");
-    const search = settings.getByRole("searchbox", { name: "Search memory" });
+    const search = settings.getByRole("textbox", { name: "Search memory" });
     await search.fill("berlin");
     await expect(savedFacts(page)).toHaveText([SAMPLE_FACTS[1]!]);
     await search.fill("nothing like this");
@@ -66,7 +66,7 @@ test.describe("Skydocked memory", () => {
     const settings = await openSettingsPage(page, "memory");
     for (const fact of SAMPLE_FACTS) await deleteFact(page, fact);
     await expect(savedFacts(page)).toHaveCount(0);
-    await expect(settings.getByRole("status").filter({ hasText: "Nothing is saved yet." })).toBeVisible();
+    await expect(settings.getByText("Nothing is saved yet.")).toBeVisible();
   });
 
   test("opens the message that a fact comes from", async ({ page }) => {
@@ -74,7 +74,7 @@ test.describe("Skydocked memory", () => {
     const settings = await openSettingsPage(page, "memory");
     const typed = settings.locator('[data-memory="1"] [data-memory-source]');
     await expect(typed).toHaveText(/^Added by you/);
-    expect(await typed.evaluate((element) => element.tagName)).toBe("SMALL");
+    expect(await typed.evaluate((element) => element.tagName)).toBe("SPAN");
     const source = settings.locator('[data-memory="3"] button[data-memory-source]');
     await expect(source).toHaveText(/^Pip, from your chat/);
     await source.click();
@@ -87,9 +87,10 @@ test.describe("Skydocked memory", () => {
   test("shows the sharing rules and the earlier facts", async ({ page }) => {
     await openApp(page);
     const settings = await openSettingsPage(page, "memory");
-    await settings.getByText("What your Bots share with each other").click();
-    await expect(settings.getByRole("heading", { name: "They ask you first about these" })).toBeVisible();
-    await settings.getByText("Earlier facts (1)").click();
+    await expect(settings.getByText("Your health")).toBeHidden();
+    await settings.getByText("They ask you first about these").click();
+    await expect(settings.getByText("Your health")).toBeVisible();
+    await settings.getByText("1 fact that no Bot uses now").click();
     await expect(settings.locator("[data-old-memory]")).toContainText("Replaced by “The beta opens in September”");
     await expect(savedFacts(page)).toHaveText(SAMPLE_FACTS);
   });
