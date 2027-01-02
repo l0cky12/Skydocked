@@ -206,8 +206,6 @@ export class McpServers {
           permit.connection = connection;
           if (wasApproved && connection.client.transport?.sessionId !== undefined) connection.listing = null;
           const { outputSchemas, listed } = await beforeDeadline(entry.server.connectTimeoutMs, entry.closing.signal, (ready) => this.#currentListing(entry, connection, ready));
-          // The rules go by the exact name, and a server can accept another spelling of an action that the user blocked.
-          if (!listed.some(({ name: known }) => known === toolName)) throw new Error(`the MCP server ${serverName} has no tool named ${toolName}`);
           const check = () => {
             context.beforeSend?.();
             if (wasApproved) return;
@@ -215,6 +213,8 @@ export class McpServers {
             if (permit.refusal !== null) throw new Error(permit.refusal);
           };
           check();
+          // The rules go by the exact name, and a server can accept another spelling of an action that the user blocked.
+          if (!listed.some(({ name: known }) => known === toolName)) throw new Error(`the MCP server ${serverName} has no tool named ${toolName}`);
           sent = true;
           return this.#call(entry, connection.client, toolName, outputSchemas.get(toolName), Arguments.parse(input), context.signal, check);
         };
