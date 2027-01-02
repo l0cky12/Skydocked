@@ -42,11 +42,11 @@ export function useLiveProviders() {
 /** For onboarding in a Home that takes only API keys. */
 export const HOME_KEYS = "In Skydocked Home, API keys you enter here are stored on your Skydocked Cloud box. Keys on a local Skydocked stay on that computer and never transfer when you move.";
 
-function CheckAgain({ plain = false }: { plain?: boolean }) {
+function CheckAgain({ label = "Check again", icon = false }: { label?: string; icon?: boolean }) {
   const { checking } = useProviders();
   return (
     <button type="button" className="pill" data-action="check-providers" disabled={checking} onClick={() => void providers.load()}>
-      {!plain && <Icon name="refresh" size={16} />}{checking ? "Checking…" : plain ? "Try again" : "Check again"}
+      {icon && <Icon name="refresh" size={16} />}{checking ? "Checking…" : label}
     </button>
   );
 }
@@ -97,7 +97,7 @@ function ProviderList({ groups, overview, home, onOpen, shown: { query, all }, o
     <>
       {home && <HomeNote overview={overview} />}
       <Section title="Your providers" about="A provider gives your Bots their models. Use a plan that you pay for, or an API key.">
-        <div className="s-bar"><Finder label="Search providers" value={query} onType={(query) => onShow({ query, all })} /><CheckAgain /></div>
+        <div className="s-bar"><Finder label="Search providers" value={query} onType={(query) => onShow({ query, all })} /><CheckAgain icon /></div>
         {ways(hits)}
         {!hits.length && (searches ? <None>No matching providers</None> : <Tell>No provider is connected. Your Bots need one to answer. Choose one below.</Tell>)}
       </Section>
@@ -156,7 +156,7 @@ export function ProvidersView({ find, overview, checking, trouble, home }: ViewP
   const group = groups.find(({ brand }) => deep === `p:${brand.id}`);
   const readOnly = home && overview?.privateHomeCli === false;
   const back = { label: "Providers", go: leave };
-  const stale = overview && trouble && <Tell kind="bad" side={<CheckAgain plain />}>{trouble}</Tell>;
+  const stale = overview && trouble && <Tell kind="bad" side={<CheckAgain label="Try again" />}>{trouble}</Tell>;
   if (overview && group) {
     return (
       <Page key={deep} title={group.brand.name} back={back}>
@@ -172,7 +172,7 @@ export function ProvidersView({ find, overview, checking, trouble, home }: ViewP
     <Page key="list" title="Providers">
       {stale}
       {!overview ? trouble
-        ? <Tell kind="bad" side={<CheckAgain plain />}>Skydocked could not load your providers. Your settings are safe. Check your connection{home && " and that your Home server is up to date"}, then try again.</Tell>
+        ? <Tell kind="bad" side={<CheckAgain label="Try again" />}>Skydocked could not load your providers. Your settings are safe. Check your connection{home && " and that your Home server is up to date"}, then try again.</Tell>
         : <Loading what="your providers" />
         : !overview.accounts
           ? <Tell kind="warn" side={<CheckAgain />}>{home ? "Update your Home server to see your providers here." : "Update Skydocked to see your providers here."} Nothing was changed.</Tell>

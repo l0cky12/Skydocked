@@ -1,8 +1,8 @@
 # Provider accounts on this computer
 
-Open **Settings → Providers → Add provider**. Search for the product or model family, select a provider, name the account and choose an authentication method. For example, search for **Codex**, select **OpenAI** and enter **Work**. A working Codex CLI offers browser and device sign-in. An OpenAI API key uses the API adapter and separate metered billing. If the CLI is missing, use its setup link to review the installation. Existing quick sign-in and key controls remain available.
+Open **Settings → Providers**. Search for the product or model family, select a provider and choose an authentication method. For example, search for **Codex** and select **OpenAI**. A working Codex CLI offers browser and device sign-in. An OpenAI API key uses the API adapter and separate metered billing. If the CLI is missing, the provider's page shows how to install it.
 
-Use **Add named account** to repeat setup. Expand an account to rename it, test an API connection, replace a key, reconnect a supported sign-in, or remove it. In a chat, open the model picker and choose the provider, then its **API account**. In Bot settings, open **Model** and choose the corresponding API account. Select a model to pin both the account and model. Browsing a second server requests its models without changing the default. Choose **Default** and then a model to follow future default changes. An unreachable account shows a retry action and keeps your saved selection.
+Sign in or add a key again to add one more account. Expand an account to rename it, test an API connection, replace a key, reconnect a supported sign-in, or remove it. In a chat, open the model picker and choose the provider, then its **API account**. In Bot settings, open **Model** and choose the corresponding API account. Select a model to pin both the account and model. Browsing a second server requests its models without changing the default. Choose **Default** and then a model to follow future default changes. An unreachable account shows a retry action and keeps your saved selection.
 
 ## Ownership and recovery
 

@@ -127,7 +127,7 @@ axe-core, with WCAG 2 A/AA tags, reported only `color-contrast` violations on th
 - Icon-only buttons on the audited views have `aria-label`s (Search, Create Bot, Attach, Dictate, Send, Close).
 - Settings page buttons use `aria-current="page"`.
 - The model picker trigger exposes the current model and reasoning level in `aria-label`.
-- Provider setup buttons use `aria-expanded` and `aria-controls`.
+- The **Add API key** button and the account rows of a provider use `aria-expanded`.
 - The sample Providers page in the browser preview does not show API key fields, because the preview saves no keys. Setup steps still render.
 
 ## Recommended order of fixes
