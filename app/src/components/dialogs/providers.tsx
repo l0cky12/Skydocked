@@ -51,6 +51,10 @@ function CheckAgain({ plain = false }: { plain?: boolean }) {
   );
 }
 
+interface Shown {
+  readonly query: string;
+  readonly all: boolean;
+}
 interface ListProps {
   groups: readonly ProviderGroup[];
   overview: Overview;
@@ -80,9 +84,7 @@ const HomeNote = ({ overview }: { overview: Overview }) => (
   </Tell>
 );
 
-function ProviderList({ groups, overview, home, onOpen }: ListProps) {
-  const [query, setQuery] = useState("");
-  const [all, setAll] = useState(false);
+function ProviderList({ groups, overview, home, onOpen, shown: { query, all }, onShow }: ListProps & { shown: Shown; onShow: (shown: Shown) => void }) {
   const own = groups.filter(isCustomAgent);
   const known = groups.filter((group) => !isCustomAgent(group));
   const mine = known.filter((group) => isSetUp(group, overview));
@@ -95,14 +97,14 @@ function ProviderList({ groups, overview, home, onOpen }: ListProps) {
     <>
       {home && <HomeNote overview={overview} />}
       <Section title="Your providers" about="A provider gives your Bots their models. Use a plan that you pay for, or an API key.">
-        <div className="s-bar"><Finder label="Search providers" value={query} onType={setQuery} /><CheckAgain /></div>
+        <div className="s-bar"><Finder label="Search providers" value={query} onType={(query) => onShow({ query, all })} /><CheckAgain /></div>
         {ways(hits)}
         {!hits.length && (searches ? <None>No matching providers</None> : <Tell>No provider is connected. Your Bots need one to answer. Choose one below.</Tell>)}
       </Section>
       {!searches && rest.length > 0 && (
         <Section title="Add a provider">
           {ways(all ? rest : firsts)}
-          {!all && firsts.length < rest.length && <div className="s-under"><button type="button" className="pill" onClick={() => setAll(true)}>Show all {known.length} providers</button></div>}
+          {!all && firsts.length < rest.length && <div className="s-under"><button type="button" className="pill" onClick={() => onShow({ query, all: true })}>Show all {known.length} providers</button></div>}
         </Section>
       )}
       <Section title="Your own agents">
@@ -148,6 +150,8 @@ interface ViewProps {
 }
 export function ProvidersView({ find, overview, checking, trouble, home }: ViewProps) {
   const { deep, open, leave } = useDeep<string>(find ? `p:${brandOf(find, overview)?.id ?? find}` : undefined);
+  // Kept here, so that the list is the same after a visit to a provider.
+  const [shown, setShown] = useState<Shown>({ query: "", all: false });
   const groups = overview?.accounts ? groupsOf(overview, home) : [];
   const group = groups.find(({ brand }) => deep === `p:${brand.id}`);
   const readOnly = home && overview?.privateHomeCli === false;
@@ -172,7 +176,7 @@ export function ProvidersView({ find, overview, checking, trouble, home }: ViewP
         : <Loading what="your providers" />
         : !overview.accounts
           ? <Tell kind="warn" side={<CheckAgain />}>{home ? "Update your Home server to see your providers here." : "Update Skydocked to see your providers here."} Nothing was changed.</Tell>
-          : readOnly ? <ReadOnlyList groups={groups} overview={overview} onOpen={open} /> : <ProviderList groups={groups} overview={overview} home={home} onOpen={open} />}
+          : readOnly ? <ReadOnlyList groups={groups} overview={overview} onOpen={open} /> : <ProviderList groups={groups} overview={overview} home={home} onOpen={open} shown={shown} onShow={setShown} />}
       {checking && <span className="sr" role="status">Checking your providers</span>}
     </Page>
   );

@@ -1593,14 +1593,32 @@ const LOGIN_PAGE = "https://example.com/skydocked-sample-sign-in";
 const press = (t, selector) => t.until(`document.querySelector(${js(selector)})`).then(() => t.click(selector));
 const model = (key) => `[data-model="${key}"]`;
 const effort = (level) => `[data-effort="${level}"]`;
-const row = (provider, rest = "") => `.provider[data-provider="${provider}"]${rest}`;
-const detail = (provider, rest = "") => `.account-detail[data-provider="${provider}"]${rest}`;
+const row = (brand) => `.s-way[data-provider="${brand}"]`;
+const item = (provider, id = "primary", rest = " .s-item-head") => `[data-item="${provider}:${id}"]${rest}`;
+const DEEP = ".settings-page .s-top";
 /** The row that a program shares with the API of the same company. */
 const ROWS = { "codex-cli": "openai", "claude-cli": "anthropic", "grok-cli": "xai", "opencode-cli": "opencode" };
 async function openProvider(t, provider) {
-  if (await has(t, ".account-back")) await press(t, ".account-back");
-  await press(t, row(ROWS[provider] ?? provider, " .account-summary"));
-  await t.until(`document.querySelector(${js(detail(provider))})`);
+  await leaveProvider(t);
+  await press(t, row(ROWS[provider] ?? provider));
+  await t.until(`document.querySelector('.settings-page [data-action="settings-back"]')`);
+}
+async function leaveProvider(t) {
+  if (!await has(t, '.settings-page [data-action="settings-back"]')) return;
+  await press(t, '.settings-page [data-action="settings-back"]');
+  await t.see(`${DEEP} h2`, "Providers");
+}
+const named = (name, scope = ".settings-page") => `[...document.querySelectorAll(${js(`${scope} :is(button, a.pill)`)})].find((el) => (el.ariaLabel ?? el.innerText.trim()) === ${js(name)} && !el.disabled)`;
+async function pressNamed(t, name, scope) {
+  await t.until(named(name, scope));
+  await t.mark(named(name, scope));
+}
+/** Opens the account with this name and returns the selector of its details. */
+async function openAccount(t, label) {
+  const head = `[...document.querySelectorAll(".s-item-head")].find((el) => el.querySelector("b").firstChild.data === ${js(label)})`;
+  await t.until(head);
+  if (await t.evaluate(`${head}.ariaExpanded === "false"`)) await t.mark(head);
+  return t.evaluate(`${head}.closest(".s-item").dataset.item`);
 }
 const inPicker = (t, attribute) => t.evaluate(`[...document.querySelectorAll(".picker [data-${attribute}]")].map((el) => el.dataset.${attribute})`);
 const pressed = (t, selector) => t.until(`document.querySelector(${js(selector)})?.getAttribute("aria-pressed") === "true"`);
@@ -1619,7 +1637,7 @@ async function openProviders(t) {
   // Settings that just closed stay in the page while they fade, and their buttons would be found first.
   await t.until(`!document.querySelector("dialog.is-closing")`);
   await t.evaluate(`void Skydocked.openSettings("providers")`);
-  await t.until(`document.querySelector('.providers[aria-busy="false"] .provider')`);
+  await t.until(`document.querySelector(".s-way[data-provider]") && !document.querySelector('[data-action="check-providers"]').disabled`);
 }
 
 const skillNames = (t) => t.evaluate(`[...document.querySelectorAll(".skills [data-skill]")].map((el) => el.dataset.skill)`);
@@ -2060,11 +2078,11 @@ check("a model that is switched off leaves the picker, keeps running and stays o
   await t.key("Escape");
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, detail("claude-cli", " .provider-models"));
   await t.evaluate(`document.querySelector(${js(modelSwitch(key))}).focus()`);
   await t.key(" ");
   await t.until(`document.querySelector(${js(modelSwitch(key))}).ariaChecked === "false"`);
-  await t.see(detail("claude-cli", " .provider-models"), "3 of 4 on");
+  await leaveProvider(t);
+  await t.see(row("anthropic"), "2 accounts, 4 models");
   await reload(t);
   await openPicker(t);
   equal((await savedPrefs(t)).disabledModels, [key], "the saved models");
@@ -2349,18 +2367,21 @@ function ownServer() {
     const answer = await invoke(command, args);
     if (command !== "provider_overview") return answer;
     const cli = { ...answer.cli[0], provider: "grok-cli", name: "Grok", path: null, signedIn: null, models: [], methods: [], install: null };
-    return { ...answer, cli: [cli], api: [{ provider: "openai-compatible", key: null, problem: null, models: [model], modelsProblem: null }] };
+    return { ...answer, accounts: [], connected: ["openai-compatible"], cli: [cli], api: [{ provider: "openai-compatible", name: "OpenAI-compatible server", brand: "openai-compatible", key: null, problem: null, models: [model], modelsProblem: null }] };
   };
 }
 check("a server of the user's own has model switches, and an agentd that cannot install offers no install", async (t) => {
   await openDesktop(t, ownServer);
   await t.key(",", { ctrl: true });
   await press(t, '[data-page="providers"]');
-  await press(t, row("openai-compatible", " .provider-models"));
+  await t.see(row("openai-compatible"), "1 model");
+  await openProvider(t, "openai-compatible");
   await t.click(modelSwitch("openai-compatible:mine-7b"));
-  await t.see(row("openai-compatible", " .provider-models"), "0 of 1 on");
-  await t.see(row("grok-cli"), "Not installed");
-  equal(await has(t, row("grok-cli", " .pill")), false, "an install button");
+  await leaveProvider(t);
+  await t.see(row("openai-compatible"), "0 model");
+  await openProvider(t, "grok-cli");
+  await t.see(".settings-page .s-status", "Not installed");
+  equal(await t.evaluate(`[...document.querySelectorAll(".settings-page button")].filter((el) => el.innerText.startsWith("Install")).length`), 0, "an install button");
 });
 
 async function answerSkills(t, how, value) {
@@ -3171,10 +3192,10 @@ const selectOption = async (t, selector, value) => {
 check("provider accounts keep the Bot pin through a default change and offer a chat override", async (t) => {
   await openProviders(t);
   await openProvider(t, "anthropic");
-  await press(t, detail("anthropic", " .account-heading .is-solid"));
+  await press(t, '[data-action="add-key"]');
   await fill(t, "key", "sample-key-never-keep");
-  await press(t, ".account-form [type=submit]");
-  await t.see(detail("anthropic", " .account-list"), "Account 2");
+  await pressNamed(t, "Verify and save");
+  await t.see(".s-item-head", "Account 2");
   const studio = await t.evaluate('Skydocked.providers.overview.accounts.find((each) => each.label === "Account 2").id');
   await cancel(t);
   await t.act("manage");
@@ -3188,10 +3209,12 @@ check("provider accounts keep the Bot pin through a default change and offer a c
   await t.gone(OPEN_DIALOG);
   await openProviders(t);
   await openProvider(t, "anthropic");
-  await press(t, '[aria-label="Set Account 2 as default"]');
-  await t.see(`[data-account="${studio}"]`, "Default");
-  await press(t, '[aria-label="Set Saved key as default"]');
-  await t.see('[data-account="primary"]', "Default");
+  await openAccount(t, "Account 2");
+  await pressNamed(t, "Set default: Account 2");
+  await t.see(item("anthropic", studio), "Default");
+  await openAccount(t, "Saved key");
+  await pressNamed(t, "Set default: Saved key");
+  await t.see(item("anthropic"), "Default");
   await cancel(t);
   await openPicker(t);
   equal(await t.evaluate('document.querySelector(".account-select select").value'), studio, "the Bot account");
@@ -3214,167 +3237,185 @@ check("provider accounts stay searchable on a narrow screen with a long list and
     ...Array.from({ length: 22 }, (_, i) => ({ id: "team" + i, label: "North American operations · Project " + (i+1), isDefault: false, provider: "codex-cli", login: null, key: null })),
   ] })`);
   await t.see(row("openai"), "22 accounts");
-  equal(await t.evaluate(`[...document.querySelectorAll(".account-summary")].every(el => el.lastElementChild.getBoundingClientRect().right <= el.closest(".setting-card").getBoundingClientRect().right)`), true, "chevrons inside the list");
+  equal(await t.evaluate(`[...document.querySelectorAll(".s-way")].every(el => el.lastElementChild.getBoundingClientRect().right <= el.closest(".setting-card").getBoundingClientRect().right)`), true, "chevrons inside the list");
   await openProvider(t, "codex-cli");
   await press(t, '[aria-label="Find an account"]');
   await t.type("project 18");
-  await t.until('document.querySelectorAll("[data-account]").length === 1');
-  await t.see(".account-list", "Project 18");
-  await press(t, detail("codex-cli", " .account-other"));
-  await t.see(".login-device", "SAMP-LE12");
-  equal(await t.evaluate(`document.querySelector(".login-device").getBoundingClientRect().bottom <= document.querySelector(".account-list").getBoundingClientRect().bottom`), true, "device code in view");
-  await press(t, ".account-options .pill");
-  await t.until('document.querySelectorAll("[data-account]").length === 22');
+  await t.until('document.querySelectorAll("[data-item]").length === 1');
+  await t.see("[data-item]", "Project 18");
+  await pressNamed(t, "Use a code on another device");
+  await t.see(".sign-in-steps .s-code", "SAMP-LE12");
+  await t.until(`(() => {
+    const code = document.querySelector(".sign-in-steps .s-code").getBoundingClientRect();
+    const page = document.querySelector(".settings-page").getBoundingClientRect();
+    return code.top >= page.top && code.bottom <= page.bottom && code.right <= page.right;
+  })()`);
+  await pressNamed(t, "Cancel", ".sign-in-steps");
+  await t.gone(".sign-in-steps");
+  await press(t, '[aria-label="Clear search"]');
+  await t.until('document.querySelectorAll("[data-item]").length === 22');
 }, { width: 370, height: 820 });
 
 check("the Providers page shows each state of a CLI", async (t) => {
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, ".account-name");
-  await t.see(detail("claude-cli"), "Signed in");
-  await press(t, ".account-info summary");
-  await t.see(detail("claude-cli"), "/home/sample/.local/bin/claude");
-  await t.see(detail("claude-cli"), "4 models");
-  await t.see(detail("claude-cli", " .pill.is-quiet"), "Reconnect");
+  await t.see(item("claude-cli"), "Signed in");
+  await press(t, item("claude-cli"));
+  await t.until(named("Reconnect"));
+  await t.mark(`[...document.querySelectorAll(".settings-page summary")].find((el) => el.innerText === "About Claude Code")`);
+  await t.see(".settings-page", "/home/sample/.local/bin/claude");
+  equal(await t.evaluate(`document.querySelectorAll('[data-model-switch^="claude-cli:"]').length`), 4, "the models");
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .account-heading .pill"), "Sign in");
-  equal(await has(t, detail("codex-cli", " .provider-chip")), false, "a status before any sign-in");
-  equal(await has(t, detail("codex-cli", " [data-account]")), false, "an account before any sign-in");
+  await t.until(named("Sign in: Codex"));
+  equal(await has(t, ".settings-page .s-status"), false, "a status before any sign-in");
+  equal(await has(t, "[data-item]"), false, "an account before any sign-in");
   await openProvider(t, "grok-cli");
-  await t.see(detail("grok-cli", " .provider-chip"), "Not installed");
-  await t.see(detail("grok-cli"), "Install runs");
-  await t.see(detail("grok-cli", " .pill.is-quiet"), "Install");
+  await t.see(".settings-page", "Not installed yet. Install runs this command, then opens the sign-in page");
+  await t.see(".settings-page", "@xai-official/grok");
+  await t.until(named("Install and sign in"));
   await openProvider(t, "opencode-cli");
-  await t.see(detail("opencode-cli"), "opencode auth login");
+  await t.see(".settings-page", "opencode auth login");
   await t.evaluate(`Skydocked.replaceProviders({ ...Skydocked.providers.overview, cli: Skydocked.providers.overview.cli.map((each) => each.provider === "claude-cli" ? { ...each, signedIn: null } : { ...each, path: "/bin/old", problem: "This version is too old.", signedIn: null, models: [] }) })`);
   await openProvider(t, "claude-cli");
-  await t.see(detail("claude-cli", " .provider-chip"), "Unknown");
-  await press(t, ".account-name");
-  await t.see(detail("claude-cli", " .pill.is-quiet"), "Sign in");
+  await t.see(item("claude-cli"), "Not checked");
+  await press(t, item("claude-cli"));
+  await t.until(named("Sign in", item("claude-cli", "primary", "")));
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .provider-chip"), "Not usable");
-  await t.see(detail("codex-cli"), "This version is too old.");
-  await t.see(detail("codex-cli", " .pill.is-quiet"), "Install");
+  await t.see(item("codex-cli"), "Not usable");
+  await t.see(".settings-page [role=alert]", "This version is too old.");
+  await t.until(named("Install and sign in"));
 });
 
 check("a failed install shows its output and can be tried again, and a finished one starts the sign-in", async (t) => {
   await openProviders(t);
   await openProvider(t, "opencode-cli");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .provider-chip"), "Installing");
-  await t.until(`document.querySelector(${js(detail("opencode-cli", " .provider-chip"))}).innerText === "Install failed"`, 9000);
-  await t.see(detail("opencode-cli", " .install-output"), "EACCES");
-  await t.see(detail("opencode-cli", " .pill.is-quiet"), "Try again");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .provider-chip"), "Installing");
-  await t.see(detail("opencode-cli", " .pill.is-quiet"), "Cancel");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .login-panel"), "cancelled");
+  await pressNamed(t, "Install and sign in");
+  await t.see('[data-steps="install"]', "Installing OpenCode");
+  await t.until(named("Try again"), 9000);
+  await t.see(".settings-page [role=alert]", "npm could not write to ~/.local.");
+  await t.mark(`[...document.querySelectorAll(".settings-page summary")].find((el) => el.innerText === "Installer output")`);
+  await t.see(".installer-output", "EACCES");
+  await pressNamed(t, "Try again");
+  await t.see('[data-steps="install"]', "Installing OpenCode");
+  await pressNamed(t, "Cancel");
+  await t.see(".settings-page .s-tell", "Install cancelled.");
   await openProvider(t, "grok-cli");
-  await press(t, detail("grok-cli", " .pill.is-quiet"));
-  await t.until(`document.querySelector(${js(detail("grok-cli", " .provider-chip"))}).innerText === "Signing in"`, 12000);
-  await t.until(`document.querySelector(${js(detail("grok-cli", " .login-device"))})`, 9000);
+  await pressNamed(t, "Install and sign in");
+  await t.until(`document.querySelector(".sign-in-steps .s-code")?.innerText === "SAMP-LE12"`, 15000);
+  await leaveProvider(t);
+  await t.see(`${row("xai")} .s-status`, "Signing in");
 });
 
 check("signing in to Claude Code takes the pasted code and never keeps it", async (t) => {
+  const CODE = '.sign-in-steps input[type="text"]';
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, ".account-name");
-  await press(t, detail("claude-cli", " .pill.is-quiet"));
-  await t.see(detail("claude-cli", " .provider-chip"), "Signing in");
-  await t.until(`document.querySelector(${js(detail("claude-cli", " a"))})?.href === ${js(LOGIN_PAGE)}`);
-  await press(t, detail("claude-cli", " .login-code input"));
+  await press(t, item("claude-cli"));
+  await pressNamed(t, "Reconnect");
+  await t.see(item("claude-cli"), "Signing in");
+  await t.until(`document.querySelector(".sign-in-steps a")?.href === ${js(LOGIN_PAGE)}`);
+  await press(t, CODE);
   await t.type("expired");
   await t.key("Enter");
-  await t.see(detail("claude-cli", " .login-panel"), "The sign-in code has expired. Start again.");
-  await press(t, detail("claude-cli", " .pill.is-quiet"));
-  await press(t, detail("claude-cli", " .login-code input"));
+  await t.see(item("claude-cli"), "Sign-in failed");
+  await t.see(item("claude-cli", "primary", " [role=alert]"), "The sign-in code has expired. Start again.");
+  await pressNamed(t, "Sign in again");
+  await press(t, CODE);
   await t.type("secret-code-123");
-  await t.click(detail("claude-cli", " .login-code button"));
-  await t.see(detail("claude-cli", " .provider-chip"), "Signed in");
-  await t.gone(detail("claude-cli", " .login-panel"));
+  await pressNamed(t, "Submit code");
+  await t.see(item("claude-cli"), "Signed in");
+  await t.gone("[data-steps]");
   equal(await t.evaluate(`JSON.stringify({ ...localStorage }).includes("secret-code-123") || document.documentElement.innerHTML.includes("secret-code-123")`), false, "the code is still here");
 }, SAVED_THEME);
 
 check("signing in to Codex shows a device code and ends by itself", async (t) => {
   await openProviders(t);
   await openProvider(t, "codex-cli");
-  await press(t, detail("codex-cli", " .account-other"));
-  await t.see(detail("codex-cli", " .login-device"), "SAMP-LE12");
-  equal(await has(t, detail("codex-cli", " .login-code")), false, "a field for a code");
-  await t.until(`document.querySelector(${js(detail("codex-cli", " .provider-chip"))}).innerText === "Signed in"`, 9000);
-  await t.gone(detail("codex-cli", " .login-panel"));
-  equal(await has(t, ".account-default"), false, "a default label on the only account");
-  await press(t, ".account-back");
-  await t.see(row("openai"), "1 account");
+  await pressNamed(t, "Use a code on another device");
+  await t.see(".sign-in-steps .s-code", "SAMP-LE12");
+  equal(await has(t, ".sign-in-steps input"), false, "a field for a code");
+  await t.until(`document.querySelector(".s-item-head .s-status")?.innerText === "Signed in"`, 9000);
+  await t.gone("[data-steps]");
+  await seesToast(t, "Signed in to OpenAI");
+  equal(await has(t, '[aria-label^="Set default"]'), false, "a default to choose with only one account");
+  await leaveProvider(t);
+  await t.see(row("openai"), "Account 1, 3 models");
+  await t.see(`${row("openai")} .s-status`, "Connected");
 });
 
 check("a sign-in can be cancelled, and is only polled while the page is open", async (t) => {
   await openProviders(t);
   await openProvider(t, "codex-cli");
-  await press(t, detail("codex-cli", " .account-heading .pill"));
-  await t.see(detail("codex-cli", " .login-panel"), "Open the sign-in page");
+  await pressNamed(t, "Sign in: Codex");
+  await t.see(".sign-in-steps", "Open the sign-in page");
   await press(t, `${OPEN_DIALOG} [data-action="close-dialog"]`);
   await t.gone("dialog[open]");
   await t.wait(5000);
   await openProviders(t);
+  await t.see(`${row("openai")} .s-status`, "Signing in");
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .provider-chip"), "Signing in");
-  await press(t, detail("codex-cli", " .account-options .pill.is-quiet"));
-  await t.gone(detail("codex-cli", " [data-account]"));
-  await t.gone(detail("codex-cli", " .provider-chip"));
+  await pressNamed(t, "Cancel", ".sign-in-steps");
+  await t.gone("[data-steps]");
+  equal(await has(t, "[data-item]"), false, "an account after a cancelled sign-in");
+  await t.until(named("Sign in: Codex"));
 });
 
-check("the API key rows show what agentd uses and how to set up a key", async (t) => {
+check("the provider rows show what agentd uses and how to set up the others", async (t) => {
   await openProviders(t);
-  const rows = await t.evaluate(`[...document.querySelectorAll(".account-directory .provider")].map((el) => [el.dataset.provider, el.querySelector(".account-summary small").innerText])`);
-  equal(rows, [
-    ["openai", "Sign in or API key"], ["anthropic", "2 accounts"], ["gemini", "Check setup"], ["xai", "Sign in or API key"], ["openrouter", "1 account"],
-    ["opencode", "Sign in or API key"], ["github-copilot", "Sign in"], ["pi", "API key"], ["ollama", "Running"],
-  ], "the provider summaries");
+  const rows = (part) => t.evaluate(`[...document.querySelectorAll('[data-part="${part}"] .s-way')].map((el) => [el.dataset.provider, el.querySelector("small").innerText, el.querySelector(".s-status").innerText])`);
+  equal(await rows("Your providers"), [
+    ["anthropic", "2 accounts, 5 models", "Connected"], ["gemini", "Saved key", "Needs attention"],
+    ["openrouter", "Saved key, 26 models", "Connected"], ["ollama", "No account needed, 1 model", "Connected"],
+  ], "the providers in use");
+  equal(await rows("Add a provider"), [
+    ["openai", "ChatGPT Plus, $20 a month, or an API key", "Not connected"], ["xai", "SuperGrok, $30 a month, or an API key", "Not connected"],
+    ["opencode", "Sign in, or an API key", "Not connected"], ["github-copilot", "Copilot Pro, $10 a month", "Not connected"], ["pi", "API key", "Not connected"],
+  ], "the other providers");
   await openProvider(t, "anthropic");
-  await t.see(detail("anthropic"), "Claude Opus 5.6 · Medium");
+  await t.see(".settings-page", "Claude Opus 5.6, medium effort");
   await openProvider(t, "gemini");
-  await t.see(detail("gemini", " .provider-chip"), "Check setup");
-  await t.see(detail("gemini"), "Gemini did not accept the API key.");
+  await t.see(item("gemini"), "Needs attention");
+  await t.see(".settings-page [role=alert]", "Gemini did not accept the API key.");
   await openProvider(t, "xai");
-  equal(await has(t, detail("xai", " .provider-chip")), false, "a status before anybody added a key");
-  await t.see(detail("xai", " .account-heading .pill"), "Add API key");
+  equal(await has(t, ".settings-page .s-status"), false, "a status before anybody added a key");
+  await t.until(named("Add API key"));
 });
 
 check("every account can be removed, the next one becomes the default, and the provider leaves the picker with the last one", async (t) => {
+  const heads = `[...document.querySelectorAll('[data-item^="claude-cli:"] .s-item-head')]`;
+  const defaults = `${heads}.filter((el) => el.querySelector(".s-chip")?.innerText === "Default").map((el) => el.querySelector("b").firstChild.data)`;
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await t.see('[data-account="primary"]', "This computer");
+  await t.see(item("claude-cli"), "This computer");
   for (const label of ["Account 2", "Account 3"]) {
-    await press(t, ".account-heading .is-solid");
-    await press(t, ".login-code input");
+    await pressNamed(t, "Sign in: Claude Code");
+    await press(t, ".sign-in-steps input");
     await t.type("good-code");
     await t.key("Enter");
     await t.until(`Skydocked.providers.overview.accounts.some((each) => each.label === ${js(label)} && !each.isNew)`);
   }
   const remove = async (label) => {
-    if (await has(t, '.account-name[aria-expanded="true"]')) await press(t, '.account-name[aria-expanded="true"]');
-    await t.evaluate(`[...document.querySelectorAll(".account-name")].find((el) => el.innerText === ${js(label)}).click()`);
-    await press(t, ".remove-account");
-    await press(t, ".account-form [type=submit]");
-    await t.until(`![...document.querySelectorAll(".account-name")].some((el) => el.innerText === ${js(label)})`);
+    const id = await openAccount(t, label);
+    await pressNamed(t, `Remove ${label}`);
+    await t.see(".s-sure", `Remove ${label}?`);
+    await pressNamed(t, "Remove", ".s-sure");
+    await t.gone(`[data-item="${id}"]`);
   };
   await remove("This computer");
-  await t.see(detail("claude-cli"), "Use the Claude Code sign-in of this computer");
-  equal(await t.evaluate(`document.querySelector(".account-default").closest("li").querySelector(".account-name").innerText`), "Account 2", "the next default");
+  await t.see(".settings-page", "Use the Claude Code sign-in of this computer");
+  equal(await t.evaluate(defaults), ["Account 2"], "the next default");
   await remove("Account 2");
-  await t.gone(".account-default");
+  equal(await t.evaluate(defaults), ["Account 3"], "the last default");
   await remove("Account 3");
-  await t.gone(detail("claude-cli", " .provider-chip"));
+  equal(await t.evaluate(`${heads}.length`), 0, "accounts that are left");
   await cancel(t);
   await openPicker(t);
   equal(await t.evaluate(`document.querySelectorAll('.picker [data-model^="claude-cli:"]').length`), 0, "models of a provider without an account");
   await t.key("Escape");
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await t.evaluate(`[...document.querySelectorAll(".account-help button")].at(0).click()`);
-  await t.see('[data-account="primary"]', "This computer");
+  await pressNamed(t, "Use the Claude Code sign-in again");
+  await t.see(item("claude-cli"), "This computer");
 });
 
 check("without any provider the picker leads to Providers", async (t) => {
@@ -3388,16 +3429,13 @@ check("without any provider the picker leads to Providers", async (t) => {
   await t.see(`${OPEN_DIALOG} h2`, "Providers");
 });
 
-check("an older agentd that reports no accounts keeps its Providers page", async (t) => {
+check("an older agentd that reports no accounts asks for an update", async (t) => {
   await openDesktop(t);
   await t.key(",", { ctrl: true });
   await press(t, '[data-page="providers"]');
-  await press(t, '[aria-label="Set up xAI"]');
-  await t.see("#setup-xai", "XAI_API_KEY");
-  await t.see("#setup-xai", "secrets.json");
-  await press(t, '[aria-label="Set up Anthropic"]');
-  equal(await t.evaluate(`document.getElementById("setup-anthropic").innerText.includes("secrets.json")`), false, "a file agentd does not read for Anthropic");
-  equal(await has(t, ".key-steps input"), false, "a field that cannot save");
+  await t.see(".settings-page .s-tell", "Update Skydocked to see your providers here. Nothing was changed.");
+  await t.until(named("Check again"));
+  equal(await has(t, ".settings-page :is(.s-way, input)"), false, "a control that cannot work");
 });
 
 async function openMemory(t, fact = "Prefers short answers") {

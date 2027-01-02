@@ -267,14 +267,14 @@ function ProgramRow({ entry, brand, solid }: { entry: Entry; brand: string; soli
   const pill = solid ? "pill is-solid" : "pill";
   return (
     <>
-      {path && problem && <Tell kind="bad">{problem}</Tell>}
+      {path && problem && !count && <Tell kind="bad">{problem}</Tell>}
       {ended && <>
         <Tell kind={ended.state === "cancelled" ? "info" : "bad"}>{installNoteOf(cli, ended)}</Tell>
         {ended.output && <InstallerOutput text={ended.output} />}
       </>}
       {stopped && <Tell kind={stopped.kind}>{stopped.text}</Tell>}
       {(method || !usable) && (
-        <Row label={name} note={count ? "Add one more sign-in" : !method && cli.agent ? `Install ${name}, then add a key` : plan ? `Use your plan: ${plan}` : `Sign in with ${name}`}>
+        <Row label={name} note={count && usable ? "Add one more sign-in" : !method && cli.agent ? `Install ${name}, then add a key` : plan ? `Use your plan: ${plan}` : `Sign in with ${name}`}>
           {usable ? <>
             {method && <button type="button" className={pill} aria-label={`Sign in: ${name}`} disabled={busy} onClick={() => add(method)}>Sign in</button>}
             {other && <button type="button" className="pill" disabled={busy} onClick={() => add(other)}>{otherMethodText(other)}</button>}

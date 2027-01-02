@@ -191,7 +191,7 @@ try {
   const tour = async state => {
     for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'skills', 'boxes', 'permissions', 'vault']) {
       await a.tab(id);
-      if (id === 'providers') await a.page.getByRole('button', { name: 'Add provider', exact: true }).waitFor();
+      if (id === 'providers') await a.page.getByLabel('Search providers').waitFor();
       if (id === 'usage') await a.page.getByText('Loading usage…').waitFor({ state: 'hidden' });
       if (id === 'vault') await a.page.getByRole('button', { name: 'Add item' }).waitFor();
       if (id === 'boxes') await a.page.getByText('Nothing attached', { exact: true }).waitFor();
@@ -213,28 +213,28 @@ try {
   await a.shoot('locked');
   await a.page.getByRole('button', { name: 'Unlock Vault' }).click();
   await a.page.locator('[data-entry="Training login"]').waitFor();
-  const provider = a.page.locator('.provider[data-provider="openai-compatible"] button');
-  const detail = a.page.locator('.account-detail[data-provider="openai-compatible"]');
+  const provider = a.page.locator('.settings-page [data-provider="openai-compatible"]');
+  const accountOf = name => a.page.locator('.s-item-head', { hasText: name });
   async function addAccount(name) {
     await a.tab('providers');
-    await a.page.getByRole('button', { name: 'Add provider', exact: true }).click();
-    await a.page.getByRole('searchbox', { name: 'Search providers' }).fill('LM Studio');
+    await a.page.getByLabel('Search providers').fill('LM Studio');
     await provider.click();
-    const form = a.page.getByRole('form', { name: 'Add account' });
+    const form = a.page.locator('.settings-page form.s-sheet');
+    if (!await form.count()) await a.page.getByRole('button', { name: 'Add API key' }).click();
     await form.getByLabel('Account name').fill(name);
     await form.getByLabel('Server address').fill(models.url + '/' + name + '/v1');
-    await form.getByLabel('API key (optional)').fill('fixture-' + name);
+    await form.locator('[name=key]').fill('fixture-' + name);
     await a.shoot('setup-' + name);
     await form.getByRole('button', { name: 'Verify and save' }).click();
-    await detail.getByRole('button', { name, exact: true }).waitFor();
+    await accountOf(name).waitFor();
     assert(requests.includes(name));
   }
   async function checkAccount(name, label) {
-    const account = detail.getByRole('button', { name, exact: true });
+    const account = accountOf(name);
     if (await account.getAttribute('aria-expanded') !== 'true') await account.click();
     requests.length = 0;
-    await detail.getByRole('button', { name: 'Test connection' }).click();
-    await detail.getByText('Model list received').waitFor();
+    await a.page.getByRole('button', { name: 'Test connection' }).click();
+    await a.page.getByText('Model list received').waitFor();
     assert(requests.includes(name));
     await a.shoot(label);
   }

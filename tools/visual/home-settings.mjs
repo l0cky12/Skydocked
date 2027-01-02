@@ -441,46 +441,65 @@ check("signed in to Skydocked Home, Account has its status and sign-out, and no 
 }, { query: "theme=dark" });
 
 const cli = { provider: "claude-cli", name: "Skydocked Test CLI", path: null, version: null, problem: null, signedIn: null, worksSignedOut: false, models: [], login: null, methods: ["browser"], install: { command: "npm install test-cli", run: null } };
+const apiKey = (provider, configured = false) => ({ provider, key: { name: "API_KEY", configured, source: null, shadowedBy: null }, models: [], problem: null, modelsProblem: null });
+const pageText = (t) => t.evaluate("document.querySelector('.settings-page').innerText");
 for (const connected of [false, true]) {
   check(connected ? "providers in Skydocked Home explain where keys live and offer no CLI" : "providers on a local Skydocked offer the CLI and no Home note", async (t) => {
-    await launch(t, connected, { overview: { configured: { provider: "fake" }, api: [], cli: [cli] } });
+    await launch(t, connected, { overview: { configured: { provider: "fake" }, api: [apiKey("anthropic")], cli: [cli], accounts: [], connected: [] } });
     await openSettings(t, "providers");
-    await t.see(".providers", "Update agentd to manage multiple accounts");
-    const text = await t.evaluate("document.querySelector('.providers').innerText");
+    await t.see(".settings-page", "No provider is connected.");
+    const list = await pageText(t);
+    if (connected) assert.match(list, /API keys that you add here are stored on that server\. Keys on your own computer stay there\./);
+    else assert.doesNotMatch(list, /Home server|stored on that server/);
+    await t.click('[data-provider="anthropic"]');
+    await t.see(".settings-page", "Add API key");
+    const page = await pageText(t);
     if (connected) {
-      assert.match(text, /API keys you enter here are stored on your Skydocked Cloud box\. Keys on a local Skydocked stay on that computer and never transfer when you move\./);
-      assert.match(text, /does not support CLI sign-in or install/);
-      assert.doesNotMatch(text, /Skydocked Test CLI|Install|Runs on your computer/);
+      assert.match(page, /Signing in with a plan is not available here\./);
+      assert.doesNotMatch(page, /Skydocked Test CLI|Install and sign in|npm install/);
     } else {
-      assert.match(text, /Skydocked Test CLI/);
-      assert.doesNotMatch(text, /Skydocked Cloud box|never transfer/);
+      assert.match(page, /Skydocked Test CLI/);
+      assert.match(page, /Install and sign in/);
+      assert.doesNotMatch(page, /not available here/);
     }
   }, { query: "theme=dark" });
 }
 
-for (const privateHomeCli of [false, true, undefined]) {
+check("Skydocked Home without accounts asks for an update of the server", async (t) => {
+  await launch(t, true, { overview: { configured: { provider: "fake" }, api: [], cli: [cli] } });
+  await openSettings(t, "providers");
+  await t.see(".settings-page", "Update your Home server to see your providers here. Nothing was changed.");
+  assert.doesNotMatch(await pageText(t), /Skydocked Test CLI/);
+}, { query: "theme=dark" });
+
+for (const privateHomeCli of [true, undefined]) {
   check(`Home provider search and account access with privateHomeCli=${privateHomeCli}`, async (t) => {
-    const api = ["openai", "gemini", "openrouter"].map((provider) => ({
-      provider, key: { name: "API_KEY", configured: false, source: null, shadowedBy: null },
-      models: [], problem: null, modelsProblem: null,
-    }));
-    await launch(t, true, { overview: { configured: { provider: "fake" }, api, cli: [], accounts: [], privateHomeCli } });
+    await launch(t, true, { overview: { configured: { provider: "fake" }, api: ["openai", "gemini", "openrouter"].map((provider) => apiKey(provider)), cli: [], accounts: [], connected: [], privateHomeCli } });
     await openSettings(t, "providers");
-    await t.see(".providers", "Gemini");
-    await t.see(".providers", "OpenRouter");
+    await t.see('[data-provider="gemini"]', "Gemini");
+    await t.see('[data-provider="openrouter"]', "OpenRouter");
     await t.click('[aria-label="Search providers"]');
     await t.type("codex");
-    await t.see(".providers", "OpenAI");
-    await t.click('.provider[data-provider="openai"] button');
-    await t.see(".providers", "Subscription sign-in is unavailable");
-    if (privateHomeCli === false) {
-      await t.see(".providers", "read-only");
-      assert.doesNotMatch(await t.evaluate("document.querySelector('.providers').innerText"), /Add API key/);
-    } else {
-      await t.see(".providers", "Add API key");
-    }
+    await t.see('[data-provider="openai"]', "OpenAI");
+    await t.gone('[data-provider="gemini"]');
+    await t.click('[data-provider="openai"]');
+    await t.see(".settings-page", "Signing in with a plan is not available here.");
+    await t.see(".settings-page", "Add API key");
   }, { query: "theme=dark" });
 }
+
+check("Home with read-only providers shows them and offers no change", async (t) => {
+  const account = (provider) => ({ provider, id: "primary", label: "Saved key", isDefault: true, login: null, key: { name: "API_KEY", configured: true, source: null, shadowedBy: null } });
+  await launch(t, true, { overview: { configured: { provider: "fake" }, api: [apiKey("openai", true), apiKey("gemini")], cli: [], accounts: [account("openai")], connected: ["openai"], privateHomeCli: false } });
+  await openSettings(t, "providers");
+  await t.see(".settings-page", "Provider settings are read-only.");
+  await t.see(".settings-page", "SKYDOCKED_PRIVATE_HOME_CLI=1");
+  await t.see(".settings-page .setting-row", "OpenAI");
+  const page = await pageText(t);
+  assert.match(page, /Signing in with a plan is not available here\./);
+  assert.doesNotMatch(page, /Gemini|Add API key|Install|Remove/);
+  assert.equal(await t.evaluate("document.querySelectorAll('.settings-page :is(input, [data-provider])').length"), 0);
+}, { query: "theme=dark" });
 
 check("onboarding leads to the Skydocked Home sign-in", async (t) => {
   await launch(t, false, { cloudUrl: "https://cloud.skydocked.test" });
