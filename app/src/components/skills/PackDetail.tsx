@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { hasUpdate, isDockerPack, packChange, type PackChange, type PackEntry } from "../../core/skills/packs";
+import { hasUpdate, isDockerPack, packChange, packUpdate, type PackChange, type PackEntry } from "../../core/skills/packs";
 import { troubleOf } from "../../native/bridge";
 import { toast } from "../../ui/overlay-state";
 import { market, useSkills } from "../../ui/skills";
@@ -75,8 +75,7 @@ function PackDetail({ entry, done }: { entry: PackEntry; done: () => void }) {
   const remaining = available.length - FIRST_SKILLS;
   const decision = packChange(entry, { skills: entry.pack.skills.map(({ id }) => id), bots: null }, reviewing);
   const connected = download?.bots === null && download.skills.length === pack.skills.length;
-  const removed = reviewing ? download?.pack.skills.filter(({ id }) =>
-    download.skills.includes(id) && !pack.skills.some((item) => item.id === id)) ?? [] : [];
+  const { added, changed, removed } = packUpdate(entry);
 
   const review = (show: boolean) => {
     setReviewing(show);
@@ -194,11 +193,10 @@ function PackDetail({ entry, done }: { entry: PackEntry; done: () => void }) {
             </button>
           </div>
         )}
-        {removed.length > 0 && <p className="pack-access">This update removes {removed.map(({ name }) => name).join(", ")}.</p>}
+        {reviewing && removed.length > 0 && <p className="pack-access">This update removes {removed.map(({ name }) => name).join(", ")}.</p>}
         <Section title={`Skills (${available.length})`}>
-          {(expanded ? available : available.slice(0, FIRST_SKILLS)).map(({ id, name, description, sha256 }) => {
-            const previous = download?.pack.skills.find((skill) => skill.id === id);
-            const status = reviewing && (!previous ? "New" : previous.sha256 !== sha256 ? "Changed" : "");
+          {(expanded ? available : available.slice(0, FIRST_SKILLS)).map(({ id, name, description }) => {
+            const status = reviewing && (added.some((skill) => skill.id === id) ? "New" : changed.some((skill) => skill.id === id) ? "Changed" : "");
             const shown = preview?.skillId === id;
             const slug = `${pack.id}-${id}`;
             const shadowed = saved.some((skill) => skill.slug === slug && !skill.provider);

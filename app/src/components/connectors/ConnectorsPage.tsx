@@ -3,11 +3,12 @@ import { isSimulated } from "../../native/bridge";
 import { HOME_TOO_OLD } from "../../native/home-apps";
 import { openTemplates } from "../../native/templates";
 import { openMenu } from "../../ui/overlay-state";
-import { market, skills, useSkills } from "../../ui/skills";
+import { skills, useSkills } from "../../ui/skills";
 import type { SkillSummary } from "../../core/skills/types";
 import { hasUpdate, isDockerPack, matchesCatalog, matchesPack } from "../../core/skills/packs";
-import { matchesObsidian, Skills } from "../dialogs/skills";
+import { useEscapeSteps } from "../dialogs/setting-parts";
 import { CatalogStatus, useCatalog } from "../skills/Catalog";
+import { SkillsPage, type SkillTarget } from "../skills/SkillsPage";
 import { AppSearch, type Suggestion } from "./AppSearch";
 import { AppDetailPage, AppRow, type OpenAppDetail } from "./AppDetail";
 import { ConnectorDetail, OWN_SERVER, Tile } from "./ConnectorDetail";
@@ -35,7 +36,14 @@ interface App extends CatalogItem, Suggestion {
   row: ReactNode;
 }
 
-type Target = Pick<SkillSummary, "slug" | "pack">;
+export interface AppsStart {
+  readonly initial: "All" | "Skills";
+  readonly skill?: SkillSummary | undefined;
+  readonly fromSettings?: boolean;
+}
+
+const matchesObsidian = (query: string) =>
+  matchesCatalog(query, "Obsidian", "skills for notes", "Markdown", "Bases", "JSON Canvas", "Defuddle", "Knap", "Headless", "CLI");
 
 const presetCategory = (preset?: Preset) => {
   if (preset && "category" in preset && typeof preset.category === "string" && preset.category.trim()) return preset.category;
@@ -57,7 +65,7 @@ function BotTemplates() {
   );
 }
 
-export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; skill?: SkillSummary | undefined }) {
+export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsStart) {
   usePolling();
   const overview = useOverview();
   const trouble = useTrouble();
@@ -66,13 +74,15 @@ export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; 
   const library = useSkills();
   const catalog = useCatalog();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>(skill?.pack ? "All" : initial);
-  const [focus, setFocus] = useState<Target | undefined>(skill);
+  const [category, setCategory] = useState<string>(initial);
+  const [focus, setFocus] = useState<SkillTarget | undefined>(skill);
   const [detail, setDetail] = useState<{ label: string; body: ReactNode; isForm?: boolean }>();
   const results = useRef<HTMLDivElement>(null);
   const browse = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLElement | null>(null);
-  const select = (value: string, target?: Target) => {
+  const nowhere = useRef<HTMLDivElement>(null);
+  useEscapeSteps(detail ? nowhere : results);
+  const select = (value: string, target?: SkillTarget) => {
     setCategory(value);
     setFocus(target);
     if (target) setQuery("");
@@ -95,10 +105,6 @@ export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; 
     origin.current = null;
     (browse.current?.contains(previous) ? previous : browse.current?.querySelector("input"))?.focus({ preventScroll: true });
   }, [detail]);
-
-  useEffect(() => {
-    if (focus?.pack && !catalog.loading) results.current?.querySelector<HTMLElement>("[data-pack-focus]")?.focus();
-  }, [focus, catalog.loading]);
 
   const { presets = [], connectors = [] } = overview ?? {};
   const { services = [], login = null, configured = false } = google.overview ?? {};
@@ -178,24 +184,22 @@ export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; 
     const { pack, download, repository } = entry;
     const icon = <PackMark entry={entry} />;
     const open = () => openPack(entry, openAppDetail, back);
-    const focused = focus?.pack?.repository === repository && focus.pack.id === pack.id;
     const action = hasUpdate(entry) ? "Review update" : download ? "Manage" : isDockerPack(entry) ? "View" : "Connect";
     items.push({
       key: `pack:${repository}/${pack.id}`, label: pack.name, category: pack.category || "Skills", pack: true, icon, open, hint: repository,
       managed: !!download, matches: value => matchesPack(value, entry),
       row: <button className="setting-row catalog-row" data-pack={pack.id} aria-label={`${action} ${pack.name}`}
-        title={`${repository} · ${pack.description}`} onClick={open}
-        data-pack-focus={focused || undefined}>
+        title={`${repository} · ${pack.description}`} onClick={open}>
         {icon}<span><b>{pack.name}</b><small>{pack.description}</small></span><span className="pill is-quiet">{action}</span>
       </button>,
     });
   }
   for (const item of library.list?.skills ?? []) {
-    if (item.provider || item.pack) continue;
+    if (item.pack || item.provider === "Obsidian") continue;
     const icon = <i className="app-tile"><Icon name="page" /></i>;
     const open = () => select("Skills", item);
     items.push({
-      key: `skill:${item.slug}`, label: item.name, category: "Skills", icon, open, hint: "Skill",
+      key: `skill:${item.slug}`, label: item.name, category: "Skills", icon, open, hint: item.provider ?? "Skill",
       matches: value => matchesCatalog(value, item.name, item.slug, item.description),
       row: <Row label={item.name} note={item.description} lead={icon}>
         <button className="pill is-quiet" aria-label={`Open ${item.name}`} onClick={open}>Open</button>
@@ -257,13 +261,13 @@ export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; 
         </div>
         {configured && (showsGoogle || pending) && <p className="google-share-note">{AI_ACCESS}</p>}
         <div className="apps-results scrolls" ref={results}>
-          {homeTooOld && <p className="connector-trouble" role="alert">{HOME_TOO_OLD}</p>}
-          {trouble && trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{trouble}</p>}
-          {google.trouble && google.trouble !== HOME_TOO_OLD && <GoogleTrouble trouble={google.trouble} />}
+          {!personal && homeTooOld && <p className="connector-trouble" role="alert">{HOME_TOO_OLD}</p>}
+          {!personal && trouble && trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{trouble}</p>}
+          {!personal && google.trouble && google.trouble !== HOME_TOO_OLD && <GoogleTrouble trouble={google.trouble} />}
           {google.overview && showsGoogle && <GoogleAvailability overview={google.overview} />}
           {pending && <Group title="Signing in">{pending.row}</Group>}
-          {slack.trouble && slack.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{slack.trouble}</p>}
-          {library.trouble && library.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{library.trouble}</p>}
+          {!personal && slack.trouble && slack.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{slack.trouble}</p>}
+          {!personal && library.trouble && library.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{library.trouble}</p>}
           {sections.map(section => {
             const rows = !all || searched ? visible : visible.filter(item =>
               section === RECOMMENDED ? item.recommended : !item.recommended && item.category === section);
@@ -275,18 +279,8 @@ export function ConnectorsPage({ initial, skill }: { initial: "All" | "Skills"; 
               </Group>
             );
           })}
-          {(all || personal) && <CatalogStatus />}
-          {personal && (
-            <>
-              <button className="pill is-quiet" disabled={catalog.loading} onClick={() => void market.refresh()}>Refresh catalog</button>
-              {visible.some(item => item.pack) && (
-                <Group title="Skill packs">
-                  {visible.filter(item => item.pack).map(({ key, row }) => <Fragment key={key}>{row}</Fragment>)}
-                </Group>
-              )}
-              <Skills query={query.trim()} skillSlug={focus?.pack ? undefined : focus?.slug} />
-            </>
-          )}
+          {all && <CatalogStatus />}
+          {personal && <SkillsPage query={query.trim()} skill={focus} page={results} fromSettings={fromSettings} />}
           {showCustom && (
             <div className="apps-custom">
               <button className="pill is-quiet" onClick={custom.open}>{custom.label}</button>

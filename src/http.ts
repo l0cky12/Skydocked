@@ -103,7 +103,7 @@ const cronPattern = {
   expression: z.string().min(1),
   timezone: z.string().min(1).default(() => Intl.DateTimeFormat().resolvedOptions().timeZone),
 };
-const NO_DECISION = 'Skydocked no longer asks before Bots use the skills of your providers. Turn a skill on or off in Settings, Skills, or with agentctl skill on and agentctl skill off.';
+const NO_DECISION = 'Skydocked no longer asks before Bots use the skills of your providers. Turn a skill on or off in Apps, Skills, or with agentctl skill on and agentctl skill off.';
 const CreateCronJob = z.strictObject({ ...cronPattern, prompt: z.string().min(1) });
 export const RoutineFields = z.strictObject({
   changeAlerts: z.boolean().optional(),

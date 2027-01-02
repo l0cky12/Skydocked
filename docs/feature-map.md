@@ -656,7 +656,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Open a pinned Bot | Top of the [sidebar](images/sidebar.png) | `npm --prefix e2e test -- sidebar-avatars.spec.ts` |
 | See which Bot is working, asks you, has an unread reply or has an unsent draft | Sidebar. A Bot moves only for one of these reasons | `npm --prefix e2e test -- sidebar.spec.ts` |
 | Jump to a Bot that asks you and is out of sight | Count at the top of the sidebar, or above the plus button when it is collapsed | `npm --prefix e2e test -- sidebar.spec.ts` |
-| Open Apps or install an update | Account menu at the bottom of the sidebar | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings has the installed skills" "the sidebar offers only an available desktop update and opens its details without installing"` |
+| Open Apps or install an update | Account menu at the bottom of the sidebar | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings links to the skills" "the sidebar offers only an available desktop update and opens its details without installing"` |
 | Find a Bot or a settings page | Ctrl K | `SKYDOCKED_PAGE=app/dist/index.html node tools/visual/interact.mjs "the palette filters, moves with arrows and opens a Bot" "the palette opens a settings page"` |
 | Find a message and open its conversation there | Ctrl K | `node tools/visual/saving.mjs "the desktop palette shows what agentd found and opens the conversation at that message" "the conversation opened from a search result is open after a reload" "a message that agentd finds before the window has it is opened when it arrives" "the desktop palette searches the loaded conversations while agentd does not answer" "the desktop palette drops an old answer when agentd stops answering" "the desktop palette marks the best message when agentd answers"` |
 | Find a skill or a routine | Ctrl K | `node tools/visual/saving.mjs "the palette finds a skill and shows it in Apps" "the palette finds a routine with its Bot and opens it" "skills that load late join the palette and leave the marked row alone"` |
@@ -745,7 +745,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Add a bundled or newly published Bot template from the website | Apps, Bot templates, `skydocked-bot://install/<id>/<version>` | `node --test app/test/live-templates.test.mjs` |
 | Edit a Bot template before creating a Bot | Apps, Bot templates | `node --test app/test/native.test.mjs` |
 | Create, edit and delete skills | Apps, Skills | `node tools/visual/saving.mjs "Apps creates, edits and deletes a skill" "a new skill never replaces one with the same folder"` |
-| Turn a category or a provider skill on or off, pick its Bots, read it and move it | Settings, Skills | `node tools/visual/saving.mjs "provider skills are on in Settings" "the Skills page"` |
+| Turn a category or a provider skill on or off, pick its Bots, read it and move it | Apps, Skills | `node tools/visual/saving.mjs "provider skills are on, and" "the Skills page"` |
 | Connect Obsidian, and turn its skills on or off | Apps, Obsidian | `npm --prefix e2e test -- marketplace.spec.ts` |
 | See where a skill comes from, and why the list is empty | Apps, Skills | `node tools/visual/saving.mjs "Apps shows where a skill comes from, and Escape goes back to it" "Apps says when skills load, cannot be read or are missing"` |
 | Connect, manage and disconnect MCP servers | Apps | `npm run verify:live -- connectors` |
@@ -753,7 +753,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Health badges, Check now, Reconnect and recent tool errors | Apps | `npx vitest run test/connector-health.test.ts` |
 | Run Skydocked in your own Fly.io or Hetzner account, with its state and cost | Settings, Boxes, BYO Cloud | `npm run verify:live -- byo-boxes` |
 | See which cloud tokens are stored | Settings, Vault | `npm run verify:live -- byo-boxes` |
-| Find a connector or a Google service, and sign in to Google | Apps, Ctrl Shift M | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings has the installed skills" "the search in Apps filters Google and the connectors" "a Google account signs in and is removed in Apps"` |
+| Find a connector or a Google service, and sign in to Google | Apps, Ctrl Shift M | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings links to the skills" "the search in Apps filters Google and the connectors" "a Google account signs in and is removed in Apps"` |
 | Share, manage, apps, new Bot and computer dialogs | Their buttons | `SKYDOCKED_PAGE=app/dist/index.html node tools/visual/interact.mjs "opens a dialog that Escape closes"` |
 | Revisit Bots and preview a switch before committing | Ctrl+[ and Ctrl+], hold Ctrl and press Tab or Shift+Tab, Escape cancels | `node --test app/test/visits.test.mjs` |
 | Append selected chat text, send from the header, change unread state or open the catalog | Ctrl+L, Ctrl+Enter, Ctrl+Alt+U, Ctrl+Shift+W | `npm --prefix e2e test -- desktop-shortcuts.spec.ts` |

@@ -232,11 +232,11 @@ Whoever can write to a skill folder can give instructions to all your Bots. You 
 - **An MCP server.** It runs as your user, outside the sandbox. Auto-review checks connected app calls, including reads. Run everything skips risk review. Both modes enforce blocks and Ask first.
 - **A Bot, through a link.** File tools and commands cannot write to `~/.claude/skills` or the other folders without asking. If a skill folder is a link into the workspace of the Bots, a Bot can edit that skill with `write_file`, often without a question.
 
-The new text reaches the Bots at the next refresh, which is also when you open Settings, Skills, or start the daemon. No Bot has a tool for a refresh. After that, each prompt has the name and the description or the summary, and `skill_load` gives the whole text to a Bot that asks for it.
+The new text reaches the Bots at the next refresh, which is also when you open Apps, Skills, or start the daemon. No Bot has a tool for a refresh. After that, each prompt has the name and the description or the summary, and `skill_load` gives the whole text to a Bot that asks for it.
 
 A skill still gives no rights. It cannot approve a call, change a rule or read a secret. A run that a Slack event starts does not get the names of these skills, because its reply can go to a channel without a question.
 
-To keep this risk small, do not link a skill into the workspace, and do not give an MCP server write access to a folder with skills. Settings, Skills shows the text and the folder of every skill, and turns one off for all your Bots.
+To keep this risk small, do not link a skill into the workspace, and do not give an MCP server write access to a folder with skills. Apps, Skills shows the text and the folder of every skill, and turns one off for all your Bots.
 
 ## Scheduled jobs
 
