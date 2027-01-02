@@ -263,7 +263,7 @@
   "when": "All builds (desktop, web, Skydocked Home)",
   "source": "app/src/components/dialogs/backup.tsx:52",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Every conversation"
@@ -278,7 +278,7 @@
   "when": "Some conversations are not loaded yet",
   "source": "app/src/components/dialogs/backup.tsx:59",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "A backup needs every conversation. Not loaded yet",
@@ -298,7 +298,7 @@
   "when": "All builds, if there is a Bot",
   "source": "app/src/components/dialogs/backup.tsx:63",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "One conversation"
@@ -339,7 +339,7 @@
   "when": "All builds, if there is a Bot",
   "source": "app/src/components/dialogs/backup.tsx:68",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Format: JSON"
@@ -357,7 +357,7 @@
   "when": "All builds, if there is a Bot",
   "source": "app/src/components/dialogs/backup.tsx:69",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Save"
@@ -375,7 +375,7 @@
   "when": "After Save, if the JSON is over an import limit",
   "source": "app/src/components/dialogs/export-parts.tsx:19",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "too big"
@@ -395,7 +395,7 @@
   "when": "If the export can be split; one row for each part",
   "source": "app/src/components/dialogs/export-parts.tsx:24",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Part 1 of 3",
@@ -418,7 +418,7 @@
   "when": "Always in this dialog",
   "source": "app/src/components/dialogs/export-parts.tsx:33",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Archive only"
@@ -439,7 +439,7 @@
   "safety": "An import never changes or replaces current conversations.",
   "source": "app/src/components/dialogs/backup.tsx:152",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "A backup or one conversation, up to 50 MB"
@@ -467,7 +467,7 @@
   "when": "After a file could not be read or saved",
   "source": "app/src/components/dialogs/backup.tsx:169",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "was not imported. The file is not complete JSON",
@@ -492,7 +492,7 @@
   "safety": "Nothing is imported before the person confirms this preview.",
   "source": "app/src/components/dialogs/backup.tsx:97",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "skydocked-backup.json has 3 conversations"
@@ -516,7 +516,7 @@
   "when": "One row for each conversation in the file",
   "source": "app/src/components/dialogs/backup.tsx:100",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "1 is already here",
@@ -557,7 +557,7 @@
   "when": "In the preview",
   "source": "app/src/components/dialogs/backup.tsx:106",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Import conversations"
@@ -572,7 +572,7 @@
   "when": "Only if there is an imported copy; otherwise the section is missing",
   "source": "app/src/components/dialogs/backup.tsx:225",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Read-only. You cannot reply in a copy, and your Bots do not see it."
@@ -588,7 +588,7 @@
   "when": "One row for each imported copy",
   "source": "app/src/components/dialogs/backup.tsx:229",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "exported 2 December 2026, imported 4 December 2026"
@@ -606,7 +606,7 @@
   "when": "In each imported copy",
   "source": "app/src/components/dialogs/backup.tsx:231",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "View"
@@ -625,7 +625,7 @@
   "when": "In each imported copy",
   "source": "app/src/components/dialogs/backup.tsx:234",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Remove"
@@ -646,7 +646,7 @@
   "safety": "Asks before the copy is deleted.",
   "source": "app/src/components/dialogs/backup.tsx:209",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Remove the copy of Marlow?"
@@ -685,7 +685,7 @@
   "when": "All builds (desktop, web, Skydocked Home)",
   "source": "app/src/components/onboarding/Wizard.tsx:241",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Your Bots help you plan, write and research"
@@ -715,7 +715,7 @@
   "safety": "Says \"Ready to chat\" only when the check confirmed that the chosen account can answer.",
   "source": "app/src/components/onboarding/Wizard.tsx:171",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Ready to chat"
@@ -733,7 +733,7 @@
   "when": "Background service stopped or account check failed",
   "source": "app/src/components/onboarding/Wizard.tsx:220",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Technical details"
@@ -752,7 +752,7 @@
   "when": "All builds (desktop, web, Skydocked Home)",
   "source": "app/src/components/onboarding/Wizard.tsx:200",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Check again"
@@ -770,7 +770,7 @@
   "when": "Ready to chat",
   "source": "app/src/components/onboarding/Wizard.tsx:215",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Model for Marlow",
@@ -792,7 +792,7 @@
   "when": "Ready, Skydocked picks the model, the plan is unknown and would change the pick",
   "source": "app/src/components/onboarding/Picked.tsx:15",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "does not say which plan you have"
@@ -816,7 +816,7 @@
   "when": "Ready and Skydocked picks the model",
   "source": "app/src/components/onboarding/Picked.tsx:23",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Skydocked picked a model that makes your usage last",
@@ -836,7 +836,7 @@
   "when": "Skydocked Home that allows subscriptions",
   "source": "app/src/components/onboarding/Wizard.tsx:147",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Manage subscriptions on your server"
@@ -1060,7 +1060,7 @@
   "when": "Signed in without models",
   "source": "app/src/components/onboarding/Wizard.tsx:65",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "You are signed in, but Grok lists no models"
@@ -1078,7 +1078,7 @@
   "when": "The sign-in state is unknown",
   "source": "app/src/components/onboarding/Wizard.tsx:68",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Sign in again, or use it as it is"
@@ -1149,7 +1149,7 @@
   "safety": "Names the download size before the download starts.",
   "source": "app/src/components/onboarding/LocalAi.tsx:69",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "fits this computer. It runs here, so it needs no plan and nobody bills you."
@@ -1170,7 +1170,7 @@
   "when": "In the Ollama offer",
   "source": "app/src/components/onboarding/LocalAi.tsx:75",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Download and set up"
@@ -1185,7 +1185,7 @@
   "when": "In the Ollama offer",
   "source": "app/src/components/onboarding/LocalAi.tsx:76",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Use the cloud of Ollama"
@@ -1200,7 +1200,7 @@
   "when": "In the Ollama offer",
   "source": "app/src/components/onboarding/LocalAi.tsx:77",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Not now"
@@ -1223,7 +1223,7 @@
   "when": "Ollama setup runs",
   "source": "app/src/components/onboarding/LocalAi.tsx:20",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Downloading"
@@ -1244,7 +1244,7 @@
   "when": "Ollama setup ended without a usable model",
   "source": "app/src/components/onboarding/LocalAi.tsx:33",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "llama-local 8B is ready",
@@ -1288,7 +1288,7 @@
   "safety": "Shows the exact install commands before they run.",
   "source": "app/src/components/onboarding/Wizard.tsx:125",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "These are the commands:"
@@ -1423,7 +1423,7 @@
   "safety": "Commands run only inside a sandbox; without it they stay off.",
   "source": "app/src/components/onboarding/CommandCheck.tsx:71",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Commands run in a sandbox called bubblewrap"
@@ -1438,7 +1438,7 @@
   "when": "The check itself failed",
   "source": "app/src/components/onboarding/CommandCheck.tsx:38",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Check commands again"
@@ -1461,7 +1461,7 @@
   "when": "bubblewrap is missing on a known Linux",
   "source": "app/src/components/onboarding/CommandCheck.tsx:48",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "sudo apt install bubblewrap",
@@ -1498,7 +1498,7 @@
   "when": "All builds (desktop, web, Skydocked Home)",
   "source": "app/src/components/onboarding/Wizard.tsx:317",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Try the offline demo"
@@ -1517,7 +1517,7 @@
   "when": "All builds (desktop, web, Skydocked Home)",
   "source": "app/src/components/onboarding/Wizard.tsx:325",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Start chatting"
@@ -1573,7 +1573,7 @@
   "when": "Loading or changing failed",
   "source": "app/src/components/routines/suggestions/Settings.tsx:40",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "This setting was not saved",
@@ -1755,7 +1755,7 @@
   "when": "Toast after Open Computer Use",
   "source": "app/src/ui/computer-use.ts:12",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Computer Use did not open",
@@ -2046,7 +2046,7 @@
   "safety": "Stays on this computer until the person shares it.",
   "source": "app/src/components/dialogs/bug-report.tsx:90",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Saves one file with your description"
@@ -2083,7 +2083,7 @@
   "safety": "Warns that the post is public.",
   "source": "app/src/components/dialogs/bug-report.tsx:161",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Anyone can read this issue on GitHub"
@@ -2098,7 +2098,7 @@
   "when": "Desktop build",
   "source": "app/src/components/dialogs/bug-report.tsx:163",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Report privately"
@@ -2120,7 +2120,7 @@
   "safety": "Shows exactly what is added to the public post.",
   "source": "app/src/components/dialogs/bug-report.tsx:167",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Include diagnostics"
@@ -2145,7 +2145,7 @@
   "safety": "Text that looks like a password or key, or has hidden marks, cannot be posted.",
   "source": "app/src/components/dialogs/bug-report.tsx:28",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "password",
@@ -2166,7 +2166,7 @@
   "when": "Builds that can post",
   "source": "app/src/components/dialogs/bug-report.tsx:192",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Post public issue"
@@ -2206,7 +2206,7 @@
   "when": "Builds that cannot post",
   "source": "app/src/components/dialogs/bug-report.tsx:181",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Copy the report and paste it on GitHub"
@@ -2221,7 +2221,7 @@
   "when": "Builds that cannot post",
   "source": "app/src/components/dialogs/bug-report.tsx:182",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Open GitHub"
@@ -2242,7 +2242,7 @@
   "when": "After a successful post",
   "source": "app/src/components/dialogs/bug-report.tsx:133",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Skydocked opened Issue",
@@ -2408,7 +2408,7 @@
   "when": "A release is available or ready",
   "source": "app/src/components/dialogs/updates.tsx:107",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "What’s new in 0.42.0"
@@ -2430,7 +2430,7 @@
   "when": "A download or install runs",
   "source": "app/src/components/dialogs/updates.tsx:118",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Downloading version 0.42.0"
@@ -2452,7 +2452,7 @@
   "safety": "Does not restart while a Bot works or a call or recording runs.",
   "source": "app/src/components/dialogs/updates.tsx:89",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "is downloaded and verified"
@@ -2471,7 +2471,7 @@
   "when": "An update is ready",
   "source": "app/src/components/dialogs/updates.tsx:94",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Newer update"
@@ -2496,7 +2496,7 @@
   "safety": "An update with a wrong signature is refused and not installed.",
   "source": "app/src/components/dialogs/updates.tsx:129",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "signature"
@@ -2517,7 +2517,7 @@
   "when": "Preview builds only",
   "source": "app/src/components/dialogs/update-guide.tsx:40",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "What changed since your last update"
@@ -2535,7 +2535,7 @@
   "when": "Preview builds, in a change with a prompt",
   "source": "app/src/components/dialogs/update-guide.tsx:27",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Copy prompt"
@@ -2554,7 +2554,7 @@
   "when": "Preview builds, in a change with a prompt",
   "source": "app/src/components/dialogs/update-guide.tsx:28",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Use prompt"
@@ -2569,7 +2569,7 @@
   "when": "Preview builds with more changes",
   "source": "app/src/components/dialogs/update-guide.tsx:44",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
    "text": "Show 2 more changes"
@@ -2785,7 +2785,7 @@
   "when": "During a call",
   "source": "app/src/components/dialogs/voice-settings.tsx:94",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "apply from your next call"
@@ -2967,7 +2967,7 @@
   "when": "Desktop build, if the online providers could not be read",
   "source": "app/src/components/dialogs/voice-models.tsx:251",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "Skydocked could not read your saved keys"
@@ -3044,7 +3044,7 @@
   "safety": "A damaged or changed download is refused.",
   "source": "app/src/components/dialogs/voice-models.tsx:51",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "arrived damaged. Nothing was installed",
@@ -3101,7 +3101,7 @@
   "when": "Desktop build, in a custom model",
   "source": "app/src/components/dialogs/voice-models.tsx:149",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "Edit your model",
@@ -3576,7 +3576,7 @@
   "when": "All builds (desktop, web, Skydocked Home), tab Read aloud",
   "source": "app/src/components/dialogs/voice-read-aloud.tsx:216",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "New Bots start with this voice. Bots that you already have keep theirs."
@@ -3804,7 +3804,7 @@
   "when": "Desktop build on another kind of computer",
   "source": "app/src/components/dialogs/voice-read-aloud.tsx:228",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "Voices on this computer need Windows on x64, or Linux on x64 or ARM64"
@@ -4019,7 +4019,7 @@
   "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on and the model has levels",
   "source": "app/src/components/dialogs/voice-cleanup.tsx:63",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "Extra high"
@@ -4078,7 +4078,7 @@
   "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
   "source": "app/src/components/models/ModelPicker.tsx:94",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "Manage providers"
@@ -4169,7 +4169,7 @@
   "when": "All builds (desktop, web, Skydocked Home), if Clean up transcripts is on",
   "source": "app/src/components/models/ModelPicker.tsx:147",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "voice",
    "text": "No provider is connected, so nothing can clean up your transcripts",
@@ -4320,7 +4320,7 @@
   "when": "An action failed (stays until the next action) or the last check failed",
   "source": "app/src/components/cloud-subscription/CloudPage.tsx:139",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Skydocked Cloud did not answer"
@@ -4507,7 +4507,7 @@
   "when": "Skydocked Cloud: signed in with a plan that is good, has a failed payment or is on hold",
   "source": "app/src/components/cloud-subscription/CloudPage.tsx:62",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Ends on 31 January 2027",
@@ -4838,7 +4838,7 @@
   "when": "The settings could not load",
   "source": "app/src/components/dialogs/permissions.tsx:136",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Your settings are safe. Check your connection, then try again",
@@ -5064,7 +5064,7 @@
   "safety": "Refuses private keys, certificates that are no authority, expired ones and duplicates",
   "source": "app/src/components/dialogs/permission-certificates.tsx:72",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "This certificate is not a certificate authority",
@@ -5393,7 +5393,7 @@
   "safety": "The local copy stays as a backup. Files, drafts, permissions and provider secrets are not sent",
   "source": "app/src/components/dialogs/home-settings.tsx:354",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Files, drafts, permissions, keys and sign-ins stay here"
@@ -5464,7 +5464,7 @@
   "when": "Move option ticked, after Review queued messages, or after Sign in and move when messages are queued",
   "source": "app/src/components/dialogs/home-settings.tsx:171",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Checking queued messages",
@@ -5613,7 +5613,7 @@
   "when": "Signing in, moving, signing out, disconnecting or repairing failed. The error texts are in src-tauri/src/home.rs",
   "source": "app/src/components/dialogs/home-settings.tsx:367",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Skydocked could not reach Skydocked Cloud"
@@ -5683,7 +5683,7 @@
   "when": "Desktop build, not signed in to Skydocked Home, sync account connected, on the Skydocked Home page",
   "source": "app/src/components/dialogs/home-settings.tsx:207",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Update the Home server to sync settings"
@@ -6001,7 +6001,7 @@
   "when": "After each step",
   "source": "app/src/components/dialogs/history-transfer.tsx:90",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Cannot open this copy. Check the passphrase and the account."
@@ -6081,7 +6081,7 @@
   "safety": "Never says a change is saved before Home confirmed it",
   "source": "app/src/components/dialogs/home-settings.tsx:47",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "Bots changed on another device"
@@ -6208,7 +6208,7 @@
   "when": "Signed in to Skydocked Home (whole window uses Home). A banner above the app, not inside Settings. It opens this page",
   "source": "app/src/components/dialogs/home-settings.tsx:26",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "account",
    "text": "2 Bot changes are not saved to Home yet"
@@ -6454,7 +6454,7 @@
   "safety": "Says that the accounts are shared",
   "source": "app/src/components/dialogs/providers.tsx:103",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Anyone signed in to this Home can use and manage these accounts",
@@ -6493,7 +6493,7 @@
   "when": "Home on your own server whose owner did not allow changes. No Add provider button, no forms",
   "source": "app/src/components/dialogs/provider-accounts.tsx:454",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Provider settings are read-only",
@@ -6513,7 +6513,7 @@
   "when": "Provider page in a read-only Home, with the model switches below it",
   "source": "app/src/components/dialogs/provider-accounts.tsx:467",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Providers on your Home server",
@@ -6533,7 +6533,7 @@
   "when": "Provider page in Home for OpenAI, Anthropic, xAI or OpenCode when its program is not offered",
   "source": "app/src/components/dialogs/provider-accounts.tsx:457",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Signing in with a plan is not available here",
@@ -6704,7 +6704,7 @@
   "when": "Local computer, after Add named account or after Add provider and a choice. OpenAI-compatible server opens it at once when nothing is set up",
   "source": "app/src/components/dialogs/provider-setup.tsx:79",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "No key"
@@ -6780,7 +6780,7 @@
   "when": "Adding failed. The key must be typed again",
   "source": "app/src/components/dialogs/provider-setup.tsx:92",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Could not list models. Check the key and server address"
@@ -7106,7 +7106,7 @@
   "when": "Home on your own server that allows changes, program cards",
   "source": "app/src/components/dialogs/provider-accounts.tsx:272",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "is only disconnected from Skydocked",
@@ -7151,7 +7151,7 @@
   "when": "An account action failed",
   "source": "app/src/components/dialogs/provider-accounts.tsx:338",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Sign in to this account before you make it the default"
@@ -7172,7 +7172,7 @@
   "safety": "A removed sign-in of the computer can be used again",
   "source": "app/src/components/dialogs/provider-accounts.tsx:341",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "sign-in of this computer",
@@ -7233,7 +7233,7 @@
   "when": "config.json uses this way in",
   "source": "app/src/components/dialogs/provider-accounts.tsx:350",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Set in config.json"
@@ -7279,7 +7279,7 @@
   "when": "While installing, or after an install that did not give a usable program",
   "source": "app/src/components/dialogs/provider-cli.tsx:119",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "The install took too long",
@@ -7326,7 +7326,7 @@
   "safety": "Shows the exact install command before it runs",
   "source": "app/src/components/dialogs/provider-accounts.tsx:352",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Install runs this command"
@@ -7440,7 +7440,7 @@
   "safety": "The full address of the sign-in page is visible",
   "source": "app/src/components/dialogs/provider-cli.tsx:99",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "https://"
@@ -7511,7 +7511,7 @@
   "when": "After a sign-in that did not finish",
   "source": "app/src/components/dialogs/provider-cli.tsx:35",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "The sign-in failed. Start again.",
@@ -7633,7 +7633,7 @@
   "safety": "Says whether the key is encrypted, and which key wins",
   "source": "app/src/components/dialogs/provider-keys.tsx:60",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "The key is saved and encrypted"
@@ -7727,7 +7727,7 @@
   "safety": "Says only what was checked: the model list",
   "source": "app/src/components/dialogs/provider-accounts.tsx:320",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Could not list models"
@@ -7837,7 +7837,7 @@
   "safety": "Asks first. Says when something stays on the computer",
   "source": "app/src/components/dialogs/provider-accounts.tsx:151",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "You stay signed in to Codex CLI outside Skydocked"
@@ -7984,7 +7984,7 @@
   "safety": "Takes only packages with a fixed version",
   "source": "app/src/components/dialogs/provider-agent.tsx:107",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Could not read this list"
@@ -8064,7 +8064,7 @@
   "when": "More than 50 agents from a file",
   "source": "app/src/components/dialogs/provider-agent.tsx:118",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Show more agents"
@@ -8108,7 +8108,7 @@
   "safety": "Says what the agent can reach",
   "source": "app/src/components/dialogs/provider-agent.tsx:42",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "It runs in a Linux sandbox with internet access"
@@ -8333,7 +8333,7 @@
   "when": "Saving failed",
   "source": "app/src/components/dialogs/provider-agent.tsx:74",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "The agent was not saved"
@@ -8454,7 +8454,7 @@
   "when": "After Enable, Disable, Test connection or Save changes",
   "source": "app/src/components/dialogs/provider-agent.tsx:155",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "Connected. 3 models. Accepts images.",
@@ -8506,7 +8506,7 @@
   "when": "Removing failed",
   "source": "app/src/components/dialogs/provider-accounts.tsx:374",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "providers",
    "text": "The agent was not removed"
@@ -8787,7 +8787,7 @@
   "when": "A change could not be saved. The old value stays",
   "source": "app/src/components/dialogs/permissions.tsx:130",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "permissions",
    "text": "The rule was not saved. It does not protect you yet."
@@ -8870,7 +8870,7 @@
   "safety": "The order is an instruction to the reviewer model. Code only enforces the match that the model returns",
   "source": "app/src/components/dialogs/permissions.tsx:184",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "permissions",
    "text": "If a Bot proposes a rule, check it before you save it"
@@ -9536,7 +9536,7 @@
   "when": "Skydocked Home without Vault support",
   "source": "app/src/components/vault/VaultPage.tsx:61",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Update your Home server to use the Vault here"
@@ -9694,7 +9694,7 @@
   "safety": "At most 6 attempts in a minute",
   "source": "app/src/components/vault/HomeUnlock.tsx:44",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "The Vault did not open",
@@ -9790,7 +9790,7 @@
   "when": "After a failure",
   "source": "app/src/components/vault/VaultPage.tsx:99",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Skydocked could not load the Vault"
@@ -9821,7 +9821,7 @@
   "when": "Simulated build (web preview with sample data)",
   "source": "app/src/components/vault/VaultPage.tsx:102",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "In this preview the Vault is simulated"
@@ -9996,7 +9996,7 @@
   "when": "Unlocked. The whole row opens the details",
   "source": "app/src/components/vault/VaultPage.tsx:151",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Library"
@@ -10317,7 +10317,7 @@
   "when": "Details dialog, titled with the item name",
   "source": "app/src/components/vault/EntryRow.tsx:169",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Last used by"
@@ -11052,7 +11052,7 @@
   "when": "After a failed save",
   "source": "app/src/components/vault/vault-form.tsx:40",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "The Vault did not save this"
@@ -11120,7 +11120,7 @@
   "when": "After a failure",
   "source": "app/src/components/vault/transfer-dialogs.tsx:130",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Nothing to import",
@@ -11231,7 +11231,7 @@
   "safety": "A saved item is replaced only when its row is ticked",
   "source": "app/src/components/vault/transfer-dialogs.tsx:77",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "1 already saved",
@@ -11263,7 +11263,7 @@
   "when": "Preview, after a failed save",
   "source": "app/src/components/vault/transfer-dialogs.tsx:94",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Nothing was imported"
@@ -11552,7 +11552,7 @@
   "when": "Unlocked, under Vault tools",
   "source": "app/src/components/vault/VaultPage.tsx:46",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Add and test a key for a service"
@@ -11606,7 +11606,7 @@
   "safety": "This list, not the Logins tab, is what a Bot can sign in with",
   "source": "app/src/components/dialogs/site-logins.tsx:49",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "Signs in as"
@@ -11670,7 +11670,7 @@
   "when": "Desktop build, after a failure",
   "source": "app/src/components/dialogs/site-logins.tsx:58",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "The login was not deleted"
@@ -11690,7 +11690,7 @@
   "safety": "True in code, in both modes. No rule turns the question off",
   "source": "app/src/components/dialogs/site-logins.tsx:60",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
    "text": "They are encrypted with the keychain of this computer"
@@ -12023,7 +12023,7 @@
   "when": "a chosen file cannot be imported; the texts are in app/src/core/memories/transfer.ts:59-87",
   "source": "app/src/components/dialogs/memory.tsx:308",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "This file is not complete JSON",
@@ -12047,7 +12047,7 @@
   "when": "an action or the search failed; names at most 3 facts (app/src/core/memories/store.ts:25)",
   "source": "app/src/components/dialogs/memory.tsx:320",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "Deleted 1 fact. The others were not deleted"
@@ -12094,7 +12094,7 @@
   "when": "one row for each fact; the limits come from app/src/core/memories/trace.ts:31",
   "source": "app/src/components/dialogs/memory.tsx:396",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "Used until 1 February 2027"
@@ -12178,7 +12178,7 @@
   "safety": "Asks before the change",
   "source": "app/src/components/dialogs/memory.tsx:166",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "If it replaced an earlier fact, that one comes back"
@@ -12266,7 +12266,7 @@
   "when": "after Select",
   "source": "app/src/components/dialogs/memory.tsx:365",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "selected",
@@ -12311,7 +12311,7 @@
   "safety": "Asks before the delete and says that it is permanent",
   "source": "app/src/components/dialogs/memory.tsx:75",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "You cannot undo it",
@@ -12348,7 +12348,7 @@
   "when": "after Find duplicates",
   "source": "app/src/components/dialogs/memory.tsx:340",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "memory",
    "text": "1 group of near-duplicates",
@@ -12741,7 +12741,7 @@
   "safety": "Says what the total leaves out",
   "source": "app/src/components/dialogs/usage.tsx:132",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "usage",
    "text": "3 calls have no token count"
@@ -13097,7 +13097,7 @@
   "when": "Skydocked Home run by Skydocked Cloud, without hosts",
   "source": "app/src/components/boxes/BoxesPage.tsx:379",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Your Skydocked Home needs an update before it can use hosts on your network"
@@ -13114,7 +13114,7 @@
   "safety": "Host control is off on a private Home server until its owner turns it on. The text says who gets control",
   "source": "app/src/components/boxes/BoxesPage.tsx:380",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "every device that is signed in to Home can control your hosts"
@@ -13220,7 +13220,7 @@
   "safety": "Says where the sign-in details of the hosts are kept",
   "source": "app/src/components/boxes/BoxesPage.tsx:300",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Skydocked keeps the sign-in details of a host where Skydocked runs"
@@ -13309,7 +13309,7 @@
   ],
   "source": "app/src/components/boxes/BoxesPage.tsx:256",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Unavailable"
@@ -13329,7 +13329,7 @@
   ],
   "source": "app/src/components/boxes/BoxesPage.tsx:258",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "must stay on",
@@ -13637,7 +13637,7 @@
   "when": "before the first connection",
   "source": "app/src/components/boxes/NetworkSetup.tsx:40",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "This page updates by itself when a computer connects"
@@ -13731,7 +13731,7 @@
   ],
   "source": "app/src/components/boxes/BoxesPage.tsx:137",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Assignment conflict"
@@ -13930,7 +13930,7 @@
   "when": "a private computer whose Bot is gone",
   "source": "app/src/components/boxes/BoxesPage.tsx:101",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Reserved for a Bot that is archived or deleted"
@@ -14117,7 +14117,7 @@
   "when": "replaces the form with a progress bar while it runs; no cancel",
   "source": "app/src/components/boxes/Steps.tsx:80",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Checking",
@@ -14136,7 +14136,7 @@
   ],
   "source": "app/src/components/boxes/Steps.tsx:92",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "The host could not create this computer",
@@ -14675,7 +14675,7 @@
   "safety": "Says where to find the real fingerprint. The sentence about the token shows only for certificates, not for SSH",
   "source": "app/src/components/boxes/HostForms.tsx:173",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Skydocked has not sent your token yet"
@@ -14811,7 +14811,7 @@
   "note": "None of your hosts can create a computer now. Add a host, or check the ones you have.",
   "source": "app/src/components/boxes/Computer.tsx:60",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "None of your hosts can create a computer now",
@@ -14934,7 +14934,7 @@
   "safety": "A container is less separate from the host than a VM, and the text says so",
   "source": "app/src/components/boxes/Computer.tsx:93",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "This container shares the Docker host kernel",
@@ -14975,7 +14975,7 @@
   "when": "something changed in the meantime",
   "source": "app/src/components/boxes/Computer.tsx:71",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Computer settings changed",
@@ -15101,7 +15101,7 @@
   "safety": "A Bot cannot move to a computer that changed since you chose it",
   "source": "app/src/components/boxes/Assignments.tsx:54",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Skydocked can’t verify this computer"
@@ -15198,7 +15198,7 @@
   "when": "its reserved computer cannot be found",
   "source": "app/src/components/boxes/Assignments.tsx:167",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Pip already has a private computer"
@@ -15213,7 +15213,7 @@
   "when": "with the message above",
   "source": "app/src/components/boxes/Assignments.tsx:168",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "View hosts"
@@ -15392,7 +15392,7 @@
   "safety": "States the cost before you create anything. On Fly.io a box sleeps even if a Bot works",
   "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:103",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "Prices are from December 2026 for Ashburn on Fly.io"
@@ -15569,7 +15569,7 @@
   "safety": "Tells what the box costs in its present state (app/src/core/byo-boxes.ts:62)",
   "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:55",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "can still cost money"
@@ -15765,7 +15765,7 @@
   "safety": "Shows the price of the chosen size above the button",
   "source": "app/src/components/byo-boxes/box-dialogs.tsx:57",
   "verdict": "keep",
-  "reason": "It was missing in the first version of the mock-up. It is there now, with the same function.",
+  "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
    "text": "at most $13.39 a month",

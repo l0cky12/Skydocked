@@ -26,7 +26,7 @@ export const resetProviders = () => { V.gone = null; accounts = facts.provider =
 const of = (id) => DATA.find((p) => p.id === id), own = (id) => accounts.filter((a) => a.p === id);
 const broken = (a) => facts.provider === "failing" && a.p === "openai";
 const home = () => facts.where === "home";
-const word = (p) => { const n = own(p.id); return !n.length ? ["Not connected", ""] : n.some(broken) ? ["Needs attention", "bad"] : ["Connected", "on"]; };
+const word = (p) => { const n = own(p.id); return !n.length ? ["Not connected", "off"] : n.some(broken) ? ["Needs attention", "bad"] : ["Connected", "on"]; };
 const sub = (p) => { const n = own(p.id).length; return n ? `${n === 1 ? esc(own(p.id)[0].name) : `${n} accounts`}, ${p.models.filter((m) => m.on).length} ${p.models.length === 1 ? "model" : "models"}` : KEYLESS.has(p.id) ? "Runs on your own computer, no key" : p.plan ? `${p.plan}, or an API key` : "API key"; };
 const mark = (p) => `<span class="ic mark-p" aria-hidden="true">${esc(p.name[0])}</span>`;
 const line = (p) => way(p.name, sub(p), `p:${p.id}`, { lead: mark(p), right: status(...word(p)), k: `provider-${p.id}` });
