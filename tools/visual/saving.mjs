@@ -740,7 +740,7 @@ const RUN = `${MODE} button:last-child`;
 const savedMode = (t) => t.evaluate('JSON.parse(sessionStorage.getItem("skydocked.demo.permissions") ?? "{}").mode ?? "auto"');
 async function openPermissions(t) {
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="permissions"]');
+  await t.click('dialog[open] .settings-nav [data-page="permissions"]');
   await t.until(`document.querySelector(${js(MODE)})`);
 }
 check("Run everything turns on only after a yes", async (t) => {
@@ -787,7 +787,7 @@ check("every switch in Settings keeps its new position", async (t) => {
   const general = async (each) => {
     await t.key(",", { ctrl: true });
     await t.see(OPEN_DIALOG, "Theme");
-    await t.click('.settings-nav [data-page="general"]');
+    await t.click('dialog[open] .settings-nav [data-page="general"]');
     for (const key of await t.evaluate(`[...document.querySelectorAll("dialog[open] [data-toggle]")].map((el) => el.dataset.toggle)`)) await each(key);
   };
   await general(async (key) => {
@@ -1011,7 +1011,7 @@ async function askForReset(t) {
     if (shell) shell.invoke = async (command, args, options) => (await invoke(command, args, options)) ?? (command === "connector_overview" ? { connectors: [] } : null);
   }`);
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="account"]');
+  await t.click('dialog[open] .settings-nav [data-page="account"]');
   await t.click('[data-action="start-over"]');
   await t.see(".s-sure", "Start over?");
   // The question scrolls into view, and a click on a moving button misses it.
@@ -3508,7 +3508,7 @@ check("an older agentd that reports no accounts asks for an update", async (t) =
 
 async function openMemory(t, fact = "Prefers short answers") {
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="memory"]');
+  await t.click('dialog[open] .settings-nav [data-page="memory"]');
   await t.see(OPEN_DIALOG, fact);
 }
 const savedFacts = (t) => t.evaluate(`[...document.querySelectorAll("[data-memory] b")].map((el) => el.innerText)`);
@@ -6895,7 +6895,7 @@ check("nothing follows the browser of a Bot that nobody looks at", async (t) => 
 check("the Vault saves and deletes a website login and never shows its password", async (t) => {
   await openUsedDesktop(t, heldBrowser);
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="vault"]');
+  await t.click('dialog[open] .settings-nav [data-page="vault"]');
   await t.act("add-site-login");
   const section = '[data-part="Website logins"]';
   await t.see(section, "No logins saved");
@@ -7112,7 +7112,7 @@ check("closing the desktop window closes Settings, the dialog over it and menus"
   await openJuno(t);
   await t.key(",", { ctrl: true });
   await t.see(".dialog-settings", "General");
-  await t.click('.settings-nav [data-action="share"], .settings-side [data-action="share"]');
+  await t.click('dialog[open] .settings-nav [data-action="share"], .settings-side [data-action="share"]');
   await t.until(`document.querySelectorAll("dialog[open]").length === 2`);
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
