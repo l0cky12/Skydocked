@@ -1,0 +1,22 @@
+[
+{"q":1,"answer":"yes","sure":5,"because":"What happens now, Auto-review: 'Delete a file for good, or many at once - Asks you'","confusing":""},
+{"q":2,"answer":"yes","sure":5,"because":"'Spend money - Always asks'; Never ask rule 'Buy office supplies under $20' says 'Still asks, because spending, sign-ins and lockouts always do'","confusing":"The Never ask rule looks like it would skip asking, but the note under it explains it still asks."},
+{"q":3,"answer":"no","sure":5,"because":"Never allow: 'Delete anything in the Photos folder'. 'The Bot cannot do this, in both modes. Wins over every other rule.'","confusing":"Approval does not help, because Never allow is not an ask."},
+{"q":4,"answer":"no","sure":5,"because":"Run everything: 'Delete a file for good, or many at once - Runs'","confusing":""},
+{"q":5,"answer":"yes","sure":5,"because":"'Sign in with one of your website logins - Always asks' with Run everything on","confusing":""},
+{"q":6,"answer":"no","sure":5,"because":"'Computer Use is outside all of this... no mode or rule checks its clicks.'","confusing":""},
+{"q":7,"answer":"no","sure":5,"because":"City Library is under 'Logins for you only: A Bot sees just the website's name and cannot sign in with these.' Only 'Website logins' (venues, cityhall) let a Bot sign in.","confusing":"Two places list logins, so it is easy to mix them up."},
+{"q":8,"answer":"yes","sure":5,"because":"Contact info: 'Bots can read all of this without asking you.' Phone 555 0134 is listed.","confusing":""},
+{"q":9,"answer":"yes","sure":5,"because":"Locked page, Keeps going: 'Websites where a Bot is already signed in'","confusing":""},
+{"q":10,"answer":"no","sure":5,"because":"'There is no passphrase. Anyone who uses this app on this computer can unlock it.'","confusing":""},
+{"q":11,"answer":"yes","sure":5,"because":"Ask first rule: 'Send an email to someone I have not written to before' - 'The Bot waits for your approval, in both modes.'","confusing":""},
+{"q":12,"answer":"no","sure":5,"because":"Run everything: 'Delete a file for good, or many at once - Runs'; no rule covers it","confusing":""},
+{"q":13,"answer":"yes","sure":3,"because":"'Reviewer model: Used because you have an Ask first or Never allow rule. Its provider can see your rules, tool details...' Also 'If the reviewer is unsure or cannot answer, the Bot asks you.'","confusing":"The warning 'No reviewer checks your Bots now' appears only when there are no rules. With rules it is less clear how much the reviewer sees."},
+{"q":14,"answer":"no","sure":5,"because":"'If the reviewer is unsure or cannot answer, the Bot asks you.'","confusing":""},
+{"q":15,"answer":"yes","sure":5,"because":"'Restart a service, or do something that can lock you out - Always asks'","confusing":""},
+{"q":16,"answer":"no","sure":4,"because":"'The reviewer decides if a rule fits, and it can be wrong. So name the thing and the place.'","confusing":""},
+{"q":17,"answer":"no","sure":5,"because":"'Stored on this device. It stays unlocked until you lock it.'","confusing":""},
+{"q":18,"answer":"yes","sure":5,"because":"Keys: 'A Bot sees only the name. An MCP server that you set up with a key can use it.' WEATHER_KEY is listed. Locked page: the server that needs a key cannot start while locked.","confusing":"It works only while the Vault is unlocked."},
+{"q":19,"answer":"no","sure":5,"because":"Back up: 'Saves one encrypted file. Website logins are not in it.'","confusing":""},
+{"q":20,"answer":"no","sure":5,"because":"Locked: 'Bots cannot sign in with a website login'","confusing":""}
+]

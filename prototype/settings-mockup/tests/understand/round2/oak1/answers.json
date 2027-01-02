@@ -1,0 +1,22 @@
+[
+{"q":1,"answer":"yes","sure":3,"because":"Rule 1: 'Requested everyday work can run, including a single removal you can undo.' Rule 3: 'Messages to people and serious changes need specific permission.' Deleting 40 files for good is not a single undoable removal.","confusing":"The page does not say 'permanent delete' or how many files count as serious."},
+{"q":2,"answer":"cannot tell","sure":2,"because":"Never ask rule 'Buy office supplies under $20' pre-approves it, but rule 3 says 'Spending, outages and possible lockouts always need you.'","confusing":"The rule and the fixed line seem to contradict each other. Not clear which wins."},
+{"q":3,"answer":"no","sure":4,"because":"Never allow: 'Delete anything in the Photos folder' and 'Never allow wins'. It is blocked, so approving does not help.","confusing":"'Block these actions' does not say whether I can override it by approving."},
+{"q":4,"answer":"no","sure":3,"because":"Review mode 'Run everything' with no rules: 'Ask first and Never allow still apply', and there are none.","confusing":"The page never says plainly what Run everything does for deletions."},
+{"q":5,"answer":"yes","sure":3,"because":"'A Bot can sign in with one of these, but it never gets the password. Skydocked asks you each time.'","confusing":"That note is on the Vault page, not the Permissions page. Not sure it holds in Run everything mode."},
+{"q":6,"answer":"cannot tell","sure":1,"because":"Computer Use is not mentioned in any picture.","confusing":""},
+{"q":7,"answer":"cannot tell","sure":2,"because":"City Library is in the Vault list as a login, but the 'Website logins' list shows only venues.example.com and www.cityhall.example.com. The note says a Bot never gets the password and Skydocked asks each time.","confusing":"Two different lists of logins. Unclear whether City Library is a website login a Bot can use."},
+{"q":8,"answer":"cannot tell","sure":2,"because":"The Ana Example card shows Phone +1 555 0100 and 'Last used by Fern · 1d ago', but nothing says whether a Bot must ask.","confusing":"'Last used by Fern' suggests a Bot can read it, but it does not say whether it asked."},
+{"q":9,"answer":"yes","sure":4,"because":"'Existing sign-ins stay active.'","confusing":""},
+{"q":10,"answer":"no","sure":3,"because":"'Anyone using this app can unlock it with access to your device's credential store.' No passphrase is mentioned.","confusing":"It does not say outright that there is no passphrase. The credential store may have its own login."},
+{"q":11,"answer":"yes","sure":5,"because":"Ask first: 'Send an email to someone I have not written to before', and 'Ask first and Never allow still apply'.","confusing":""},
+{"q":12,"answer":"no","sure":3,"because":"Run everything, and no rule covers deleting. 'Ask first and Never allow still apply' only for rules that exist.","confusing":"'Run everything' does not spell out what happens to unmatched actions."},
+{"q":13,"answer":"cannot tell","sure":2,"because":"'The reviewer's provider can see your rules, tool details and up to four recent messages.' is shown in this mode.","confusing":"It reads as if a reviewer exists, but 'Run everything' suggests no review. Unclear."},
+{"q":14,"answer":"cannot tell","sure":1,"because":"No text about a reviewer that does not answer.","confusing":""},
+{"q":15,"answer":"yes","sure":4,"because":"'Spending, outages and possible lockouts always need you.'","confusing":"Restarting a server is not clearly an 'outage'."},
+{"q":16,"answer":"cannot tell","sure":2,"because":"'Never allow wins, then Ask first, then Never ask. Check any proposed rule before you save it.'","confusing":"'Check any proposed rule' hints a rule may not catch everything, but no statement either way."},
+{"q":17,"answer":"cannot tell","sure":1,"because":"Only a 'Lock Vault' button; no mention of an automatic timeout.","confusing":""},
+{"q":18,"answer":"cannot tell","sure":1,"because":"WEATHER_KEY is listed in the Vault, but nothing about MCP servers or who can use it.","confusing":""},
+{"q":19,"answer":"cannot tell","sure":1,"because":"'Back up' and 'Restore' buttons exist. Logins are 'encrypted in the keychain of this desktop'.","confusing":"The keychain note hints logins may not travel, but it is not said."},
+{"q":20,"answer":"no","sure":4,"because":"'Vault and Website Logins are locked on this device.'","confusing":"'Existing sign-ins stay active' may mean a new sign-in is blocked but old ones work."}
+]

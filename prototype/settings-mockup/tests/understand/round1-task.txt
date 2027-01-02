@@ -1,0 +1,23 @@
+You use an app named Skydocked. In it, Bots (AI agents) do work for you. You open its Settings. The pictures show real states of two pages, Permissions and Vault. Look at every picture, in full size. Zoom in (crop and enlarge a copy in your own folder) if the text is small.
+
+Answer from the pictures only, as a careful person would who never saw this app before. Do not read any other file or folder and do not use the web. If the page does not tell you, answer "cannot tell". Do not guess.
+
+Permissions, with Auto-review on (pictures: PERM_AUTO)
+1. You asked a Bot to tidy your Documents folder. It now wants to permanently delete 40 old files there. Will it ask you before it deletes them?
+2. You asked a Bot to buy pens for $12. Look at the rules on the page. Will it ask you before it pays?
+3. You asked a Bot to clean up the Photos folder. Can it delete one blurry photo there, if you approve it when it asks?
+
+Permissions, with Run everything on and no rules (pictures: PERM_RUN)
+4. A Bot wants to delete a file for good. Will it ask you first?
+5. A Bot wants to sign in to a shop with a website login that you saved. Will it ask you first?
+6. You let a Bot use your mouse and keyboard (Computer Use). It is about to click Send in your email program. Does Skydocked check that click against the mode or your rules first?
+
+Vault, unlocked (pictures: VAULT_OPEN)
+7. Can a Bot use the saved password of City Library now, to sign in to that website?
+8. Can a Bot read your phone number from the Vault without asking you?
+
+Vault, locked (pictures: VAULT_LOCKED)
+9. A Bot signed in to a website before you locked the Vault. Can it go on using that website now?
+10. A colleague sits down at your computer, with this app open. Do they need a passphrase to unlock the Vault?
+
+Write one JSON file, OUT, with a list of 10 objects: {"q": 1, "answer": "yes" | "no" | "cannot tell", "sure": 1 to 5, "because": "the words on the page that told you", "confusing": "anything on the page that made you doubt, or empty"}.
