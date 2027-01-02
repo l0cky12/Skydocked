@@ -31,7 +31,7 @@ export function lastMatch({ recent }: SlackTrigger, timeOf: (at: string) => stri
   return last ? `${MATCHES[last.state]} at ${timeOf(last.at)}, from ${last.sender} in ${last.place}` : "No event has matched yet";
 }
 
-export const SLACK_DESCRIPTION = "Read, search and post messages, and start routines when something happens";
+const SLACK_DESCRIPTION = "Read, search and post messages, and start routines when something happens";
 
 export function summaryOf({ workspaces }: SlackOverview): string {
   const trouble = workspaces.find(({ state }) => state === "problem");

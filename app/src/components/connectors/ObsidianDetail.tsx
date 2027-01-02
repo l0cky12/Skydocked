@@ -35,20 +35,6 @@ function ConnectButton() {
   );
 }
 
-/** Connect turns all the skills on, so the page opens too, where the user can turn them off again. */
-export function ObsidianButton({ openDetail = openAppDetail }: { openDetail?: OpenAppDetail }) {
-  const { list, changingObsidian } = useSkills();
-  const onClick = () => {
-    openObsidian(openDetail);
-    if (!list?.obsidian) void setConnected(true);
-  };
-  return (
-    <button className="pill is-quiet" aria-label={list?.obsidian ? "Manage Obsidian" : "Connect Obsidian"} disabled={!list || changingObsidian} onClick={onClick}>
-      {list?.obsidian ? "Manage" : "Connect"}
-    </button>
-  );
-}
-
 function ObsidianDetail() {
   const own = useSkills();
   const pulled = usePulledSkills();

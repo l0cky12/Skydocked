@@ -1,7 +1,7 @@
 import { AppPermissions } from "../AppPermissions";
 import logo from "../../../assets/slack/slack.svg?raw";
 import type { SlackOverview, SlackTrigger, SlackWorkspace } from "../../../core/slack/types";
-import { AppDetail, AppRow, openAppDetail, type OpenAppDetail } from "../AppDetail";
+import { AppDetail, openAppDetail, type OpenAppDetail } from "../AppDetail";
 import { closeDialog } from "../../../ui/overlay-state";
 import { UninstallApp } from "../UninstallApp";
 import { ask } from "../../dialogs/form";
@@ -11,7 +11,7 @@ import { clockOf } from "../words";
 import { openDelivery, openTrigger, openWorkspaceForm } from "./SlackForms";
 import "./slack.css";
 import { changeSlack, changeSlackOrTell, useSlack } from "./state";
-import { filterText, HEALTH, lastMatch, MODE_LABELS, workspaceStatus, SLACK_DESCRIPTION, summaryOf } from "./words";
+import { filterText, HEALTH, lastMatch, MODE_LABELS, workspaceStatus, summaryOf } from "./words";
 
 const Logo = () => <i className="app-tile slack-logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo }} />;
 
@@ -158,16 +158,3 @@ export function SlackDetails({ overview, trouble }: { overview: SlackOverview; t
 }
 
 export const openSlack = (open: OpenAppDetail = openAppDetail) => open("Slack", <SlackPage />);
-
-export function SlackRow({ overview, openDetail = openAppDetail }: { overview: SlackOverview; openDetail?: OpenAppDetail }) {
-  const { workspaces } = overview;
-  const show = () => openSlack(openDetail);
-  const action = workspaces.length ? "Manage" : "Connect";
-  return (
-    <AppRow open={show} label="Slack" note={SLACK_DESCRIPTION} lead={<Logo />}>
-      <button className="pill is-quiet" data-slack-open aria-label={`${action} Slack`} onClick={show}>
-        {action}
-      </button>
-    </AppRow>
-  );
-}
