@@ -1,31 +1,19 @@
-import { createReadStream, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, get } from 'node:http';
 import { connect } from 'node:net';
-import { extname, join, normalize } from 'node:path';
+import { join } from 'node:path';
 import { pipeline } from 'node:stream';
 import { createWebSocketStream, WebSocketServer } from 'ws';
 import { createRelay } from '../../apps/mobile/relay/orbit-relay.mjs';
 import { isValidTicket } from '../../dist/boxes/ticket.js';
 import { managedHome } from './home.mjs';
 import { botScreens } from './screens.mjs';
+import { viewerFiles } from './viewer.mjs';
 
 const home = process.env.AGENTD_HOME;
 const port = Number(process.env.ORBIT_BOX_PORT);
 const screen = join(process.env.ORBIT_RUN, 'vnc.sock');
-const viewer = '/opt/novnc';
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf',
-  '.woff': 'font/woff',
-  '.mp3': 'audio/mpeg',
-  '.oga': 'audio/ogg',
-};
+const sendViewerFile = viewerFiles('/opt/novnc');
 
 const managed = process.env.ORBIT_HOME_ACCOUNT_ID === undefined ? null : managedHome({
   home,
@@ -65,18 +53,6 @@ async function sendHealth(response) {
   }
   const [agentd, desktop] = await Promise.all([agentdAnswers(), screenAnswers()]);
   response.writeHead(agentd && desktop ? 200 : 503, { 'content-type': 'application/json' }).end(JSON.stringify({ agentd, desktop }));
-}
-
-function sendViewerFile(path, response) {
-  const file = normalize(path);
-  const type = TYPES[extname(file)];
-  if (type === undefined) return response.writeHead(404).end();
-  const content = createReadStream(join(viewer, file));
-  content.on('open', () => {
-    response.writeHead(200, { 'content-type': type, 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' });
-    pipeline(content, response, () => {});
-  });
-  content.on('error', () => (response.headersSent ? response.destroy() : response.writeHead(404).end()));
 }
 
 const urlOf = (request) => (URL.canParse(request.url, 'http://box') ? new URL(request.url, 'http://box') : null);
