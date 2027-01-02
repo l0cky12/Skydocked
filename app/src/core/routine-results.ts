@@ -31,7 +31,8 @@ function replyOf(run: RoutineRun, items: readonly Item[]): string | null {
 
 /** Hands over the result of each started run once, when the run has ended and the Bot's chat is there to hold it. */
 export function createRunResults<T extends Started>({ world, started, openRun, onResult, patience = 5000 }: Results<T>) {
-  const deadlines = new Map<string, number>();
+  /** The runs whose whole reply was asked for, and whether the wait for it is over. */
+  const waits = new Map<string, boolean>();
   const check = () => {
     const now = world();
     if (now.phase !== "ready") return;
@@ -42,17 +43,21 @@ export function createRunResults<T extends Started>({ world, started, openRun, o
       if (!run || isActive(run) || !readyItems(now, each.botId)) continue;
       let text = replyOf(run, readyItems(now, run.id) ?? []);
       if (text === null) {
-        const deadline = deadlines.get(run.id);
-        if (deadline === undefined) {
-          deadlines.set(run.id, Date.now() + patience);
-          setTimeout(check, patience);
+        const over = waits.get(run.id);
+        if (over === undefined) {
+          waits.set(run.id, false);
+          // The timer ends the wait itself, because it can fire just before the clock reaches the same time.
+          setTimeout(() => {
+            if (waits.has(run.id)) waits.set(run.id, true);
+            check();
+          }, patience);
           openRun(run.id);
           continue;
         }
-        if (Date.now() < deadline) continue;
+        if (!over) continue;
         text = summaryOf(run, []);
       }
-      deadlines.delete(run.id);
+      waits.delete(run.id);
       onResult(each, text);
     }
   };
