@@ -947,6 +947,13 @@ async function askForReset(t) {
   await t.click('.settings-nav [data-page="account"]');
   await t.click('[data-action="start-over"]');
   await t.see(".s-sure", "Start over?");
+  // The question scrolls into view, and a click on a moving button misses it.
+  await t.until(`(async () => {
+    const top = () => document.querySelector(".s-sure").getBoundingClientRect().top;
+    const before = top();
+    await new Promise((done) => setTimeout(done, 100));
+    return top() === before;
+  })()`);
 }
 const ACTIONS = {
   "sending a message": (t) => t.key("Enter"),
@@ -6449,6 +6456,8 @@ check("Reset drops the waiting files, and a file that is still being added", asy
   await askForReset(t);
   await t.click(".s-sure .is-danger");
   await waitsFor(t, 0);
+  await t.key("Escape");
+  await dialogsGone(t);
   await t.send("After the reset");
   await t.until(`[...document.querySelectorAll(".msg.from-user")].some((el) => el.innerText.includes("After the reset"))`);
   await t.evaluate("letRead()");
