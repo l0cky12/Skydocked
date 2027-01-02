@@ -328,7 +328,7 @@ export function builtInTools(deps: { config: Config; workspace: Workspace; secre
           const { bytes, truncated } = await workspace.read(input.path, MAX_SEARCHED_BYTES);
           if (truncated || !isUtf8(bytes) || bytes.includes(0)) throw new Error('An edit needs a complete plain UTF-8 file of at most 4 MB.');
           const original = bytes.toString('utf8');
-          if (secrets.redact(original) !== original) throw new Error('Cannot edit a file containing a saved secret.');
+          if (secrets.redact(original) !== original) throw new Error('Cannot edit a file containing a secret.');
           const find = input.find!;
           const at = original.indexOf(find);
           if (at < 0) throw new Error('Nothing was changed: the file does not have this exact text. Read it. If the user quoted text that is not there, tell them what the file says and ask. Do not change other text instead.');

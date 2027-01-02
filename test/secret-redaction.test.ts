@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -7,6 +8,8 @@ import { join } from 'node:path';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { FakeProvider } from '../src/fake.js';
 import type { ModelReply, ModelRequest } from '../src/provider.js';
+import { redactSecrets } from '../src/diagnostics.js';
+import { createLogger } from '../src/logger.js';
 import { Secrets } from '../src/secrets.js';
 import { call, makeHome, onFileFinished, scripted, Session, shell, spawnDaemon, startInProcess, until, type Home } from './helpers.js';
 
@@ -116,6 +119,61 @@ describe.concurrent('secret redaction', () => {
     }
     await daemon.kill('SIGTERM');
     expect(leaks(databaseText(home))).toEqual([]);
+  });
+
+  it('keeps Skydocked Home tokens out of the chat, the database, the API and the log', async ({ expect }) => {
+    const tokens = ['oh_', 'os_'].map((prefix) => prefix + randomBytes(32).toString('base64url'));
+    const home = makeHome();
+    const daemon = await spawnDaemon(home);
+    writeFileSync(home.file('deploy.log'), tokens.map((token) => `signed in with ${token}\n${JSON.stringify(JSON.stringify({ line: `\n${token}` }))}\n`).join(''));
+    const session = await Session.create(daemon.api);
+    await session.post([shell({ sh: 'cat deploy.log; cat deploy.log >&2', js: "const log = fs.readFileSync('deploy.log', 'utf8'); console.log(log); console.error(log);" }), call('read_file', { path: 'deploy.log' })].join('\n'));
+    await session.approveAll();
+    await session.send(`my tokens are ${tokens.join(' and ')}`);
+    const seen = { chat: JSON.stringify([await session.view(), await session.events()]), database: databaseText(home) };
+    const results = await session.results();
+    await daemon.kill('SIGTERM');
+    const logged: string[] = [];
+    const logger = createLogger(new Secrets({}).redactDeep, { isDebug: false, write: (line) => void logged.push(line), prune: () => {}, close: () => {} });
+    for (const token of tokens) logger.error('sign-in failed', { reason: `refused ${token}` });
+    expect(logged.map((line) => line.includes('refused'))).toEqual([true, true]);
+    expect(results.map(({ status }) => status)).toEqual(['ok', 'ok']);
+    for (const { output } of results) expect(output).toContain('signed in with [redacted:HOME_TOKEN]');
+    for (const token of tokens) {
+      // The search has to find the token where it is, or finding nothing elsewhere proves nothing.
+      expect(leaks(home.read('deploy.log') ?? '', token)).not.toEqual([]);
+      for (const text of [...Object.values(seen), databaseText(home), redactSecrets(`failed with ${token}`), ...logged]) expect(leaks(text, token)).toEqual([]);
+    }
+  });
+
+  it('hides a Home token that arrives in pieces, and keeps similar text', ({ expect }) => {
+    const secrets = new Secrets({});
+    const token = `oh_${randomBytes(32).toString('base64url')}`;
+    for (let size = 1; size <= token.length; size++) {
+      let shown = '';
+      let rest = '';
+      for (const piece of `say ${token}. Also oh_no and so_`.match(new RegExp(`.{1,${size}}`, 'g')) ?? []) {
+        const { clean, unfinished } = secrets.redactCut(rest + piece);
+        shown += clean;
+        rest = unfinished;
+      }
+      expect(shown + secrets.redact(rest)).toBe('say [redacted:HOME_TOKEN]. Also oh_no and so_');
+    }
+    expect(secrets.redactCut('Hello')).toEqual({ clean: 'Hello', unfinished: '' });
+    const stream = `${'oh_A'.repeat(2000)}${token}`;
+    let shown = '';
+    let rest = '';
+    for (const piece of stream.match(/.{1,4}/g) ?? []) {
+      const { clean, unfinished } = secrets.redactCut(rest + piece);
+      shown += clean;
+      rest = unfinished;
+      expect(rest.length).toBeLessThan(1200);
+    }
+    expect((shown + secrets.redact(rest)).replaceAll('[redacted:HOME_TOKEN]', '')).toBe('');
+    for (const text of ['', 'oh_', 'ooh_la_la', 'os_release', `oh_${'A'.repeat(42)}`, 'macos_application_preferences_notification_settings_enabled', `eyJ${token}x`]) expect(secrets.redact(text)).toBe(text);
+    expect(secrets.redact(`os_${'X'.repeat(40)}${token}`)).toBe('[redacted:HOME_TOKEN]');
+    for (const text of [`${token}x`, `\\n${token}`, `${token}${token}${token}`]) expect(secrets.redact(text)).not.toContain(token);
+    expect(new Secrets({ API: token }).redact(`Use ${token}`)).toBe('Use [redacted:API]');
   });
 
   it('keeps secrets out of the log when the API repeats them and SDK debug logging is on', async ({ expect }) => {

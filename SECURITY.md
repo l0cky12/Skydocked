@@ -168,7 +168,7 @@ The API keys of the **Providers** page and of the speech providers are in `~/.ag
 The tokens of connectors and the Google client are still in `secrets.json`. Only your user can read the file, and it is not encrypted.
 On this computer, including with Home sync connected, what you save in **Settings > Vault** is in `~/.agentd/vault.enc`, encrypted with AES-256-GCM.
 Each of the two files has its own key in the keyring of your desktop. Without a keyring, the keys are in `~/.agentd/keychain/`, which protects a copy of one file but not a copy of the whole folder.
-Bots can list metadata. They cannot insert Vault values into tool arguments, even with your approval. The daemon redacts known values in tool output, stored conversations and its log. See [Vault storage and access](docs/vault-parity.md) for the limits of redaction and the local lock.
+Bots can list metadata. They cannot insert Vault values into tool arguments, even with your approval. The daemon redacts known values in tool output, stored conversations and its log. It recognizes a Skydocked Home sign-in token there by its shape, so a token that a program encodes or splits can stay visible. See [Vault storage and access](docs/vault-parity.md) for the limits of redaction and the local lock.
 Skydocked saves form answers in the same encrypted Vault. Backups include the current fields and omit replaced values.
 
 The separate Website logins section for `browser_sign_in` saves its entries in the desktop keyring. Vault backups omit those entries. If there is no keyring, they are encrypted in `~/.agentd/keychain`, and the key is in the same folder.
