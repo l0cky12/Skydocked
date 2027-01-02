@@ -153,10 +153,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+          package-manager-cache: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: sidecar/tailnet/go.mod
-          cache-dependency-path: sidecar/tailnet/go.sum
+          cache: false
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       # Skydocked does not use appindicator. The Tauri CLI needs it, because it reads the tray-icon feature of the Windows dependencies on Linux too.
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends imagemagick libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev libwebkit2gtk-4.1-dev patchelf xauth xvfb
@@ -305,6 +306,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+          package-manager-cache: false
       - run: npm ci --ignore-scripts
         working-directory: app
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -381,6 +383,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+          package-manager-cache: false
       - run: npm --prefix app ci --ignore-scripts && sudo apt-get update && sudo apt-get install -y minisign
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -427,6 +430,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+          package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Skydocked-Nightly-${{ needs.plan.outputs.stamp }}.exe

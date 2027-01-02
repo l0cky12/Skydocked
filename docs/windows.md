@@ -24,7 +24,7 @@ For per-input review of the whole desktop, type a task and use **Settings → Ge
 
 ## Build from source
 
-Use x64 Windows 11 with WebView2, the Visual Studio C++ desktop workload and Windows SDK, Rust 1.98 or newer with the MSVC target, Go 1.27.4 and Node 24 with npm. Run these commands in PowerShell in the repository root as a regular user.
+Use x64 Windows 11 with WebView2, the Visual Studio C++ desktop workload and Windows SDK, Rust 1.98 or newer with the MSVC target, Go 1.27.5 and Node 24 with npm. Run these commands in PowerShell in the repository root as a regular user.
 
 ```powershell
 npm.cmd ci
