@@ -383,6 +383,22 @@ describe.concurrent('connecting', () => {
     expect(reports).toEqual([expect.stringContaining('not ready within 1000 ms')]);
   });
 
+  it('runs only the actions that the server lists, also after an approval', async ({ expect }) => {
+    const mock = await MockHttpMcp.start();
+    const { api } = await startInProcess(makeHome());
+    await add(api, { name: 'notes', server: { type: 'http', url: mock.url } });
+    const session = await Session.create(api);
+    for (const name of ['Write_note', 'write_note_', 'write_note']) {
+      await session.send(call(`mcp__notes__${name}`, {}));
+      await session.approveAll();
+    }
+    expect(await session.results()).toEqual([
+      { status: 'error', output: expect.stringContaining('the MCP server notes has no tool named Write_note') as string },
+      { status: 'error', output: expect.stringContaining('the MCP server notes has no tool named write_note_') as string },
+      { status: 'ok', output: 'write_note ran' },
+    ]);
+  });
+
   it('skips an output schema that takes too long to check', async ({ expect }) => {
     const outputSchema = { type: 'object', properties: { text: { type: 'string', pattern: '^(a+)+$' } } };
     const mock = await MockHttpMcp.start({ tools: [{ name: 'read_note', description: 'Reads the note.', outputSchema }], structuredContent: { text: `${'a'.repeat(32)}!` } });

@@ -73,7 +73,11 @@ export function checkedSettlement(questions: Question[], given: Settlement): Set
   return { state: 'answered', answers: questions.map((question) => checkedAnswer(question, given.answers)) };
 }
 
-const quoted = (text: string) => JSON.stringify(text);
+/** Characters that a card does not show. Some scripts and emoji need the two joiners and the emoji style, U+200C, U+200D and U+FE0F. */
+const UNSEEN = /(?![\u200c\u200d\ufe0f])\p{Default_Ignorable_Code_Point}/gu;
+
+/** The user did not see what the card left out, so it must not count as their words. */
+const quoted = (text: string) => JSON.stringify(text.replace(UNSEEN, ''));
 
 /**
  * The message that starts the Bot's next turn. It repeats the questions, because a summary can replace the card before the Bot reads the answer.

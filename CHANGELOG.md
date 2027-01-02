@@ -187,6 +187,8 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - Gemini, OpenRouter and every other API key work on a private Skydocked Home whose owner allows it. Before, only Claude, Codex and Grok did, and the others ended with "No such Home endpoint"
 - A new OpenRouter key, or that of another online provider, no longer shows "did not answer in time" when the provider takes more than five seconds to list its models. Skydocked now waits 15 seconds
 - A new request in a Bot chat no longer continues an old topic because of a word such as "them", and the Bot no longer asks which request to continue when the message is clear. "And what about VLANs?" finds its topic hours later, and so does "back to the exam" with a Claude model
+- **Never allow** also stops another spelling of a blocked app action, because Skydocked only runs the actions that the app lists
+- An answer that you pick on a question card no longer counts invisible text in the button as your words
 - **Stop** with a comma or with other words after it stops only the request that it names. "Cancel my gym membership" is a request to the Bot when nothing is running
 - A routine with an interval of zero is refused in the app ([#30])
 - `agentd` writes a backup of its database before an upgrade changes it, and a failed upgrade leaves the database as it was ([#76])
