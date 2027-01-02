@@ -1,8 +1,8 @@
 # List every setting
 
-Goal: Liam gets a clickable mock-up of a new Settings for Skydocked in which no setting got lost. You write the list of what exists now, for the pages you are given. You do not design anything.
+Goal: a clickable mock-up of a new Settings for Skydocked in which no setting got lost. You write the list of what exists now, for the pages you are given. You do not design anything.
 
-Read /home/liam/.fleet/packs/pstack-claude/plugins/pstack/skills/poteto-mode/worker.md first. Start no other agents. Change no file except your own output file.
+Start no other agents. Change no file except your own output file.
 
 Source: app/src/components/dialogs/settings.tsx and every component that its pages render, in this checkout. Follow every import down to the last button, including dialogs that a Settings page opens and forms inside them. Read the code, not screenshots. settings-search.ts beside it lists many labels, but the components are the truth.
 
