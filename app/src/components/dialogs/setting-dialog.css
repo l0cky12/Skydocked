@@ -1,0 +1,4 @@
+.settings-look.setting-dialog { width: 600px; line-height: 1.6; }
+.settings-look .setting-dialog-body { max-height: calc(100vh - 88px); overflow-y: auto; padding: 0 23px 22px; outline: 0; container: paper / inline-size; }
+.settings-look .setting-dialog-body > :first-child { margin-top: 0; }
+.settings-look .setting-dialog-body > section[data-part]:first-child { padding-top: 0; }

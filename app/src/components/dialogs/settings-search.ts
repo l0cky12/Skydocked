@@ -136,6 +136,18 @@ const GROUPS: readonly Group[] = [
     ],
   },
   {
+    page: "general", find: "backup", path: ["Backup and import", "Save a copy"], words: "export download",
+    rows: [
+      { label: "Every conversation", words: "backup all json workspace" },
+      { label: "One conversation", note: "Only JSON can be imported again", words: "html markdown print" },
+    ],
+  },
+  {
+    page: "general", find: "backup", path: ["Backup and import", "Import"],
+    rows: [{ label: "A JSON file from Skydocked", words: "restore upload read back" }],
+  },
+  { page: "general", find: "backup", path: ["Backup and import", "Imported copies"], words: "restored read-only view remove" },
+  {
     page: "general", path: ["Updates and help"], words: "upgrade version release troubleshooting support about this build diagnostics",
     rows: [
       { label: "Updates", when: desktop, words: "check for updates upgrade new version" },
@@ -144,7 +156,7 @@ const GROUPS: readonly Group[] = [
       { label: "Download updates automatically", when: (facts) => facts.staged, note: "Checks every 15 minutes while open. You choose when to restart.", words: "auto update" },
       { label: "Update automatically", when: web, words: "auto update" },
       { label: "Debug mode", when: desktop, note: "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.", words: "logging verbose" },
-      { label: "Report a problem", when: desktop, note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem bug" },
+      { label: "Report a problem", when: desktop, note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem bug security" },
       { label: "For a bug report", when: desktop, note: "Keys, tokens and messages are left out. Read the text before you share it.", words: "copy redacted diagnostics details" },
       { label: "Send crash and health reports", when: desktop, note: "Off until you turn it on. This version saves your choice but sends nothing yet.", words: "telemetry analytics privacy" },
       { label: "agentd", when: desktop, words: "daemon connection status address" },

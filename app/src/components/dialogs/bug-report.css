@@ -1,0 +1,4 @@
+.settings-look .report-form > .s-about { margin: 12px 0 0; }
+.settings-look .report-form > .s-log { border-bottom: 0; }
+.settings-look .report-form > .s-log > .s-field { margin: 0 0 12px; }
+.settings-look .report-whole .s-code { max-height: 220px; margin-bottom: 0; overflow-y: auto; background: var(--paper); user-select: text; }

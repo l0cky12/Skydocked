@@ -6,9 +6,10 @@ import { guide, UpdateGuide } from "./update-guide";
 import { useStore } from "../../lib/store";
 import { shell, troubleOf, type ReleaseChannel, type UpdateOffer, type UpdateProgress } from "../../native/bridge";
 import { createUpdates, explain, type UpdateStep } from "../../native/updates";
-import { openDialog, overlays, toast } from "../../ui/overlay-state";
+import { overlays, toast } from "../../ui/overlay-state";
 import { uiStorage, useView, useWorld, view } from "../../ui/session";
 import { overview } from "../recordings/state";
+import { openSettingDialog } from "./setting-dialog";
 import { Log, Tell, Way } from "./setting-parts";
 import { Fact, LevelRow, Row, Section, ToggleRow, type Choice } from "./setting-rows";
 import "./updates.css";
@@ -26,7 +27,9 @@ const updates = createUpdates({
 });
 
 export const useUpdateAvailable = () => useStore(updates, ({ step }) => step.step === "available" || step.step === "ready");
-export const openUpdates = () => openDialog({ className: "dialog-updates settings-look", title: "Updates", body: <div className="updates-body"><Section><Updates /></Section></div> });
+export const openUpdates = () => openSettingDialog({
+  className: "dialog-updates", title: "Updates", body: <><Section><Updates /></Section>{build.revision && <News />}</>,
+});
 
 const CHANNEL_CHOICES: readonly Choice<ReleaseChannel>[] = [
   { value: "stable", label: "Stable" },
@@ -137,7 +140,13 @@ function Status({ step, channel }: { step: UpdateStep; channel: ReleaseChannel }
   }
 }
 
-/** `onNews` opens what changed as its own page. Without it, the changes stand below. */
+export function News() {
+  const version = useStore(updates, (state) => state.version);
+  useEffect(() => void updates.load(), []);
+  return <UpdateGuide version={version} />;
+}
+
+/** `onNews` opens what changed as its own page. */
 export function Updates({ onNews }: { onNews?: () => void }) {
   const { channel, version, step } = useStore(updates, (state) => state);
   useEffect(() => void updates.load(), []);
@@ -150,9 +159,9 @@ export function Updates({ onNews }: { onNews?: () => void }) {
         onPick={(picked) => updates.choose(picked)}
       />}
       {staged && <ToggleRow label="Download updates automatically" name="autoUpdate" note="Checks every 15 minutes while open. You choose when to restart." />}
-      {build.revision && (onNews
-        ? <Way to="news" label={guide.complete ? "What changed since your last update" : "Recent changes"} note={changeCount(guide.changes.length)} onOpen={onNews} />
-        : <UpdateGuide />)}
+      {build.revision && onNews && (
+        <Way to="news" label={guide.complete ? "What changed since your last update" : "Recent changes"} note={changeCount(guide.changes.length)} onOpen={onNews} />
+      )}
     </>
   );
 }

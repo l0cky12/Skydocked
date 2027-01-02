@@ -11,7 +11,7 @@ const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'PickRow', 'SwatchRow']);
 /** What a Settings page imports for a dialog, a form, a saved item or another page. Search leads to the place that opens them. */
 const ELSEWHERE = [
   'artifacts/', 'boxes/', 'byo-boxes/', 'chat/', 'connectors/', 'details/', 'onboarding/', 'question-card/', 'routines/Routines', 'routines/events/',
-  'sidebar/', 'skills/PackDetail', 'vault/EntryRow', 'dialogs/backup', 'dialogs/computer.tsx', 'dialogs/export-parts', 'dialogs/skills',
+  'sidebar/', 'skills/PackDetail', 'vault/EntryRow', 'dialogs/computer.tsx', 'dialogs/export-parts', 'dialogs/skills',
   'dialogs/setting-rows',
 ];
 
@@ -23,11 +23,11 @@ const NOT_SETTINGS = new Set([
   'dialogs/home-settings.tsx: Cannot read sync sign-in',
   "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
   'dialogs/permissions.tsx: Tailscale',
-  'dialogs/settings.tsx: Updates',
+  'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: A security problem',
   'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
-  'dialogs/updates.tsx: Check for updates', 'dialogs/updates.tsx: Checking for updates…', 'dialogs/updates.tsx: Skydocked is up to date',
-  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…', 'dialogs/updates.tsx: Revision',
+  'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
+  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
   'dialogs/usage-limits.tsx: Loading limits…', 'dialogs/usage-limits.tsx: Couldn’t load limits',
   'dialogs/voice-microphones.tsx: No microphone was found',
   'dialogs/voice-models.tsx: Spoken language', 'dialogs/voice-models.tsx: No model matches',
@@ -37,6 +37,7 @@ const NOT_SETTINGS = new Set([
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
+  'dialogs/update-guide.tsx: version ? `Version ${version}` : "This version"',
   'cloud-subscription/CloudPage.tsx: account.standing === "ended" ? "Your plan has ended" : "Choose a plan"',
   'cloud-subscription/CloudPage.tsx: planOf(account)?.name ?? "Your plan"',
   'dialogs/home-settings.tsx: account ? syncLabels[phase] : "Sync settings"',
@@ -45,7 +46,7 @@ const CHOSEN = new Set([
 ]);
 
 /** Notes that say nothing about the setting. */
-const EMPTY_NOTES = new Set(['Takes effect in the desktop build', 'Not available yet']);
+const EMPTY_NOTES = new Set(['Checking for updates…', 'Takes effect in the desktop build', 'Not available yet']);
 
 const sourceOf = (path) => ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
 

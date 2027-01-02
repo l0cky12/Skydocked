@@ -11,8 +11,7 @@ import { AgentdFact, ComputerUse, Diagnostics, Notifications, QuickChat } from "
 import { Page, useDeep, useVisit, Way } from "./setting-parts";
 import { LevelRow, Row, Section, setPref, SwatchRow, ToggleRow, type Choice, type Swatch } from "./setting-rows";
 import type { PageProps } from "./settings";
-import { UpdateGuide } from "./update-guide";
-import { Updates } from "./updates";
+import { News, Updates } from "./updates";
 
 export const SAVED_ONLY = "These work in the desktop app. In the browser, Skydocked only saves your choice.";
 
@@ -105,7 +104,7 @@ function setUpAgain() {
 const DEEP = {
   backup: { title: "Backup and import", Content: Backup },
   report: { title: "Report a problem", Content: ReportForm },
-  news: { title: "What’s new", Content: UpdateGuide },
+  news: { title: "What’s new", Content: News },
 };
 type Deep = keyof typeof DEEP;
 const isDeep = (place: string | undefined): place is Deep => place !== undefined && place in DEEP;
