@@ -13,8 +13,8 @@ const PLATFORMS = {
 // How to compare the identity of a server, for each platform (app/src/components/dialogs/hosts.tsx).
 const TRUST = {
   proxmox: "In Proxmox, choose the node, then System, then Certificates. Compare pveproxy-ssl.pem, or pve-ssl.pem if that one is missing.",
-  truenas: "In TrueNAS, open Credentials, then Certificates, and compare the one that the web page uses.",
-  vsphere: "In vCenter, open Administration, then Certificates, and compare the machine certificate.",
+  truenas: "In your browser, open the TrueNAS page, select the lock next to the address, and compare the SHA-256 fingerprint.",
+  vsphere: "In your browser, open the vCenter page, select the lock next to the address, and compare the SHA-256 fingerprint.",
   ssh: "On that computer, run <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> and compare the result.",
 };
 const SIZE = { fly: { s1: "$0.009 an hour awake, at most $6.70 a month, plus $1.50 for the disk", s2: "$0.019 an hour awake, at most $13.39 a month, plus $1.50 for the disk" }, hetzner: { s1: "€5.99 a month", s2: "€8.99 a month" } };
@@ -30,7 +30,7 @@ export const resetBoxes = () => {
   hosts = facts.boxes === "none" ? [] : makeHosts(); boxes = facts.boxes === "none" ? [] : makeBoxes(); found = [{ id: "vb", name: "VirtualBox 7.2", platform: "virtualbox", ok: true }, ...(facts.boxes === "none" ? [{ id: "dk", name: "Docker", platform: "docker", ok: false, note: "Start Docker and check socket permissions." }] : [])];
   rented = { hetzner: facts.boxes === "none" ? null : [{ id: "h1", name: "Night shift", where: "Falkenstein, Germany", size: "CX23", state: "Running", cost: "€5.99 a month" }], fly: null };
   if (facts.boxes === "starting") boxes.unshift({ id: "fresh", name: "Archive", host: "rack", state: "Starting", note: "Installing the desktop. This takes about ten minutes.", bots: ["fern"], own: true });
-  if (facts.boxes === "broken") { boxes[1].state = "Not answering"; boxes[1].note = "The VM runs, but its desktop does not answer yet."; boxes.push({ id: "bad", name: "Printer room", host: "rack", state: "Setup failed", note: "Setup failed: no space left on local-zfs.", bots: [] }, { id: "twice", name: "Front desk", host: "rack", state: "Assignment conflict", note: "Two Bots are set to use this private computer. Choose another computer for one of them.", bots: ["juno", "quill"], own: true }); rented.hetzner.push({ id: "h2", name: "Spare", where: "Helsinki, Finland", size: "CX33", state: "Needs attention", cost: "Setup did not finish. This server can still cost money. Start it again or delete it." }); }
+  if (facts.boxes === "broken") { boxes[1].state = "Not answering"; boxes[1].note = "The VM runs, but its desktop does not answer yet."; boxes.push({ id: "bad", name: "Printer room", host: "rack", state: "Setup failed", note: "Setup failed: no space left on local-zfs.", bots: [] }, { id: "twice", name: "Front desk", host: "rack", state: "Assignment conflict", note: "Two Bots are set to use this private computer. Choose another computer for one of them.", bots: ["juno", "quill"], own: true }); rented.hetzner.push({ id: "h2", name: "Spare", where: "Helsinki, Finland", size: "CX33", state: "Needs attention", cost: "Setup did not finish. This server can still cost money. Start it again or delete it. Skydocked does not know the price of this size." }); }
   if (worst()) { boxes.unshift({ id: "long", name: "interdepartmental-procurement-and-reimbursement-desktop-number-17", host: "rack", state: "Running", bots: ["marlow", "pip", "quill", "tally", "sprocket", "juno", "fern"] }); hosts[1] && (hosts[1].name = "proxmox-node-03.basement.a-very-long-internal-domain.example.com"); }
 };
 resetBoxes();

@@ -6,7 +6,7 @@ const here = new URL("./", import.meta.url), chat = new URL("../chat-mockup/", h
 export async function page(entry, out, title, css = "") {
   const { outputFiles: [js] } = await build({ entryPoints: [new URL(entry, here).pathname], bundle: true, charset: "utf8", format: "iife", write: false, minify: true, loader: { ".svg": "text" } });
   const font = readFileSync(new URL("inter.woff2", chat)).toString("base64");
-  const body = read(chat, "body.html").replace('<aside id="panel" hidden></aside>', '<aside id="panel" hidden></aside>\n    <div id="settings" hidden></div>').replace(/<div id="controls".*?<\/div>/s, "<header>$&</header>").replace('<div id="pop"', '<div id="pop" role="region" aria-label="Menu"');
+  const body = read(chat, "body.html").replace('<aside id="panel" hidden></aside>', '<aside id="panel" hidden></aside>\n    <div id="settings" hidden></div>').replace('<main id="main">', '<main id="main">\n      <div id="home-note" role="status" hidden></div>').replace(/<div id="controls".*?<\/div>/s, "<header>$&</header>").replace('<div id="pop"', '<div id="pop" role="region" aria-label="Menu"');
   writeFileSync(new URL(out, here), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>@font-face{font-family:"Skydocked Sans";src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900}

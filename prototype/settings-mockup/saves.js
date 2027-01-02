@@ -3,6 +3,7 @@ import { V, facts } from "./state.js";
 // What the page says when a change does not go through. The bar outside the app chooses the state "Saving".
 const SERVICE = "The service that keeps your settings did not answer. Nothing changed. Try again.", CLOUD = "Skydocked Cloud did not answer. Check the connection, then try again.";
 const FAILS = {
+  signIn: "The install took too long. Nothing was installed. Check your connection, then start again.", unlock: "The Vault did not open. The passphrase is wrong, or you tried too often. Wait a minute, then try again.", preview: "Nothing to import. This file has no logins and no keys that Skydocked can read. Choose a .env file, or a CSV file from 1Password, Bitwarden or Chrome.",
   addRule: `The rule was not saved. It does not protect you yet. ${SERVICE}`, saveRule: `The rule was not saved. The old one still applies. ${SERVICE}`, dropRule: `The rule was not deleted. It still applies. ${SERVICE}`, clearOld: `The block was not cleared. ${SERVICE}`, mode: `The mode was not changed. ${SERVICE}`,
   addFact: `The fact was not saved. ${SERVICE}`, dropFact: `The fact was not deleted. ${SERVICE}`, oneBot: `The fact was not changed. Your other Bots still use it. ${SERVICE}`, dropMany: "Deleted 1 fact. The others were not deleted, because the service did not answer. Try again.", importFacts: "Imported 1 of 2 facts. Not imported: “The team meets on Mondays at ten”. The service did not answer.",
   saveItem: `The Vault did not save this. ${SERVICE}`, dropItem: `The item was not deleted. ${SERVICE}`, dropSite: `The login was not deleted. ${SERVICE}`, restore: "The backup was not restored. The passphrase is wrong, or the file is damaged.", saveImport: `Nothing was imported. ${SERVICE}`,
@@ -24,3 +25,5 @@ export function refusal(action, v, el) {
 }
 /** Says it at the top of the page, where it stays in view until something else is done. */
 export const refuse = (text) => { V.saveErr = text; V.sure = null; };
+
+export const refusals = { fails: Object.keys(FAILS), changed: Object.keys(MOVED) };

@@ -8,8 +8,8 @@ const one = (name, values) => values.map((v) => ({ [name]: v }));
 const CLOUD = one("cloud", ["out", "plans", "due", "hold", "leaving", "ended", "off"]), SYNC = one("sync", ["on", "waiting", "offline", "conflict", "expired", "damaged", "old"]);
 const ANY = [{}, { data: "loading" }, { data: "error" }, { data: "old" }, { save: "fails" }, { save: "changed" }, { people: "worst" }, { where: "web" }, { where: "home" }];
 export const STATES = {
-  general: [...ANY, { hypr: true }, ...one("update", ["available", "download", "busy", "current", "refused", "offline"]), { provider: "none" }], account: [...ANY, ...CLOUD, ...SYNC, { where: "home", sync: "on" }, { where: "web", cloud: "out" }], providers: [...ANY, ...one("provider", ["failing", "none", "readonly"])], voice: [...ANY, ...one("mic", ["blocked", "none"]), { provider: "none" }],
-  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off", "managed"])], permissions: [...ANY, { rules: "none" }], vault: [...ANY, ...one("vault", ["locked", "empty", "plain"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "web", vault: "locked" }],
+  general: [...ANY, { hypr: true }, ...one("update", ["available", "download", "busy", "current", "refused", "offline"]), { provider: "none" }], account: [...ANY, ...CLOUD, ...SYNC, { where: "home", sync: "on" }, { where: "web", cloud: "out" }], providers: [...ANY, ...one("provider", ["failing", "none"]), { where: "home", provider: "readonly" }], voice: [...ANY, ...one("mic", ["blocked", "none"]), { provider: "none" }],
+  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off", "managed"])], permissions: [...ANY, { rules: "none" }], vault: [...ANY, ...one("vault", ["locked", "empty", "plain"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "home", vault: "fresh" }, { where: "web", vault: "locked" }],
   memory: [...ANY, { memory: "none" }], usage: [...ANY, { usage: "none" }], skills: ANY,
 };
 
@@ -17,6 +17,7 @@ export const STATES = {
 function helpers() {
   const slow = window.setTimeout.bind(window); const due = new Set(), all = new Set(); let tick = 0;
   window.setTimeout = (f, ms = 0, ...a) => { const t = slow(() => { due.delete(t); f(...a); }, ms / 40); if (ms >= 5 && ms <= 3600) due.add(t); all.add(t); return t; };
+  const beat = window.setInterval.bind(window), beats = new Set(); window.setInterval = (f, ms, ...a) => { const t = beat(f, ms, ...a); beats.add(t); return t; };
   const wasClear = window.clearTimeout.bind(window); window.clearTimeout = (t) => { due.delete(t); wasClear(t); };
   Date.now = () => 1798800000000 + tick++;
   const FILL = { email: "new@example.com", password: "long-enough-secret", url: "https://host.example.com", number: "4", date: "2027-02-01" };
@@ -32,10 +33,10 @@ function helpers() {
   const settle = async () => { const end = performance.now() + 250; await new Promise((ok) => slow(ok, 6)); while (due.size && performance.now() < end) await new Promise((ok) => slow(ok, 6)); };
   const fill = (el) => { const form = el.closest("form"); if (!form) return; for (const i of form.querySelectorAll("input,textarea")) { if (i.disabled || i.type === "file") continue; if (i.type === "checkbox") { if (!i.checked) i.click(); continue; } if (i.value && i.type !== "password") continue; const n = i.dataset.in ?? i.name ?? ""; i.value = FILL[i.type] ?? NAMED.find(([r]) => r.test(n))?.[1] ?? "Sample words"; i.dispatchEvent(new Event("input", { bubbles: true })); } };
   const texts = () => { const out = [], put = (t) => { t = t?.replace(/\s+/g, " ").trim(); if (t && t.length < 700 && !seen.has(t)) { seen.add(t); out.push(t); } }; for (const r of [...roots(), document.querySelector("#toast")]) for (const el of r.querySelectorAll("*")) { if (el.closest("svg")) continue; put(el.textContent); put(el.getAttribute("aria-label")); put(el.getAttribute("placeholder")); put(el.getAttribute("title")); put(el.dataset?.tip); if (el.tagName === "INPUT") put(el.value); } return out; };
-  const press = (el, filled) => { el.scrollIntoView({ block: "center", behavior: "instant" }); if (filled) fill(el); if (el.isConnected === false) return; if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && !/checkbox|radio|file/.test(el.type)) { el.focus(); el.value += "a"; el.dispatchEvent(new Event("input", { bubbles: true })); } else el.click(); };
+  const press = (el, filled) => { el.scrollIntoView({ block: "center", behavior: "instant" }); if (filled && filled !== "none") fill(el); if (el.isConnected === false) return; if (/^(INPUT|TEXTAREA)$/.test(el.tagName) && !/checkbox|radio|file/.test(el.type)) { el.focus(); el.value += filled === "none" ? "zzqx" : "a"; el.dispatchEvent(new Event("input", { bubbles: true })); } else el.click(); };
   window.X = {
-    get, sig, controls, idOf, name, settle,
-    async fresh(id, state) { tick = 0; due.clear(); for (const t of all) wasClear(t); all.clear(); for (const k of Object.keys(mock.V)) if (!(k in V0)) delete mock.V[k]; Object.assign(mock.V, structuredClone(V0)); Object.assign(mock.facts, structuredClone(F0), state); document.querySelector("#dialog").open && document.querySelector("#dialog").close(); document.querySelector("#toast").innerHTML = ""; mock.show(id, "light", state); },
+    get, sig, controls, idOf, name, settle, press,
+    async fresh(id, state) { tick = 0; due.clear(); for (const t of all) wasClear(t); all.clear(); for (const t of beats) clearInterval(t); beats.clear(); for (const k of Object.keys(mock.V)) if (!(k in V0)) delete mock.V[k]; Object.assign(mock.V, structuredClone(V0)); Object.assign(mock.facts, structuredClone(F0), state); document.querySelector("#dialog").open && document.querySelector("#dialog").close(); document.querySelector("#toast").innerHTML = ""; mock.show(id, "light", state); },
     async go(id, state, path) { await X.fresh(id, state); for (const step of path) { const el = get(step.id); if (!el) return false; press(el, step.fill); await settle(); } return true; },
     /** What can be pressed here, and the text that is new since the last call. */
     look() { return { page: mock.V.page, texts: texts(), all: controls().map((el) => ({ id: idOf(el), name: name(el), row: (el.closest(".set,.item,.sure,.say,.sheet") ?? el).textContent.replace(/\s+/g, " ").slice(0, 300), on: el.matches("[aria-checked=true],[aria-current],[aria-pressed=true]") && !el.matches("[role=switch]"), nav: !!el.closest("#set-side"), form: !!el.closest("form") && (el.type === "submit" || el.dataset.f?.startsWith("review")), type: el.tagName === "SUMMARY" ? "summary" : /^(INPUT|TEXTAREA)$/.test(el.tagName) ? (/checkbox|radio|file|color/.test(el.type) ? el.type : "text") : "button" })) }; },
@@ -45,8 +46,8 @@ function helpers() {
   };
 }
 
-export async function explore(file, { workers = +(process.env.TABS ?? 9), pages = Object.keys(STATES), depth = 3, note = () => {} } = {}) {
-  const browser = await chromium.launch({ channel: "chrome" }), jobs = pages.flatMap((id) => STATES[id].map((state) => ({ id, state }))), known = new Set(), found = new Map(), corpus = Object.fromEntries(pages.map((id) => [id, new Set()])), errors = [], dead = [];
+export async function explore(file, { workers = +(process.env.TABS ?? 9), pages = Object.keys(STATES), part = [0, 1], depth = 3, note = () => {} } = {}) {
+  const browser = await chromium.launch({ channel: "chrome" }), jobs = pages.flatMap((id) => STATES[id].filter((_, i) => i % part[1] === part[0]).map((state) => ({ id, state }))), known = new Set(), found = new Map(), corpus = Object.fromEntries(pages.map((id) => [id, new Set()])), errors = [], dead = [];
   const open = async () => { const page = await (await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] })).newPage(); page.on("pageerror", (e) => errors.push(`${page.at ?? ""} ${e.message}`)); page.on("console", (m) => m.type() === "error" && errors.push(`${page.at ?? ""} ${m.text()}`)); await page.goto(file); await page.evaluate(helpers); return page; };
   const tabs = await Promise.all(Array.from({ length: workers }, open));
   await Promise.all(tabs.map(async (page) => {
@@ -57,13 +58,23 @@ export async function explore(file, { workers = +(process.env.TABS ?? 9), pages 
         for (const t of got.texts) corpus[id].add(t);
         for (const c of got.all) {
           if (c.nav && path.length) continue;
-          const key = [c.nav ? "" : id, c.id, c.nav ? "" : c.row, c.on].join("|"); if (known.has(key)) continue; known.add(key);
+          const key = [c.nav ? "" : id, c.id, c.nav ? "" : c.row, c.on, /^(deep|sub|new|item):/.test(c.id) && path.length < 2 && !["fails", "changed"].includes(state.save) ? JSON.stringify(state) : ""].join("|"); if (known.has(key)) continue; known.add(key);
           const short = `${c.nav ? "" : id}|${c.id}`; if (!found.has(short)) found.set(short, { page: id, state, path, ...c });
+          if (c.type === "text" && !c.nav && !c.form && path.length < 2) queue.push([...path, { id: c.id, fill: "none" }]); // a search without a match
           if (c.nav || c.on || c.type === "text" || path.length >= depth) continue;
           queue.push([...path, { id: c.id }]); if (c.form) queue.push([...path, { id: c.id, fill: true }]);
         }
       }
       note(job);
+    }
+  }));
+  // Every change that the page can refuse, pressed once while saving fails and once while somebody else changed the same thing.
+  const no = await tabs[0].evaluate(() => mock.refusals), tries = [...found.values()].filter((c) => !c.nav).flatMap((c) => Object.entries(no).filter(([, names]) => names.includes(c.id.replace(/^submit:/, "").split(":")[0]) || /^(put|seg):mode=/.test(c.id)).map(([save]) => ({ ...c, save })));
+  const once = {}, few = tries.filter((c) => (once[`${c.save}|${c.id.replace(/^submit:/, "").split(":")[0]}`] = (once[`${c.save}|${c.id.replace(/^submit:/, "").split(":")[0]}`] ?? 0) + 1) <= 3);
+  await Promise.all(tabs.map(async (page) => {
+    for (let c; (c = few.shift()); ) {
+      const texts = await page.evaluate(async ({ id, page, state, path, save, form }) => { if (!(await X.go(page, state, path))) return []; mock.facts.save = save; const el = X.get(id); if (!el) return []; X.press(el, form); await X.settle(); return X.look().texts; }, c);
+      for (const t of texts) corpus[c.page].add(t);
     }
   }));
   return { browser, tabs, found: [...found.values()], corpus: Object.fromEntries(Object.entries(corpus).map(([k, v]) => [k, [...v]])), errors, dead };
@@ -91,7 +102,7 @@ export async function pressAll({ tabs, found }) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const t = Date.now(), r = await explore(new URL("../skydocked-settings.html", import.meta.url).href, { pages: process.argv[2] ? process.argv[2].split(",") : undefined });
+  const t = Date.now(), r = await explore(new URL("../skydocked-settings.html", import.meta.url).href, { pages: process.argv[2] ? process.argv[2].split(",") : undefined, part: (process.env.PART ?? "0/1").split("/").map(Number) });
   console.log(`${r.found.length} controls, ${Object.values(r.corpus).reduce((n, c) => n + c.length, 0)} texts, ${Date.now() - t} ms`); for (const e of new Set(r.errors)) console.log("ERROR", e);
   const bad = await pressAll(r); console.log(`${bad.length} bad presses of ${pressAll.count} controls, ${Date.now() - t} ms`); for (const b of bad) console.log(b.how, b.page, JSON.stringify(b.state), b.path.map((p) => p.id + (p.fill ? "*" : "")).join(" > "), "|", b.id, "|", b.why);
   if (process.argv[3]) (await import("node:fs")).writeFileSync(process.argv[3], JSON.stringify({ corpus: r.corpus, found: r.found })); await r.browser.close();

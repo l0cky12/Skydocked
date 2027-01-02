@@ -40,6 +40,7 @@ kbd{font:500 12.5px/1 var(--font);background:var(--stone);border-radius:7px;padd
 .swatch[data-color=bot]{--c:conic-gradient(#14c16f,#1d84ff,#925cff,#ff3397,#ff6712,#14c16f)}.swatch[data-color=red]{--c:#d32f3a}.swatch[data-color=orange]{--c:#d95f0e}.swatch[data-color=amber]{--c:#c98a0c}.swatch[data-color=green]{--c:#149a57}.swatch[data-color=teal]{--c:#0f9285}.swatch[data-color=blue]{--c:#1f6fe0}.swatch[data-color=purple]{--c:#7a4fe0}.swatch[data-color=pink]{--c:#d8337f}
 .swatch.any{--c:repeating-conic-gradient(var(--line) 0 25%,var(--stone) 0 50%) 50%/8px 8px;cursor:pointer}.swatch.any[data-on]{background:none!important}.swatch.any[data-on]::before{--c:inherit}.swatch.any input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.swatch.any:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 
+#home-note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px;background:var(--stone);border-bottom:1px solid var(--line);font-size:14px}#home-note[hidden]{display:none}#home-note span{flex:1 1 220px}#home-note b{font-weight:600}#home-note small{display:block;color:var(--dim);font-size:13px}
 .sheet{background:var(--stone);border:1.5px solid var(--line);border-radius:24px;padding:18px 20px;margin:12px 0 16px}.sheet h3,.sub h3{font-size:15.5px;font-weight:600;margin:0 0 12px}.sheet .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;justify-content:flex-end}.sheet.say{padding:14px 14px 12px 18px;margin-top:6px}
 .sheet .levels{background:var(--hover)!important;width:max-content;max-width:100%}.sheet .set{border-top:0}
 .fld{display:block;margin-top:12px;min-width:0}.fld label,.lbl{display:block;font-size:13.5px;font-weight:500;margin-bottom:5px}.fld small{display:block;font-size:13px;color:var(--dim);margin-top:5px;line-height:1.4}
@@ -111,3 +112,5 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset[disabled] :is(button,t
 .tell.not-saved{position:sticky;top:0;z-index:3;background:var(--paper);margin:0 0 12px}
 .pre-copy{border-inline-start:2px solid var(--line);padding:2px 0 2px 14px;margin:0 0 14px;display:grid;gap:6px;font-size:14px}
 .change{display:grid;gap:4px}
+
+@media (min-width:900px){#controls{flex-wrap:wrap;overflow:visible}}

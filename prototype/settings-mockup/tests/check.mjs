@@ -22,10 +22,20 @@ const spread = async (jobs, tabs, view, run) => { const left = [...jobs]; await 
 
 // Every setting of the old app has its place, and every control does something.
 async function listAndPress() {
-  const r = await explore(file, { workers: +(process.env.TABS ?? 9) }); begin("console"); for (const e of new Set(r.errors)) fail("console", e);
-  if (on("list")) {
+  const r = await explore(file, { workers: +(process.env.TABS ?? 9), ...(only?.includes("routes") ? { pages: [] } : process.env.PAGES ? { pages: process.env.PAGES.split(",") } : {}) }); begin("console"); for (const e of new Set(r.errors)) fail("console", e);
+  if (on("list") || only?.includes("routes")) {
     begin("list"); const list = JSON.parse(readFileSync(new URL("../list/settings.json", import.meta.url), "utf8")), seen = Object.fromEntries(Object.entries(r.corpus).map(([k, v]) => [k, v.map(norm).join(" | ")]));
-    for (const e of list) { if (!["keep", "move", "merge", "remove"].includes(e.verdict)) fail("list", `${e.id}: no verdict`); if (!e.reason) fail("list", `${e.id}: no reason`); if (e.verdict !== "remove" && !seen[e.now.page]?.includes(norm(e.now.text))) fail("list", `${e.id}: “${e.now.text}” is not on ${e.now.page}`); }
+    // A message that two clicks do not reach has its own route: the state of the mock-up, and the steps in it.
+    const hard = list.filter((e) => e.now?.steps !== undefined), texts = new Map(); await Promise.all(r.tabs.map(async (page) => {
+      for (let e; (e = hard.shift()); ) texts.set(e.id, await page.evaluate(async ([to, facts, steps]) => {
+        await X.fresh(to, facts); const V = mock.V, acts = mock.acts, step = (start) => { const el = [...document.querySelectorAll("#settings [data-f]")].find((b) => b.dataset.f.replace(/^submit:/, "").startsWith(start)); if (!el) throw Error(`no control ${start}`); el.click(); };
+        try { new Function("V", "facts", "acts", "X", steps)(V, mock.facts, acts, step); } catch (err) { return `failed: ${err.message}`; } { const s = document.querySelector("#settings"); return s.textContent + [...s.querySelectorAll("[aria-label],[placeholder]")].map((n) => ` ${n.getAttribute("aria-label") ?? ""} ${n.placeholder ?? ""}`).join(""); }
+      }, [e.now.page, e.now.facts, e.now.steps]));
+    }));
+    for (const e of list) {
+      if (!["keep", "move", "merge", "remove"].includes(e.verdict)) fail("list", `${e.id}: no verdict`); if (!e.reason) fail("list", `${e.id}: no reason`); if (e.verdict === "remove") continue;
+      const own = texts.get(e.id); if (!own && only?.includes("routes")) continue; const text = own ?? seen[e.now.page] ?? ""; if (!norm(text).includes(norm(e.now.text))) fail("list", `${e.id}: “${e.now.text}” is not on ${e.now.page}${own?.startsWith("failed") ? `, ${own}` : ""}`);
+    }
     results.list.count = list.length;
   }
   if (on("press")) { begin("press"); for (const b of await pressAll(r)) fail("press", `${b.how} ${b.page} ${JSON.stringify(b.state)} ${[...b.path.map((p) => p.id), b.id].join(" > ")}: ${b.why}`); results.press.count = pressAll.count; }
@@ -50,7 +60,7 @@ async function search() {
 async function keys() {
   begin("keys"); const no = (t) => fail("keys", t), focus = (p) => p.evaluate(() => { const e = document.activeElement; return e.getAttribute("aria-label") ?? e.id ?? e.textContent; }), shut = (p) => p.evaluate(() => document.querySelector("#settings").hidden);
   const first = async () => {
-    const p = await open(); await p.click("#input"); await p.keyboard.press("Control+Comma"); if (await shut(p)) return no("Ctrl+comma does not open Settings");
+    const p = await open(); p.setDefaultTimeout(5000); await p.click("#input"); await p.keyboard.press("Control+Comma"); if (await shut(p)) return no("Ctrl+comma does not open Settings");
     await p.keyboard.press("Escape"); if (!(await shut(p))) no("Escape does not close Settings"); if ((await p.evaluate(() => document.activeElement.id)) !== "input") no(`After Ctrl+comma and Escape the focus is on ${await focus(p)}`);
     const who = p.locator("#account, [data-act=account], .account").first(); await who.focus(); const before = await p.evaluate(() => document.activeElement.outerHTML.slice(0, 80)); await p.keyboard.press("Enter"); await p.locator("#pop .mi", { hasText: "Settings" }).first().click(); if (await shut(p)) no("The account menu does not open Settings");
     await p.keyboard.press("Escape"); if (!(await shut(p))) no("Escape does not close Settings after the account menu"); const back = await p.evaluate(() => document.activeElement.outerHTML.slice(0, 80)); if (back.slice(0, 30) !== before.slice(0, 30)) no(`After the account menu the focus is on ${back}`);
@@ -58,7 +68,7 @@ async function keys() {
     for (const [name, id, open] of [["a menu", "general", "[data-f^='pick:']"], ["a form", "usage", "[data-f^='sub:limit']"], ["a question", "account", "[data-a=sure]"], ["a deeper page", "providers", ".way"]]) { await show(p, id, "light", {}); const was = await p.evaluate(() => document.querySelectorAll("#paper .sheet,#paper .sure,#pop:not([hidden]),#paper .top.deep").length); await p.locator(`#paper ${open}`).first().click(); const now = () => p.evaluate(() => document.querySelectorAll("#paper .sheet,#paper .sure,#pop:not([hidden]),#paper .top.deep").length); if ((await now()) <= was) { no(`${name} did not open`); continue; } await p.keyboard.press("Escape"); if (await shut(p)) { no(`Escape closes all of Settings when ${name} is open`); await p.evaluate(() => mock.acts.open()); } else if ((await now()) !== was) no(`Escape does not close ${name}`); else if (await p.evaluate(() => document.activeElement === document.body)) no(`Escape on ${name} loses the focus`); }
     await p.context().close();
   };
-  await Promise.all([first(), spread(IDS, 4, {}, async (p, id) => {
+  await Promise.all([first().catch((e) => no(e.message.split("\n")[0])), spread(IDS, 4, {}, async (p, id) => {
     await show(p, id, "light", {}); await p.evaluate(() => document.querySelector("#paper h1").focus());
     const want = await p.evaluate(() => { let n = 0; for (const e of document.querySelectorAll("#paper :is(button,input,textarea,select,summary)")) if (!e.disabled && e.tabIndex >= 0 && e.checkVisibility()) e.dataset.walk = n++; return n; }), got = new Set();
     for (let i = 0; i < want + 3; i++) { await p.keyboard.press("Tab"); const r = await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e), box = e.getBoundingClientRect(); const ring = (x) => { const c = getComputedStyle(x); return (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) >= 1) || c.boxShadow !== "none"; }; return { n: e.dataset.walk, name: e.getAttribute("aria-label") ?? e.textContent.slice(0, 40), ring: ring(e) || (e.parentElement && e.matches("input,textarea") && ring(e.parentElement)) || (e.closest(".say") && ring(e.closest(".say"))) || (e.labels?.[0] && ring(e.labels[0])), seen: box.bottom > 0 && box.top < innerHeight }; }); if (r.n === undefined) break; got.add(r.n); if (!r.ring) no(`${id}: no focus ring on ${r.name}`); if (!r.seen) no(`${id}: ${r.name} has the focus out of view`); }
@@ -87,7 +97,7 @@ const axe = async () => { begin("axe"); const jobs = LOOKS.flatMap((l) => THEMES
     for (const v of await p.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.length}, such as ${v.nodes[0].html.slice(0, 140)} ${v.nodes[0].any[0]?.message ?? ""}`))) fail("axe", `${id} ${theme} ${JSON.stringify(facts)} ${click ?? ""}: ${v}`); }); results.axe.count = jobs.length; };
 
 // The quick checks share one browser. The long walk has its own.
-await Promise.all([on("search") && search(), on("keys") && keys(), on("layout") && layout(), on("axe") && axe(), (on("list") || on("press")) && listAndPress()]);
+await Promise.all([on("search") && search(), on("keys") && keys(), on("layout") && layout(), on("axe") && axe(), (on("list") || on("press") || only?.includes("routes")) && listAndPress()]);
 await browser.close();
 let bad = 0; for (const [name, list] of Object.entries(results)) { const all = [...new Set(list)]; bad += all.length; console.log(`${all.length ? "FAIL" : "ok  "} ${name}${list.count ? ` (${list.count})` : ""}${all.length ? `: ${all.length}` : ""}`); for (const l of all.slice(0, +(process.env.MAX ?? 15))) console.log(`     ${l}`); }
 console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(bad ? 1 : 0);

@@ -23,7 +23,7 @@ const makeSites = () => [{ id: "s1", site: "venues.example.com", user: "sam@exam
 let items = make(), sites = makeSites();
 const SERVICES = [["Anthropic", 1], ["OpenAI", 1], ["xAI", 1], ["Deepgram", 1], ["ElevenLabs", 1], ["Stripe", 1], ["Fly.io", 1], ["Hetzner", 1], ["GitHub", 1]];
 export const resetVault = () => {
-  items = facts.vault === "empty" ? [] : make(); sites = facts.vault === "empty" ? [] : makeSites();
+  items = ["empty", "fresh"].includes(facts.vault) ? [] : make(); sites = ["empty", "fresh"].includes(facts.vault) || facts.vault === "empty" ? [] : makeSites();
   if (worst()) {
     items.unshift({ id: "long", kind: "login", name: "Interdepartmental Procurement and Reimbursement Self-Service Portal (Staging)", site: "procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com" }, ...Array.from({ length: 40 }, (_, i) => ({ id: `k${i}`, kind: "key", name: `SERVICE_${i}_TOKEN`, label: "Environment secret" })));
     sites.unshift({ id: "slong", site: "procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com" });
@@ -80,13 +80,14 @@ function webLogins() {
 const stops = (title, list) => `<div><h3>${title}</h3><ul>${list.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
 function locked() {
   if (home()) {
-    const fresh = V.homeNew;
+    const fresh = facts.vault === "fresh";
     return `<div class="door" data-k="unlock-home-vault"><span class="lockmark">${icon("lock")}</span><h2>${fresh ? "Create your Home Vault" : "The Home Vault is locked"}</h2><p>Home keeps these items apart from your computer’s Vault. Bots can never read or use them.</p><form class="sheet" data-form="unlock" aria-label="Unlock the Home Vault">${field("Vault passphrase", "homePass", { type: "password", need: true, err: V.fErr, note: fresh ? "At least 8 characters. There is no way to recover a lost passphrase." : "" })}${fresh ? field("Repeat passphrase", "homePass2", { type: "password", need: true }) : ""}<div class="btns"><button class="pill main" data-f="submit:unlock">${fresh ? "Create Vault" : "Unlock"}</button></div></form><small>Continue only if you trust this server. It gets your passphrase and can read these items while the Vault is open. Unlocking here locks it on your other devices.</small></div>`;
   }
   return `<div class="door" data-k="unlock-vault"><span class="lockmark">${icon("lock")}</span><h2>The Vault is locked</h2><p>It stays locked until you unlock it, also after a restart.</p>${btn("Unlock Vault", "unlock", undefined, { main: true })}<small>There is no passphrase. Anyone who uses this app on this computer can unlock it.</small>
     <div class="stops">${stops("Stops while it is locked", ["Bots cannot read your contact info", "Bots cannot sign in with a website login", "An MCP server that needs a key cannot start", "You cannot see, add or back up items"])}${stops("Keeps going", ["Websites where a Bot is already signed in", "MCP servers that already run", "AI models, speech and connected apps"])}</div></div>`;
 }
 function inside() {
+  const fake = facts.where === "web" ? say2("info", "In this preview the Vault is simulated. Skydocked throws away any secret that you type here.") : "";
   const q = (V.vaultQ ?? "").toLowerCase(), count = (k) => items.filter((i) => k === "all" || i.kind === k).length;
   const hits = items.filter((i) => (V.vaultShow === "all" || i.kind === V.vaultShow) && `${i.name} ${detail(i)}`.toLowerCase().includes(q));
   const add = V.sub?.startsWith("new:") ? form(V.sub.slice(4)) : /^import/.test(V.sub ?? "") ? importer() : "";
@@ -94,17 +95,18 @@ function inside() {
   const saved = section("Saved items", `<div class="bar">${finder("Search Vault", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
     ${items.length ? `<div class="tabs" role="group" aria-label="Show">${Object.entries(SHOWN).filter(([k]) => count(k)).map(([k, t]) => `<button type="button" class="tab" aria-pressed="${V.vaultShow === k}" data-a="put" data-v="vaultShow=${k}" data-f="put:vaultShow=${k}">${t} <small>${count(k)}</small></button>`).join("")}</div>` : ""}
     ${hits.length ? Object.keys(GETS).map(group).join("") : items.length ? '<p class="none2">Nothing matches.</p>' : say2("info", "Nothing is saved yet. Add a login, a card or a key, or import what you have.", btn("Import", "sub", "import"))}`);
-  return section(home() ? "Home Vault" : "Vault", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. It stays unlocked until you lock it.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
+  return fake + section(home() ? "Home Vault" : "Vault", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. It stays unlocked until you lock it.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
     + (home() ? "" : webLogins()) + saved + tools();
 }
-export const vault = () => wait("the Vault", () => (facts.vault === "locked" ? locked() : inside()));
+export const vault = () => wait("the Vault", () => (facts.vault === "locked" || (facts.vault === "fresh" && home()) ? locked() : inside()));
 V.vaultShow = "all"; V.fSame = true; V.imp0 = V.imp1 = V.impAll = true;
 const clear = () => { for (const k of Object.keys(V)) if (/^f[A-Z]/.test(k)) V[k] = k === "fSame" ? true : ""; V.fErr = V.showing = ""; };
 Object.assign(acts, {
   lock: () => { facts.vault = "locked"; V.item = V.sub = null; acts.bar(); acts.draw(home() ? "in:homePass" : "unlock::Unlock Vault"); toast("The Vault is locked"); },
   unlock: () => {
+    if (home() && facts.vault === "fresh" && V.homePass !== V.homePass2) { V.fErr = "The passphrases are not the same."; return acts.draw("in:homePass"); }
     if (home() && V.homePass.length < 8) { V.fErr = "The passphrase has at least 8 characters."; return acts.draw("in:homePass"); }
-    V.homePass = V.fErr = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); toast("The Vault is open");
+    V.homePass = V.homePass2 = V.fErr = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); toast("The Vault is open");
   },
   addItem: (_, el) => menu(el, [["login", "Login"], ["card", "Card"], ["contact", "Contact info"], ["key", "Environment secret"]].map(([k, label]) => ({ icon: ICON[k], label, run: () => { clear(); acts.sub(`new:${k}`); } })).concat([null, { icon: "download", label: "Import", run: () => acts.sub("import") }]), "down-end"),
   copyCode: () => copy("402 917", "2FA code copied"),

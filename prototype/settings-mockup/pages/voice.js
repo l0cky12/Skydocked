@@ -88,7 +88,7 @@ Object.assign(acts, {
   moveMic: (v) => { const [i, d] = v.split(":").map(Number), m = V.micOrder; [m[i], m[i + d]] = [m[i + d], m[i]]; acts.draw(`moveMic:${i + d}:${d}`); },
   testMic: (v) => {
     clearTimeout(loads.mic); if (v === "stop") return acts.put("micTest", null, "testMic:go:Test");
-    acts.put("micTest", "open", "testMic:stop:Stop"); loads.mic = later(500, () => { acts.put("micTest", "hear"); loads.mic = later(3200, () => { acts.put("micTest", "play"); loads.mic = later(1800, () => acts.put("micTest", "done", "testMic:go:Test again")); }); });
+    acts.put("micTest", "open", "testMic:stop:Stop"); loads.mic = later(500, () => { acts.put("micTest", "hear"); loads.mic = later(3200, () => { if (facts.save === "fails") return acts.put("micTest", "fail", "testMic:go:Test again"); acts.put("micTest", "play"); loads.mic = later(1800, () => acts.put("micTest", "done", "testMic:go:Test again")); }); });
   },
   fetch: (v) => {
     const [kind, id] = v.split(":"), { busy, have } = listen(kind); busy[id] = 0; acts.draw(`stopFetch:${v}:Cancel`);
