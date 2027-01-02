@@ -157,6 +157,7 @@
 .picker-menu .picker-model[aria-pressed=true] { font-weight: 600; background: none; color: var(--signal); }
 .picker-model[aria-pressed=true]:before { order: 1; }
 .picker-menu .picker-reasoning button[aria-pressed=true] { font-weight: 600; border-radius: 16px; background: var(--signal); color: var(--bg-chat); }
+.picker-menu .picker-reasoning button[aria-pressed=true]:focus-visible { outline-color: var(--bg-chat); }
 .picker-menu .picker-search:focus-within { color: var(--signal); }
 .picker-menu .picker-rail button:last-child { margin-top: auto; }
 .picker-menu .picker-reasoning { max-height: 38dvh; overflow: auto; }

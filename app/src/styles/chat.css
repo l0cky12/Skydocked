@@ -335,8 +335,8 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* A card that waits for you is stone, like the message box. It loses its fill after you answer. */
-.card:is(.approval, .question) { background: var(--stone); box-shadow: inset 0 0 0 1.5px var(--line); }
-.card.question:not([data-state="open"]) { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); }
+.card:is(.approval, .question) { border: 1.5px solid var(--line); background: var(--stone); box-shadow: none; }
+.card.question:not([data-state="open"]) { border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: none; }
 .question { padding-bottom: 8px; }
 .clarification .card-title { font-weight: var(--weight-strong); }
 .clarification .options { gap: 0; }

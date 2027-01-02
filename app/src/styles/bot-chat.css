@@ -88,8 +88,12 @@
 .bot-chat .dock::before { display: none; }
 .bot-chat .status:not(:empty) { position: static; margin: 0 0 8px 6px; height: 32px; }
 .bot-chat .status-stop { opacity: 1; width: 32px; height: 32px; border-radius: 10px; background: var(--stone-hover); color: var(--text); }
-.bot-chat :is(.pending-files, .reply-bar) { margin: 0; border-width: 1.5px 1.5px 0; background: var(--stone); border-radius: 20px 20px 0 0; }
-.bot-chat .reply-bar:not([hidden]) + .pending-files { border-radius: 0; }
+/* A bar joins the message box only when nothing else stands between them. Together they look like one box, also in focus. */
+.bot-chat .dock { --edge: var(--line); }
+.bot-chat .dock:has(.composer textarea:focus-visible) { --edge: var(--text-soft); }
+.bot-chat :is(.pending-files, .reply-bar) { margin: 0 0 6px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--stone); }
+.bot-chat :is(.pending-files, .reply-bar):has(+ :is(.pending-files, .composer)) { margin: 0; border-color: var(--edge); border-bottom: 0; border-radius: 20px 20px 0 0; }
+.bot-chat .reply-bar:not([hidden]) + .pending-files { border-top-color: var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
 .bot-chat .pending-files { max-height: 100px; overflow: auto; }
 .bot-chat .pending-files li { max-width: 92%; }
 .bot-chat .pending-files .attached-file { padding-right: 38px; }
@@ -101,7 +105,7 @@
   padding: 12px;
   border-radius: 20px;
 }
-.bot-chat .dock:has(.reply-bar:not([hidden]), .pending-files) .composer { border-top-left-radius: 0; border-top-right-radius: 0; }
+.bot-chat :is(.reply-bar:not([hidden]), .pending-files) + .composer { border-top-color: var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
 .bot-chat .composer textarea { grid-area: 1 / 1 / 2 / -1; margin: 0 4px; max-height: min(176px, 22dvh); font-size: var(--chat-size); line-height: 1.45; color: var(--text); }
 .bot-chat .composer textarea::placeholder { color: var(--text-soft); }
 .bot-chat .picker-trigger { min-height: 32px; max-width: 100%; justify-self: start; border-radius: 8px; }

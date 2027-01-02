@@ -113,6 +113,19 @@ for (const theme of THEMES) {
       });
     }
 
+    test("a reply bar joins the message box only when it touches it", async ({ page }) => {
+      await openApp(page, `/?demo&theme=${theme}`);
+      const composer = page.locator("#composer");
+      await composer.locator("textarea").focus();
+      await expect(composer).toHaveCSS("border-bottom-color", await page.locator(".composer-button").first().evaluate((el) => getComputedStyle(el).color));
+      await page.locator(".msg").last().hover();
+      await page.locator('.msg [data-action="reply"]').last().click();
+      await expect(composer).toHaveCSS("border-top-left-radius", "0px");
+      await composer.evaluate((el) => el.before(document.createElement("p")));
+      await expect(composer).toHaveCSS("border-top-left-radius", "20px");
+      await expect(page.locator("#reply-bar")).toHaveCSS("border-bottom-left-radius", "20px");
+    });
+
     test("a picked answer that the Bot recommends stays readable", async ({ page }) => {
       await openApp(page, `/?demo&theme=${theme}`);
       await page.evaluate(() => {
@@ -143,7 +156,9 @@ for (const theme of THEMES) {
 
     test("a room has the colors of the sidebar", async ({ page }) => {
       await openRoom(page, theme);
-      expect(await background(page, "#composer")).toBe(await background(page, "#sidebar"));
+      const stone = await background(page, "#sidebar");
+      expect(await background(page, "#composer")).toBe(stone);
+      expect(await background(page, ".bubble >> nth=1")).toBe(stone);
       expect(await coolSurfaces(page)).toEqual([]);
       await expectNoAxeFaults(page, "#chat");
     });
@@ -174,6 +189,7 @@ for (const theme of THEMES) {
         } else expect(await background(page, "#composer")).toBe(stone);
         expect(await background(page, "#chat")).toBe(paper);
         await expect(page.locator(".bubble", { hasText: "Hello there" })).toBeVisible();
+        await expect(page.locator(".status-label")).toBeVisible();
         expect(await coolSurfaces(page)).toEqual([]);
         await expectNoAxeFaults(page, "#chat");
       });
