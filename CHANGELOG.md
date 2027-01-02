@@ -190,6 +190,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - Calls with a Claude subscription answer sooner: after the first answer Claude Code waits ready for your next words, and the Bot starts to talk while the rest is still being written
 - An update no longer cuts off a Bot that starts to work, a call or a meeting after you choose **Restart to update**
 - A lost connection during the download of an update no longer stops all later updates until you restart Skydocked
+- An update of Skydocked Home stays when a Bot starts to work right after it. Before, Home went back to the old version, which could hide new messages and run a routine twice
 
 ### Security
 
