@@ -14,9 +14,9 @@ export function isOwnEvent(name: string, input: unknown): boolean {
   const event = name === `${PREFIX}create_event` && Event.safeParse(input).data;
   return !!event && event.attendees.length === 0 && (event.calendarId === 'primary' || event.calendarId.toLowerCase() === event.account?.toLowerCase());
 }
-/** Google emails the guests at once. */
-export const invitesGuests = (name: string, input: unknown): boolean =>
-  name.startsWith(PREFIX) && !!z.object({ attendees: z.array(z.unknown()).min(1) }).safeParse(input).success;
+/** Google emails the guests at once. An update with an empty list removes every guest, and a new event without guests emails nobody. */
+export const changesGuests = (name: string, input: unknown): boolean =>
+  name.startsWith(PREFIX) && !!z.object({ attendees: z.array(z.unknown()).min(name === `${PREFIX}update_event` ? 0 : 1) }).safeParse(input).success;
 
 const Slot = z.strictObject({ start: CalendarTime, end: CalendarTime });
 export const CalendarOptions = z.strictObject({
