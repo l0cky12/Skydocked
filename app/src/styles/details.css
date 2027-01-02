@@ -248,12 +248,10 @@ button.panel-card:active { transform: scale(0.985); }
 
 /* The panel is stone, like the sidebar. Its cards have the color of the chat. */
 .details {
-  --bg-details: #23221f;
-  --text: #f2f0ec;
-  --text-soft: #aeaaa2;
-  --signal: #b9a5ff;
-  --wait: #ffb84d;
-  --rule: #4f4c45;
+  --bg-details: var(--stone);
+  --text: var(--ink);
+  --text-soft: var(--dim);
+  --rule: var(--line);
   --hover: color-mix(in srgb, var(--text) 9%, transparent);
   --picked: color-mix(in srgb, var(--text) 14%, transparent);
   --inverse: var(--bg-details);
@@ -282,14 +280,6 @@ button.panel-card:active { transform: scale(0.985); }
   font-size: var(--label-size);
   line-height: 1.45;
   letter-spacing: 0;
-}
-[data-theme=light] .details {
-  --bg-details: #eae8e3;
-  --text: #1a1916;
-  --text-soft: #59564f;
-  --signal: #5b3bd6;
-  --wait: #8a4b00;
-  --rule: #c0bcb1;
 }
 [data-density=compact] .details { --gap: 7px; }
 

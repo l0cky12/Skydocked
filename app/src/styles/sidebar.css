@@ -1,12 +1,10 @@
 .sidebar {
-  --bg-sidebar: #23221f;
-  --text: #f2f0ec;
-  --text-soft: #aeaaa2;
+  --bg-sidebar: var(--stone);
+  --text: var(--ink);
+  --text-soft: var(--dim);
   --text-faint: var(--text-soft);
-  --signal: #b9a5ff;
-  --wait: #ffb84d;
   --on-wait: #1a1916;
-  --divider: #4f4c45;
+  --divider: var(--line);
   --hover: color-mix(in srgb, var(--text) 9%, transparent);
   --row-avatar: 36px;
   --grow: 240ms cubic-bezier(.2, .8, .2, 1);
@@ -21,15 +19,7 @@
   transition: width var(--grow);
   z-index: 3;
 }
-[data-theme="light"] .sidebar {
-  --bg-sidebar: #eae8e3;
-  --text: #1a1916;
-  --text-soft: #59564f;
-  --signal: #5b3bd6;
-  --wait: #8a4b00;
-  --on-wait: #fff;
-  --divider: #c0bcb1;
-}
+[data-theme="light"] .sidebar { --on-wait: #fff; }
 .sidebar::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1.5px; background: var(--divider); pointer-events: none; }
 .sidebar button { cursor: pointer; }
 .sidebar :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }

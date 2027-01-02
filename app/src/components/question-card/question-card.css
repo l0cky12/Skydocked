@@ -12,7 +12,7 @@
 .question-card .option[data-style="danger"] { color: var(--danger); }
 .question-card .option[data-style="danger"] .chip { background: color-mix(in srgb, var(--danger) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); }
 .question-card .option[data-style="danger"]:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
-.question-card .option[data-style="primary"][aria-checked="true"] .chip { background: var(--accent-fill); box-shadow: none; color: #fff; }
+.question-card .option[data-style="primary"][aria-checked="true"] .chip { background: var(--accent-fill); box-shadow: none; color: var(--solid-text); }
 .question-card .option[data-style="danger"][aria-checked="true"] .chip { background: var(--bot-red-fill); box-shadow: none; color: #fff; }
 .question-card .question-skip { min-width: 0; margin-left: -15px; margin-right: auto; }
 .question-card .question-summary + .question-summary { margin-top: 12px; }

@@ -132,7 +132,7 @@ export function openMessageMenu(anchor: Anchor, botId: string, item: Item) {
     ...(again ? [{ label: again.label, icon: "again" as const, disabled: !canSendAgain(botId), run: () => repeat(botId, item.id) }] : []),
     { label: "Copy request ID", icon: "hash", run: () => void copyText(build.requestId(item.id), "Copied request ID") },
     ...(canReadAloud() ? [{ label: "Read aloud", icon: "speaker" as const, disabled: item.kind !== "text", run: () => readAloud(item.id) }] : []),
-  ], { width: count ? 252 : 212 });
+  ], { width: count ? 252 : 212, className: "chat-menu" });
 }
 
 function ComputerUseNote() {

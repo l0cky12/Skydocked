@@ -1,3 +1,52 @@
+/* Stone is where you act, paper is where you read. Its menus open outside `.chat`, and a call and the run history show its waiting cards. */
+.chat, .chat-menu, .picker-menu, .card:is(.approval, .question) {
+  --bg-center: var(--bg-chat);
+  --bg-sidebar: var(--stone);
+  --text: var(--ink);
+  --text-soft: var(--dim);
+  --text-faint: var(--dim);
+  --text-placeholder: var(--dim);
+  --accent: var(--signal);
+  --accent-fill: var(--signal);
+  --danger: var(--bad);
+  --solid: var(--ink);
+  --solid-text: var(--bg-chat);
+  --surface: var(--stone);
+  --card: var(--stone);
+  --card-border: var(--line);
+  --card-chat: var(--bg-chat);
+  --card-chat-border: var(--line);
+  --bubble: var(--stone);
+  --bubble-border: transparent;
+  --bubble-rule: var(--line);
+  --chip: var(--bg-chat);
+  --chip-border: var(--line);
+  --option-hover: var(--stone-hover);
+  --row-hover: var(--stone);
+  --row-selected: var(--stone-hover);
+  --control: var(--stone);
+  --control-hover: var(--stone-hover);
+  --control-border: var(--line);
+  --composer: var(--stone);
+  --composer-border: var(--line);
+  --composer-button-fill: color-mix(in srgb, var(--ink) 9%, transparent);
+  --field: var(--bg-chat);
+  --field-border: var(--line);
+  --menu: var(--bg-chat);
+  --menu-border: var(--line);
+  --menu-hover: var(--well);
+  --menu-separator: var(--line);
+  --divider: var(--line);
+  --divider-details: var(--line);
+  --hairline: var(--line);
+  --code: var(--bg-chat);
+  --code-border: transparent;
+  --skeleton: var(--stone-hover);
+  --shadow-menu: var(--shade);
+  --shadow-composer: none;
+  --shadow-control: none;
+  color: var(--text);
+}
 .chat {
   container: chat / inline-size;
   --column: min(var(--chat-column), calc(100cqw - var(--chat-gutter) * 2));
@@ -23,14 +72,11 @@
   max-width: calc(100% - 2 * 110px);
   height: var(--identity-height);
   padding: 0 14px 0 8px;
-  border: 1px solid var(--identity-border);
   border-radius: calc(var(--identity-height) / 2);
-  background: var(--control);
-  box-shadow: var(--shadow-control);
   transform: translateX(-50%);
   transition: background var(--time-hover), padding 200ms var(--ease-out);
 }
-.identity:hover { background: var(--control-hover); }
+.identity:hover { background: var(--well); }
 .identity:active { transform: translateX(-50%) scale(0.98); }
 .identity-name { overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .identity > .icon { color: var(--text-faint); }
@@ -213,7 +259,7 @@
 .tasks li::before { content: ""; position: absolute; left: 1px; top: 3px; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--text-faint); }
 .tasks li[data-done="true"] { color: var(--text-faint); }
 .tasks li[data-done="true"]::before { background: var(--accent-fill); box-shadow: none; }
-.tasks li[data-done="true"]::after { content: ""; position: absolute; left: 6px; top: 6px; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); }
+.tasks li[data-done="true"]::after { content: ""; position: absolute; left: 6px; top: 6px; width: 4px; height: 7px; border: solid var(--bg-center); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg); }
 .code { width: 100%; margin-inline: 0; overflow: hidden; border: 1px solid var(--code-border); border-radius: 11px; background: var(--code); }
 .code figcaption { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--code-border); color: var(--text-faint); font-size: var(--small-size); }
 .code-copy { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border-radius: 7px; }
@@ -288,13 +334,10 @@
 .spinner { display: inline-block; width: 12px; height: 12px; border: 1.8px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* A card that waits for you is stone, like the message box. It loses its fill after you answer. */
+.card:is(.approval, .question) { background: var(--stone); box-shadow: inset 0 0 0 1.5px var(--line); }
+.card.question:not([data-state="open"]) { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); }
 .question { padding-bottom: 8px; }
-.clarification {
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 8px rgb(0 0 0 / 18%);
-  --chip: color-mix(in srgb, var(--text) 7%, var(--card));
-  --chip-border: color-mix(in srgb, var(--text) 14%, var(--card));
-}
 .clarification .card-title { font-weight: var(--weight-strong); }
 .clarification .options { gap: 0; }
 .clarification .option { height: auto; min-height: 39px; text-align: left; }
@@ -321,14 +364,13 @@ button.option:active .chip { transform: scale(0.92); }
 .option-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .option-input { flex: 1; min-width: 0; height: 100%; }
 .option:has(.option-input):focus-visible, .option-input:focus-visible { outline: none; }
-.question:not([data-state="open"]) .card-title { color: var(--card-dim); }
-.question[data-state="skipped"] :is(.card-subtitle, .option-label, .chip) { color: var(--card-dim-soft); }
+.question:not([data-state="open"]) :is(.card-title, .option-label) { color: var(--text-soft); }
 .question .card-actions { margin-bottom: 8px; }
 
 .card-app { display: flex; align-items: center; gap: 9px; min-width: 0; height: 24px; font-weight: var(--weight-medium); }
 .app-icon { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--tone); color: #fff; }
 .approval .card-title, .draft .card-title { margin-top: 12px; font-weight: var(--weight-strong); letter-spacing: 0; }
-.approval .link-button { margin-top: 4px; }
+.approval .link-button { margin-top: 4px; color: var(--accent); }
 .approval-detail { padding-top: 5px; color: var(--text-soft); font-size: var(--label-size); }
 .rule { display: grid; grid-template-columns: 15px 1fr; gap: 1px 8px; margin-top: 16px; align-items: center; color: var(--text-soft); }
 .rule strong { grid-column: 1 / -1; color: var(--text); font-weight: var(--weight-regular); }
@@ -435,13 +477,13 @@ body[data-pending-files] .toast { bottom: 154px; }
 .pending-files button:disabled { opacity: 0.5; }
 .chat[data-dropping]::after { content: "Drop files to attach them"; position: absolute; z-index: 5; inset: 12px; display: grid; place-items: center; border: 2px dashed var(--composer-border); border-radius: 18px; background: color-mix(in srgb, var(--bg-center) 88%, transparent); color: var(--text); pointer-events: none; }
 
-.composer { position: relative; display: flex; align-items: center; min-height: var(--composer-height); padding: 0 calc(var(--composer-inset) - 1px); border: 1px solid var(--composer-border); border-radius: calc(var(--composer-height) / 2); background: var(--composer); box-shadow: var(--shadow-composer); }
+.composer { position: relative; display: flex; align-items: center; min-height: var(--composer-height); padding: 0 calc(var(--composer-inset) - 1px); border: 1.5px solid var(--composer-border); border-radius: calc(var(--composer-height) / 2); background: var(--composer); box-shadow: var(--shadow-composer); }
 .composer.is-tall { align-items: flex-end; padding-block: calc((var(--composer-height) - var(--composer-button)) / 2 - 1px); }
 .composer textarea { flex: 1; min-width: 0; height: 20px; margin: 0 8px; padding: 0; overflow-x: hidden; overflow-y: auto; resize: none; scrollbar-width: thin; line-height: 20px; }
 .composer textarea::placeholder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .composer.is-tall textarea { margin-block: 4px; }
 .composer textarea:focus-visible, .composer input:focus-visible { outline: none; }
-.composer:has(textarea:focus-visible) { border-color: color-mix(in srgb, var(--composer-border) 75%, var(--text)); }
+.composer:has(textarea:focus-visible) { border-color: var(--text-soft); }
 .composer-button { display: grid; place-items: center; flex: none; width: var(--composer-button); height: var(--composer-button); border-radius: 50%; background: var(--composer-button-fill); color: var(--text-soft); transition: background var(--time-hover), transform var(--time-press); }
 .composer-button:hover { color: var(--text); background: color-mix(in srgb, var(--composer-button-fill) 88%, var(--text)); }
 .composer-button:active { transform: scale(0.92); }
@@ -450,7 +492,7 @@ body[data-pending-files] .toast { bottom: 154px; }
 .composer-button[aria-expanded="true"] .icon { transform: rotate(45deg); }
 .composer-button.is-fill { background: var(--fill); color: var(--fill-text); }
 .composer-button.is-fill:hover { background: color-mix(in srgb, var(--fill) 88%, #fff); }
-.composer-button.is-end { background: var(--danger); color: #fff; }
+.composer-button.is-end { background: var(--record); color: #fff; }
 .composer-button[aria-pressed="true"] { background: var(--text); color: var(--bg-center); }
 .composer-button[data-tip]::after { top: auto; bottom: calc(100% + 9px); }
 .composer-swap { position: relative; width: var(--composer-button); height: var(--composer-button); margin-left: 8px; }
@@ -543,13 +585,6 @@ body[data-pending-files] .toast { bottom: 154px; }
 }
 .youtube-card::before { flex: none; width: 2.7em; height: 2.7em; margin: 0; background-size: 62% auto; }
 .youtube-card small { display: block; opacity: .7; }
-
-.card.approval { --text: var(--nav-fg); --text-soft: var(--nav-dim); --text-faint: var(--nav-dim); --menu-separator: var(--nav-line); --menu-hover: var(--nav-hover); --accent: var(--nav-blue); color: var(--text); border: 1px solid var(--nav-line); background: var(--nav-bg); }
-.card.approval .app-icon,.card.approval .is-quiet { background: var(--nav-well); color: var(--nav-fg); }
-.card.approval .is-solid { background: var(--nav-blue); color: var(--nav-on); }
-.card.approval .link-button { color: var(--nav-blue); }
-.card.approval .pill:hover { filter: brightness(1.12); box-shadow: 0 0 0 1px var(--nav-dim); }
-.card.approval :focus-visible { outline-color: var(--nav-blue); }
 
 .msg-routine { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-left: 5px; border-radius: 6px; color: var(--text); font-weight: var(--weight-medium); }
 .msg-routine span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

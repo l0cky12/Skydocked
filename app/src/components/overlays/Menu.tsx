@@ -1,8 +1,9 @@
-import { Fragment, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   closeMenus, closeMenusFrom, openSubmenu, overlays, type Anchor, type MenuAction, type MenuEntry, type MenuOptions, type OpenMenu,
 } from "../../ui/overlay-state";
+import { cx } from "../../lib/cx";
 import { Icon } from "../Icon";
 
 const EDGE = 8;
@@ -65,6 +66,7 @@ const isAction = (entry: MenuEntry | undefined): entry is MenuAction =>
 export function Menu({ menu, level }: { menu: OpenMenu; level: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const { anchor, entries, host, className, width, focus, dialogLabel } = menu;
+  const [inChat] = useState(() => anchor instanceof Element && anchor.closest(".chat, .chat-menu") !== null);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -159,7 +161,7 @@ export function Menu({ menu, level }: { menu: OpenMenu; level: number }) {
   return createPortal(
     <div
       ref={ref}
-      className={`menu ${className ?? ""}`}
+      className={cx("menu", className, inChat && "chat-menu")}
       role={dialogLabel ? "dialog" : "menu"}
       aria-label={dialogLabel}
       tabIndex={-1}
