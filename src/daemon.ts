@@ -262,10 +262,20 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
   const vault = new Vault(vaultStore, secrets);
   const siteLogins = new SiteLogins(openVault, secrets, vaultStore.requireUnlocked);
   // This folder appears with the first secret, so a keyring is not asked to open for nothing.
-  const hidesLogins = !existsSync(join(config.home, 'keychain')) ? undefined
-    : siteLogins.hideSaved().catch((error: unknown) => logger.error('the saved logins could not be read, so their passwords are not hidden yet', describeError(error)));
+  let loginsHidden = !existsSync(join(config.home, 'keychain'));
+  let hiding: Promise<void> | undefined;
+  const hideLogins = () => {
+    if (loginsHidden) return;
+    return hiding ??= siteLogins.hideSaved().then(
+      () => void (loginsHidden = true),
+      (error: unknown) => logger.error('the saved logins could not be read, so their passwords are not hidden yet', describeError(error)),
+    ).finally(() => void (hiding = undefined));
+  };
+  const firstTry = hideLogins();
   const ready = async () => {
-    await Promise.all([vaultStore.ready(), savedKeys.ready(), hidesLogins]);
+    // A keyring that stays locked must not stop every Bot, so only the first try holds them up.
+    void hideLogins();
+    await Promise.all([vaultStore.ready(), savedKeys.ready(), firstTry]);
   };
   const readsVault = vaultStore.migrate(Object.keys(injectable)).catch((error: unknown) => logger.error('secrets.json was not moved to the Vault', describeError(error))).then(vaultStore.ready);
   readsVault.catch((error: unknown) => logger.error('no Bot can answer until the Vault opens', describeError(error)));

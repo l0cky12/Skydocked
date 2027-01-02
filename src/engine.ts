@@ -103,6 +103,8 @@ const ABOUT_A_MEETING = 'Skydocked posted the message below in the chat about a 
 /** How long a session waits before it looks for space on a full disk again. */
 const FIRST_ROOM_CHECK_MS = 2_000;
 const LAST_ROOM_CHECK_MS = 60_000;
+/** The longest wait after a step that found space and still could not be saved. */
+const LAST_RETRY_MS = 15 * 60_000;
 const STOPPED_BEFORE_RUNNING = 'Not run: the user stopped the turn first.';
 const cannotGoOn = (limit: Pick<UsageLimit, 'kind' | 'tokens'>) => `${describeLimit(limit)}. Raise it, or choose a local model to go on with, in Settings > Usage.`;
 const NOW_NEEDS_APPROVAL = 'Not run: this tool now needs approval. Call it again to ask for it.';
@@ -205,6 +207,8 @@ export class Engine {
   readonly #suggestions: RoutineSuggestions | undefined;
   readonly #usageLimits: UsageLimits | undefined;
   readonly #running = new Map<string, Run>();
+  /** How long each session waits the next time that the disk is full. */
+  readonly #diskWaits = new Map<string, number>();
   #shuttingDown = false;
   #hooks: TurnHooks | null = null;
   #calls: CallHooks | null = null;
@@ -516,12 +520,12 @@ export class Engine {
     this.#running.set(sessionId, run);
   }
 
-  /** A step can ask a model again, which costs money, so a session goes on only once the disk takes data, and waits longer each time it does not. */
+  /** A step can ask a model again, which costs money, so a session goes on only once the disk takes data, and waits longer after each failure in one turn. */
   #kickWhenRoom(sessionId: string, waitMs: number): void {
     setTimeout(() => {
       if (this.#shuttingDown || this.#running.has(sessionId)) return;
       if (this.#log.hasRoom()) this.#kick(sessionId);
-      else this.#kickWhenRoom(sessionId, Math.min(waitMs * 2, LAST_ROOM_CHECK_MS));
+      else this.#kickWhenRoom(sessionId, Math.max(waitMs, Math.min(waitMs * 2, LAST_ROOM_CHECK_MS)));
     }, waitMs).unref();
   }
 
@@ -574,6 +578,7 @@ export class Engine {
         // Append is synchronous. We clear #running before listeners can post the next turn.
         const ended = bodies.at(-1);
         if (ended?.kind === 'turn_ended') {
+          this.#diskWaits.delete(sessionId);
           this.#logger.info('turn ended', { sessionId, turnId: turn.turnId, kind: turn.origin.kind, outcome: ended.status });
           if (ended.status === 'completed') this.#suggestions?.completed(sessionId, turn, events, read);
           break;
@@ -582,7 +587,11 @@ export class Engine {
     } catch (error) {
       const retries = !signal.aborted && isDiskFull(error);
       if (!signal.aborted) this.#logger.error(retries ? 'the disk is full, so the session waits for space' : 'session stopped; it resumes when the daemon restarts', { sessionId, ...describeError(error) });
-      if (retries) this.#kickWhenRoom(sessionId, FIRST_ROOM_CHECK_MS);
+      if (retries) {
+        const waitMs = this.#diskWaits.get(sessionId) ?? FIRST_ROOM_CHECK_MS;
+        this.#diskWaits.set(sessionId, Math.min(waitMs * 4, LAST_RETRY_MS));
+        this.#kickWhenRoom(sessionId, waitMs);
+      }
     }
     this.#running.delete(sessionId);
     // A remote turn ends inside its run, so the next message can come before this line and find the session busy.

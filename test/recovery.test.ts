@@ -7,6 +7,7 @@ import { DISK_FULL, hasRoom, isDiskFull } from '../src/disk.js';
 import { EventLog } from '../src/events.js';
 import { FakeProvider } from '../src/fake.js';
 import type { ModelReply, ModelRequest } from '../src/provider.js';
+import { openKeychain } from '../src/keychain.js';
 import { call, closeLater, expectPrivateFile, makeHome, Session, startInProcess, until } from './helpers.js';
 
 const PASSWORD = 'correct-horse-battery';
@@ -91,5 +92,28 @@ it('hides the password of a saved website login after a restart, before anything
   await session.send(call('read_file', { path: 'notes.txt' }));
   const [result] = await session.results();
   expect(result).toMatchObject({ status: 'ok', output: expect.stringContaining('the password is') as string });
+  expect(JSON.stringify(await session.events())).not.toContain(PASSWORD);
+});
+
+it('hides the saved logins after the keyring of the user was locked at first', async ({ expect }) => {
+  const home = makeHome({ browser: { path: '/missing' } });
+  const first = await startInProcess(home);
+  await first.api.call('PUT', '/v1/browser/logins/shop.example', { username: 'ada', password: PASSWORD });
+  await first.daemon.stop();
+
+  writeFileSync(home.file('notes.txt'), `the password is ${PASSWORD}`);
+  const keyring = { locked: true, opened: 0 };
+  const { api } = await startInProcess(home, new FakeProvider(), { openVault: async () => {
+    if (keyring.locked) throw new Error('the keyring is locked');
+    keyring.opened++;
+    return openKeychain({ home: home.path, backend: 'encrypted-file' });
+  } });
+  const session = await Session.create(api);
+  await session.send('hello');
+  keyring.locked = false;
+  await session.send('hello again');
+  await until('the keyring to open', () => keyring.opened > 0);
+  await session.send(call('read_file', { path: 'notes.txt' }));
+  expect(JSON.stringify(await session.events())).toContain('the password is');
   expect(JSON.stringify(await session.events())).not.toContain(PASSWORD);
 });

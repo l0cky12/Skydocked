@@ -453,7 +453,7 @@ If another program holds a write lock on the database for more than five seconds
 
 ## When the disk is full
 
-A request that cannot be saved gets the answer 507 with "The disk is full". A turn that cannot save its next step waits. The daemon checks for space after two seconds, then less often, up to once a minute. It asks no model in between. The turn goes on when the disk takes data again.
+A request that cannot be saved gets the answer 507 with "The disk is full". A turn that cannot save its next step waits. The daemon checks for space after two seconds, then less often, up to once a minute. It asks no model in between. If a step still cannot be saved, the next wait is four times as long, up to 15 minutes. The turn goes on when the disk takes data again.
 
 ## Left out of version 1
 
