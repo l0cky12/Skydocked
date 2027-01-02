@@ -384,7 +384,7 @@ async fn home_move_follow_ups<R: tauri::Runtime>(
 }
 
 #[tauri::command]
-async fn home_logout(current: Current) -> Result<(), String> {
+async fn home_logout(current: Current) -> Result<bool, String> {
     current.logout().await
 }
 

@@ -241,10 +241,11 @@ impl Device {
         Endpoint::for_home(server.to_owned(), self.token.clone())
     }
 
-    async fn revoke(&self, server: &str) {
-        if let Ok(request) = self.endpoint(server).request(&http_client(), Method::DELETE, "/v1/home/session") {
-            let _ = request.timeout(Duration::from_secs(3)).send().await;
-        }
+    /// Returns whether the server confirmed that this sign-in no longer works.
+    async fn revoke(&self, server: &str) -> bool {
+        let Ok(request) = self.endpoint(server).request(&http_client(), Method::DELETE, "/v1/home/session") else { return false };
+        let answer = request.timeout(Duration::from_secs(3)).send().await;
+        answer.is_ok_and(|response| response.status().is_success() || response.status() == reqwest::StatusCode::UNAUTHORIZED)
     }
 }
 
@@ -486,12 +487,12 @@ impl Connection {
         Ok(())
     }
 
-    pub async fn logout(&self) -> Result<(), String> {
+    /// Signs out on this device in any case, and returns whether the server confirmed it.
+    pub async fn logout(&self) -> Result<bool, String> {
         let Target::Home { server, device } = &self.saved.target else { return Err("This device is already signed out.".into()) };
         let local = Saved { generation: self.saved.generation, target: Target::Local };
         write_selection(&self.file, &local).map_err(|error| error.to_string())?;
-        device.revoke(server).await;
-        Ok(())
+        Ok(device.revoke(server).await)
     }
 
     async fn pause_follow_ups(&self) {

@@ -107,7 +107,7 @@ async fn a_restart_selects_private_documents_by_server_and_account_and_keeps_loc
     assert_eq!(home.client.sessions.get("pip"), None);
     home.documents.save("skydocked", "first").unwrap();
     assert!(home.login_remote(&server, EMAIL, PASSWORD, false, vec![]).await.is_err());
-    home.logout().await.unwrap();
+    assert!(home.logout().await.unwrap());
     assert!(!fs::read_to_string(&file).unwrap().contains(DEVICE));
     let local = open(root);
     assert_eq!(local.documents.load().unwrap()["skydocked"], "offline");
@@ -254,7 +254,7 @@ async fn stale_or_revoked_credentials_never_contact_local_agentd_or_publish_cach
         assert!(home.client.save_home_profile(0, bots(&["pip"])).await.is_err());
         assert!(home.client.open_session("pip", "Pip").await.is_err());
         assert_eq!(gateway.asked().len(), 2);
-        home.logout().await.unwrap();
+        assert!(home.logout().await.unwrap(), "a refused sign-in is over already");
         assert_eq!(json!(open(root).status()), json!({"kind":"local"}));
     }
     assert!(local.asked().is_empty());
@@ -402,7 +402,7 @@ async fn an_offline_home_can_sign_out_without_starting_a_local_daemon_in_its_pla
     let _quit = run(&home);
     assert!(home.client.home_profile().await.is_err());
     assert_eq!(json!(home.status())["kind"], "home");
-    home.logout().await.unwrap();
+    assert!(!home.logout().await.unwrap(), "the server is gone, so nothing confirmed it");
     assert!(local.asked().is_empty());
     assert_eq!(json!(open(root.path()).status()), json!({"kind":"local"}));
 }
