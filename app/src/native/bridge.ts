@@ -377,7 +377,8 @@ export const shell = {
   cancelMoveFollowUp: ({ position, revision }: Pick<MoveFollowUp, "position" | "revision">) =>
     invoke<{ messages: MoveFollowUp[] }>("home_move_follow_ups", { cancel: { position, revision } }),
   homeLogin: (details: LoginDetails) => invoke<void>("home_login", { ...details }),
-  homeLogout: () => invoke<void>("home_logout", {}),
+  /** False when the server did not confirm the sign-out. This device is signed out in any case. */
+  homeLogout: () => invoke<boolean>("home_logout", {}),
   homeSwitch: () => invoke<void>("home_switch", {}),
   generateAvatar: (prompt: string) => invoke<{ image: string }>("generate_avatar", { prompt }),
   homeProfile: () => invoke<Profile>("home_profile", {}),

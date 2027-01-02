@@ -46,14 +46,16 @@ export function HomeNotice({ sync, open }: { sync: Sync; open: () => void }) {
 
 /**
  * Changes the account of this device. A dialog covers the window meanwhile, because nothing may change here while it runs.
- * `work` says whether the window has to open other Bots afterwards.
+ * `work` says whether the window has to open other Bots afterwards. With a notice, the user reads that first.
  */
 function useAccountChange() {
   const [busy, setBusy] = useState("");
   const [trouble, setTrouble] = useState("");
   const [switchTrouble, setSwitchTrouble] = useState("");
+  const [notice, setNotice] = useState("");
   const open = async () => {
     setSwitchTrouble("");
+    setNotice("");
     setBusy("Opening your Bots…");
     try {
       await shell.homeSwitch();
@@ -61,12 +63,14 @@ function useAccountChange() {
       setSwitchTrouble(troubleOf(reason));
     }
   };
-  const run = async (what: string, work: () => Promise<"switch" | "stay">) => {
+  const run = async (what: string, work: () => Promise<"switch" | "stay" | { notice: string }>) => {
     if (busy) return;
     setBusy(what);
     setTrouble("");
     try {
-      if (await work() === "switch") await open();
+      const next = await work();
+      if (typeof next === "object") setNotice(next.notice);
+      else if (next === "switch") await open();
       else setBusy("");
     } catch (reason) {
       setTrouble(troubleOf(reason));
@@ -78,7 +82,8 @@ function useAccountChange() {
       className="dialog dialog-small settings-look home-progress" aria-label="Skydocked Home" onCancel={(event) => event.preventDefault()}
       ref={(node) => { if (node && !node.open) node.showModal(); }}
     >
-      <p role="status">{switchTrouble || busy}</p>
+      <p role="status">{switchTrouble || notice || busy}</p>
+      {notice && <button type="button" className="pill is-solid" onClick={() => void open()}>Continue</button>}
       {switchTrouble && <button type="button" className="pill is-solid" onClick={() => void open()}>Try again</button>}
     </dialog>
   );
@@ -136,6 +141,7 @@ function Drafts() {
 
 const SIGN_OUT = "Sign out on this device? Skydocked opens the Bots on this computer. Your Home Bots stay in Skydocked Home, and drafts and unsaved Bot changes come back when you sign in again.";
 const UNSAVED = "The Bot changes that are not saved to Home yet do not show on this computer until then.";
+const UNCONFIRMED = "You are signed out on this device. Skydocked Home did not confirm it, so the old sign-in can stay valid there for up to 14 days.";
 const MOVED = "If you moved this Skydocked to Home, the old copy stays as a backup and a new local workspace starts.";
 
 /** Account while this window works in Skydocked Home. */
@@ -147,8 +153,7 @@ export function HomeAccount() {
     await saveDevice();
     // Signing out must still work offline. The server expires an unreachable grant.
     await lock().catch(() => {});
-    await shell.homeLogout();
-    return "switch";
+    return (await shell.homeLogout()) ? "switch" : { notice: UNCONFIRMED };
   });
   return (
     <>

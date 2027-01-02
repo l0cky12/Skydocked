@@ -51,6 +51,7 @@ export function desktop(options) {
       if (options.loginError) throw options.loginError;
       if (!move && !remote) sessionStorage.setItem("enrolled", "yes");
     },
+    home_logout: () => !options.signOutUnconfirmed,
     home_move_follow_ups: ({ cancel }) => {
       let messages = JSON.parse(stored("queue", "[]"));
       if (cancel) {

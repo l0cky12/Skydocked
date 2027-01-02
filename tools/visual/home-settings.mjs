@@ -285,6 +285,17 @@ check("a rejected edit offers the saved home and supports signing out", async (t
   assert.deepEqual(await t.evaluate("calls.filter(c => ['home_logout','home_switch'].includes(c.command)).map(c => c.command)"), ["home_logout", "home_switch"]);
 }, { query: "theme=dark" });
 
+check("a sign-out that Home did not confirm says so before it opens the local Bots", async (t) => {
+  await launch(t, true, { signOutUnconfirmed: true });
+  await openSettings(t, "account");
+  await t.act("home-sign-out");
+  await t.click(".s-sure .is-danger");
+  await t.see(".home-progress", "Skydocked Home did not confirm it");
+  assert.equal(await t.evaluate("calls.some(c => c.command === 'home_switch')"), false);
+  await t.click(".home-progress .is-solid");
+  await t.until("calls.some(c => c.command === 'home_switch')");
+}, { query: "theme=dark" });
+
 
 const notScrolling = "document.querySelector('.settings-page').scrollWidth <= document.querySelector('.settings-page').clientWidth";
 
