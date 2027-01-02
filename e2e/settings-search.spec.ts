@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { settingsShell } from "./fixtures/settings-shell.mjs";
 
 const BUILDS = { web: null, desktop: { hyprland: true, cloud: true }, home: { home: true, cloud: true }, synced: { synced: true, locked: true } } as const;
@@ -16,6 +16,7 @@ async function open(page: Page, build: Build = "web") {
 }
 
 const currentPage = (page: Page) => page.locator('.settings-nav [aria-current="page"]');
+const chosenDensity = (settings: Locator) => settings.getByRole("radiogroup", { name: "Density" }).getByRole("radio", { checked: true });
 
 test("typing and Enter open the setting, show its path and move the focus to its control", async ({ page }) => {
   const { settings, search, options } = await open(page);
@@ -27,7 +28,7 @@ test("typing and Enter open the setting, show its path and move the focus to its
   await expect(settings.getByRole("status").first()).toHaveText("1 result");
   await search.press("Enter");
   await expect(currentPage(page)).toHaveText("General");
-  const density = settings.getByRole("button", { name: /^Density/ });
+  const density = chosenDensity(settings);
   await expect(density).toBeFocused();
   await expect(density).toBeInViewport();
   await expect(search).toHaveValue("");
@@ -51,18 +52,16 @@ test("the arrow keys move through the results and around both ends", async ({ pa
 test("Escape clears the search and keeps the page and its scroll position, then closes Settings", async ({ page }) => {
   const { settings, search } = await open(page);
   const body = settings.locator(".settings-page");
-  await body.evaluate((node) => { node.scrollTop = 300; });
-  for (const width of [1280, 420]) {
-    await page.setViewportSize({ width, height: 800 });
-    const before = await body.evaluate((node) => node.scrollTop);
-    expect(before).toBeGreaterThan(0);
-    await search.fill("zebra");
-    await expect(settings.getByText("No settings found")).toBeVisible();
-    await search.press("Escape");
-    await expect(search).toHaveValue("");
-    await expect(currentPage(page)).toHaveText("General");
-    expect(await body.evaluate((node) => node.scrollTop)).toBe(before);
-  }
+  await settings.locator('[data-page="providers"]').click();
+  await body.evaluate((node) => { node.scrollTop = 200; });
+  const before = await body.evaluate((node) => node.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  await search.fill("zebra");
+  await expect(settings.getByText("No settings found")).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(currentPage(page)).toHaveText("Providers");
+  expect(await body.evaluate((node) => node.scrollTop)).toBe(before);
   await search.press("Escape");
   await expect(settings).toHaveCount(0);
 });
@@ -79,13 +78,12 @@ test("a result on the open page keeps what is typed there", async ({ page }) => 
   await expect(fact).toHaveValue("An unsaved fact");
 });
 
-test("a result opens another tab and a closed group of Voice", async ({ page }) => {
+test("a result opens its section and its switch on the Voice page", async ({ page }) => {
   const { settings, search } = await open(page);
-  for (const [query, tab] of [["microphone", "Microphone"], ["read aloud", "Read aloud"]] as const) {
+  for (const [query, section] of [["microphone", "Microphone"], ["read aloud", "Read aloud"]] as const) {
     await search.fill(query);
     await search.press("Enter");
-    await expect(settings.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
-    await expect(settings.getByRole("tab", { name: tab })).toBeFocused();
+    await expect(settings.getByRole("heading", { name: section, exact: true })).toBeFocused();
   }
   await search.fill("clean up transcripts");
   await search.press("Enter");
@@ -111,7 +109,9 @@ for (const scheme of ["light", "dark"] as const) {
 /** Rows that stand for saved things and states, not for settings. */
 const DATA = [
   /^Website logins need the desktop app$/, /^Needs the desktop app$/, /^No logins saved$/, /^Updates$/, /^Check for updates$/, /^Skydocked is up to date$/,
-  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^The Home Vault is locked$/, /^Create your Home Vault$/, /^Unlocked$/, /^The Vault is locked$/, /^Check saved settings on this device/,
+  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^The Home Vault is locked$/, /^Create your Home Vault$/, /^Unlocked$/, /^The Vault is locked$/, /^Check saved settings on this device/, /^Sign in$/, /^This computer$/,
+  /^Your Bots share these without asking$/, /^They ask you first about these$/, /^These stay with one Bot$/,
+  /^(Parakeet|Canary|Moonshine|Whisper|Distil-Whisper|Kokoro)/, /^Juno$/, /^Deleted Bot$/, /^Sign in to Skydocked Home$/,
 ];
 
 for (const build of Object.keys(BUILDS) as Build[]) {
@@ -128,6 +128,8 @@ for (const build of Object.keys(BUILDS) as Build[]) {
     const known = new Set([...offered.keys()].map((text) => text.split("|")[0]!));
     const unknown = new Set<string>();
     for (const [name, letter] of offered) {
+      // Skills live in Apps, so this result leaves Settings. A test in Apps covers it.
+      if (name.startsWith("Skills|")) continue;
       const [label, path] = name.split("|") as [string, string];
       await search.fill(letter);
       const index = await options.evaluateAll((all, wanted) => all.findIndex((each) => `${each.querySelector("b")!.textContent}|${each.querySelector("small")!.textContent}` === wanted), name);
@@ -148,10 +150,10 @@ for (const build of Object.keys(BUILDS) as Build[]) {
       }
       const rows = await settings.locator(".settings-page").evaluate((root) => {
         const names = [...root.querySelectorAll("h3, summary, .setting-row b")]
-          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .box-details, .s-item, .account-directory"))
+          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .box-details, .s-item, .s-log, [data-way^='p:'], .account-directory"))
           .filter((node) => !node.closest('[aria-label="Speech recognition models"]') && !node.querySelector("*"));
         const inList = (node: Element, title: string) => [...(node.closest("section")?.querySelectorAll("h3") ?? [])].some((each) => each.textContent === title);
-        return names.filter((node) => node.matches("h3, summary") || !["Roster", "Voice models"].some((title) => inList(node, title))).map((node) => node.textContent!.trim());
+        return names.filter((node) => node.matches("h3, summary") || !["Roster", "Voice models", "Past meetings", "Spending"].some((title) => inList(node, title))).map((node) => node.textContent!.trim());
       });
       for (const row of rows) if (!known.has(row) && !DATA.some((each) => each.test(row))) unknown.add(row);
     }
@@ -173,18 +175,21 @@ test("holding Enter does not press the control that the result leads to", async 
   await expect(wrap).toHaveAttribute("aria-checked", "false");
 });
 
-test("in a narrow window Close works during a search, and the current page stays in view after it", async ({ page }) => {
+test("a narrow window shows the found page, and the way back leads to the list of pages", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   const { settings, search } = await open(page);
   await search.fill("vault");
   await search.press("Enter");
+  await expect(settings.getByRole("heading", { name: "Vault", exact: true })).toBeInViewport();
+  await expect(search).toBeHidden();
+  await settings.getByRole("button", { name: "All settings" }).click();
   await expect(currentPage(page)).toHaveText("Vault");
   await expect(currentPage(page)).toBeInViewport();
   await search.fill("zebra");
   await search.press("Escape");
   await expect(currentPage(page)).toBeInViewport();
   await search.fill("zebra");
-  await settings.getByRole("button", { name: "Close", exact: true }).click();
+  await settings.getByRole("button", { name: "Back to the chat" }).click();
   await expect(settings).toHaveCount(0);
 });
 
@@ -210,11 +215,11 @@ test("a search follows the settings that the page shows now", async ({ page }) =
 
 test("a click without a pointer keeps the focus in the menu that it opens", async ({ page }) => {
   const { settings, search } = await open(page);
-  await search.fill("theme");
+  await search.fill("at the limit");
   await search.press("Enter");
-  const theme = settings.getByRole("button", { name: /^Theme/ });
-  await expect(theme).toBeFocused();
-  await theme.evaluate((node) => (node as HTMLElement).click());
+  const group = settings.getByRole("button", { name: /^At the limit/ });
+  await expect(group).toBeFocused();
+  await group.evaluate((node) => (node as HTMLElement).click());
   await expect(page.locator(".menu")).toBeVisible();
   await page.waitForTimeout(700);
   await expect(page.locator(".menu")).toBeFocused();
@@ -244,12 +249,12 @@ test("Ctrl K finds a single setting and opens it, and a page still opens on its 
   await expect(page.locator("#composer-input")).toBeVisible();
   const palette = page.getByRole("dialog", { name: "Search" });
   const settings = page.getByRole("dialog", { name: "Settings" });
-  for (const [query, control] of [["space between", /^Density/], ["at the limit", /^At the limit/]] as const) {
+  for (const [query, control] of [["space between", chosenDensity(settings)], ["at the limit", settings.getByRole("button", { name: /^At the limit/ })]] as const) {
     await page.keyboard.press("Control+k");
     await palette.getByRole("combobox").fill(query);
     await page.keyboard.press("Enter");
-    await expect(settings.getByRole("button", { name: control })).toBeFocused();
-    await expect(settings.getByRole("button", { name: control })).toBeInViewport();
+    await expect(control).toBeFocused();
+    await expect(control).toBeInViewport();
     await page.keyboard.press("Escape");
     await expect(page.locator(".dialog-settings")).toHaveCount(0);
   }

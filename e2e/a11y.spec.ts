@@ -200,7 +200,7 @@ test.describe("Skydocked accessibility", () => {
       await scan("recording", ".recording");
       await openSettingsPage(page, "meetings");
       await expect(page.getByRole("button", { name: "Open Harbor map review" })).toBeVisible();
-      await scan("settings", ".meetings-page");
+      await scan("settings", ".settings-page");
     });
   }
 

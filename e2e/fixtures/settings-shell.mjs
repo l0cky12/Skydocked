@@ -6,13 +6,18 @@ export function settingsShell({ home = false, hyprland = false, cloud = false, s
   const callbacks = [];
   const documents = { onboarding_completed: JSON.stringify({ version: 1, value: true }) };
   const ada = { id: "ada", name: "Ada", profile: null, selection: null, instructions: "" };
+  const claude = {
+    provider: "claude-cli", name: "Claude Code", path: null, version: null, problem: null, signedIn: null, login: null, methods: ["browser"],
+    install: { command: "install claude", run: null }, models: [],
+  };
+  const fact = { category: "preference", subject: null, scope: null, createdAt: "2026-07-01T09:00:00Z", updatedAt: "2026-07-01T09:00:00Z" };
   const answers = {
     home_status: () => home ? { kind: "home", server: "https://skydocked.test", account: { id: "owner", email: "owner@skydocked.test" } } : { kind: "local" },
     home_profile: () => ({ revision: 1, byBot: { ada: "chat" }, botByRoutine: {}, bots: [ada] }),
     home_revision: () => 1,
     home_capabilities: () => ({ deployment: "private", boxes: true, byoBoxes: true, vault: true, editPermissions: true }),
     home_vault: ({ input }) => input.action === "status" ? { initialized: true } : null,
-    home_sync_status: () => synced ? { session: "sample", email: "owner@skydocked.test", server: "https://skydocked.test" } : null,
+    home_sync_status: () => synced ? { session: "sample", email: "owner@skydocked.test", server: "https://skydocked.test", deviceId: "sample-device" } : null,
     vault_overview: () => ({ locked, entries: [], presets: [] }),
     load_documents: () => documents,
     desktop_status: () => ({
@@ -23,7 +28,10 @@ export function settingsShell({ home = false, hyprland = false, cloud = false, s
     chat_reminders: () => ({ items: [] }),
     claim_reminders: () => ({ bots: [] }),
     debug_logging: () => false,
-    provider_overview: () => ({ configured: { provider: "fake" }, cli: [] }),
+    provider_overview: () => ({ configured: { provider: "fake" }, cli: [claude], accounts: [], agents: [], ...(home && { privateHomeCli: true }) }),
+    list_microphones: () => [{ id: "laptop", name: "Built-in Audio" }, { id: "desk", name: "Desk Microphone" }],
+    list_memories: () => [{ ...fact, id: 1, text: "Prefers short answers" }],
+    trace_memories: () => ({ sources: [], history: [{ ...fact, id: 2, text: "Prefers long answers", replacedBy: 1, replacedAt: fact.updatedAt }] }),
     connector_overview: () => ({ connectors: [] }),
     list_dictionary: () => [],
     list_tool_rules: () => [],

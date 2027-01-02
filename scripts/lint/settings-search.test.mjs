@@ -17,7 +17,7 @@ const ELSEWHERE = [
 
 /** Text that is not a setting, or that only some accounts and moments show. Search finds the section or the page around it. */
 const NOT_SETTINGS = new Set([
-  'cloud-subscription/CloudPage.tsx: New box', 'dialogs/general.tsx: Delete everything',
+  'cloud-subscription/CloudPage.tsx: New box', 'cloud-subscription/CloudPage.tsx: Boxes in use', 'dialogs/general.tsx: Delete everything',
   'dialogs/home-settings.tsx: Queued messages', 'dialogs/home-settings.tsx: Cannot read the sync sign-in',
   'dialogs/history-transfer.tsx: Copy on Home',
   'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: Include the recent log', 'dialogs/bug-report.tsx: A security problem',

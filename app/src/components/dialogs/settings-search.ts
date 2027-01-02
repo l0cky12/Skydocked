@@ -222,8 +222,7 @@ const GROUPS: readonly Group[] = [
   { page: "meetings", path: ["Past meetings"], words: "history transcripts reports notes delete" },
 
   {
-    page: "account", path: ["Skydocked Cloud"], when: local, words: "plan billing subscription payment upgrade sign in sign out password",
-    rows: [{ label: "Boxes in use", words: "quota box limit" }],
+    page: "account", path: ["Skydocked Cloud"], when: local, words: "plan billing subscription payment upgrade sign in sign out password boxes in use quota limit",
   },
   {
     page: "account", path: ["Network"], when: (facts) => facts.cloudNetwork,

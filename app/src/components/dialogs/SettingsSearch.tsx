@@ -180,7 +180,7 @@ function goTo(element: HTMLElement): HTMLElement {
   for (let details = element.closest("details"); details; details = details.parentElement?.closest("details") ?? null) details.open = true;
   const row = element.closest<HTMLElement>(".setting-row, .s-item-line");
   const box = row ?? (element.matches(":disabled") ? element.parentElement! : element);
-  const control = box.matches(CONTROLS) ? box : row?.querySelector<HTMLElement>(`:is(${CONTROLS}):not(:disabled, [tabindex="-1"])`);
+  const control = box.matches(CONTROLS) ? box : row?.querySelector<HTMLElement>(`:is(${CONTROLS}):not(:disabled, [hidden], [tabindex="-1"])`);
   if (!control) box.tabIndex = -1;
   box.scrollIntoView({ block: row ? "center" : "start" });
   (control ?? box).focus({ preventScroll: true });

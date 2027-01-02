@@ -73,10 +73,12 @@ function Settings({ first, find, target, startsInPage }: SettingsProps) {
     setInPage(true);
     if (page.current) page.current.scrollTop = 0;
   };
-  /* A page reads `find` once, so a result with one opens the page anew. Other results keep what is typed on an open page. */
+  /* A page reads `find` once, so a result with one opens the page anew, and so does a result outside the deeper page that is open.
+     Other results keep what is typed on an open page. */
   const jump = (target: Target) => {
     if (target.page === "skills") return openSkillsFromSettings();
-    setShown({ id: target.page, find: target.find, visit: shown.visit + (target.find === undefined && target.page === shown.id ? 0 : 1), target });
+    const isHere = target.page === shown.id && target.find === undefined && !page.current?.querySelector('[data-action="settings-back"]');
+    setShown({ id: target.page, find: target.find, visit: shown.visit + (isHere ? 0 : 1), target });
     setInPage(true);
   };
   const toList = () => {
