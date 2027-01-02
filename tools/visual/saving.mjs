@@ -6055,10 +6055,10 @@ check("a file that is read slowly does not replace the one chosen after it", asy
   }`);
   await chooseFile(t, "slow.json", conversationFile("Slow", "Hi"));
   await chooseFile(t, "fast.json", conversationFile("Fast", "Hi"));
-  await t.see("[data-import-preview]", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
   await t.evaluate("finishSlow()");
   await t.wait(200);
-  await t.see("[data-import-preview]", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
 }, SAVED_THEME);
 
 /** Runs after freshInstall. Each write of the copies waits until the check answers it. */
