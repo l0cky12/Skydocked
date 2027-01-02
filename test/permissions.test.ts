@@ -120,7 +120,7 @@ it('opens a page without a review or a card, and still obeys rules, secrets and 
     const reply = await fake.complete(request, signal);
     return request.allowTools ? reply : { ...reply, content: [{ type: 'text', text: answer }] };
   } });
-  expect((await api.call<{ tools: { name: string; default: string }[] }>('GET', '/v1/tools')).tools.find(({ name }) => name === 'browser_open')).toMatchObject({ default: 'allow' });
+  expect((await api.call<{ tools: { name: string; default: string }[] }>('GET', '/v1/tools')).tools.find(({ name }) => name === 'browser_open')).toMatchObject({ default: 'ask' });
   const open = async () => {
     const chat = await Session.create(api);
     await api.call('POST', `/v1/sessions/${chat.id}/messages?concurrent=1`, { turnId: 'open', text: call('browser_open', input) });
@@ -139,11 +139,38 @@ it('opens a page without a review or a card, and still obeys rules, secrets and 
   expect(await open()).toEqual(['review_started', 'tool_started']);
 });
 
+it('treats an address with a secret like any other action with a secret', async ({ expect }) => {
+  let answer = {};
+  const fake = new FakeProvider();
+  const { api } = await startInProcess(makeHome({ browser: { path: process.execPath } }, { TOKEN: 'a-very-secret-value' }), { complete: async (request, signal) => {
+    const reply = await fake.complete(request, signal);
+    return request.allowTools ? reply : { ...reply, content: [{ type: 'text', text: JSON.stringify({ ...ordinary, ...answer }) }] };
+  } });
+  const open = async (url: string) => {
+    const chat = await Session.create(api);
+    await api.call('POST', `/v1/sessions/${chat.id}/messages?concurrent=1`, { turnId: 'open', text: call('browser_open', { url }) });
+    await chat.settled();
+    const events = await chat.events();
+    return { kinds: events.map(({ kind }) => kind), output: (await chat.results()).at(-1)?.output };
+  };
+  for (const url of ['https://a.example/?k=a-very-secret-value', 'https://a.example/?k=[redacted:TOKEN]']) {
+    // The reviewer names a rule that nobody saved, and is wrong about the secret.
+    answer = { match: 'ask', risk: 'authorized_secret', secret: false };
+    const wrong = await open(url);
+    expect(wrong.kinds, url).toContain('waiting_approval');
+    expect(wrong.kinds, url).not.toContain('tool_started');
+    answer = { impact: 'choice' };
+    const choice = await open(url);
+    expect(choice.kinds, url).not.toContain('waiting_approval');
+    expect(choice.output, url).toContain('Ask the user a question about the missing choice');
+  }
+});
+
 it('keeps the review of an address with a secret, and of every other use of a page', ({ expect }) => {
   const tools = browserTools({ browser: null } as unknown as Parameters<typeof browserTools>[0]);
   const named = (name: string) => tools.find(({ spec }) => spec.name === name)!;
   const open = { ...action, name: 'browser_open', tool: named('browser_open') };
-  expect(decide(defaults, open)).toBeNull();
+  expect(decide(defaults, open)).toBe('allow');
   expect(decide(defaults, { ...open, secret: true })).toBe('review');
   expect(decide(defaults, { ...open, secret: true }, 'unclear')).toBe('ask');
   const outside = gateFor({ kind: 'trigger' } as Parameters<typeof gateFor>[0], open, 'browser_open');

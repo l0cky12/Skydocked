@@ -174,12 +174,13 @@ export function decide(settings: Permissions, action: Action, answer?: Verdict):
   const checks = settings.askFirst.length || settings.neverAllow.length || (LOOKUPS.has(name) && settings.mode === 'auto' && settings.neverAsk.length) ||
     settings.neverAsk.some(rule => /\bnever\s+allow\b/i.test(rule));
   if (checks && !answer) return 'review';
-  const isLookup = LOOKUPS.has(name) && tool.access === 'safe' && !secret && !action.outside;
-  if (answer === 'unclear') return isLookup ? null : 'ask';
+  const isLookup = LOOKUPS.has(name) && !secret && !action.outside;
+  const lookUp = tool.access === 'safe' ? null : 'allow';
+  if (answer === 'unclear') return isLookup ? lookUp : 'ask';
   // A small reviewer can name a rule that nobody saved.
   if (answer && !checks && !settings.neverAsk.length && answer.match !== 'none') return decide(settings, action, { ...answer, match: 'none' });
   if (answer?.match === 'block') return 'deny';
-  if (isLookup) return answer?.match === 'ask' ? 'ask' : null;
+  if (isLookup) return answer?.match === 'ask' ? 'ask' : lookUp;
   const outcome = settings.mode === 'auto' && answer && 'impact' in answer ? level(settings, action, answer) : undefined;
   if (outcome === 'deny') return 'deny';
   if (name === VAULT_FORM_TOOL || (calendarWrite(name, action.input) && !isOwnEvent(name, action.input)) || answer?.match === 'ask') return 'ask';
@@ -239,7 +240,7 @@ export async function reviewAction(provider: Provider, settings: Permissions, ac
     if (settings.mode === 'run') return LegacyAnswer.parse(parsed);
     const facts = ReviewAnswer.parse(parsed);
     // An unclear answer lets a lookup run, so a rule that matched must survive the checks below.
-    if (LOOKUPS.has(action.name) && (facts.match === 'block' || facts.match === 'ask')) return facts;
+    if (LOOKUPS.has(action.name) && !action.secret && (facts.match === 'block' || facts.match === 'ask')) return facts;
     if (facts.secret !== undefined && facts.secret !== action.secret) return 'unclear';
     if (facts.authority === 'routine') {
       const saved = action.routine && messages[0];

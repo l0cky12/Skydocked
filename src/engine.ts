@@ -978,7 +978,7 @@ export class Engine {
       tool.check(block.input, scope);
       if (block.name === PROPOSE_RULE && (isRemote || !this.#requestedRule(sessionId, turnId, request, block.input))) throw new Error('Only a direct request to save this kind of rule can open a proposal.');
       if (tool.userOnly && !byUser) throw new Error('only a message from the user can start this. Tell the user what you would do.');
-      if (verdict && verdict !== 'unclear' && 'impact' in verdict && verdict.impact === 'choice' && block.name !== ASK_QUESTION && !LOOKUPS.has(block.name)) {
+      if (verdict && verdict !== 'unclear' && 'impact' in verdict && verdict.impact === 'choice' && block.name !== ASK_QUESTION && !(LOOKUPS.has(block.name) && rule !== 'ask')) {
         throw new Error('Ask the user a question about the missing choice before proposing an action.');
       }
       const reason = sharing?.outcome === 'ask' && tool.offers ? askReason(tool.offers(block.input), sharing)
@@ -1164,7 +1164,7 @@ export class Engine {
     const answer = review && (stale ? 'unclear' : review.verdict);
     const decided = decide(settings, action, answer);
     // A lookup runs on a failed check, but not on a check of settings that have changed since.
-    const rule = stale && LOOKUPS.has(name) && decided === null ? 'ask' : decided;
+    const rule = stale && LOOKUPS.has(name) && decided !== 'deny' ? 'ask' : decided;
     // Skills store references literally. Any calls made from their instructions go through this gate again.
     if (name !== 'skill_save' && rule !== 'deny' && references.some((reference) => this.#secrets.names.includes(reference))) {
       return { ...base, rule: 'deny', denial: 'Vault values cannot be inserted into tool arguments. Use a dedicated sign-in or key test instead.' };

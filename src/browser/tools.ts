@@ -44,7 +44,8 @@ export function browserTools({ browser: found, logins, attachments, config, secr
       description:
         `Open a web page in your own browser and read it. ${FOR_READING} The user can watch the page and use it too. Each chat has one page, and opening another address replaces it and the pages that it opened. A site keeps you logged in until the browser closes, which it does when it is not used for a while. It reaches only sites on the public internet. It does not download files. The site receives everything in the address, so never put private data or secrets in it.`,
       schema: z.strictObject({ url: WebAddress }),
-      access: 'safe',
+      // Opening an address can have an effect, so a restart must not repeat it. `LOOKUPS` lets it run without a card.
+      access: 'needs_approval',
       isLocal,
       approvalReason: 'opens a web page, and the site receives everything in the address',
       run: async ({ url }, context) => show(await open(ownerOf(context), context.signal, (page, signal) => page.open(url, signal))),

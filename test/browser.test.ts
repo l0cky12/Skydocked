@@ -244,6 +244,19 @@ describe.skipIf(program === null)('the browser of a Bot', { concurrent: true }, 
     expect((await run(api, session, 'browser_read', {})).output).toContain('Title: Shop');
   });
 
+  it('does not open a page a second time when agentd stops while it loads', async ({ expect }) => {
+    const { home, api, daemon, url, visits } = await startBrowsing();
+    const session = await Session.create(api);
+    await session.post(call('browser_open', { url: `${url}/slow` }));
+    const asked = () => visits.filter(({ path }) => path === '/slow').length;
+    await until('the site to be asked', () => asked() === 1);
+    await daemon.stop();
+    const again = new Session((await startInProcess(home, undefined, { isBrowsable: isTestSite })).api, session.id);
+    await again.settled();
+    expect((await again.results()).at(-1)).toMatchObject({ status: 'interrupted' });
+    expect(asked()).toBe(1);
+  });
+
   it('closes the page used longest ago when a seventh chat opens one', async ({ expect }) => {
     const { api, url } = await startBrowsing();
     const sessions = await Promise.all(Array.from({ length: 7 }, () => Session.create(api)));
