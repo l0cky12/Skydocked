@@ -5016,6 +5016,15 @@ async function saveVoiceKey(t, id, value = "example-key") {
   await t.type(value);
   await t.key("Enter");
 }
+/** The question scrolls into view, so a click waits until its button stands still. */
+async function confirmSure(t) {
+  await t.until(`document.querySelector(".s-sure .is-danger")`);
+  await t.evaluate(`(async () => {
+    const place = () => document.querySelector(".s-sure .is-danger").getBoundingClientRect().y;
+    for (let last = null; last !== place(); await new Promise((resolve) => setTimeout(resolve, 150))) last = place();
+  })()`);
+  await t.click(".s-sure .is-danger");
+}
 async function pickVoice(t, name, label) {
   await press(t, `[data-pick="${name}"]`);
   await t.pick(label);
@@ -5601,8 +5610,7 @@ check("voice models install, cancel, retry and are removed, and a Bot that loses
   await openVoices(t);
   await press(t, '[aria-label="Remove KittenTTS"]');
   await t.see(OPEN_DIALOG, "You will have to choose another voice");
-  await t.settle();
-  await press(t, ".s-sure .is-danger");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
   await closeSettings(t);
   await t.see(".voice-lost", "Luna needs KittenTTS, which is not downloaded. Choose another voice.");
@@ -5750,7 +5758,7 @@ check("a hosted voice gets the text of the reply only, and says why it fails", a
   await openVoice(t);
   await press(t, '[aria-label="Remove the key for xAI Grok"]');
   await t.see(".s-sure", "lose it too");
-  await press(t, ".s-sure .is-danger");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
 });
 
