@@ -268,7 +268,7 @@ The `agentd` in a box also has these routes. The `agentd` that holds the convers
 
 The table describes a user-started chat in Auto-review. Auto-review uses three levels for built-ins and all connected apps. Requested, low-impact work can run. Saved rules apply within their limits, with Never allow before Ask first before Never ask. Significant changes and messages to people need your decision unless specifically pre-approved. Spending and possible loss of access always stop. The reviewer treats tool descriptions as hints. A failed check asks you. A Bot can propose a new rule, and only your approval saves it. See [approval order and exceptions](../SECURITY.md#approvals).
 
-In the Access column, `safe` describes the tool’s default classification. Auto-review still checks the requested action and your rules. `web_search` is the exception. It runs without a review unless you have saved rules, and then only a rule that matches the search can stop it.
+In the Access column, `safe` describes the tool’s default classification. Auto-review still checks the requested action and your rules. `web_search` and `browser_open` are the exceptions. They run without a review unless you have saved rules, and then only a matching rule can stop them.
 
 | Tool | Access | Input |
 |---|---|---|
@@ -282,7 +282,7 @@ In the Access column, `safe` describes the tool’s default classification. Auto
 | `ask_question` | safe | `questions`, 1 to 8, each with `id`, `prompt`, 1 to 9 `options` of `{id, label, style?}`, `select?`, `allowCustom?` |
 | `run_command` | simple reads allowed, otherwise auto-review | `program`, `args`, `cwd`, `env`, `timeoutMs` |
 | `run_command_with_network` | auto-review | Same arguments as `run_command`. Scheduled runs ask by default. |
-| `browser_open` | auto-review | `url`, which starts with `http://` or `https://` |
+| `browser_open` | safe | `url`, which starts with `http://` or `https://`. The site receives the whole address. It runs without asking, except in Auto-review when an outside event started the run. |
 | `browser_read` | safe | `from`, the line to start at, optional. Without it, a repeated read can return only the lines that changed. |
 | `browser_click` | auto-review | `site`, `element`, `label` |
 | `browser_type` | auto-review | `site`, `element`, `label`, `text`, and `submit` to press Enter afterwards |

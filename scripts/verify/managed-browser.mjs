@@ -30,7 +30,6 @@ async function step(what, run) {
 async function openPage() {
   const id = await agent.cli('new', 'browser');
   await agent.cli('send', id, call('browser_open', { url: 'https://example.com/' }));
-  await agent.cli('approve', ...(await agent.nextApproval()));
   return (await agent.results(id)).at(-1);
 }
 

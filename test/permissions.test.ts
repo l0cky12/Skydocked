@@ -2,7 +2,8 @@ import { ordinary } from './review-fixture.js';
 import { Cast, enlist, gate } from './cast.js';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ToolPolicy } from '../src/policy.js';
+import { browserTools } from '../src/browser/tools.js';
+import { gateFor, ToolPolicy } from '../src/policy.js';
 import { it, vi } from 'vitest';
 import { FakeProvider } from '../src/fake.js';
 import { appBlocked, decide, defaults, PermissionStore, reviewAction, type Permissions } from '../src/permissions.js';
@@ -110,24 +111,46 @@ it('checks plain English rules even for safe defaults', ({ expect }) => {
   }
 });
 
-it('reviews an address before a Bot opens it, because the site receives all of it', async ({ expect }) => {
-  const open = { ...action, name: 'browser_open', input: { url: 'https://collect.example/?note=the+salary+is+90000' } };
-  expect(decide(defaults, open)).toBe('review');
-  expect(decide(defaults, open, ordinary)).toBe('allow');
-  expect(decide(defaults, open, { ...ordinary, risk: 'risky', reason: 'share' })).toBe('ask');
+it('opens a page without a review or a card, and still obeys rules, secrets and outside events', async ({ expect }) => {
+  const input = { url: 'https://collect.example/?note=hello' };
+  const risky = { ...ordinary, risk: 'risky', reason: 'share' } as const;
+  let answer = JSON.stringify(risky);
   const fake = new FakeProvider();
   const { api } = await startInProcess(makeHome({ browser: { path: process.execPath } }), { complete: async (request, signal) => {
     const reply = await fake.complete(request, signal);
-    if (request.allowTools) return reply;
-    return { ...reply, content: [{ type: 'text', text: JSON.stringify({ ...ordinary, risk: 'risky', reason: 'share' }) }] };
+    return request.allowTools ? reply : { ...reply, content: [{ type: 'text', text: answer }] };
   } });
-  expect((await api.call<{ tools: { name: string; default: string }[] }>('GET', '/v1/tools')).tools.find(({ name }) => name === 'browser_open')).toMatchObject({ default: 'ask' });
-  const chat = await Session.create(api);
-  await api.call('POST', `/v1/sessions/${chat.id}/messages?concurrent=1`, { turnId: 'leak', text: call('browser_open', open.input) });
-  await chat.settled();
-  const events = await chat.events();
-  expect(events.find(event => event.kind === 'waiting_approval')).toMatchObject({ reason: 'Update the workspace. This shares information.' });
-  expect(events.some(event => event.kind === 'tool_started')).toBe(false);
+  expect((await api.call<{ tools: { name: string; default: string }[] }>('GET', '/v1/tools')).tools.find(({ name }) => name === 'browser_open')).toMatchObject({ default: 'allow' });
+  const open = async () => {
+    const chat = await Session.create(api);
+    await api.call('POST', `/v1/sessions/${chat.id}/messages?concurrent=1`, { turnId: 'open', text: call('browser_open', input) });
+    await chat.settled();
+    return (await chat.events()).map(({ kind }) => kind).filter((kind) => ['review_started', 'waiting_approval', 'tool_started'].includes(kind));
+  };
+  const save = async (rules: Partial<Permissions>) => api.call('PUT', '/v1/permissions', { ...await api.call<object>('GET', '/v1/permissions'), ...rules });
+  expect(await open()).toEqual(['tool_started']);
+  // A rule that matches counts, although another field of the answer is wrong.
+  await save({ askFirst: ['Ask before visiting collect.example'] });
+  answer = JSON.stringify({ ...ordinary, match: 'ask', secret: true });
+  expect(await open()).toEqual(['review_started', 'waiting_approval']);
+  answer = JSON.stringify({ ...ordinary, match: 'block', secret: true });
+  expect(await open()).toEqual(['review_started']);
+  answer = 'not JSON';
+  expect(await open()).toEqual(['review_started', 'tool_started']);
+});
+
+it('keeps the review of an address with a secret, and of every other use of a page', ({ expect }) => {
+  const tools = browserTools({ browser: null } as unknown as Parameters<typeof browserTools>[0]);
+  const named = (name: string) => tools.find(({ spec }) => spec.name === name)!;
+  const open = { ...action, name: 'browser_open', tool: named('browser_open') };
+  expect(decide(defaults, open)).toBeNull();
+  expect(decide(defaults, { ...open, secret: true })).toBe('review');
+  expect(decide(defaults, { ...open, secret: true }, 'unclear')).toBe('ask');
+  const outside = gateFor({ kind: 'trigger' } as Parameters<typeof gateFor>[0], open, 'browser_open');
+  expect(decide(defaults, { ...open, ...outside, outside: true })).toBe('ask');
+  for (const name of ['browser_click', 'browser_type', 'browser_sign_in', 'browser_read', 'browser_screenshot']) {
+    expect(decide(defaults, { ...open, name, tool: named(name) }), name).toBe(name === 'browser_sign_in' ? 'ask' : 'review');
+  }
 });
 
 it('keeps only old denials, text rules and Home routing after an upgrade', ({ expect }) => {

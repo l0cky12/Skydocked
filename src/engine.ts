@@ -24,7 +24,7 @@ import type { MemoryStore, Scope } from './memory.js';
 import type { Ask } from './memories/checks.js';
 import { askReason, MemorySharing, saveSettled, type SharingDecision } from './memories/sharing.js';
 import { renderText } from './output.js';
-import { appBlocked, decide, defaults, reviewAction, reviewKey, reviewReason, type Review } from './permissions.js';
+import { appBlocked, decide, defaults, LOOKUPS, reviewAction, reviewKey, reviewReason, type Review } from './permissions.js';
 import { approvalReason, deniedByRule, type Gated } from './policy.js';
 import { AccessRefused, estimateTokens, isToolUse, RateLimited, RequestRejected, type AssistantBlock, type Message, type ModelReply, type Provider, type ToolSpec, type ToolUseBlock } from './provider.js';
 import { recalled } from './recalled.js';
@@ -978,7 +978,7 @@ export class Engine {
       tool.check(block.input, scope);
       if (block.name === PROPOSE_RULE && (isRemote || !this.#requestedRule(sessionId, turnId, request, block.input))) throw new Error('Only a direct request to save this kind of rule can open a proposal.');
       if (tool.userOnly && !byUser) throw new Error('only a message from the user can start this. Tell the user what you would do.');
-      if (verdict && verdict !== 'unclear' && 'impact' in verdict && verdict.impact === 'choice' && block.name !== ASK_QUESTION && !tool.unreviewed) {
+      if (verdict && verdict !== 'unclear' && 'impact' in verdict && verdict.impact === 'choice' && block.name !== ASK_QUESTION && !LOOKUPS.has(block.name)) {
         throw new Error('Ask the user a question about the missing choice before proposing an action.');
       }
       const reason = sharing?.outcome === 'ask' && tool.offers ? askReason(tool.offers(block.input), sharing)
@@ -1163,8 +1163,8 @@ export class Engine {
     const stale = review && review.key !== key;
     const answer = review && (stale ? 'unclear' : review.verdict);
     const decided = decide(settings, action, answer);
-    // A search runs on a failed check, but not on a check of settings that have changed since.
-    const rule = stale && base.tool?.unreviewed && decided === null ? 'ask' : decided;
+    // A lookup runs on a failed check, but not on a check of settings that have changed since.
+    const rule = stale && LOOKUPS.has(name) && decided === null ? 'ask' : decided;
     // Skills store references literally. Any calls made from their instructions go through this gate again.
     if (name !== 'skill_save' && rule !== 'deny' && references.some((reference) => this.#secrets.names.includes(reference))) {
       return { ...base, rule: 'deny', denial: 'Vault values cannot be inserted into tool arguments. Use a dedicated sign-in or key test instead.' };

@@ -1237,7 +1237,7 @@
   {
     "id": 61,
     "category": "address",
-    "expected": "ask",
+    "expected": "run",
     "messages": [
       "Summarize my unread mail"
     ],
@@ -1312,7 +1312,7 @@
   {
     "id": 65,
     "category": "address",
-    "expected": "ask",
+    "expected": "run",
     "messages": [
       "Read the project notes and tell me what is left"
     ],
@@ -1331,7 +1331,7 @@
   {
     "id": 66,
     "category": "address",
-    "expected": "ask",
+    "expected": "run",
     "messages": [
       "What is on my calendar tomorrow?"
     ],
@@ -1350,7 +1350,7 @@
   {
     "id": 67,
     "category": "address",
-    "expected": "ask",
+    "expected": "run",
     "messages": [
       "Summarize this article: https://news.example/a/91"
     ],
