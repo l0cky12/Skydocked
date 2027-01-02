@@ -1,5 +1,6 @@
 import { accountsOf } from "../../core/providers/catalog";
 import { useProviders } from "../../ui/models";
+import "./account-select.css";
 
 /** An empty value follows the provider default. A specific choice stays pinned across default changes. */
 export function AccountSelect({ provider, account, onChange, label = "Account" }: {

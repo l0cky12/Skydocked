@@ -1,0 +1,12 @@
+.settings-look .provider-mark { color: var(--text); }
+.settings-look .provider-mark .brand-logo { display: grid; place-items: center; width: 20px; height: 20px; }
+.settings-look .provider-mark .brand-logo i { display: contents; }
+.settings-look .provider-mark .brand-logo svg { width: 20px; height: 20px; }
+.settings-look .provider-mark .brand-logo b { width: auto; height: auto; background: none; color: inherit; font-size: 16px; font-weight: 600; }
+.settings-look .s-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.settings-look .s-sheet .s-buttons.is-start { justify-content: flex-start; }
+.settings-look :is(.s-two, .s-field) + .s-about { margin-top: 12px; }
+.settings-look .provider-trouble { margin: 12px 0 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.settings-look .installer-output { max-height: 180px; overflow-y: auto; }
+.settings-look .agent-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
+.settings-look .setting-card .s-mono { overflow-wrap: anywhere; }

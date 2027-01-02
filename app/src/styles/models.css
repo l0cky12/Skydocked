@@ -89,7 +89,6 @@
 .providers .link-button { color: var(--text-soft); }
 .providers .link-button:hover { color: var(--text); }
 .providers .link-button:disabled { opacity: 0.5; }
-.providers .providers-trouble { padding: 0 15px 14px; color: var(--danger); }
 .providers .pill { flex: none; height: 30px; padding: 0 12px; }
 
 .provider { margin: 0 14px; }
@@ -100,19 +99,12 @@
 .provider-row small { overflow-wrap: anywhere; }
 .provider-row small + small { margin-top: 3px; }
 .providers .provider-problem, .providers .key-trouble { color: var(--danger); }
-.provider > :not(.setting-row, .account-summary) { margin-left: 32px; }
-.provider > :last-child:not(.setting-row, .account-summary) { margin-bottom: 12px; }
+.provider > :not(.setting-row) { margin-left: 32px; }
+.provider > :last-child:not(.setting-row) { margin-bottom: 12px; }
 .provider-chip { color: var(--text-soft); font-size: var(--label-size); white-space: nowrap; }
 .provider-chip[data-tone="good"] { color: var(--good); }
 .provider-chip[data-tone="bad"] { color: var(--danger); }
-.providers .provider-models, .cli-device { display: flex; width: fit-content; margin-top: -2px; line-height: 20px; }
-.cli-device + .provider-models { margin-top: 4px; }
-
-.model-switches { margin-top: 8px; }
-.model-switches .library-search { margin-bottom: 6px; }
-.model-switches ul { max-height: 289px; }
-.model-switches li { display: flex; align-items: center; gap: 12px; min-height: 34px; padding-right: 4px; }
-.model-switches li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cli-device { display: flex; width: fit-content; margin-top: -2px; line-height: 20px; }
 
 .login-panel { margin: 4px 0; }
 .login-panel a { text-decoration: none; }
@@ -127,10 +119,6 @@
 .key-steps { color: var(--text-soft); font-size: var(--label-size); line-height: 18px; }
 .key-steps .login-code { margin: 8px 0; }
 .providers .key-trouble { white-space: pre-line; }
-.key-steps ol { margin: 6px 0 8px; padding-left: 18px; }
-.key-steps li + li { margin-top: 5px; }
-.key-steps code { overflow-wrap: anywhere; color: var(--text); font: 12px/17px var(--font-mono); }
-.key-steps + .provider-models { margin-top: 8px; }
 
 @media (max-width: 740px) {
   .provider-row { flex-wrap: wrap; gap: 8px 12px; }
