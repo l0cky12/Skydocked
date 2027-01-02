@@ -48,8 +48,8 @@ export const field = (label, name, { type = "text", note = "", hint = "", area, 
 };
 export const finder = (label, name) => `<div class="find-in">${icon("search")}<input type="text" id="f-${name}" data-in="${name}" data-f="in:${name}" data-live aria-label="${esc(label)}" placeholder="${esc(label)}" value="${esc(V[name] ?? "")}" autocomplete="off">${V[name] ? ib("close", "Clear search", "put", `${name}=`, { sm: true }) : ""}</div>`;
 /** The place where you fill something in. It is stone, like the message box. */
-export const sheet = (title, body, done, label, { cancel, off, bad } = {}) =>
-  `<form class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
+export const sheet = (title, body, done, label, { cancel, off, bad, also = "" } = {}) =>
+  `<form class="sheet" data-form="${done}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="btns">${cancel ? btn("Cancel", cancel) : ""}${also}<button class="pill main${bad ? " bad" : ""}" data-f="submit:${done}"${off ? " disabled" : ""}>${esc(label)}</button></div></form>`;
 /** A row that opens in place, with its actions inside. `side` stays in view beside it. */
 export const item = (id, title, note, body, { ic, lead = `<span class="ic">${icon(ic)}</span>`, tag = "", right = "", side = "", mono, k = `item-${id}` } = {}) => {
   const on = V.item === id;
@@ -69,7 +69,14 @@ export const tick = (label, name) => `<label class="tick"><input type="checkbox"
 /** A question before something that cannot be undone. */
 export const sure = (text, yes, a, v, no) => `<div class="sure" role="alertdialog" aria-label="${esc(text)}"><p>${esc(text)}</p><div class="btns">${btn("Cancel", no ?? "sure")}${btn(yes, a, v, { bad: true })}</div></div>`;
 acts.copyText = (text) => copy(text, "Copied");
-acts.sure = (key) => acts.put("sure", key || null);
+// The question scrolls into view and takes the focus. Cancel and Escape give it back to the button that asked.
+let asked = null;
+acts.sure = (key) => {
+  if (key) asked = document.activeElement?.closest?.("#settings [data-f]")?.dataset.f ?? null;
+  acts.put("sure", key || null, key ? undefined : asked ?? undefined);
+  const box = key && document.querySelector("#paper .sure"); if (!box) return;
+  box.querySelector("button").focus({ preventScroll: true }); box.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" });
+};
 
 /** `quiet` hides the title for the eye when the first row says the same. */
 export const section = (title, body, { note, side = "", k } = {}) =>

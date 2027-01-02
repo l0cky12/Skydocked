@@ -45,10 +45,14 @@ export function apply() {
   const dark = V.theme === "system" ? matchMedia("(prefers-color-scheme:dark)").matches : V.theme === "dark", tone = V.accent === "bot" ? TONE[look.bot()] ?? "purple" : V.accent;
   root.dataset.theme = dark ? "dark" : "light"; root.dataset.density = V.density;
   root.style.setProperty("--brand", HEX[tone][dark ? 1 : 0]);
+  // The color of a Bot belongs to its chat. The dot for a new message keeps the color of the app.
+  root.style.setProperty("--dot", HEX[V.accent === "bot" ? "purple" : V.accent][dark ? 1 : 0]);
 }
 
+/** A message belongs to the page where it came up. */
+export const hush = () => $("#toast").classList.remove("on");
 export function openPage(id, { part, k, keep } = {}) {
-  if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.saveErr = ""; hidePop();
+  if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.saveErr = ""; hidePop(); hush();
   acts.draw(); if (paper()) paper().scrollTop = 0; shell.moved(part);
   const target = (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
@@ -70,7 +74,7 @@ export function index() {
     if (page.apart) continue;
     found.push(place("page", page, [], page.label, "", {})); box.innerHTML = page.render();
     for (const el of $$("[data-part]", box)) {
-      const part = el.dataset.part; if (part !== page.label) found.push(place("section", page, [page.label], part, $(".about", el)?.textContent ?? "", { part }));
+      const part = el.dataset.part; if (part !== page.label) found.push(place("section", page, [page.label], part, $(".about:not(.fine)", el)?.textContent ?? "", { part }));
       for (const it of $$(".set,.big,.rules,[data-place]", el)) {
         if (it.closest(".sheet,.item,.drawer")) continue;
         const name = $("b,h3", it), label = it.dataset.place ?? [...name.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim();
@@ -84,7 +88,7 @@ export const find = (q) => findSettings(q, places ?? index());
 export const forget = () => (places = null);
 export function results(q) {
   const hits = find(q).slice(0, 12), mark = (t) => markedParts(t, q).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
-  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || "Page")}</small>${reasonFor(h, q) ? `<small class="why">${mark(reasonFor(h, q))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
+  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || (pageOf(h.target.page)?.apart ? "In Apps" : "Page"))}</small>${reasonFor(h, q) ? `<small class="why">${mark(reasonFor(h, q))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
 }
 acts.go = (i) => { const h = find(V.q)[i]; V.q = ""; openPage(h.target.page, h.target); };
 

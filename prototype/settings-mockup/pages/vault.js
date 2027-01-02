@@ -22,6 +22,7 @@ const make = () => [
 const makeSites = () => [{ id: "s1", site: "venues.example.com", user: "sam@example.com" }, { id: "s2", site: "www.cityhall.example.com", user: "sam.okafor" }];
 export let items = make(), sites = makeSites();
 const SERVICES = [["Anthropic", 1], ["OpenAI", 1], ["xAI", 1], ["Deepgram", 1], ["ElevenLabs", 1], ["Stripe", 1], ["Fly.io", 1], ["Hetzner", 1], ["GitHub", 1]];
+const keyOf = (n) => items.find((i) => i.kind === "key" && i.label === n);
 export const resetVault = () => {
   items = ["empty", "fresh"].includes(facts.vault) ? [] : make(); sites = ["empty", "fresh"].includes(facts.vault) || facts.vault === "empty" ? [] : makeSites();
   if (worst()) {
@@ -67,7 +68,7 @@ export function tools() {
     row("Import", "From a .env file, 1Password, Bitwarden or Chrome", btn("Import", "sub", "import", { name: "Import into the Vault" }))
     + row("Back up", `Saves one encrypted file${desktop() ? ". Website logins are not in it." : ""}`, btn("Back up", "sub", "backup", { name: "Back up the Vault" })) + (V.sub === "backup" ? backup() : "")
     + row("Restore", "Adds what is missing and keeps the newer version of each item. Deletes nothing.", btn("Restore", "sub", "restore", { name: "Restore the Vault from a backup" })) + (V.sub === "restore" ? restore() : ""))
-    + (home() ? "" : section("Service keys", `<div class="chips">${SERVICES.map(([n]) => btn(n, "service", n, { ic: "plus", name: `Add a key for ${n}` })).join("")}</div>`, { note: "Add and test a key for a service. Manage model keys in Providers." })
+    + (home() ? "" : section("Service keys", `<div class="chips">${SERVICES.map(([n]) => { const has = keyOf(n); return btn(n, "service", n, { ic: has ? "check" : "plus", name: has ? `Show the saved key for ${n}` : `Add a key for ${n}` }); }).join("")}</div>`, { note: "Add and test a key for a service. A check mark means that the Vault has one. Manage model keys in Providers." })
     + section("Used by Skydocked itself", row("Hetzner API token", "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud")), { note: "Bots cannot see or use this" }));
 }
 export function webLogins() {
@@ -128,7 +129,7 @@ Object.assign(acts, {
     if (how !== "edit") items.push(i);
     clear(); V.item = i.id; V.vaultShow = "all"; acts.back(`item:${i.id}`); toast(how === "edit" ? "Changes saved" : "Saved in the Vault");
   },
-  service: (n) => { clear(); V.fService = n; V.fName = `${n.toUpperCase().replace(/\W/g, "_")}_API_KEY`; acts.sub("new:key"); },
+  service: (n) => { const has = keyOf(n); if (has) { V.item = has.id; V.vaultQ = ""; acts.draw(`item:${has.id}`); return document.activeElement?.scrollIntoView({ block: "center" }); } clear(); V.fService = n; V.fName = `${n.toUpperCase().replace(/\W/g, "_")}_API_KEY`; acts.sub("new:key"); },
   preview: () => acts.sub("import2"), saveImport: () => { const n = chosen(); V.fImport = ""; acts.back(); toast(`${n} saved in the Vault`); },
   fakeFile: (name) => { V[name] = name === "fFile" ? "vault-backup.skydocked" : "GITHUB_TOKEN=sample\nMAPS_KEY=sample\nWEATHER_KEY=sample\n# a comment"; acts.draw(`in:${name}`); },
   backup: () => { V.fErr = V.fPass1.length < 8 ? "Use at least 8 characters." : V.fPass1 !== V.fPass2 ? "The two passphrases are different." : ""; if (V.fErr) return acts.draw("in:fPass1"); clear(); acts.back(); toast("Backup saved to Downloads"); },

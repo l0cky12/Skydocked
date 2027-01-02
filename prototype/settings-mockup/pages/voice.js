@@ -34,7 +34,7 @@ function models(list, kind) {
 function microphone() {
   const names = worst() ? ["Logitech StreamCam Pro 4K Ultra Wide Conference Microphone Array (USB Audio Device #2)", ...V.micOrder.slice(1)] : V.micOrder;
   if (!desktop()) return section("Microphone", say2("info", "Your browser chooses the microphone and asks you the first time. To set an order, use the desktop app."));
-  if (facts.mic === "none") return section("Microphone", say2("bad", "No microphone was found. Connect one, then look again.", btn("Look again", "lookMic")));
+  if (facts.mic === "none") return section("Microphone", `<div data-place="Test microphone" data-k="test-microphone">${say2("bad", "No microphone was found. Connect one, then look again.", btn("Look again", "lookMic"))}</div>`);
   const blocked = facts.mic === "blocked", t = V.micTest;
   const say = { open: "Opening the microphone…", hear: "Say something. It stops by itself after 10 seconds.", play: "Playing back what you said", done: "That was you. If it sounded clear, you are ready.", fail: "No sound came in. Check that the microphone is not muted." }[t] ?? "Records 10 seconds and plays them back. The sound stays on this computer and is not kept.";
   const test = row("Test microphone", say, t === "hear" || t === "play" || t === "open" ? btn("Stop", "testMic", "stop") : btn(t === "done" ? "Test again" : "Test", "testMic", "go", { name: "Test microphone", off: blocked, ic: "mic" }), { state: t === "hear" ? "live" : "" })

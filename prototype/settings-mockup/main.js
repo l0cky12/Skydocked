@@ -10,6 +10,7 @@ import "./pages.js";
 
 look.bot = () => S.sel;
 plug.open = () => !settings.hidden;
+plug.skills = () => open("skills");
 plug.account.push(null, { icon: "gear", label: "Settings", key: "Ctrl ,", run: () => open() });
 // Bot changes that are not in Skydocked Home yet show above the chat, also while Settings is closed.
 function homeNote() {
@@ -26,7 +27,7 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault(); e.stopPropagation();
   if (!pop.hidden) return hidePop(true);
   if (V.q) return acts.clearQ();
-  if (V.sure) return acts.put("sure", null);
+  if (V.sure) return acts.sure(null);
   if (V.ruleEdit) return acts.stopRule();
   if (V.sub) return acts.back();
   if (V.deep) return acts.leave();

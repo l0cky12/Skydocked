@@ -18,7 +18,7 @@ $$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 const S = { bots: 7, day: "normal", size: "desktop", offline: false, sel: "marlow", fold: false, find: null, panel: null, search: null };
 let bots = [], chats = new Map();
 // The Settings mock-up adds its own menu item, keys and bar here. This page alone leaves it empty.
-export const plug = { account: [], open: () => false, controls: null };
+export const plug = { account: [], open: () => false, controls: null, skills: null };
 const botOf = (id) => bots.find((b) => b.id === id) ?? BOTS.find((b) => b.id === id);
 // A hidden bot only leaves the lists. Its messages and groups still need its name and face.
 const shownBots = () => bots.filter((b) => !b.hidden);
@@ -584,6 +584,7 @@ function lookUp() {
   if (!m) return hideSuggest();
   const q = m[3].toLowerCase(); token = { from: before.length - m[3].length - 1, to: before.length };
   options = m[2] === "@" ? shownBots().filter((b) => !b.group && b.id !== S.sel && b.name.toLowerCase().startsWith(q)).map((b) => ({ av: avatar(b), label: b.name, note: b.role, insert: `@${b.name} ` })) : SKILLS.filter((s) => s.name.toLowerCase().includes(q)).map((s) => ({ av: icon("star"), label: s.name, note: s.note, skill: s.name }));
+  if (m[2] === "/" && options.length && plug.skills) options.push({ av: icon("gear"), label: "Manage skills", note: "Opens Skills in Apps", run: plug.skills });
   on = 0; if (!options.length) return hideSuggest(); drawSuggest();
 }
 function drawSuggest() {
@@ -594,6 +595,7 @@ function hideSuggest() { suggest.hidden = true; input.setAttribute("aria-expande
 function choose(i) {
   const o = options[i], c = cur(), v = input.value, put = o.insert ?? "";
   input.value = v.slice(0, token.from) + put + v.slice(token.to); if (o.skill) c.skill = o.skill;
+  if (o.run) { c.draft = input.value; hideSuggest(); renderBox(); return o.run(); }
   c.draft = input.value; input.focus(); input.setSelectionRange(token.from + put.length, token.from + put.length); hideSuggest(); renderBox();
 }
 suggest.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-i]"); if (b) { e.preventDefault(); choose(+b.dataset.i); } });

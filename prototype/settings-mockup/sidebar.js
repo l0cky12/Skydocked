@@ -1,7 +1,7 @@
 import { $, $$, S, bayNow, cutPath, esc, icon, narrow, select, still } from "../chat-mockup/app.js";
 import { V } from "./state.js";
 import { acts, esc as esc2, ib, say2 } from "./kit.js";
-import { forget, openPage, pageOf, results, settings, shell } from "./core.js";
+import { forget, hush, openPage, pageOf, results, settings, shell } from "./core.js";
 
 /** Settings take the place of the Bots in the sidebar. The open page keeps the same cut in the edge. */
 export const GROUPS = [["general", "account"], ["providers", "voice", "boxes"], ["permissions", "vault"], ["memory", "usage"]];
@@ -31,16 +31,23 @@ shell.frame = () => `<aside id="set-side" aria-label="Settings"><svg id="set-cut
   <nav id="set-list" aria-label="Settings pages"></nav>
   <div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills" data-f="page:skills">${icon("star")}<span class="name">Skills</span><small>in Apps</small></button><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
   <main id="paper" tabindex="-1"></main>`;
+// In a low window the links at the bottom scroll with the pages, so that the pages keep their room.
+let foot = null;
+function place() {
+  const list = $("#set-list"), side = $("#set-side"); foot ??= $(".set-foot", settings);
+  const to = side.clientHeight < 520 ? list : side; if (foot.parentNode !== to) to.append(foot);
+  list.classList.toggle("more", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
+}
 shell.paint = () => {
   const list = $("#set-list"), top = list.scrollTop, q = V.q.trim();
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
-  const apart = !!pageOf(V.page).apart; $("#set-title").textContent = apart ? "Apps" : "Settings"; $(".set-foot", settings).hidden = $(".set-find", settings).hidden = apart;
+  const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; foot.hidden = $(".set-find", settings).hidden = apart;
   const p = pageOf(V.page), inner = p.render.sub?.();
   $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? "Back to the chat" : "All settings", p.apart ? "close" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
   const parts = $$("#paper [data-part]"), host = $("#set-parts");
   if (host && parts.length > 1) host.innerHTML = parts.map((el) => `<button type="button" data-a="part" data-v="${esc(`${V.page}/${el.dataset.part}`)}" data-f="part:${esc(el.dataset.part)}">${esc(el.dataset.part)}</button>`).join("");
-  spy();
+  place(); spy();
 };
 shell.after = () => cut(true);
 shell.moved = () => { settings.classList.add("in-page"); cut(true); $("#set-list .row[aria-current]")?.scrollIntoView({ block: "nearest" }); };
@@ -71,14 +78,14 @@ export function open(id = V.page, more) {
       e.preventDefault(); const i = rows.indexOf(e.target); (e.key === "ArrowUp" && i <= 0 ? $("#set-q") : rows[Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))])?.focus();
     });
     $("#paper").addEventListener("scroll", () => { if (Date.now() - held > 400) V.part = null; spy(); }, { passive: true });
-    $("#set-list").addEventListener("scroll", () => cut());
-    new ResizeObserver(() => cut()).observe($("#set-side"));
+    $("#set-list").addEventListener("scroll", () => { place(); cut(); });
+    new ResizeObserver(() => { place(); cut(); }).observe($("#set-side"));
   }
   settings.hidden = false; for (const el of ["#side", "#main", "#panel"]) $(el).inert = true;
   bay = keep; openPage(id, more); if (!more && narrow()) { settings.classList.remove("in-page"); $("#set-list .row[aria-current]").focus(); }
 }
 export function close() {
-  settings.hidden = true; V.q = ""; for (const el of ["#side", "#main", "#panel"]) $(el).inert = false;
+  settings.hidden = true; hush(); V.q = ""; for (const el of ["#side", "#main", "#panel"]) $(el).inert = false;
   select(S.sel, true); const to = from?.isConnected && from.offsetParent ? from : $("#account"); to.focus({ preventScroll: true });
 }
 acts.close = close;

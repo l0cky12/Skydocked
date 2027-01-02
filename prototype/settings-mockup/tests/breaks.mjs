@@ -5,6 +5,7 @@ export const BREAKS = {
   press: ["testMic:", "testMicGone:"],
   search: ["Check spelling while typing", "Mark wrong words"],
   keys: ['"Escape"', '"Esc"'],
+  question: ["</style>", "#paper .sure .btns{visibility:hidden}</style>"],
   layout: ["</style>", "#paper .set{min-width:70rem}</style>"],
   axe: ["--dim:#5d5a53", "--dim:#b5b2ab"],
   console: ["</body>", '<script>setTimeout(() => { throw Error("a fault on purpose"); });</script></body>'],
