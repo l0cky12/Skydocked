@@ -91,7 +91,11 @@ it('always leaves guests, shared calendars and moved events to the user', ({ exp
   expect(verdict(EVENTS, { attendees: ['bo@example.com'] })).toBe('ask');
   expect(verdict(update, { title: 'New name' })).toBe('allow');
   expect(verdict(update, { start: '2027-01-01' })).toBe('ask');
-  expect(verdict(update, { attendees: ['bo@example.com'] })).toBe('ask');
+  for (const mode of ['auto', 'run'] as const) {
+    for (const attendees of [['bo@example.com'], []]) expect(verdict(update, { attendees }, { ...defaults, mode })).toBe('ask');
+    expect(verdict(EVENTS, { attendees: ['bo@example.com'] }, { ...defaults, mode })).toBe('ask');
+  }
+  expect(verdict(update, { title: 'New name' }, { ...defaults, mode: 'run' })).toBe('allow');
 });
 
 it('checks the actual effect even for an apparently safe tool', ({ expect }) => {

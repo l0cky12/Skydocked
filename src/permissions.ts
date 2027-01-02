@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { calendarWrite, invitesGuests, isOwnEvent } from './google/calendar.js';
+import { calendarWrite, changesGuests, isOwnEvent } from './google/calendar.js';
 import { ModelName } from './selection.js';
 import { untilAborted } from './abort.js';
 import { VAULT_FORM_TOOL } from './cards/vault-form/form.js';
@@ -183,7 +183,7 @@ export function decide(settings: Permissions, action: Action, answer?: Verdict):
   if (isLookup) return answer?.match === 'ask' ? 'ask' : lookUp;
   const outcome = settings.mode === 'auto' && answer && 'impact' in answer ? level(settings, action, answer) : undefined;
   if (outcome === 'deny') return 'deny';
-  if (name === VAULT_FORM_TOOL || (calendarWrite(name, action.input) && !isOwnEvent(name, action.input)) || answer?.match === 'ask') return 'ask';
+  if (name === VAULT_FORM_TOOL || (calendarWrite(name, action.input) && !isOwnEvent(name, action.input)) || changesGuests(name, action.input) || answer?.match === 'ask') return 'ask';
   if (action.sharing === 'ask') return 'ask';
   if (action.sharing && settings.mode === 'run') return 'allow';
   if (tool.card === 'always' || (tool.card && action.readOutside)) return 'ask';
@@ -192,7 +192,7 @@ export function decide(settings: Permissions, action: Action, answer?: Verdict):
   if (name === 'create_bot' && action.scheduled) return 'ask';
   if (settings.mode === 'run') return 'allow';
   if (action.outside) return !secret && tool.access === 'safe' ? null : 'ask';
-  if (invitesGuests(name, action.input) || (action.scheduled && name === 'run_command_with_network')) return 'ask';
+  if (action.scheduled && name === 'run_command_with_network') return 'ask';
   if (rule === 'allow' && server && !secret && !action.readOutside && !action.scheduled) return 'allow';
   if (!answer) return 'review';
   return outcome ?? 'ask';
