@@ -145,6 +145,22 @@ for (const theme of THEMES) {
       await expectNoAxeFaults(page, ".card.draft");
     });
 
+    test("code, links, quotes and tables stay readable in every bubble", async ({ page }) => {
+      await openApp(page, `/?demo&theme=${theme}&bot=sprocket`);
+      await page.evaluate(() => {
+        const { Skydocked } = window as unknown as { Skydocked: { state: { selected: string }; data: { conversations: Record<string, unknown> } } };
+        const md = "Run `npm test`, see https://example.com/a and [the guide](https://example.com/b)\n\n> Quoted\n\n```js\n// note\nconst a = call(1, 'two');\n```\n\n| Day | Rain |\n| --- | --- |\n| Monday | 20% |\n\n- [x] Done\n- [ ] Open";
+        const messages = ["user", "bot"].map((from) => ({ id: from, kind: "text", from, md }));
+        Skydocked.data.conversations = { ...Skydocked.data.conversations, [Skydocked.state.selected]: messages };
+      });
+      for (const from of ["user", "bot"]) {
+        await expect(page.locator(`.from-${from} .code`)).toBeVisible();
+        await expectNoAxeFaults(page, `.from-${from} .bubble`);
+        await page.locator(`.from-${from} a.cite`).first().hover();
+        await expectNoAxeFaults(page, `.from-${from} .bubble`);
+      }
+    });
+
     test("a picked answer that the Bot recommends stays readable", async ({ page }) => {
       await openApp(page, `/?demo&theme=${theme}`);
       await page.evaluate(() => {
