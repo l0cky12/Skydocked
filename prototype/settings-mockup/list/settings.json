@@ -9361,7 +9361,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "permissions",
-   "text": "Files and commands on this computer"
+   "text": "Files and commands on this computer",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {
@@ -9378,7 +9381,10 @@
   "reason": "Own \"Blocked in your previous settings\" block below the lists, with a Clear button, not under Never allow.",
   "now": {
    "page": "permissions",
-   "text": "Slack writes"
+   "text": "Slack writes",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {
@@ -9395,7 +9401,10 @@
   "reason": "Same blocked list with Clear; the sample shows groups only, so tool names and the Apps-page block are unproven.",
   "now": {
    "page": "permissions",
-   "text": "Blocked for every Bot until you clear it"
+   "text": "Blocked for every Bot until you clear it",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {
@@ -9410,7 +9419,10 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "permissions",
-   "text": "Clear"
+   "text": "Clear",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {
@@ -9425,7 +9437,10 @@
   "reason": "A failed blocked-list read now falls under the general load error for the whole page.",
   "now": {
    "page": "permissions",
-   "text": "Skydocked could not load your permissions. Your settings are safe."
+   "text": "Skydocked could not load your permissions. Your settings are safe.",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {
@@ -9440,7 +9455,10 @@
   "reason": "The Retry beside the blocked list is now the one Try again of the page error.",
   "now": {
    "page": "permissions",
-   "text": "Try again"
+   "text": "Try again",
+   "facts": {
+    "rules": "old"
+   }
   }
  },
  {

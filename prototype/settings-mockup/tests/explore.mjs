@@ -9,7 +9,7 @@ const CLOUD = one("cloud", ["out", "plans", "due", "hold", "leaving", "ended", "
 const ANY = [{}, { data: "loading" }, { data: "error" }, { data: "old" }, { save: "fails" }, { save: "changed" }, { people: "worst" }, { where: "web" }, { where: "home" }];
 export const STATES = {
   general: [...ANY, { hypr: true }, ...one("update", ["available", "download", "busy", "current", "refused", "offline"]), { provider: "none" }], account: [...ANY, ...CLOUD, ...SYNC, { where: "home", sync: "on" }, { where: "web", cloud: "out" }], providers: [...ANY, ...one("provider", ["failing", "none"]), { where: "home", provider: "readonly" }], voice: [...ANY, ...one("mic", ["blocked", "none"]), { provider: "none" }],
-  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off", "managed"])], permissions: [...ANY, { rules: "none" }], vault: [...ANY, ...one("vault", ["locked", "empty", "plain"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "home", vault: "fresh" }, { where: "web", vault: "locked" }],
+  boxes: [...ANY, ...one("boxes", ["starting", "broken", "none", "off", "managed"])], permissions: [...ANY, { rules: "none" }, { rules: "old" }], vault: [...ANY, ...one("vault", ["locked", "empty", "plain"]), { where: "home", vault: "locked" }, { where: "home", vault: "empty" }, { where: "home", vault: "fresh" }, { where: "web", vault: "locked" }],
   memory: [...ANY, { memory: "none" }], usage: [...ANY, { usage: "none" }], skills: ANY,
 };
 

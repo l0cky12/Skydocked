@@ -2,12 +2,12 @@ import { V, facts, worst } from "../state.js";
 import { acts, btn, changed, esc, field, finder, ib, icon, item, row, say2, section, sheet, status, sure, tick, toast, two, wait } from "../kit.js";
 import { copy, menu } from "../../chat-mockup/app.js";
 
-const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
+export const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
 const SHOWN = { all: "All", login: "Logins", card: "Payments", contact: "Contact info", key: "Keys" };
 // What a Bot gets from each kind. Taken from the code (list/parts/safety-truth.md, part 6).
-const GETS = {
+export const GETS = {
   contact: ["Contact info", "Bots can read all of this without asking you."],
-  login: ["Logins", "For you only. A Bot sees just the website’s name and cannot sign in with these."],
+  login: ["Logins for you only", "A Bot sees just the website’s name and cannot sign in with these. To let a Bot sign in, add a website login above."],
   card: ["Payments", "A Bot sees the card type, the last 4 digits and the name. It cannot pay with the card."],
   key: ["Keys", "A Bot sees only the name. An MCP server that you set up with a key can use it."],
 };
@@ -20,7 +20,7 @@ const make = () => [
   { id: "weather", kind: "key", name: "WEATHER_KEY", label: "Environment secret" },
 ];
 const makeSites = () => [{ id: "s1", site: "venues.example.com", user: "sam@example.com" }, { id: "s2", site: "www.cityhall.example.com", user: "sam.okafor" }];
-let items = make(), sites = makeSites();
+export let items = make(), sites = makeSites();
 const SERVICES = [["Anthropic", 1], ["OpenAI", 1], ["xAI", 1], ["Deepgram", 1], ["ElevenLabs", 1], ["Stripe", 1], ["Fly.io", 1], ["Hetzner", 1], ["GitHub", 1]];
 export const resetVault = () => {
   items = ["empty", "fresh"].includes(facts.vault) ? [] : make(); sites = ["empty", "fresh"].includes(facts.vault) || facts.vault === "empty" ? [] : makeSites();
@@ -29,12 +29,12 @@ export const resetVault = () => {
     sites.unshift({ id: "slong", site: "procurement-selfservice-staging.internal.a-very-long-subdomain.example.com", user: "bartholomew.featherstonehaugh-cholmondeley@procurement.example.com" });
   }
 };
-const home = () => facts.where === "home", desktop = () => facts.where === "desktop";
-const detail = (i) => ({ login: [i.site, i.user].filter(Boolean).join(", "), card: [i.holder, i.expires && `expires ${i.expires}`].filter(Boolean).join(", "), contact: [i.email, i.phone].filter(Boolean).join(", "), key: i.label })[i.kind] || "";
+export const home = () => facts.where === "home", desktop = () => facts.where === "desktop";
+export const detail = (i) => ({ login: [i.site, i.user].filter(Boolean).join(", "), card: [i.holder, i.expires && `expires ${i.expires}`].filter(Boolean).join(", "), contact: [i.email, i.phone].filter(Boolean).join(", "), key: i.label })[i.kind] || "";
 const plain = (label, value) => (value ? row(label, "", `<span class="val">${esc(value)}</span>`) : "");
 const hidden = (label) => row(label, "Saved. Skydocked does not show it again.", '<span class="val mono" aria-hidden="true">••••••••</span>');
 
-function open(i) {
+export function open(i) {
   if (V.sub === `edit:${i.id}`) return form(i.kind, i);
   const body = { login: () => plain("Website", i.site) + plain("User name or email", i.user) + hidden("Password") + (i.code ? row("2FA code", "Changes in 18 seconds", `<span class="val mono">402 917</span>${ib("copy", "Copy 2FA code", "copyCode")}`) : ""),
     card: () => plain("Name on the card", i.holder) + hidden("Card number") + plain("Expires", i.expires) + plain("Billing ZIP", i.zip),
@@ -44,7 +44,7 @@ function open(i) {
 }
 const address = (p) => field("Address", `${p}Street`, { auto: "off" }) + field("Address line 2", `${p}Street2`) + two(field("City", `${p}City`), field("State or region", `${p}Region`)) + two(field("ZIP or postal code", `${p}Zip`), field("Country", `${p}Country`));
 const secret = (label, name, need, kept) => field(label, name, { type: V.showing === name ? "text" : "password", need, hint: kept, auto: "new-password" }) + `<div class="under">${btn(V.showing === name ? "Hide what I type" : "Show what I type", "put", `showing=${V.showing === name ? "" : name}`, { ic: V.showing === name ? "eyeOff" : "eye" })}</div>`;
-function form(k, i) {
+export function form(k, i) {
   const kept = i ? "Leave empty to keep the saved one" : "", service = V.fService;
   const body = { login: () => two(field("Name", "fName", { need: true }), field("Website", "fSite", { hint: "example.com", need: true })) + field("User name or email", "fUser") + secret("Password", "fPass", !i, kept) + field("2FA key", "fCode", { hint: i?.code ? kept : "Optional", note: "The setup key that the website shows with its QR code" }) + (i?.code ? tick("Remove the saved 2FA key", "fDropCode") : ""),
     card: () => field("Name on the card", "fName", { need: true }) + secret("Card number", "fPass", !i, kept) + '<p class="about">Skydocked doesn’t store the security code.</p>' + two(field("Expires", "fExp", { hint: "MM/YY" }), field("Billing ZIP", "fZip")),
@@ -55,12 +55,12 @@ function form(k, i) {
 }
 const ROWS = [["GITHUB_TOKEN", "Changed"], ["MAPS_KEY", "New"], ["WEATHER_KEY", "Already saved"], ["# a comment", "Skipped"]];
 const chosen = () => [0, 1].filter((i) => V[`imp${i}`]).length;
-function importer() {
+export function importer() {
   const sent = home() ? say2("warn", "The preview sends the whole file or text, including passwords, to your Home server.") : "";
   if (V.sub !== "import2") return sheet("Import", `<p class="about">A .env file, or a CSV file from 1Password, Bitwarden or Chrome. Nothing is saved until you choose what to keep.</p>${btn(V.fImport ? "Choose another file" : "Choose file", "fakeFile", "fImport", { ic: "page" })}${field("Or paste its text", "fImport", { area: true, rows: 4, need: true, hint: "MAPS_KEY=…" })}${sent}`, "preview", "Preview", { cancel: "back" });
   return sheet("Choose what to save", `<p class="about">.env file: 1 new, 1 changed, 1 already saved, 1 skipped</p>${tick("Select all", "impAll")}<ul class="rulelist">${ROWS.map(([n, s], i) => `<li><label><input type="checkbox" data-in="imp${i}" data-f="in:imp${i}" ${i < 2 && V[`imp${i}`] ? "checked" : ""} ${i > 1 ? "disabled" : ""}><span class="l mono">${n}</span></label>${status(s, i < 2 ? "on" : "")}</li>`).join("")}</ul>${say2("warn", "An export holds your passwords as plain text. Delete the file after you import it.")}<div class="under">${btn("Back to the file", "sub", "import")}</div>`, "saveImport", `Save ${chosen()}`, { cancel: "back", off: !chosen() });
 }
-function tools() {
+export function tools() {
   const backup = () => sheet("Back up the Vault", two(field("Passphrase", "fPass1", { type: "password", need: true, note: "At least 8 characters", auto: "new-password", err: V.fErr }), field("Passphrase again", "fPass2", { type: "password", need: true, auto: "new-password" })) + '<p class="about">Keep the passphrase somewhere safe. Nobody can open the backup without it.</p>', "backup", "Save backup", { cancel: "back" });
   const restore = () => sheet("Restore a backup", `${btn("Choose backup", "fakeFile", "fFile", { ic: "page" })}${field("Backup file", "fFile", { need: true, hint: "No file chosen" })}${field("Passphrase", "fPass1", { type: "password", need: true, auto: "off" })}${home() ? say2("warn", "Restore sends the backup and passphrase to your Home server. Restore backups with forms from Bots on your computer instead.") : ""}`, "restore", "Restore", { cancel: "back" });
   return section("Vault tools",
@@ -70,7 +70,7 @@ function tools() {
     + (home() ? "" : section("Service keys", `<div class="chips">${SERVICES.map(([n]) => btn(n, "service", n, { ic: "plus", name: `Add a key for ${n}` })).join("")}</div>`, { note: "Add and test a key for a service. Manage model keys in Providers." })
     + section("Used by Skydocked itself", row("Hetzner API token", "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud")), { note: "Bots cannot see or use this" }));
 }
-function webLogins() {
+export function webLogins() {
   const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password." + (!desktop() ? "" : facts.vault === "plain" ? " This computer has no keychain, so the logins are encrypted in the folder of the service, with the key in the same folder. Anyone who can read that folder can read them." : " They are encrypted with the keychain of this computer.");
   if (!desktop()) return section("Website logins", say2("info", "Website logins need the desktop app"), { note });
   return section("Website logins", (sites.map((s) => row(s.site, `Signs in as ${esc(s.user)}`, V.sure === `site:${s.id}` ? "" : btn("Delete", "sure", `site:${s.id}`, { name: `Delete the login for ${s.site}` }), { k: s.id, lead: `<span class="ic">${icon("globe")}</span>` }) + (V.sure === `site:${s.id}` ? sure(`Delete the login for ${s.site}? A page that is already open stays signed in.`, "Delete", "dropSite", s.id) : "")).join("") || '<p class="none2">No logins saved</p>')
@@ -78,7 +78,7 @@ function webLogins() {
   { note, side: btn("Add website login", "newSite", undefined, { ic: "plus" }) });
 }
 const stops = (title, list) => `<div><h3>${title}</h3><ul>${list.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
-function locked() {
+export function locked() {
   if (home()) {
     const fresh = facts.vault === "fresh";
     return `<div class="door" data-k="unlock-home-vault"><span class="lockmark">${icon("lock")}</span><h2>${fresh ? "Create your Home Vault" : "The Home Vault is locked"}</h2><p>Home keeps these items apart from your computer’s Vault. Bots can never read or use them.</p><form class="sheet" data-form="unlock" aria-label="Unlock the Home Vault">${field("Vault passphrase", "homePass", { type: "password", need: true, err: V.fErr, note: fresh ? "At least 8 characters. There is no way to recover a lost passphrase." : "" })}${fresh ? field("Repeat passphrase", "homePass2", { type: "password", need: true }) : ""}<div class="btns"><button class="pill main" data-f="submit:unlock">${fresh ? "Create Vault" : "Unlock"}</button></div></form><small>Continue only if you trust this server. It gets your passphrase and can read these items while the Vault is open. Unlocking here locks it on your other devices.</small></div>`;

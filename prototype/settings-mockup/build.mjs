@@ -14,5 +14,6 @@ ${read(chat, "style.css")}${read(here, "style.css")}${css}</style></head><body>
 ${body}<script>${js.text.replaceAll("</script", "<\\/script")}</script></body></html>
 `);
 }
-if (process.argv[2] !== "rough") await page("main.js", "skydocked-settings.html", "Skydocked Settings mock-up");
-if (process.argv[2]) await page("rough/main.js", "rough/rough-versions.html", "Three rough versions of Settings", read(here, "rough/rough.css"));
+if (!process.argv[2]) await page("main.js", "skydocked-settings.html", "Skydocked Settings mock-up");
+if (process.argv[2] === "variants") await page("variants/main.js", "variants/variants.html", "Three versions of Permissions, Vault and Boxes", read(here, "variants/variants.css"));
+if (process.argv[2] === "rough") await page("rough/main.js", "rough/rough-versions.html", "Three rough versions of Settings", read(here, "rough/rough.css"));
