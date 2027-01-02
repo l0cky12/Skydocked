@@ -32,6 +32,25 @@
     "allow-send-message",
     "allow-settle-question-card",
     "allow-stop-turn",
-    "allow-log-event"
+    "allow-log-event",
+    "allow-can-start-quick-call",
+    "allow-voice-preflight",
+    "allow-open-voice-call",
+    "allow-end-voice-call",
+    "allow-follow-voice-call",
+    "allow-take-call-turn",
+    "allow-start-voice-call",
+    "allow-stop-voice-call",
+    "allow-mute-voice-call",
+    "allow-prepare-voice-call",
+    "allow-release-voice-call",
+    "allow-voice-status",
+    "allow-speech-providers",
+    "allow-hosted-voices",
+    "allow-kokoro-installed",
+    "allow-prepare-kokoro",
+    "allow-speak-kokoro",
+    "allow-cancel-kokoro-speech",
+    "allow-stream-speech"
   ]
 }

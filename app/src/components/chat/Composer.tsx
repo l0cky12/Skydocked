@@ -195,7 +195,7 @@ function MessageControls({ canSend, showSend }: { canSend: boolean; showSend: bo
         <Icon name="mic" size={17} />
       </button>}
       <span className="composer-swap">
-        {!calling && <button type="button" className="composer-button is-fill voice-button" data-action="voice-chat" aria-label="Start voice chat" inert={showSend} onClick={startVoiceChat}>
+        {!calling && <button type="button" className="composer-button is-fill voice-button" data-action="voice-chat" aria-label="Start voice chat" inert={showSend} onClick={() => startVoiceChat()}>
           <Icon name="voice" size={17} />
         </button>}
         <button type="submit" className="composer-button is-fill send-button" aria-label="Send" inert={!showSend} disabled={!canSend}>

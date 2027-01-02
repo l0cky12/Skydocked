@@ -6,11 +6,10 @@ import { useDesktopStatus } from "../../native/desktop";
 import { build } from "../../ui/build";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
 import { closeDialog } from "../../ui/overlay-state";
-import { showsSample } from "../../ui/params";
 import { mode, preferences, routineSuggestions, useView } from "../../ui/session";
 import { Icon } from "../Icon";
 import { vault } from "../vault/state";
-import { readPermissions } from "./permissions";
+import { hasReviewer, readPermissions } from "./permissions";
 import type { SettingsPage } from "./settings";
 import { findSettings, markedParts, placesIn, reasonFor, type Facts, type Place, type Target } from "./settings-search";
 import { staged } from "./updates";
@@ -33,8 +32,8 @@ export function usePlaces(pages: SearchPages, searching: boolean) {
     if (!searching) return;
     let active = true;
     // Without an answer, search leaves out the settings that depend on it.
-    readPermissions().then(({ cloud, mode: review }) => {
-      if (active) setPermissions({ cloudNetwork: Boolean(cloud), reviewer: review === "auto" });
+    readPermissions().then((settings) => {
+      if (active) setPermissions({ cloudNetwork: Boolean(settings.cloud), reviewer: hasReviewer(settings) });
     }).catch(() => {});
     if (mode.kind !== "home") {
       vault.overview().then(({ locked }) => {
@@ -47,7 +46,6 @@ export function usePlaces(pages: SearchPages, searching: boolean) {
     const facts: Facts = {
       desktop: build.desktopSettings,
       home: mode.kind === "home",
-      sample: showsSample && !build.desktopSettings,
       homeClouds, hyprland, suggestions, staged, cleanup, synced, vaultLocked, ...permissions,
     };
     return placesIn(pages, facts);
@@ -62,14 +60,17 @@ const countOf = (count: number) => (count === 1 ? "1 result" : `${count} results
 interface SearchProps {
   readonly pages: readonly { readonly id: SettingsPage; readonly label: string; readonly icon: IconName }[];
   readonly onPick: (target: Target) => void;
+  /** Stands above the search field. */
+  readonly top: ReactNode;
   /** What shows while nothing is typed. */
   readonly children: ReactNode;
 }
 
-export function SettingsSearch({ pages, onPick, children }: SearchProps) {
+export function SettingsSearch({ pages, onPick, top, children }: SearchProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState("");
   const searching = query.trim() !== "";
@@ -106,12 +107,21 @@ export function SettingsSearch({ pages, onPick, children }: SearchProps) {
     } else if (found.length && event.key === "Enter" && !event.repeat) {
       event.preventDefault();
       pick(found[index]!);
+    } else if (!query && event.key === "ArrowDown") {
+      event.preventDefault();
+      side.current?.querySelector<HTMLElement>(".settings-row")?.focus();
     }
   };
+  const backToField = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowUp" || event.target !== side.current?.querySelector(".settings-row")) return;
+    event.preventDefault();
+    input.current?.focus();
+  };
   return (
-    <div className="settings-side" data-searching={searching || undefined} onKeyDown={onEscape}>
-      <label className="library-search settings-search">
-        <Icon name="search" size={15} />
+    <div className="settings-side" data-searching={searching || undefined} ref={side} onKeyDown={onEscape}>
+      {top}
+      <label className="settings-search">
+        <Icon name="search" size={17} />
         <input
           ref={input} type="search" role="combobox" placeholder="Search settings" aria-label="Search settings" autoComplete="off" spellCheck={false}
           aria-autocomplete="list" aria-expanded={found.length > 0} aria-controls={found.length ? id : undefined}
@@ -123,7 +133,7 @@ export function SettingsSearch({ pages, onPick, children }: SearchProps) {
         )}
       </label>
       <p className="settings-count" role="status">{searching && (found.length ? countOf(found.length) : "No settings found")}</p>
-      {!searching ? children : found.length ? (
+      {!searching ? <div className="settings-pages" onKeyDown={backToField}>{children}</div> : found.length ? (
         <div ref={list} className="settings-results scrolls" id={id} role="listbox" tabIndex={-1} aria-label="Settings found" onMouseDown={(event) => event.preventDefault()}>
           {found.map((each, at) => {
             const reason = reasonFor(each, query);
@@ -132,7 +142,7 @@ export function SettingsSearch({ pages, onPick, children }: SearchProps) {
                 key={each.key} role="option" id={`${id}${at}`} aria-selected={at === index}
                 onMouseMove={({ movementX, movementY }) => { if (movementX || movementY) setActive(each.key); }} onClick={() => pick(each)}
               >
-                <Icon name={pages.find((page) => page.id === each.target.page)!.icon} size={17} />
+                <Icon name={pages.find((page) => page.id === each.target.page)?.icon ?? "star"} size={17} />
                 <span>
                   <b><Marked text={each.label} query={query} /></b>
                   <small>{each.path.length ? <Marked text={each.path.join(" › ")} query={query} /> : "Settings page"}</small>
@@ -153,7 +163,7 @@ const HOLD_MS = 2000;
 const SETTLE_MS = 500;
 const CHECK_MS = 50;
 const HEADINGS = "h2, h3, summary";
-const ROW_LABELS = ".setting-row b";
+const ROW_LABELS = ":is(.setting-row, .s-item-head) b";
 const CONTROLS = "summary, button, input, select, textarea, a[href], [tabindex='0']";
 
 const textOf = (element: Element) => element.textContent.trim();
@@ -168,9 +178,9 @@ function lookFor(page: HTMLElement, { text, at, under }: Target["seek"][number])
 
 function goTo(element: HTMLElement): HTMLElement {
   for (let details = element.closest("details"); details; details = details.parentElement?.closest("details") ?? null) details.open = true;
-  const row = element.closest<HTMLElement>(".setting-row");
+  const row = element.closest<HTMLElement>(".setting-row, .s-item-line");
   const box = row ?? (element.matches(":disabled") ? element.parentElement! : element);
-  const control = box.matches(CONTROLS) ? box : row?.querySelector<HTMLElement>(`:is(${CONTROLS}):not(:disabled, [tabindex="-1"])`);
+  const control = box.matches(CONTROLS) ? box : row?.querySelector<HTMLElement>(`:is(${CONTROLS}):not(:disabled, [hidden], [tabindex="-1"])`);
   if (!control) box.tabIndex = -1;
   box.scrollIntoView({ block: row ? "center" : "start" });
   (control ?? box).focus({ preventScroll: true });
@@ -190,7 +200,7 @@ const INPUTS = ["click", "keydown", "pointerdown", "wheel", "touchstart"] as con
  * Goes to the setting, or to its section until the page shows the setting.
  * A page that still loads can move or replace the setting, or take the focus, so this holds it for a moment or until the user does something.
  */
-export function useReveal(page: RefObject<HTMLDivElement | null>, target: Target | undefined) {
+export function useReveal(page: RefObject<HTMLDivElement | null>, target: Pick<Target, "seek"> | undefined) {
   useEffect(() => {
     const root = page.current;
     if (!root || !target) return;

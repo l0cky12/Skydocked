@@ -26,18 +26,29 @@ async function useTab(tab, { agent, step, folder }) {
   };
   const paste = async (selector, text) => {
     await click(selector);
+    await tab.evaluate(`document.querySelector(${JSON.stringify(selector)}).select()`);
     await tab.type(text);
   };
+  const submit = (cloud) => click(inCloud(cloud, '.s-sheet [type="submit"]'));
+  const confirm = (cloud) => click(inCloud(cloud, '.s-sure .is-danger'));
   const saveToken = async (cloud, token) => {
+    await click(inCloud(cloud, '[data-action="connect-cloud"]'));
     await paste(inCloud(cloud, '[name="token"]'), token);
-    await click(inCloud(cloud, '.byo-token button'));
+    await submit(cloud);
   };
-  const confirm = () => click('.dialog-small [type="submit"]');
-  const boxIs = (cloud, state) => shows(inCloud(cloud, `[data-box="skydocked"] [data-state="${state}"]`));
+  const pickMore = async (cloud, label) => {
+    await click(inCloud(cloud, '[data-more="skydocked"]'));
+    const item = `[...document.querySelectorAll('[role^="menuitem"]')].find((each) => each.textContent === ${JSON.stringify(label)})`;
+    await becomes(item);
+    await tab.evaluate(`${item}.click()`);
+  };
+  const boxIs = (cloud, state) => shows(inCloud(cloud, `[data-box="skydocked"][data-state="${state}"]`));
 
   await step('Settings shows both clouds with their price, and no token yet', async () => {
     await tab.evaluate('Skydocked.openSettings("boxes", "BYO Cloud")');
     for (const cloud of ['fly', 'hetzner']) await says(`[data-cloud="${cloud}"]`, 'Not connected');
+    // What the scan of this PC finds moves the clouds down.
+    await shows('[data-action="scan"]:enabled');
     await shoot('1-not-connected');
   });
   await step('a token that Fly.io refuses is not saved, and the reason does not repeat it', async () => {
@@ -49,33 +60,34 @@ async function useTab(tab, { agent, step, folder }) {
   await step('a box on Fly.io is created in one form that shows its cost', async () => {
     await saveToken('fly', FLY_TOKEN);
     await click(inCloud('fly', '[data-action="create-box"]'));
-    await says('.byo-price', '$0.019 an hour');
+    await says(inCloud('fly', '[data-price]'), '$0.019 an hour');
     await shoot('3-create-on-fly');
-    await confirm();
+    await submit('fly');
     await boxIs('fly', 'running');
     await shoot('4-fly-running');
   });
   await step('Connect gives a link to the desktop of the box', async () => {
     await click(inCloud('fly', '[data-action="connect-box"]'));
-    await shows('.dialog-byo [data-action="open-desktop"][href^="https://skydocked-box-skydocked-"]');
+    await shows('[data-connection] [data-action="open-desktop"][href^="https://skydocked-box-skydocked-"]');
     await shoot('5-connect');
     await tab.key('Escape');
-    await hides('.dialog-byo');
+    await hides('[data-connection]');
+    await shows('.settings-page');
   });
   await step('Stop puts the box to sleep and shows what it still costs, and Start wakes it', async () => {
-    await click(inCloud('fly', '[data-action="stop-box"]'));
+    await pickMore('fly', 'Stop');
     await boxIs('fly', 'stopped');
-    await says(inCloud('fly', '.byo-cost'), 'No compute cost while asleep');
+    await says(inCloud('fly', '[data-cloud-box]'), 'No compute cost while asleep');
     await shoot('6-fly-stopped');
-    await click(inCloud('fly', '[data-action="start-box"]'));
+    await pickMore('fly', 'Start');
     await boxIs('fly', 'running');
   });
   await step('a box on Hetzner takes a Tailscale key', async () => {
     await saveToken('hetzner', HETZNER_TOKEN);
     await click(inCloud('hetzner', '[data-action="create-box"]'));
-    await paste('.dialog-byo [name="tailscaleKey"]', TAILSCALE_KEY);
+    await paste(inCloud('hetzner', '[name="tailscaleKey"]'), TAILSCALE_KEY);
     await shoot('7-create-on-hetzner');
-    await confirm();
+    await submit('hetzner');
     await boxIs('hetzner', 'running');
     await tab.evaluate(`document.querySelector('[data-cloud="hetzner"]').scrollIntoView({ block: 'end' })`);
     await shoot('8-both-running');
@@ -85,25 +97,25 @@ async function useTab(tab, { agent, step, folder }) {
     await shoot('8-light');
     await tab.evaluate(`document.documentElement.dataset.theme = 'dark'`);
   });
-  await step('Destroy asks first, and then deletes the box', async () => {
-    await click(inCloud('fly', '[data-action="destroy-box"]'));
-    await says('.dialog-small', 'all its files');
-    await shoot('9-destroy');
-    await confirm();
+  await step('Delete asks first, and then deletes the box', async () => {
+    await pickMore('fly', 'Delete');
+    await says(inCloud('fly', '.s-sure'), 'all its files');
+    await shoot('9-delete');
+    await boxIs('fly', 'running');
+    await confirm('fly');
     await hides(inCloud('fly', '[data-box="skydocked"]'));
     const { clouds } = await agent.http('GET', '/v1/byo-boxes');
     assert.deepEqual(clouds.map(({ status }) => status.boxes.length), [0, 1]);
   });
   await step('the Vault page lists the stored tokens, and Remove forgets one', async () => {
     await click('[data-page="vault"]');
-    await tab.click('.vault-tools summary');
     await says('.settings-page', 'Hetzner Cloud API token');
     await shoot('10-vault');
     await click('[data-page="boxes"]');
-    await click('[data-action="byo-cloud"]');
+    await shows('[data-action="scan"]:enabled');
     await click(inCloud('hetzner', '[data-action="remove-token"]'));
-    await says('.dialog-small', 'keep costing money');
-    await confirm();
+    await says(inCloud('hetzner', '.s-sure'), 'keep costing money');
+    await confirm('hetzner');
     await says('[data-cloud="hetzner"]', 'Not connected');
   });
   await step('no file, log or answer of agentd holds a token', async () => {
@@ -125,7 +137,10 @@ const flow = daemonFlow({
     try {
       const tab = await browser.page({ width: 1536, height: 912 });
       await tab.open(`${page.url}/?agentd&theme=dark`);
-      await useTab(tab, { agent, step, folder });
+      await useTab(tab, { agent, step, folder }).catch(async (error) => {
+        writeFileSync(join(folder, 'failed.png'), await tab.screenshot());
+        throw error;
+      });
     } finally {
       await browser.close();
       page.close();

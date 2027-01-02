@@ -925,6 +925,7 @@ Harbor Hall has Thursday 21 January free. I can ask them to hold it.`, 47, { sec
   var S = { bots: 7, day: "normal", size: "desktop", offline: false, sel: "marlow", fold: false, find: null, panel: null, search: null };
   var bots = [];
   var chats = /* @__PURE__ */ new Map();
+  var plug = { account: [], open: () => false, controls: null, skills: null };
   var botOf = (id) => bots.find((b) => b.id === id) ?? BOTS.find((b) => b.id === id);
   var shownBots = () => bots.filter((b) => !b.hidden);
   var chatOf = (id) => chats.get(id);
@@ -1931,7 +1932,7 @@ ${a.body}`;
     A[el.dataset.act](cur().msgs.find((m) => m.id === id), el);
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest?.("button")) setTimeout(() => {
+    if (!plug.open() && e.target.closest?.("button")) setTimeout(() => {
       const at = document.activeElement;
       if ((at === document.body || at?.closest?.("#toast")) && !narrow() && matchMedia("(hover:hover)").matches) input.focus({ preventScroll: true });
     });
@@ -2005,6 +2006,7 @@ ${a.body}`;
     const q = m[3].toLowerCase();
     token = { from: before.length - m[3].length - 1, to: before.length };
     options = m[2] === "@" ? shownBots().filter((b) => !b.group && b.id !== S.sel && b.name.toLowerCase().startsWith(q)).map((b) => ({ av: avatar(b), label: b.name, note: b.role, insert: `@${b.name} ` })) : SKILLS.filter((s) => cur().skills.has(s.id) && s.name.toLowerCase().includes(q)).map((s) => ({ av: icon("star"), label: s.name, note: s.note, skill: s.name }));
+    if (m[2] === "/" && options.length && plug.skills) options.push({ av: icon("gear"), label: "Manage skills", note: "Opens Skills in Apps", run: plug.skills });
     on = 0;
     if (!options.length) return hideSuggest();
     drawSuggest();
@@ -2025,6 +2027,12 @@ ${a.body}`;
     const o = options[i], c = cur(), v = input.value, put = o.insert ?? "";
     input.value = v.slice(0, token.from) + put + v.slice(token.to);
     if (o.skill) c.skill = o.skill;
+    if (o.run) {
+      c.draft = input.value;
+      hideSuggest();
+      renderBox();
+      return o.run();
+    }
     c.draft = input.value;
     input.focus();
     input.setSelectionRange(token.from + put.length, token.from + put.length);
@@ -2573,7 +2581,7 @@ ${a.body}`;
   } }, { icon: root.dataset.theme === "dark" ? "sun" : "moon", label: root.dataset.theme === "dark" ? "Use light colors" : "Use dark colors", run: () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     controls();
-  } }, { icon: "keyboard", label: "Keyboard shortcuts", run: keysDialog }]);
+  } }, { icon: "keyboard", label: "Keyboard shortcuts", run: keysDialog }, ...plug.account]);
   var SETS = [
     ["bots", "Bots", [[1, "1"], [7, "7"], [30, "30"]]],
     ["day", "Day", [["quiet", "Quiet"], ["normal", "Normal"], ["busy", "Busy"]]],
@@ -2584,7 +2592,18 @@ ${a.body}`;
     ["offline", "", [[false, "Online"], [true, "Offline"]]]
   ];
   var valueOf = (k) => k in S ? S[k] : root.dataset[k];
+  var setSize = (v) => {
+    S.size = v;
+    $("#stage").classList.toggle("phone", v === "phone");
+    if (v === "phone") {
+      setFold(false);
+      app.classList.add("in-chat");
+    }
+    renderList();
+    renderChat();
+  };
   function controls() {
+    if (plug.controls) return plug.controls();
     $("#controls").innerHTML = `<b>Mock-up</b><button id="try" aria-haspopup="menu">Things to try</button>${SETS.map(([k, label, opts]) => `<span class="set" role="group" aria-label="${label || k}">${label ? `<span>${label}</span>` : ""}${opts.map(([v, t], i) => `<button data-set="${k}" data-i="${i}" aria-pressed="${String(valueOf(k)) === String(v)}">${t}</button>`).join("")}</span>`).join("")}`;
   }
   var goTo = (id, ready, run) => () => {
@@ -2638,15 +2657,7 @@ ${a.body}`;
       renderList();
       renderChat();
     }
-    if (k === "size") {
-      $("#stage").classList.toggle("phone", v === "phone");
-      if (v === "phone") {
-        setFold(false);
-        app.classList.add("in-chat");
-      }
-      renderList();
-      renderChat();
-    }
+    if (k === "size") setSize(v);
     if (k === "offline") {
       for (const c of chats.values()) next(c);
       redraw(cur());
@@ -2656,7 +2667,7 @@ ${a.body}`;
   });
   document.addEventListener("keydown", (e) => {
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, k = e.key.toLowerCase();
-    if (dialog.open) return;
+    if (dialog.open || plug.open()) return;
     const run = mod && { k: openSearch, f: () => S.find ? $("#find-input").select() : openFind(), b: () => !narrow() && setFold(!S.fold), d: startDictation }[k];
     if (run) {
       e.preventDefault();
@@ -2720,5 +2731,6 @@ ${a.body}`;
     toEnd();
   });
   if (!narrow()) input.focus({ preventScroll: true });
+  var bayNow = () => bay;
 })();
 </script></body></html>

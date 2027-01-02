@@ -40,3 +40,10 @@
 .quick-chip small { color: var(--text-soft); font-size: var(--small-size); }
 .quick.is-strip .dock { align-self: end; width: auto; padding: 0 16px 16px 0; }
 .quick > .setup-bar { flex: none; grid-column: 1 / -1; margin: 0 16px 12px; }
+
+/* The bar of a call lies above the message field, or above the keys. */
+.call-layer.in-quick-chat:not(.is-in-dialog) .call-island:not(.is-stage) { top: auto; bottom: 8px; }
+.call-layer.in-quick-chat.is-palette:not(.is-in-dialog) .call-island:not(.is-stage) { bottom: 46px; }
+.call-layer.in-quick-chat.is-strip:not(.is-in-dialog) .call-island { right: 16px; left: auto; translate: none; }
+body[data-call-island] .quick:not(.is-strip) .chat-column { padding-bottom: 60px; }
+body[data-call-island] .quick.is-palette .palette-list { padding-bottom: 54px; }

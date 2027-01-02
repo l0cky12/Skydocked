@@ -6,46 +6,44 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const components = fileURLToPath(new URL('../../app/src/components/', import.meta.url));
-const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'PickRow', 'SwatchRow']);
+const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'SwitchRow', 'PickRow', 'LevelRow', 'SwatchRow', 'Way']);
 
 /** What a Settings page imports for a dialog, a form, a saved item or another page. Search leads to the place that opens them. */
 const ELSEWHERE = [
   'artifacts/', 'boxes/', 'byo-boxes/', 'chat/', 'connectors/', 'details/', 'onboarding/', 'question-card/', 'routines/Routines', 'routines/events/',
-  'sidebar/', 'skills/PackDetail', 'vault/EntryRow', 'dialogs/backup', 'dialogs/computer.tsx', 'dialogs/export-parts', 'dialogs/skills',
+  'sidebar/', 'skills/OwnSkills', 'skills/PackDetail', 'skills/PackList', 'skills/ProgramSkills', 'vault/EntryRow', 'dialogs/computer.tsx', 'dialogs/export-parts',
   'dialogs/setting-rows',
 ];
 
 /** Text that is not a setting, or that only some accounts and moments show. Search finds the section or the page around it. */
 const NOT_SETTINGS = new Set([
-  'cloud-subscription/CloudPage.tsx: Plan', 'cloud-subscription/CloudPage.tsx: Boxes', 'cloud-subscription/CloudPage.tsx: New box',
-  'cloud-subscription/CloudPage.tsx: Account',
-  'dialogs/home-settings.tsx: Queued messages on this device', 'dialogs/home-settings.tsx: Skydocked Cloud',
-  'dialogs/home-settings.tsx: Cannot read sync sign-in',
-  "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
-  'dialogs/permissions.tsx: Tailscale',
-  'dialogs/settings.tsx: Updates',
-  'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
-  'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
-  'dialogs/updates.tsx: Check for updates', 'dialogs/updates.tsx: Checking for updates…', 'dialogs/updates.tsx: Skydocked is up to date',
-  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…', 'dialogs/updates.tsx: Revision',
-  'dialogs/usage-limits.tsx: Loading limits…', 'dialogs/usage-limits.tsx: Couldn’t load limits',
-  'dialogs/voice-microphones.tsx: No microphone was found',
-  'dialogs/voice-models.tsx: Spoken language', 'dialogs/voice-models.tsx: No model matches',
-  'dialogs/voice-read-aloud.tsx: API key', 'dialogs/voice-read-aloud.tsx: Offline voices are unavailable',
-  'dialogs/voice-settings.tsx: Needs the desktop app',
+  'cloud-subscription/CloudPage.tsx: New box', 'cloud-subscription/CloudPage.tsx: Boxes in use', 'dialogs/general.tsx: Delete everything',
+  'dialogs/home-settings.tsx: Queued messages', 'dialogs/home-settings.tsx: Cannot read the sync sign-in',
+  'dialogs/history-transfer.tsx: Copy on Home',
+  'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: Include the recent log', 'dialogs/bug-report.tsx: A security problem',
+  'dialogs/cloud-network.tsx: Tailscale',
+  'recordings/MeetingsPage.tsx: Saved Google profiles',
+  'dialogs/provider-accounts.tsx: Accounts', 'dialogs/provider-accounts.tsx: Server address', 'dialogs/provider-accounts.tsx: On this computer',
+  'dialogs/provider-agent.tsx: Find an agent', 'dialogs/provider-agent.tsx: This agent', 'dialogs/provider-agent.tsx: Test connection', 'dialogs/provider-agent.tsx: Remove',
+  'dialogs/provider-models.tsx: Models', 'dialogs/provider-models.tsx: Set in config.json', 'dialogs/providers.tsx: Providers on your Home server',
+  'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
+  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
+  'dialogs/voice-cleanup.tsx: Manage providers', 'dialogs/voice-models.tsx: Spoken language',
+  'vault/VaultPage.tsx: Unlocked',
 ]);
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
-  'cloud-subscription/CloudPage.tsx: account.standing === "ended" ? "Your plan has ended" : "Choose a plan"',
-  'cloud-subscription/CloudPage.tsx: planOf(account)?.name ?? "Your plan"',
-  'dialogs/home-settings.tsx: account ? syncLabels[phase] : "Sync settings"',
+  'dialogs/updates.tsx: guide.complete ? "What changed since your last update" : "Recent changes"',
+  'dialogs/update-guide.tsx: version ? `Version ${version}` : "This version"',
+  'vault/VaultPage.tsx: isHome ? "Home Vault" : "Lock"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
+  'dialogs/provider-accounts.tsx: count ? "Add an account" : "Connect"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);
 
 /** Notes that say nothing about the setting. */
-const EMPTY_NOTES = new Set(['Takes effect in the desktop build', 'Not available yet']);
+const EMPTY_NOTES = new Set(['Takes effect in the desktop build', 'Not available yet', 'Checking for updates…']);
 
 const sourceOf = (path) => ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
 
@@ -86,7 +84,10 @@ function choice(expression) {
 /** The title of the section around a row, when the same component has it. */
 function sectionAround(row) {
   for (let node = row.parent; node; node = node.parent) {
-    if (!ts.isJsxElement(node) || node.openingElement.tagName.getText() !== 'Section') continue;
+    if (!ts.isJsxElement(node)) continue;
+    const heading = node.openingElement.getText().includes('"s-sub"') && node.children.find((each) => ts.isJsxElement(each) && each.openingElement.tagName.getText() === 'h3');
+    if (heading) return heading.children.map((each) => each.getText()).join('');
+    if (node.openingElement.tagName.getText() !== 'Section') continue;
     const title = node.openingElement.attributes.properties.find((each) => each.name?.getText() === 'title');
     return title ? textOf(title) ?? undefined : undefined;
   }
@@ -156,7 +157,7 @@ test('search knows each section and setting, and its note', () => {
 
 test('each entry of search is in the code of Settings', () => {
   const code = shown.map(([, path]) => readFileSync(path, 'utf8')).join('\n') + readFileSync(join(components, '../ui/build.ts'), 'utf8')
-    + readFileSync(join(components, 'boxes/BoxesPage.tsx'), 'utf8');
+    + ['boxes/Computers.tsx', 'boxes/Assignments.tsx', 'boxes/Hosts.tsx', 'byo-boxes/ByoCloudPage.tsx'].map((file) => readFileSync(join(components, file), 'utf8')).join('\n');
   assert.deepEqual(catalog.filter(({ label }) => !code.includes(label)).map(({ label }) => label), []);
   assert.deepEqual(catalog.filter(({ note }) => note && !code.includes(note)).map(({ label }) => label), []);
 });

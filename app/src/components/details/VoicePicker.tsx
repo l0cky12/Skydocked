@@ -7,9 +7,10 @@ import {
   findVoices, giveVoice, keyOfVoice, lookAgainAt, playSample, sample, setSpeed, stopSample, useFound, useReadyVoices, troubleOfBot, useVoiceOf, voiceOfBot,
 } from "../../ui/bot-voices";
 import { closeDialog, closeMenus, openDialog, openMenu, toast, topDialog, type Anchor } from "../../ui/overlay-state";
+import { params } from "../../ui/params";
 import { useView, useWorld } from "../../ui/session";
 import { Avatar, cssVars } from "../Avatar";
-import { openSettings } from "../dialogs/settings";
+import { openSetting } from "../dialogs/settings";
 import { Icon } from "../Icon";
 import { keepTabInside } from "../overlays/keep-tab-inside";
 import "./voices.css";
@@ -113,7 +114,7 @@ function moveInGrid(event: KeyboardEvent<HTMLElement>, reach: (key: string) => v
 const goToSettings = () => {
   closeMenus();
   if (topDialog()) closeDialog();
-  openSettings("voice", "read-aloud");
+  openSetting({ page: "voice", find: "read-aloud", seek: [{ text: "Read aloud" }] });
 };
 
 const NoVoices = () => (
@@ -202,6 +203,8 @@ export async function voiceFailed(bot: Bot, trouble: string) {
 
 /** Says why a Bot cannot speak and asks for another voice. */
 export function askForVoice(bot: Bot, reason: string) {
+  // The picker leads to Settings, which Quick Chat does not have.
+  if (params.quick) return toast(reason);
   findVoices();
   openDialog({
     className: "dialog-voices", title: `Choose a voice for ${bot.name}`,

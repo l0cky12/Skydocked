@@ -1,0 +1,268 @@
+[
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/settings.tsx:30",
+  "what": "The page name \"skills\" in the type SettingsPage. Without it, every openSettings(\"skills\") fails the type check",
+  "goes": "Remove the page name. Type errors then show every caller that is left"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/settings.tsx:172",
+  "what": "The page itself: label Skills, icon page, Content SkillsPage. The menu on the left of Settings is made from this list",
+  "goes": "Apps, Skills. The page list of Settings loses Skills; the bottom of the list keeps a link, “Skills, in Apps”"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/settings.tsx:12",
+  "what": "Import of SkillsPage",
+  "goes": "Remove the import here. Apps imports the part with skills from other programs"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/settings-search.ts:57",
+  "what": "Extra search words for the page: abilities packs categories. Search in Settings and in the palette finds the page with them. \"packs\" leads to the wrong place today: packs are in Apps",
+  "goes": "Give the words to the link to Apps, Skills. The word “packs” is right there, because packs are in Apps too"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/SettingsSearch.tsx:135",
+  "what": "The search in Settings lists the page Skills as a result and opens it (pick, line 86)",
+  "goes": "The result “Skills” opens Apps, Skills"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/palette.tsx:55",
+  "what": "Ctrl+K: the entry Skills under Settings, made from settingsPages",
+  "goes": "The entry Skills opens Apps, Skills. It becomes one entry with Manage skills"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/palette.tsx:68",
+  "what": "Ctrl+K: a skill from Claude Code, Codex, Grok or OpenCode opens openSettings(\"skills\", slug), with the slug in the search field. Needs a new place to go",
+  "goes": "Opens Apps, Skills with the name of the skill in its search field"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/palette.tsx:81",
+  "what": "Ctrl+K: a result of the settings search opens its page through openSetting(place.target); Skills is one of them",
+  "goes": "The result for Skills opens Apps, Skills"
+ },
+ {
+  "kind": "code",
+  "opensSettingsSkills": true,
+  "source": "app/src/inspect.ts:80",
+  "what": "Skydocked.openSettings(page, find), a hook for tests and tools",
+  "goes": "Keep the hook. Its callers for skills change, see the tools below"
+ },
+ {
+  "kind": "text",
+  "opensSettingsSkills": true,
+  "source": "app/src/components/dialogs/skills.tsx:206",
+  "what": "Apps > Skills: \"Write a skill for your Bots. The ones from Claude Code, Codex and other programs are in Settings, Skills.\" Plain text, not a link",
+  "goes": "Remove the sentence. The skills of the other programs are on the same page now"
+ },
+ {
+  "kind": "text",
+  "opensSettingsSkills": true,
+  "source": "src/cli.ts:275",
+  "what": "agentctl skill on, when the category is off: \"Turn the category on in Settings, Skills.\" The terminal cannot turn a category on",
+  "goes": "New text: “Turn the category on in Apps, Skills.”"
+ },
+ {
+  "kind": "text",
+  "opensSettingsSkills": true,
+  "source": "src/http.ts:106",
+  "what": "Answer 409 to an old app: \"Turn a skill on or off in Settings, Skills, or with agentctl skill on and agentctl skill off.\"",
+  "goes": "New text: “Turn a skill on or off in Apps, Skills, or with agentctl …”"
+ },
+ {
+  "kind": "test",
+  "opensSettingsSkills": true,
+  "source": "e2e/a11y.spec.ts:149",
+  "what": "Clicks Skills in Settings and checks the pages for accessibility, light and dark",
+  "goes": "Change the test to Apps, Skills"
+ },
+ {
+  "kind": "test",
+  "opensSettingsSkills": true,
+  "source": "e2e/marketplace.spec.ts:309",
+  "what": "Test \"skills from providers are in Settings and work without an approval\"; clicks Skills in Settings at line 319",
+  "goes": "Change the test to Apps, Skills"
+ },
+ {
+  "kind": "test",
+  "opensSettingsSkills": true,
+  "source": "test/provider-skills.test.ts:166",
+  "what": "Expects \"Settings, Skills\" in the 409 answer",
+  "goes": "Change the test to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:770",
+  "what": "Checks that Settings has a Skills page (check starts at line 759)",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1769",
+  "what": "openSkillSettings: Skydocked.openSettings(\"skills\")",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1780",
+  "what": "Switches, Bot menu, read and move (uses openSkillSettings)",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1815",
+  "what": "Finds a new skill, and the search opens it (uses openSkillSettings)",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1824",
+  "what": "Your own skill is used instead; no provider skill in Apps (uses openSkillSettings)",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1836",
+  "what": "The page fits 380 and 1100 px (uses openSkillSettings)",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "tool",
+  "opensSettingsSkills": true,
+  "source": "tools/visual/saving.mjs:1874",
+  "what": "The palette opens a provider skill on Settings > Skills",
+  "goes": "Change the check to Apps, Skills"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/reference.md:436",
+  "what": "Explains the page: open Settings, Skills; the bullets below describe the switch, the Bot menu and moving",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/reference.md:446",
+  "what": "The server looks again when you open Settings, Skills",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/design.md:235",
+  "what": "The new text reaches the Bots when you open Settings, Skills",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/design.md:239",
+  "what": "Security: Settings, Skills shows the text and the folder of every skill, and turns one off for all Bots",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/design.md:219",
+  "what": "\"Settings names the providers whose version is not used.\"",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": true,
+  "source": "docs/feature-map.md:736",
+  "what": "Row for category, switch, Bots, read and move: Settings, Skills",
+  "goes": "Change “Settings, Skills” to “Apps, Skills”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": false,
+  "source": "docs/feature-map.md:652",
+  "what": "Only names the check \"Apps lists Google and the connectors, and Settings has the installed skills\"",
+  "goes": "Change “Settings” to “Apps”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": false,
+  "source": "docs/feature-map.md:744",
+  "what": "Only names the check \"Apps lists Google and the connectors, and Settings has the installed skills\"",
+  "goes": "Change “Settings” to “Apps”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": false,
+  "source": "docs/home-parity.md:23",
+  "what": "Skills row: \"Skills tests and Settings\"",
+  "goes": "Change “Settings” to “Apps”"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": false,
+  "source": "CHANGELOG.md:70",
+  "what": "The palette opens skills in Connect apps or in Settings (history)",
+  "goes": "Leave. It is history"
+ },
+ {
+  "kind": "doc",
+  "opensSettingsSkills": false,
+  "source": "CHANGELOG.md:145",
+  "what": "Settings > Skills sorts them into Work, Personal and Other (history)",
+  "goes": "Leave. It is history"
+ },
+ {
+  "kind": "not a link",
+  "opensSettingsSkills": false,
+  "source": "app/src/components/dialogs/palette.tsx:49",
+  "what": "Ctrl+K command Manage skills: opens Apps > Skills",
+  "goes": "No change"
+ },
+ {
+  "kind": "not a link",
+  "opensSettingsSkills": false,
+  "source": "app/src/components/dialogs/palette.tsx:66",
+  "what": "Ctrl+K: your own skills and pack skills open Apps > Skills",
+  "goes": "No change"
+ },
+ {
+  "kind": "not a link",
+  "opensSettingsSkills": false,
+  "source": "app/src/components/bot-settings/Knowledge.tsx:24",
+  "what": "A Bot's settings: every skill opens Apps > Skills, also a provider skill, which Apps does not list",
+  "goes": "No change. This also repairs a fault of today: a provider skill opens Apps, which does not list it yet"
+ },
+ {
+  "kind": "not a link",
+  "opensSettingsSkills": false,
+  "source": "app/src/components/bot-settings/Knowledge.tsx:26",
+  "what": "A Bot's settings: Manage skills opens Apps > Skills",
+  "goes": "No change"
+ },
+ {
+  "kind": "not a link",
+  "opensSettingsSkills": false,
+  "source": "app/src/components/skills/SkillPicker.tsx:127",
+  "what": "Message box: Manage skills opens Apps > Skills",
+  "goes": "No change"
+ }
+]

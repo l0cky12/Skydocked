@@ -1,0 +1,5 @@
+#versions{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 24px)}
+#versions div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border-radius:12px;background:#1d1c20;color:#fff;font-size:13px}
+#versions b{font-weight:600;padding:0 8px}#versions button{min-height:30px;padding:0 12px;border:0;border-radius:8px;background:none;color:#d9d6dd;font:inherit;cursor:pointer}
+#versions button:hover{background:#34323a}#versions button[aria-pressed=true]{background:#fff;color:#1d1c20}#versions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.scroll{overflow-x:auto}.modes{width:100%;border-collapse:collapse;font-size:15px}.modes th,.modes td{text-align:left;font-weight:400;padding:10px 12px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}.modes thead th{color:var(--dim);font-size:13px}.modes td{white-space:nowrap}.modes .now{background:var(--soft)}.modes td.now,.modes thead .now{padding-left:12px}.modes thead .now{color:var(--text);font-weight:600}

@@ -56,10 +56,10 @@ async function useTab(tab, { agent, step, folder, other }) {
     await click('.vault-menu [role="menuitem"]:last-child');
     await shows('[data-vault-file]');
     await chooseFile(name, text);
-    await says('tr[data-status="new"]', first);
+    await says('li[data-status="new"]', first);
     await shoot(shot);
-    await click('[data-action="save-import"]');
-    await becomes(`!document.querySelector('[data-action="save-import"]')`);
+    await click('[data-import="choose"] [type="submit"]');
+    await becomes(`!document.querySelector('[data-import]')`);
   };
   // The previous Settings dialog can still be in the DOM during its exit animation.
   const settings = 'dialog.dialog-settings[open]';
@@ -74,7 +74,7 @@ async function useTab(tab, { agent, step, folder, other }) {
 
   await step('Settings shows an empty Vault', async () => {
     await tab.evaluate('Skydocked.openSettings("vault")');
-    await shows('.vault-empty');
+    await says('.settings-page', 'Nothing is saved yet');
     await shoot('1-empty');
   });
   await step('a .env file is previewed and saved, without its blank and its setting', async () => {
@@ -91,13 +91,12 @@ async function useTab(tab, { agent, step, folder, other }) {
     assert.deepEqual(entries.map(({ title }) => title), ['GitHub', 'STRIPE_SECRET_KEY']);
   });
   await step('the login shows the 2FA code that RFC 6238 gives for this moment', async () => {
-    await click('[data-entry="GitHub"]');
+    await tab.click('[data-entry="GitHub"]');
     await becomes(`/^\\d{3} \\d{3}$/.test(document.querySelector('[data-code]')?.textContent)`);
     const before = codeAt(Date.now() / 1_000);
     const shown = (await tab.evaluate(`document.querySelector('[data-code]').textContent`)).replace(' ', '');
     assert.ok([before, codeAt(Date.now() / 1_000), codeAt(Date.now() / 1_000 - 2)].includes(shown), `${shown} is not ${before}`);
     await shoot('4-code');
-    await click('.vault-view .is-solid');
   });
   await step('a Bot cannot copy the key, password or code into a file', async () => {
     const { id } = await client.call('POST', '/v1/sessions', { title: 'Scout' });
@@ -111,7 +110,7 @@ async function useTab(tab, { agent, step, folder, other }) {
     await client.call('PUT', '/v1/permissions', permissions);
   });
   await step('locking after reopening Settings hides the entries and unlocking restores them', async () => {
-    await click(`${settings} > .dialog-close`);
+    await click(`${settings} [data-action="close-dialog"]:not(.dialog-close)`);
     await becomes(`!document.querySelector('${settings}')`);
     await tab.evaluate('Skydocked.openSettings("vault")');
     await toggleLock();
@@ -133,16 +132,16 @@ async function useTab(tab, { agent, step, folder, other }) {
     assert.deepEqual(await other.client.call('POST', '/v1/vault/restore', { bundle, passphrase: PASSPHRASE }), { added: 2, updated: 0, unchanged: 0 });
     assert.deepEqual((await other.client.call('GET', '/v1/vault')).entries.map(({ title }) => title), ['GitHub', 'STRIPE_SECRET_KEY']);
 
-    await tab.click('.vault-tools summary');
     await click('[data-action="restore-vault"]');
-    await shows('.dialog-small [name="passphrase"]');
+    await shows('.s-vault-form [name="passphrase"]');
     await chooseFile('skydocked-vault.json', bundle);
-    await tab.click('.dialog-small [name="passphrase"]');
+    await tab.click('.s-vault-form [name="passphrase"]');
     await tab.type('a wrong passphrase');
-    await click('.dialog-small [type="submit"]');
-    await says('.dialog-small [role="alert"]', 'does not open the backup');
+    await click('.s-vault-form [type="submit"]');
+    await says('.s-vault-form [role="alert"]', 'does not open the backup');
     await shoot('6-wrong-passphrase');
     await tab.key('Escape');
+    await becomes(`!document.querySelector('.s-vault-form')`);
   });
   await step('no file, log or answer holds a secret, and neither does the page', async () => {
     const files = [agent, other].flatMap(({ home }) => readdirSync(home, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()));

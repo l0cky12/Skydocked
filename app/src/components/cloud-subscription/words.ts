@@ -23,20 +23,24 @@ export function noteOfBox({ status, isHome, paymentDue }: CloudBox): string | un
   if (isHome && status === "running") return HOME_BOX;
   if (status === "suspended") return "Your plan does not cover this box now. Its files are kept.";
   if (status === "failed") return "The box did not start. Skydocked Cloud tries again on its own.";
-  if (status === "provisioning") return "This can take a few minutes.";
-  return undefined;
+  if (status === "provisioning") return "Ready in a few minutes";
+  return status === "running" ? "A Debian 13 computer. It stays on when this one is off." : undefined;
 }
 
 export const isChanging = ({ status }: CloudBox) => status !== "running" && status !== "suspended";
 
-export const quotaOf = ({ boxes: { length }, quota }: CloudAccount) => `${length} / ${boxes(quota)}`;
+export const quotaOf = ({ boxes: { length }, quota }: CloudAccount) => `${length} of ${quota}`;
 
-export const planOf = ({ plan, plans }: CloudAccount): CloudPlan | undefined => plans.find(({ id }) => id === plan);
+const planOf = ({ plan, plans }: CloudAccount): CloudPlan | undefined => plans.find(({ id }) => id === plan);
+export function nameOfPlan(account: CloudAccount): string {
+  const plan = planOf(account);
+  return plan ? `${plan.name} plan` : "Your plan";
+}
 
 export const isSubscribed = ({ standing }: CloudAccount) => standing === "good" || standing === "past_due";
 
 export function noteOfPlan({ standing, endsAt }: CloudAccount): string {
-  if (standing === "on_hold") return "Your plan is on hold until you pay its open invoice. Your boxes are paused, and their files are kept.";
+  if (standing === "on_hold") return "Your plan is on hold until you pay its open invoice. Your boxes are paused and their files are kept.";
   if (standing === "past_due") return "Your last payment failed. Update your card to keep your boxes running.";
   return endsAt ? `Ends on ${dayOf(endsAt)}. Your boxes pause then, and their files are kept.` : "Your boxes stay on while this computer is off.";
 }
@@ -47,8 +51,8 @@ export function whyNoBox(account: CloudAccount): string | null {
   if (account.standing === "past_due") return "Update your card first.";
   if (account.boxes.length < account.quota) return null;
   const next = nextPlan(account);
-  if (account.boxes.some(({ isHome }) => isHome)) return next ? `Skydocked Home uses one box. ${next.name} has room for ${boxes(next.boxes)}.` : "Skydocked Home uses one box, and your plan is full.";
-  return next ? `Your plan is full. ${next.name} has room for ${boxes(next.boxes)}.` : "Your plan is full. Delete a box to make room.";
+  if (account.boxes.some(({ isHome }) => isHome)) return next ? `Skydocked Home uses one box. Upgrade to ${next.name} for ${boxes(next.boxes)}.` : "Skydocked Home uses one box, and your plan is full.";
+  return next ? `Your plan is full. Delete a box, or upgrade to ${next.name} for ${boxes(next.boxes)}.` : "Your plan is full. Delete a box to make room.";
 }
 
 export const describePlan = ({ boxes: count }: CloudPlan) => `${boxes(count)} that ${count === 1 ? "stays" : "stay"} on day and night`;

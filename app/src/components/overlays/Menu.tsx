@@ -182,7 +182,7 @@ export function Menu({ menu, level }: { menu: OpenMenu; level: number }) {
 }
 
 function Item({ entry, index }: { entry: MenuAction; index: number }) {
-  const { label, icon, value, danger, checked, disabled, sub } = entry;
+  const { label, icon, value, note, danger, checked, disabled, sub } = entry;
   return (
     <button
       className={`menu-item${danger ? " is-danger" : ""}`}
@@ -194,7 +194,7 @@ function Item({ entry, index }: { entry: MenuAction; index: number }) {
       disabled={disabled}
     >
       {icon && <Icon name={icon} size={18} />}
-      <span>{label}</span>
+      <span>{label}{note && <small className="menu-note">{note}</small>}</span>
       {value && <small>{value}</small>}
       {sub ? <Icon name="chevronRight" size={13} /> : checked && <Icon name="check" size={14} />}
     </button>

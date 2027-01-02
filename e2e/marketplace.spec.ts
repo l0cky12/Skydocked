@@ -15,6 +15,8 @@ const closed = (page: Page) => expect(page.locator(".apps-detail-page")).toHaveC
 
 const details = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 
+const packItem = (page: Page, id: string) => page.locator(`.skills-look [data-item$="/${id}"]`);
+
 async function selectSkills(page: Page) {
   await page.getByRole("dialog", { name: "Apps", exact: true }).getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "Skills", exact: true }).click();
@@ -80,7 +82,7 @@ test("search, filter and open a skill or a custom connector", async ({ page }) =
   await expect(dialog.getByRole("button", { name: "Add a custom app" })).toBeFocused();
   await search.fill("meeting notes");
   await dialog.getByRole("button", { name: "Open Meeting notes" }).click();
-  await expect(dialog.getByRole("button", { name: "Edit Meeting notes" })).toBeFocused();
+  await expect(dialog.locator('[data-item="own:meeting-notes"] .s-item-head')).toBeFocused();
   await expect(dialog.getByRole("button", { name: "Skills", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
 });
@@ -134,34 +136,29 @@ test("read, connect and uninstall a whole skill pack", async ({ page }, info) =>
   await search.press("Tab");
   await selectSkills(page);
   await expect(search).toHaveValue("P-Stack");
-  const open = dialog.getByRole("button", { name: "Connect P-Stack" });
-  await open.click();
-  const pack = details(page, "P-Stack");
-  await expect(pack.locator("img.app-tile")).toHaveAttribute("src", /lauren-tan\.jpg/);
+  const pack = packItem(page, "pstack");
+  await expect(dialog.locator('[data-item^="pack:"]')).toHaveCount(1);
+  await expect(pack).toContainText("Not connected");
+  await pack.locator(".s-item-head").click();
   await expect(pack.locator("[data-pack-skill]")).toHaveCount(5);
+  await pack.getByText("Developer information").click();
   await expect(pack.getByText("Lauren Tan and Michael Denyer")).toBeVisible();
   await info.attach("pack-detail", { body: await pack.screenshot(), contentType: "image/png" });
   await pack.getByRole("button", { name: "Show 1 more" }).click();
   await expect(pack.locator("[data-pack-skill]")).toHaveCount(6);
-  await pack.getByRole("button", { name: "Read Document" }).click();
+  await pack.getByRole("button", { name: "Read skill: Document" }).click();
   await expect(pack.getByRole("region", { name: "Skill instructions" })).toContainText("Sample instructions for Document");
-  await page.keyboard.press("Escape");
-  await closed(page);
-  await expect(open).toBeFocused();
-  await open.click();
   await pack.getByRole("button", { name: "Connect", exact: true }).click();
-  await closed(page);
-  await dialog.getByRole("button", { name: "Manage P-Stack" }).click();
   await expect(pack.getByText("Connected for all Bots.")).toBeVisible();
+  const confirm = pack.getByRole("alertdialog", { name: /^Uninstall P-Stack\?/ });
   await pack.getByRole("button", { name: "Uninstall", exact: true }).click();
-  const confirm = page.getByRole("dialog", { name: "Uninstall P-Stack?" }).and(page.locator("dialog[open]"));
   await confirm.getByRole("button", { name: "Cancel" }).click();
   await expect(pack.getByText("Connected for all Bots.")).toBeVisible();
   await pack.getByRole("button", { name: "Uninstall", exact: true }).click();
   await confirm.getByRole("button", { name: "Uninstall" }).click();
-  await expect(open).toBeVisible();
+  await expect(pack).toContainText("Not connected");
   await search.clear();
-  await expect(dialog.locator('.skills [data-skill="weekly-report"]')).toBeVisible();
+  await expect(dialog.locator('[data-item="own:weekly-report"]')).toBeVisible();
 });
 
 test("declining a pack update keeps the installed copy", async ({ page }) => {
@@ -170,40 +167,46 @@ test("declining a pack update keeps the installed copy", async ({ page }) => {
     contentType: "text/javascript",
     body: `
       import { createSampleMarket as original } from "/src/core/skills/sample-market.ts?original";
+      const next = (pack) => pack.id === "pstack" ? {
+        ...pack, version: "next", description: "A newer pack",
+        skills: [...pack.skills, { id: "new-skill", name: "New skill", description: "A new entry.", sha256: "sample" }],
+      } : pack;
+      const publish = (market) => ({ ...market, catalogs: market.catalogs.map((catalog) => ({ ...catalog, packs: catalog.packs.map(next) })) });
       export function createSampleMarket() {
         const service = original();
-        return { ...service, async refreshSkillPacks() {
-          const market = await service.refreshSkillPacks();
-          if (!market.downloads.some(({ pack }) => pack.id === "pstack")) return market;
-          return { ...market, catalogs: market.catalogs.map((catalog) => ({
-            ...catalog, packs: catalog.packs.map((pack) => pack.id === "pstack" ? {
-              ...pack, version: "next", description: "A newer pack",
-              skills: [...pack.skills, { id: "new-skill", name: "New skill", description: "A new entry.", sha256: "sample" }],
-            } : pack),
-          })) };
-        } };
+        return {
+          ...service,
+          async refreshSkillPacks() {
+            const market = await service.refreshSkillPacks();
+            return market.downloads.some(({ pack }) => pack.id === "pstack") ? publish(market) : market;
+          },
+          async changeSkillPack(change) {
+            const market = await service.changeSkillPack(change);
+            if (!change.skills?.includes("new-skill")) return market;
+            return { ...publish(market), downloads: market.downloads.map((each) => ({ ...each, pack: next(each.pack) })) };
+          },
+        };
       }
     `,
   }));
   const dialog = await marketplace(page);
   await selectSkills(page);
-  await dialog.getByRole("button", { name: "Connect P-Stack" }).click();
-  const pack = details(page, "P-Stack");
+  const pack = packItem(page, "pstack");
+  await pack.locator(".s-item-head").click();
   await pack.getByRole("button", { name: "Connect", exact: true }).click();
-  await closed(page);
-  await dialog.getByRole("button", { name: "Refresh catalog" }).click();
-  await dialog.getByRole("button", { name: "Review update P-Stack" }).click();
-  await expect(pack.getByRole("heading", { name: "Skills (6)" })).toBeVisible();
-  await pack.getByRole("button", { name: "Review update", exact: true }).click();
-  await expect(pack.getByRole("heading", { name: "Skills (7)" })).toBeVisible();
-  await expect(pack.getByRole("button", { name: "Approve update" })).toBeVisible();
+  await expect(pack.getByText("Connected for all Bots.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Refresh the catalog" }).click();
+  await expect(pack).toContainText("Update ready");
+  await expect(pack).toContainText("An update is ready. It adds 1 skill. Bots keep using the installed copy until you approve.");
+  await expect(pack.getByRole("button", { name: "Show 2 more" })).toBeVisible();
   await pack.getByRole("button", { name: "Decline update" }).click();
-  await expect(pack.getByRole("heading", { name: "Skills (6)" })).toBeVisible();
+  await expect(pack.getByRole("button", { name: "Show 1 more" })).toBeVisible();
   await expect(pack.getByRole("button", { name: "Approve update" })).toHaveCount(0);
   await expect(pack.getByText("Connected for all Bots.")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await closed(page);
-  await expect(dialog.getByRole("button", { name: "Review update P-Stack" })).toBeVisible();
+  await pack.getByRole("button", { name: "Review update" }).click();
+  await pack.getByRole("button", { name: "Approve update" }).click();
+  await expect(pack.getByRole("button", { name: "Show 2 more" })).toBeVisible();
+  await expect(pack.getByRole("button", { name: "Approve update" })).toHaveCount(0);
 });
 
 for (const width of [390, 1280]) {
@@ -306,43 +309,35 @@ test("Obsidian connects and changes with only the keyboard", async ({ page }) =>
   await expect(dialog.getByRole("combobox")).toBeFocused();
 });
 
-test("skills from providers are in Settings and work without an approval", async ({ page }) => {
+test("skills from providers are in Apps and work without an approval", async ({ page }) => {
   const dialog = await marketplace(page);
   await selectSkills(page);
   await expect(dialog.getByRole("button", { name: "New skill" })).toBeVisible();
-  await expect(dialog.getByText(/Waiting for your approval|Release notes/)).toHaveCount(0);
+  await expect(dialog.getByText("Waiting for your approval")).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: /Reject|Review/ })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-
-  await page.keyboard.press("Control+,");
-  const settings = page.getByRole("dialog", { name: "Settings" });
-  await settings.getByRole("button", { name: "Skills" }).click();
-  await expect(settings.getByRole("switch", { checked: true })).toHaveCount(3);
-  await settings.getByRole("button", { name: /^Work/ }).click();
-  await expect(settings.getByRole("switch", { name: "Release notes" })).toBeChecked();
-  await settings.getByRole("button", { name: /^Who can use Work skills/ }).click();
+  await expect(dialog.getByRole("switch", { checked: true })).toHaveCount(3);
+  await dialog.getByRole("button", { name: /^Who can use Work skills/ }).click();
   await page.getByRole("dialog", { name: "Who can use Work skills" }).getByRole("button", { name: "Quill" }).click();
   await page.keyboard.press("Escape");
-  await settings.locator(".settings-back").click();
-  await expect(settings.getByRole("button", { name: /^Work/ })).toContainText("Quill only");
+  const work = dialog.locator('[data-category="work"] [data-item]');
+  await expect(work.first()).toContainText("Quill only");
 
-  await page.keyboard.press("Enter");
-  const heading = settings.getByRole("heading", { level: 2 });
-  await expect(heading).toHaveText("Work");
-  for (let left = await settings.locator(".skill-row").count(); left > 0; left--) {
-    await settings.locator(".skill-row [data-skill]").first().focus();
+  for (let left = await work.count(); left > 0; left--) {
+    const id = await work.first().getAttribute("data-item");
+    await work.first().locator(".s-item-head").focus();
     await page.keyboard.press("Enter");
-    await settings.getByRole("button", { name: "Category: Work" }).focus();
+    await dialog.getByRole("button", { name: "Category: Work" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitemradio", { name: "Work" })).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("menuitemradio", { name: "Personal" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(settings.locator(".skill-tiles, .skill-row")).toHaveCount(left > 1 ? left - 1 : 1);
-    await expect(heading).toBeFocused();
+    await expect(work).toHaveCount(left - 1);
+    await expect(dialog.locator(`[data-category="personal"] [data-item="${id}"] .s-item-head`)).toBeFocused();
+    await page.keyboard.press("Enter");
   }
-  await expect(heading).toHaveText("Skills");
+  await expect(dialog.locator('[data-category="work"]')).toHaveCount(0);
 });
 
 test("review and edit a Dr. Eggbot proposal before creating the bot", async ({ page }) => {

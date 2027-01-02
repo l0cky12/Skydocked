@@ -41,7 +41,7 @@ const commands = [
   { form: /^npm run (verify:browser|verify:home-parity)$/, exists: (script) => script in JSON.parse(read('package.json')).scripts },
   { form: /^cargo test --test (\w+)$/, exists: (name) => existsSync(join(root, 'src-tauri/tests', `${name}.rs`)) },
   { form: /^node (scripts\/meeting-notes\/\w+\.mjs)(?: [\w-]+)*$/, exists: (file) => existsSync(join(root, file)) },
-  { form: /^node --test (app\/test\/[\w-]+\.test\.mjs)$/, exists: (file) => existsSync(join(root, file)) },
+  { form: /^node --test ((?:app\/test|scripts)\/[\w-]+\.test\.mjs)$/, exists: (file) => existsSync(join(root, file)) },
   { form: /^npm --prefix e2e test -- ([\w-]+\.spec\.ts)$/, exists: (file) => existsSync(join(root, 'e2e', file)) },
   { form: /^npx vitest run (test\/\S+\.test\.ts)$/, exists: (file) => existsSync(join(root, file)) },
   { form: /^npx vitest run (test\/\S+\.test\.ts) -t "([^"]+)"$/, exists: testExists },

@@ -1,23 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { exportConversation, exportWorkspace, loadedItems, type ExportFormat } from "../../core/export";
 import {
   countMessages, previewImport, readImport, type ImportedConversation, type ImportedCopy, type ImportState,
 } from "../../core/import";
+import type { TransferFile } from "../../core/transfer";
 import type { World } from "../../core/types";
-import { saveTransfer } from "./export-parts";
+import { saveFile } from "../../ui/actions";
 import { addCopies, currentCopies, followCopies, MAX_COPIES_MB, removeCopy, useCopies } from "../../ui/imports";
-import { openDialog, toast } from "../../ui/overlay-state";
+import { toast } from "../../ui/overlay-state";
 import { core, currentBot, useWorld } from "../../ui/session";
+import { Avatar } from "../Avatar";
+import { Icon } from "../Icon";
 import { conversationHtml, exportHtml } from "../conversation-html";
 import "../transcript.css";
 import "./backup.css";
-import { ask } from "./form";
-import { Fact, PickButton, Row, Section, type Choice } from "./setting-rows";
+import { ExportParts, TOO_BIG } from "./export-parts";
+import { Buttons, Glyph, None, Status, Sure, Tell } from "./setting-parts";
+import { PickButton, Row, Section, type Choice } from "./setting-rows";
 
 const FORMATS: readonly Choice<ExportFormat | "html">[] = [
-  { value: "html", label: "HTML" },
-  { value: "md", label: "Markdown" },
-  { value: "json", label: "JSON" },
+  { value: "html", label: "HTML", note: "To read or print" },
+  { value: "md", label: "Markdown", note: "For notes" },
+  { value: "json", label: "JSON", note: "Can be imported again" },
 ];
 
 const STATES = {
@@ -26,51 +30,78 @@ const STATES = {
 } satisfies Record<ImportState, string>;
 
 const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-const day = (date: string) => new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const day = (date: string) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 const isLoaded = (world: World) => ({ id }: { readonly id: string }) => loadedItems(world, id) !== null;
+
+interface TooBig {
+  readonly from: "workspace" | "conversation";
+  readonly file: TransferFile;
+}
 
 function SaveSection() {
   const world = useWorld((value) => value);
   const [chosen, setChosen] = useState(() => currentBot()?.id);
   const [format, setFormat] = useState<ExportFormat | "html">("html");
+  const [tooBig, setTooBig] = useState<TooBig | null>(null);
   const missing = world.bots.filter((bot) => !isLoaded(world)(bot));
   const bot = world.bots.find(({ id }) => id === chosen) ?? world.bots[0];
 
-  const saveWorkspace = () => {
-    const file = exportWorkspace(core.snapshot(), new Date(), MAX_COPIES_MB);
-    if (file) saveTransfer(file);
+  const save = (from: TooBig["from"], file: TransferFile | null) => {
+    if (!file) return;
+    if (!file.warning) {
+      setTooBig(null);
+      return saveFile(file);
+    }
+    setTooBig(tooBig?.from === from ? null : { from, file });
   };
   const saveConversation = () => {
     if (!bot) return;
-    const file = format === "html" ? exportHtml(core.snapshot(), bot.id) : exportConversation(core.snapshot(), bot.id, format, new Date(), MAX_COPIES_MB);
-    if (file) saveTransfer(file);
+    save("conversation", format === "html" ? exportHtml(core.snapshot(), bot.id) : exportConversation(core.snapshot(), bot.id, format, new Date(), MAX_COPIES_MB));
   };
+  const parts = (from: TooBig["from"]) => tooBig?.from === from && <div className="s-sub"><h3>{TOO_BIG}</h3><ExportParts file={tooBig.file} /></div>;
 
   return (
-    <Section title="Save">
-      <Row label="Every conversation" note={`${counted(world.bots.length, "conversation")} in JSON, without routine runs and shared files`}>
-        <button className="pill is-quiet" data-action="save-workspace" disabled={missing.length > 0 || !bot} onClick={saveWorkspace}>
+    <Section title="Save a copy">
+      <Row
+        label="Every conversation"
+        note={missing.length > 0
+          ? <span role="status">A backup needs every conversation. Not loaded yet: {missing.map(({ name }) => name).join(", ")}</span>
+          : `${counted(world.bots.length, "conversation")} in JSON, without routine runs and shared files`}
+      >
+        <button
+          type="button" className="pill" data-action="save-workspace" disabled={missing.length > 0 || !bot}
+          onClick={() => save("workspace", exportWorkspace(core.snapshot(), new Date(), MAX_COPIES_MB))}
+        >
           Save backup
         </button>
       </Row>
-      {missing.length > 0 && (
-        <p className="backup-note" role="status">
-          A backup needs every conversation. Not loaded yet: {missing.map(({ name }) => name).join(", ")}
-        </p>
-      )}
+      {parts("workspace")}
       {bot && (
         <Row label="One conversation" note="Only JSON can be imported again">
           <PickButton
-            label="Conversation" name="backup-bot" value={bot.id} onPick={setChosen}
-            choices={world.bots.map(({ id, name }) => ({ value: id, label: name }))}
+            label="Conversation" name="backup-bot" value={bot.id} choices={world.bots.map(({ id, name }) => ({ value: id, label: name }))}
+            onPick={(id) => {
+              setChosen(id);
+              setTooBig(null);
+            }}
           />
-          <PickButton label="Format" name="backup-format" value={format} onPick={setFormat} choices={FORMATS} />
-          <button className="pill is-quiet" data-action="save-conversation" disabled={!loadedItems(world, bot.id)} onClick={saveConversation}>
+          <PickButton
+            label="Format" name="backup-format" value={format} choices={FORMATS}
+            onPick={(value) => {
+              setFormat(value);
+              setTooBig(null);
+            }}
+          />
+          <button
+            type="button" className="pill" data-action="save-conversation" aria-label={`Save the conversation with ${bot.name}`}
+            disabled={!loadedItems(world, bot.id)} onClick={saveConversation}
+          >
             Save
           </button>
         </Row>
       )}
+      {parts("conversation")}
     </Section>
   );
 }
@@ -85,28 +116,33 @@ function Preview({ fileName, conversations, saving, onCancel, onImport }: {
   const copies = useCopies();
   const world = useWorld((value) => value);
   const entries = useMemo(() => previewImport(conversations, world, copies), [conversations, world, copies]);
-  const waiting = entries.filter(({ state }) => state === "unloaded").length;
-  const fresh = entries.filter(({ state }) => state === "new").length;
+  const count = (...states: readonly ImportState[]) => entries.filter(({ state }) => states.includes(state)).length;
+  const waiting = count("unloaded");
+  const fresh = count("new");
+  const here = count("current", "imported");
   const outcome = [
     fresh > 0 && `${fresh} will be added.`,
+    fresh > 0 && here > 0 && `${here} ${here === 1 ? "is" : "are"} already here.`,
     waiting > 0 && `${waiting} cannot be compared until the current conversation has loaded.`,
   ].filter(Boolean).join(" ") || "There is nothing new to add.";
   return (
-    <div className="import-preview" role="group" aria-label={`Preview of ${fileName}`}>
-      <p className="backup-note" role="status">
-        {fileName} has {counted(entries.length, "conversation")}. {outcome}
-      </p>
-      {entries.map(({ conversation: { bot, exportedAt }, messages, state }, i) => (
-        <Fact key={i} label={bot.name} note={`${counted(messages, "message")}, exported ${day(exportedAt)}`} value={STATES[state]} />
-      ))}
-      <footer className="dialog-actions">
-        <button className="pill is-quiet" data-action="cancel-import" disabled={saving} onClick={onCancel}>
-          Cancel
-        </button>
-        <button className="pill is-solid" data-action="confirm-import" disabled={saving || !fresh} onClick={onImport}>
+    <div className="s-sheet" role="group" aria-label="Import conversations" data-import-preview="">
+      <h3>{fileName} has {counted(entries.length, "conversation")}</h3>
+      <p className="s-about" role="status">{outcome}</p>
+      <ul className="s-rulelist">
+        {entries.map(({ conversation: { bot, exportedAt }, messages, state }, i) => (
+          <li key={i}>
+            <span className="s-name">{bot.name}<small>{counted(messages, "message")}, exported {day(exportedAt)}</small></span>
+            <Status>{STATES[state]}</Status>
+          </li>
+        ))}
+      </ul>
+      <Buttons>
+        <button type="button" className="pill" data-action="cancel-import" data-escape="" disabled={saving} onClick={onCancel}>Cancel</button>
+        <button type="button" className="pill is-solid" data-action="confirm-import" autoFocus disabled={saving || !fresh} onClick={onImport}>
           {fresh ? `Import ${counted(fresh, "conversation")}` : "Nothing to import"}
         </button>
-      </footer>
+      </Buttons>
     </div>
   );
 }
@@ -123,7 +159,7 @@ interface Chosen {
   readonly conversations?: readonly ImportedConversation[];
 }
 
-function ImportSection() {
+function ImportSection({ button }: { button: RefObject<HTMLButtonElement | null> }) {
   const input = useRef<HTMLInputElement>(null);
   const reading = useRef(0);
   const [chosen, setChosen] = useState<Chosen | null>(null);
@@ -136,13 +172,17 @@ function ImportSection() {
     if (turn !== reading.current) return;
     setChosen({ fileName: file.name, ...(result.ok ? { conversations: result.conversations } : { trouble: `was not imported. ${result.reason}` }) });
   };
+  const close = () => {
+    setChosen(null);
+    button.current?.focus();
+  };
   const add = async (file: Chosen, conversations: readonly ImportedConversation[]) => {
     setSaving(true);
     const result = await addCopies(conversations);
     setSaving(false);
     if (typeof result === "string") return setChosen({ ...file, trouble: UNSAVED[result] });
     const { added } = result;
-    setChosen(null);
+    close();
     toast(added ? `Imported ${counted(added, "conversation")}` : "There was nothing new to import");
   };
 
@@ -160,43 +200,20 @@ function ImportSection() {
             if (file) void choose(file);
           }}
         />
-        <button className="pill is-quiet" data-action="choose-import" disabled={saving} onClick={() => input.current?.click()}>
+        <button type="button" className="pill" data-action="choose-import" ref={button} disabled={saving} onClick={() => input.current?.click()}>
+          <Icon name="page" size={16} />
           Choose file
         </button>
       </Row>
-      {chosen?.trouble && (
-        <p className="backup-note is-trouble" role="alert">
-          {chosen.fileName} {chosen.trouble}
-        </p>
-      )}
+      {chosen?.trouble && <Tell kind="bad">{chosen.fileName} {chosen.trouble}</Tell>}
       {chosen?.conversations && (
         <Preview
           fileName={chosen.fileName} conversations={chosen.conversations} saving={saving}
-          onCancel={() => setChosen(null)} onImport={() => void add(chosen, chosen.conversations ?? [])}
+          onCancel={close} onImport={() => void add(chosen, chosen.conversations ?? [])}
         />
       )}
     </Section>
   );
-}
-
-function viewCopy({ bot, items, exportedAt, importedAt }: ImportedCopy) {
-  const names = new Map([...currentCopies().map((copy) => copy.bot), ...core.snapshot().bots].map(({ id, name }) => [id, name]));
-  const html = conversationHtml(items, bot.name, (id) => names.get(id) ?? "Another Bot");
-  openDialog({
-    className: "dialog-file",
-    label: `Read-only copy of ${bot.name}`,
-    body: (
-      <>
-        <header className="file-head">
-          <b>{bot.name}</b>
-          <small>
-            Read-only copy, exported {day(exportedAt)}, imported {day(importedAt)}
-          </small>
-        </header>
-        <div className="transcript imported-transcript scrolls" tabIndex={0} dangerouslySetInnerHTML={{ __html: html }} />
-      </>
-    ),
-  });
 }
 
 const NOT_REMOVED = {
@@ -204,52 +221,73 @@ const NOT_REMOVED = {
   unsure: "may not be removed. Look here again after you restart Skydocked",
 };
 
-const confirmRemove = ({ id, bot }: ImportedCopy) =>
-  ask({
-    title: `Remove the copy of ${bot.name}?`,
-    text: "Only this imported copy is removed. The Bot and its current conversation stay as they are.",
-    confirm: "Remove",
-    danger: true,
-    onSubmit: async () => {
-      const saving = await removeCopy(id);
-      if (saving !== "saved") toast(`The copy of ${bot.name} ${NOT_REMOVED[saving]}`);
-    },
-  });
+function Transcript({ copy: { bot, items } }: { copy: ImportedCopy }) {
+  const html = useMemo(() => {
+    const names = new Map([...currentCopies().map((copy) => copy.bot), ...core.snapshot().bots].map(({ id, name }) => [id, name]));
+    return conversationHtml(items, bot.name, (id) => names.get(id) ?? "Another Bot");
+  }, [bot, items]);
+  return (
+    <div className="s-pre-copy" role="group" aria-label={`Copy of ${bot.name}`}>
+      <div className="transcript imported-transcript scrolls" tabIndex={0} dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  );
+}
 
-function Copies() {
+function Copy({ copy, onRemoved }: { copy: ImportedCopy; onRemoved: () => void }) {
+  const { id, bot, items, exportedAt, importedAt } = copy;
+  const own = useWorld(({ bots }) => bots.find((each) => each.id === bot.id));
+  const [isOpen, setOpen] = useState(false);
+  const [asks, setAsks] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const remove = async () => {
+    setRemoving(true);
+    const saving = await removeCopy(id);
+    setRemoving(false);
+    setAsks(false);
+    toast(saving === "saved" ? "Copy removed" : `The copy of ${bot.name} ${NOT_REMOVED[saving]}`);
+    if (saving === "saved") onRemoved();
+  };
+  return (
+    <>
+      <Row
+        lead={own ? <Avatar bot={own} size="36px" still /> : <Glyph icon="bot" />} label={bot.name}
+        note={`${counted(countMessages(items), "message")}, exported ${day(exportedAt)}, imported ${day(importedAt)}`}
+      >
+        <button
+          type="button" className="pill" data-action="view-copy" aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "View"} the copy of ${bot.name}`}
+          onClick={() => setOpen(!isOpen)}
+        >
+          {isOpen ? "Hide" : "View"}
+        </button>
+        <button type="button" className="pill" data-action="remove-copy" aria-label={`Remove the copy of ${bot.name}`} onClick={() => setAsks(true)}>Remove</button>
+      </Row>
+      {isOpen && <Transcript copy={copy} />}
+      {asks && (
+        <Sure confirm="Remove" busy={removing} onConfirm={() => void remove()} onCancel={() => setAsks(false)}>
+          Remove the copy of {bot.name}? Only this imported copy is removed. The Bot and its current conversation stay as they are.
+        </Sure>
+      )}
+    </>
+  );
+}
+
+function Copies({ onRemoved }: { onRemoved: () => void }) {
   const copies = useCopies();
   useEffect(followCopies, []);
-  if (!copies.length) return null;
   return (
-    <Section title="Imported copies">
-      <p className="backup-note">Read-only. You cannot reply in a copy, and your Bots do not see it.</p>
-      {copies.map((copy) => (
-        <Row
-          key={copy.id} label={copy.bot.name}
-          note={`${counted(countMessages(copy.items), "message")}, exported ${day(copy.exportedAt)}, imported ${day(copy.importedAt)}`}
-        >
-          <button className="pill is-quiet" data-action="view-copy" aria-label={`View the copy of ${copy.bot.name}`} onClick={() => viewCopy(copy)}>
-            View
-          </button>
-          <button className="pill is-quiet" data-action="remove-copy" aria-label={`Remove the copy of ${copy.bot.name}`} onClick={() => confirmRemove(copy)}>
-            Remove
-          </button>
-        </Row>
-      ))}
+    <Section title="Imported copies" about="Read-only. You cannot reply in a copy, and your Bots do not see it.">
+      {copies.length ? copies.map((copy) => <Copy key={copy.id} copy={copy} onRemoved={onRemoved} />) : <None>No imported copies</None>}
     </Section>
   );
 }
 
-export function openBackup() {
-  openDialog({
-    className: "dialog-backup",
-    title: "Backup and import",
-    body: (
-      <div className="backup-page scrolls">
-        <SaveSection />
-        <ImportSection />
-        <Copies />
-      </div>
-    ),
-  });
+export function Backup() {
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <SaveSection />
+      <ImportSection button={button} />
+      <Copies onRemoved={() => button.current?.focus()} />
+    </>
+  );
 }

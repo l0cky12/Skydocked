@@ -236,7 +236,7 @@ All workspaces and apps use this one path. `agentd` tells the apps apart by thei
 
 ### Post to Slack
 
-A Bot can list channels, read and search messages, and post. Auto-review checks these actions. To confirm every post yourself, add “Ask before posting to Slack” under **Settings > Permissions > Ask first**.
+A Bot can list channels, read and search messages, and post. Auto-review checks these actions. To confirm every post yourself, add “Ask before posting to Slack” under **Settings > Permissions > Rules > Ask first**.
 Search looks through the newest 1,000 messages of one channel, without replies in threads, because Slack has no search for bots.
 
 A routine can post its last reply without a question, if you allow the channel in two places:
@@ -284,7 +284,7 @@ If your tailnet approves each new device, the account says **Needs approval** un
 To use a second tailnet, select **Add another account**. Bots use the default account unless they name another one. To change it, select **Make default**.
 **Remove** signs the device out of the tailnet and deletes its keys from this computer. If Tailscale cannot be reached, Skydocked keeps the keys and tries again the next time it starts.
 
-If the page says that Tailscale is missing, the computer or server that runs your Bots has a version of Skydocked without this part. On [Skydocked Home](skydocked-home.md), the box has an older image. Skydocked Cloud updates it when nobody works in it. To update it now, choose **Restart** next to the box in **Settings > Skydocked Cloud**. If that does not help, ask the operator to update the server of the box. On a server that runs Skydocked from source, run `npm run build:tailnet` there.
+If the page says that Tailscale is missing, the computer or server that runs your Bots has a version of Skydocked without this part. On [Skydocked Home](skydocked-home.md), the box has an older image. Skydocked Cloud updates it when nobody works in it. To update it now, choose **Restart** next to the box in **Settings > Account > Skydocked Cloud**. If that does not help, ask the operator to update the server of the box. On a server that runs Skydocked from source, run `npm run build:tailnet` there.
 
 A tailnet that records [network flow logs](https://tailscale.com/kb/1219/network-flow-logs) refuses this device, because Skydocked sends no logs to Tailscale.
 

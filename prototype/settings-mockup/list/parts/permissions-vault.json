@@ -1,0 +1,2013 @@
+[
+ {
+  "id": "permissions.loading",
+  "page": "permissions",
+  "section": "",
+  "label": "Loading permissions…",
+  "control": "message",
+  "when": "Until the settings are read. Nothing else shows on the page",
+  "source": "app/src/components/dialogs/permissions.tsx:137"
+ },
+ {
+  "id": "permissions.error",
+  "page": "permissions",
+  "section": "",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "The error text, followed by Retry"
+  ],
+  "when": "The settings could not be read. It replaces the whole page",
+  "source": "app/src/components/dialogs/permissions.tsx:136"
+ },
+ {
+  "id": "permissions.retry",
+  "page": "permissions",
+  "section": "",
+  "label": "Retry",
+  "control": "button",
+  "when": "Beside the error that replaces the page",
+  "source": "app/src/components/dialogs/permissions.tsx:136"
+ },
+ {
+  "id": "permissions.homeUnavailable",
+  "page": "permissions",
+  "section": "",
+  "label": "Could not check Home support. Check your connection and reopen Settings, or update the Home server.",
+  "control": "message",
+  "when": "Signed in to Skydocked Home and the support check failed. Every control that changes a setting is disabled",
+  "source": "app/src/components/dialogs/permissions.tsx:174"
+ },
+ {
+  "id": "permissions.homeLocked",
+  "page": "permissions",
+  "section": "",
+  "label": "Only the server owner can change these settings. To allow changes from signed-in devices, enable SKYDOCKED_PRIVATE_HOME_PERMISSIONS on Home.",
+  "control": "message",
+  "when": "Skydocked Home, when the owner did not allow changes from devices. Values stay readable, controls are disabled, the history exports still work",
+  "safety": "The Home server itself also refuses the change (src/home/gateway.ts:147)",
+  "source": "app/src/components/dialogs/permissions.tsx:175"
+ },
+ {
+  "id": "permissions.saveFailed",
+  "page": "permissions",
+  "section": "",
+  "label": "{error text}",
+  "control": "toast",
+  "when": "A change could not be saved. The old value stays",
+  "source": "app/src/components/dialogs/permissions.tsx:130"
+ },
+ {
+  "id": "permissions.mode",
+  "page": "permissions",
+  "section": "Approvals",
+  "label": "Review mode",
+  "control": "menu",
+  "options": [
+   "Auto-review",
+   "Run everything"
+  ],
+  "note": "One reviewer checks actions for all Bots and apps.",
+  "states": [
+   "Auto-review: One reviewer checks actions for all Bots and apps.",
+   "Run everything: Outside events can start actions too. Ask first and Never allow still apply.",
+   "Disabled while it saves, or when this device may not change it"
+  ],
+  "when": "Always. The default is Auto-review. It changes at once, with no confirmation, also to Run everything",
+  "safety": "In Auto-review a model reviews each action and code adds fixed stops. In Run everything these stops do not exist. See safety-truth.md",
+  "source": "app/src/components/dialogs/permissions.tsx:177"
+ },
+ {
+  "id": "permissions.reviewer",
+  "page": "permissions",
+  "section": "Approvals",
+  "label": "Reviewer model",
+  "control": "menu",
+  "options": [
+   "Automatic",
+   "Same as the chat",
+   "{model}, {provider}: one for each enabled model"
+  ],
+  "note": "Uses the model of the chat, or Sonnet for a Bot on Haiku.",
+  "states": [
+   "The note shows only for Automatic",
+   "A saved model that is no longer listed shows with its raw id",
+   "Disabled while it saves, or when this device may not change it"
+  ],
+  "when": "Auto-review only. In Run everything the saved reviewer still checks text rules, but this row is hidden",
+  "source": "app/src/components/dialogs/permissions.tsx:98"
+ },
+ {
+  "id": "permissions.intro.1",
+  "page": "permissions",
+  "section": "",
+  "label": "Requested everyday work can run, including a single removal you can undo.",
+  "control": "message",
+  "when": "Auto-review only. Item 1 of a numbered list",
+  "source": "app/src/components/dialogs/permissions.tsx:183"
+ },
+ {
+  "id": "permissions.intro.2",
+  "page": "permissions",
+  "section": "",
+  "label": "Never allow wins, then Ask first, then Never ask. Check any proposed rule before you save it.",
+  "control": "message",
+  "when": "Auto-review only. Item 2 of a numbered list",
+  "safety": "The order is an instruction to the reviewer model. Code only enforces the match that the model returns",
+  "source": "app/src/components/dialogs/permissions.tsx:184"
+ },
+ {
+  "id": "permissions.intro.3",
+  "page": "permissions",
+  "section": "",
+  "label": "Messages to people and serious changes need specific permission. Spending, outages and possible lockouts always need you.",
+  "control": "message",
+  "when": "Auto-review only. Item 3 of a numbered list",
+  "safety": "\"Always need you\" has one exception: an app action set to Always allow skips it (src/permissions.ts:190)",
+  "source": "app/src/components/dialogs/permissions.tsx:185"
+ },
+ {
+  "id": "permissions.privacy",
+  "page": "permissions",
+  "section": "",
+  "label": "The reviewer’s provider can see your rules, tool details and the first request and recent messages.",
+  "control": "message",
+  "states": [
+   "Auto-review: … and the first request and recent messages.",
+   "Run everything: … and up to four recent messages."
+  ],
+  "when": "Always. In Run everything nothing is sent to a reviewer unless an Ask first or Never allow rule exists",
+  "safety": "Saved secrets are removed from this text before it is sent (src/engine.ts:1071-1078)",
+  "source": "app/src/components/dialogs/permissions.tsx:187"
+ },
+ {
+  "id": "permissions.askFirst.list",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Ask first",
+  "control": "list",
+  "note": "Wait for my approval.",
+  "states": [
+   "Empty: only the heading row and + Add rule. There is no empty message",
+   "Up to 100 rules"
+  ],
+  "when": "Always, in both modes",
+  "safety": "A matching action stops for a card in both modes. A model decides whether the rule matches",
+  "source": "app/src/components/dialogs/permissions.tsx:67"
+ },
+ {
+  "id": "permissions.askFirst.add",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "+ Add rule",
+  "control": "button",
+  "states": [
+   "Disabled at 100 rules, while a rule of this list is edited, while it saves, or when this device may not change it"
+  ],
+  "when": "In the heading row of the list. Opens an empty editor row at the end",
+  "source": "app/src/components/dialogs/permissions.tsx:68"
+ },
+ {
+  "id": "permissions.askFirst.rule",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{rule text}",
+  "control": "list",
+  "states": [
+   "Repeats for each rule. Parts: the rule text, Edit, a trash button"
+  ],
+  "when": "One row for each rule",
+  "source": "app/src/components/dialogs/permissions.tsx:73"
+ },
+ {
+  "id": "permissions.askFirst.edit",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Edit",
+  "control": "button",
+  "when": "In each rule row. Turns the row into the editor",
+  "source": "app/src/components/dialogs/permissions.tsx:74"
+ },
+ {
+  "id": "permissions.askFirst.delete",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Delete Ask first rule {number}",
+  "control": "button",
+  "states": [
+   "Icon only (trash). The label is for screen readers"
+  ],
+  "when": "In each rule row. Deletes at once: no confirmation and no Undo",
+  "safety": "The next action is checked without the rule",
+  "source": "app/src/components/dialogs/permissions.tsx:75"
+ },
+ {
+  "id": "permissions.askFirst.editor",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Ask first rule",
+  "control": "text field",
+  "states": [
+   "Empty for a new rule, or the old text. At most 1000 characters. The label is for screen readers"
+  ],
+  "when": "After + Add rule or Edit. Escape cancels and Enter saves",
+  "source": "app/src/components/dialogs/permissions.tsx:59"
+ },
+ {
+  "id": "permissions.askFirst.save",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Save Ask first rule",
+  "control": "button",
+  "states": [
+   "Icon only (check). Disabled when the text is empty or while it saves"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:61"
+ },
+ {
+  "id": "permissions.askFirst.cancel",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Cancel Ask first rule",
+  "control": "button",
+  "states": [
+   "Icon only (cross)"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:62"
+ },
+ {
+  "id": "permissions.neverAsk.list",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Never ask",
+  "control": "list",
+  "note": "Pre-approve only what the rule covers.",
+  "states": [
+   "Empty: only the heading row and + Add rule. There is no empty message",
+   "Up to 100 rules"
+  ],
+  "when": "Always, in both modes",
+  "safety": "Auto-review only in effect. It cannot pre-approve spending, outages, saved secrets in commands, or actions that always show a card. A model decides whether the rule matches",
+  "source": "app/src/components/dialogs/permissions.tsx:67"
+ },
+ {
+  "id": "permissions.neverAsk.add",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "+ Add rule",
+  "control": "button",
+  "states": [
+   "Disabled at 100 rules, while a rule of this list is edited, while it saves, or when this device may not change it"
+  ],
+  "when": "In the heading row of the list. Opens an empty editor row at the end",
+  "source": "app/src/components/dialogs/permissions.tsx:68"
+ },
+ {
+  "id": "permissions.neverAsk.rule",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{rule text}",
+  "control": "list",
+  "states": [
+   "Repeats for each rule. Parts: the rule text, Edit, a trash button"
+  ],
+  "when": "One row for each rule",
+  "source": "app/src/components/dialogs/permissions.tsx:73"
+ },
+ {
+  "id": "permissions.neverAsk.edit",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Edit",
+  "control": "button",
+  "when": "In each rule row. Turns the row into the editor",
+  "source": "app/src/components/dialogs/permissions.tsx:74"
+ },
+ {
+  "id": "permissions.neverAsk.delete",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Delete Never ask rule {number}",
+  "control": "button",
+  "states": [
+   "Icon only (trash). The label is for screen readers"
+  ],
+  "when": "In each rule row. Deletes at once: no confirmation and no Undo",
+  "safety": "The next action is checked without the rule",
+  "source": "app/src/components/dialogs/permissions.tsx:75"
+ },
+ {
+  "id": "permissions.neverAsk.editor",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Never ask rule",
+  "control": "text field",
+  "states": [
+   "Empty for a new rule, or the old text. At most 1000 characters. The label is for screen readers"
+  ],
+  "when": "After + Add rule or Edit. Escape cancels and Enter saves",
+  "source": "app/src/components/dialogs/permissions.tsx:59"
+ },
+ {
+  "id": "permissions.neverAsk.save",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Save Never ask rule",
+  "control": "button",
+  "states": [
+   "Icon only (check). Disabled when the text is empty or while it saves"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:61"
+ },
+ {
+  "id": "permissions.neverAsk.cancel",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Cancel Never ask rule",
+  "control": "button",
+  "states": [
+   "Icon only (cross)"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:62"
+ },
+ {
+  "id": "permissions.neverAllow.list",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Never allow",
+  "control": "list",
+  "note": "Block these actions.",
+  "states": [
+   "Empty: only the heading row and + Add rule. There is no empty message",
+   "Up to 100 rules"
+  ],
+  "when": "Always, in both modes",
+  "safety": "A matching action is refused in both modes, without a card. A model decides whether the rule matches",
+  "source": "app/src/components/dialogs/permissions.tsx:67"
+ },
+ {
+  "id": "permissions.neverAllow.add",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "+ Add rule",
+  "control": "button",
+  "states": [
+   "Disabled at 100 rules, while a rule of this list is edited, while it saves, or when this device may not change it"
+  ],
+  "when": "In the heading row of the list. Opens an empty editor row at the end",
+  "source": "app/src/components/dialogs/permissions.tsx:68"
+ },
+ {
+  "id": "permissions.neverAllow.rule",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{rule text}",
+  "control": "list",
+  "states": [
+   "Repeats for each rule. Parts: the rule text, Edit, a trash button"
+  ],
+  "when": "One row for each rule",
+  "source": "app/src/components/dialogs/permissions.tsx:73"
+ },
+ {
+  "id": "permissions.neverAllow.edit",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Edit",
+  "control": "button",
+  "when": "In each rule row. Turns the row into the editor",
+  "source": "app/src/components/dialogs/permissions.tsx:74"
+ },
+ {
+  "id": "permissions.neverAllow.delete",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Delete Never allow rule {number}",
+  "control": "button",
+  "states": [
+   "Icon only (trash). The label is for screen readers"
+  ],
+  "when": "In each rule row. Deletes at once: no confirmation and no Undo",
+  "safety": "The next action is checked without the rule",
+  "source": "app/src/components/dialogs/permissions.tsx:75"
+ },
+ {
+  "id": "permissions.neverAllow.editor",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Never allow rule",
+  "control": "text field",
+  "states": [
+   "Empty for a new rule, or the old text. At most 1000 characters. The label is for screen readers"
+  ],
+  "when": "After + Add rule or Edit. Escape cancels and Enter saves",
+  "source": "app/src/components/dialogs/permissions.tsx:59"
+ },
+ {
+  "id": "permissions.neverAllow.save",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Save Never allow rule",
+  "control": "button",
+  "states": [
+   "Icon only (check). Disabled when the text is empty or while it saves"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:61"
+ },
+ {
+  "id": "permissions.neverAllow.cancel",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Cancel Never allow rule",
+  "control": "button",
+  "states": [
+   "Icon only (cross)"
+  ],
+  "when": "In the editor row",
+  "source": "app/src/components/dialogs/permissions.tsx:62"
+ },
+ {
+  "id": "permissions.oldBlocks.computer",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Files and commands on this computer",
+  "control": "value",
+  "note": "Blocked in your previous settings",
+  "when": "Under Never allow, only when an older version blocked it",
+  "safety": "Code blocks read_file, list_files, write_file and both command tools, in both modes, without a model",
+  "source": "app/src/components/dialogs/permissions.tsx:193"
+ },
+ {
+  "id": "permissions.oldBlocks.group",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{app} reads, or {app} writes",
+  "control": "value",
+  "note": "Blocked in your previous settings",
+  "when": "Under Never allow, one row for each group of app actions that an older version blocked",
+  "safety": "Code blocks the group in both modes",
+  "source": "app/src/components/dialogs/permissions.tsx:194"
+ },
+ {
+  "id": "permissions.oldBlocks.tool",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{tool name}",
+  "control": "value",
+  "note": "Blocked in your previous settings",
+  "when": "Under Never allow, one row for each blocked tool. An app action set to Never allow on the page of the app shows here too, with the same note",
+  "safety": "Code blocks the tool in both modes",
+  "source": "app/src/components/dialogs/permissions.tsx:199"
+ },
+ {
+  "id": "permissions.oldBlocks.clear",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Clear",
+  "control": "button",
+  "when": "In each of these rows. Removes the block at once, with no confirmation",
+  "source": "app/src/components/dialogs/permissions.tsx:169"
+ },
+ {
+  "id": "permissions.oldBlocks.error",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "{error text}",
+  "control": "message",
+  "when": "Under Never allow, when the list of blocked tools could not be read",
+  "source": "app/src/components/dialogs/permissions.tsx:192"
+ },
+ {
+  "id": "permissions.oldBlocks.retry",
+  "page": "permissions",
+  "section": "Rules",
+  "label": "Retry",
+  "control": "button",
+  "when": "Beside that error",
+  "source": "app/src/components/dialogs/permissions.tsx:192"
+ },
+ {
+  "id": "permissions.history",
+  "page": "permissions",
+  "section": "Approval history",
+  "label": "Approval history",
+  "control": "value",
+  "states": [
+   "A row with two buttons. The history itself is not shown on the page"
+  ],
+  "when": "Always",
+  "source": "app/src/components/dialogs/permissions.tsx:204"
+ },
+ {
+  "id": "permissions.history.csv",
+  "page": "permissions",
+  "section": "Approval history",
+  "label": "CSV",
+  "control": "button",
+  "states": [
+   "Saves skydocked-approvals-{time}.csv. An error shows as a toast"
+  ],
+  "when": "Always, also when the page is read-only",
+  "source": "app/src/components/dialogs/permissions.tsx:205"
+ },
+ {
+  "id": "permissions.history.json",
+  "page": "permissions",
+  "section": "Approval history",
+  "label": "JSON",
+  "control": "button",
+  "states": [
+   "Saves skydocked-approvals-{time}.json. An error shows as a toast"
+  ],
+  "when": "Always, also when the page is read-only",
+  "source": "app/src/components/dialogs/permissions.tsx:206"
+ },
+ {
+  "id": "vault.home.checking",
+  "page": "vault",
+  "section": "",
+  "label": "Checking Home Vault…",
+  "control": "message",
+  "when": "Skydocked Home, until it answers",
+  "source": "app/src/components/vault/VaultPage.tsx:58"
+ },
+ {
+  "id": "vault.home.unavailable",
+  "page": "vault",
+  "section": "",
+  "label": "Could not check Home support. Check your connection and reopen Settings, or update the Home server.",
+  "control": "message",
+  "when": "Skydocked Home, when the check failed",
+  "source": "app/src/components/vault/VaultPage.tsx:59"
+ },
+ {
+  "id": "vault.home.old",
+  "page": "vault",
+  "section": "",
+  "label": "Update your Home server to use Vault.",
+  "control": "message",
+  "when": "Skydocked Home without Vault support",
+  "source": "app/src/components/vault/VaultPage.tsx:61"
+ },
+ {
+  "id": "vault.unlock.title",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Unlock Home Vault",
+  "control": "heading",
+  "states": [
+   "Home Vault: not known yet",
+   "Unlock Home Vault: one exists",
+   "Create a Home Vault: none exists"
+  ],
+  "when": "Skydocked Home, locked",
+  "source": "app/src/components/vault/HomeUnlock.tsx:35"
+ },
+ {
+  "id": "vault.unlock.about",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Home keeps these items separate from your computer’s Vault. Bots cannot read or use them. Unlocking here locks other devices.",
+  "control": "message",
+  "when": "Skydocked Home, locked",
+  "safety": "True in code: the Home Vault is never connected to the Bots, and it keeps one open session",
+  "source": "app/src/components/vault/HomeUnlock.tsx:36"
+ },
+ {
+  "id": "vault.unlock.trust",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Only continue if you trust this server. It receives your passphrase and can read these items while unlocked.",
+  "control": "message",
+  "when": "Skydocked Home, locked",
+  "safety": "Says that the server can read the items",
+  "source": "app/src/components/vault/HomeUnlock.tsx:37"
+ },
+ {
+  "id": "vault.unlock.newNote",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Choose at least 8 characters. There’s no way to recover a lost passphrase.",
+  "control": "message",
+  "when": "Skydocked Home, no Vault yet",
+  "source": "app/src/components/vault/HomeUnlock.tsx:38"
+ },
+ {
+  "id": "vault.unlock.passphrase",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Vault passphrase",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide. At least 8 characters"
+  ],
+  "when": "Skydocked Home, locked, after the check",
+  "source": "app/src/components/vault/HomeUnlock.tsx:40"
+ },
+ {
+  "id": "vault.unlock.repeat",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Repeat passphrase",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide"
+  ],
+  "when": "Skydocked Home, no Vault yet",
+  "source": "app/src/components/vault/HomeUnlock.tsx:41"
+ },
+ {
+  "id": "vault.unlock.submit",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "Unlock",
+  "control": "button",
+  "states": [
+   "Unlock",
+   "Create Vault: none exists yet",
+   "Opening…: busy and disabled"
+  ],
+  "when": "Skydocked Home, locked, after the check",
+  "safety": "Opens the Vault for 15 minutes from now. Use does not extend it",
+  "source": "app/src/components/vault/HomeUnlock.tsx:42"
+ },
+ {
+  "id": "vault.unlock.error",
+  "page": "vault",
+  "section": "Home Vault",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "Could not check Vault. Check your connection and reopen Settings.",
+   "The passphrases differ. Enter them again.",
+   "Home Vault is locked. Unlock it with your Vault passphrase. (also for a wrong passphrase)",
+   "Too many Vault attempts. Try again in a minute.",
+   "Another Vault operation is in progress. Try again shortly.",
+   "Update your Home server to use Vault."
+  ],
+  "when": "Skydocked Home, after a failure",
+  "safety": "At most 6 attempts in a minute",
+  "source": "app/src/components/vault/HomeUnlock.tsx:44"
+ },
+ {
+  "id": "vault.home.status",
+  "page": "vault",
+  "section": "",
+  "label": "Home Vault locks after 15 minutes. Bots have no access.",
+  "control": "message",
+  "when": "Skydocked Home, unlocked",
+  "source": "app/src/components/vault/VaultPage.tsx:88"
+ },
+ {
+  "id": "vault.home.lock",
+  "page": "vault",
+  "section": "",
+  "label": "Lock Vault",
+  "control": "button",
+  "states": [
+   "If Home does not answer, a toast: Locked on this device. Home could not confirm the lock. The session expires after 15 minutes."
+  ],
+  "when": "Skydocked Home, unlocked",
+  "source": "app/src/components/vault/VaultPage.tsx:89"
+ },
+ {
+  "id": "vault.status",
+  "page": "vault",
+  "section": "",
+  "label": "Stored on this device",
+  "control": "value",
+  "states": [
+   "Stored on this device",
+   "Vault and Website Logins are locked on this device."
+  ],
+  "when": "Not on Skydocked Home",
+  "source": "app/src/components/vault/VaultPage.tsx:93"
+ },
+ {
+  "id": "vault.lock",
+  "page": "vault",
+  "section": "",
+  "label": "Lock Vault",
+  "control": "button",
+  "states": [
+   "Lock Vault",
+   "Unlock Vault: no passphrase is asked",
+   "Disabled until the first answer"
+  ],
+  "when": "Not on Skydocked Home",
+  "safety": "Locking stops new uses of Vault items and Website logins, and survives a restart. It does not lock itself after a time",
+  "source": "app/src/components/vault/VaultPage.tsx:94"
+ },
+ {
+  "id": "vault.trouble",
+  "page": "vault",
+  "section": "",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "An error of lock or unlock, or of reading the Vault"
+  ],
+  "when": "After a failure",
+  "source": "app/src/components/vault/VaultPage.tsx:99"
+ },
+ {
+  "id": "vault.lockedNote",
+  "page": "vault",
+  "section": "",
+  "label": "Anyone using this app can unlock it with access to your device’s credential store. Existing sign-ins stay active.",
+  "control": "message",
+  "when": "Not on Skydocked Home, locked. Nothing below this note shows",
+  "safety": "Honest limit of the lock",
+  "source": "app/src/components/vault/VaultPage.tsx:100"
+ },
+ {
+  "id": "vault.simulated",
+  "page": "vault",
+  "section": "",
+  "label": "Simulated. Skydocked discards any secrets you enter here.",
+  "control": "message",
+  "when": "Simulated build (web preview with sample data)",
+  "source": "app/src/components/vault/VaultPage.tsx:102"
+ },
+ {
+  "id": "vault.tab.all",
+  "page": "vault",
+  "section": "Items",
+  "label": "All",
+  "control": "tab",
+  "states": [
+   "The number of items shows after the label",
+   "Empty: No items yet. Choose Add item to get started."
+  ],
+  "when": "Unlocked. Contacts and environment secrets show only here",
+  "source": "app/src/components/vault/VaultPage.tsx:123"
+ },
+ {
+  "id": "vault.tab.login",
+  "page": "vault",
+  "section": "Items",
+  "label": "Logins",
+  "control": "tab",
+  "states": [
+   "The number of items shows after the label",
+   "Empty: No logins yet."
+  ],
+  "when": "Unlocked",
+  "source": "app/src/components/vault/VaultPage.tsx:123"
+ },
+ {
+  "id": "vault.tab.card",
+  "page": "vault",
+  "section": "Items",
+  "label": "Payments",
+  "control": "tab",
+  "states": [
+   "The number of items shows after the label",
+   "Empty: No cards yet."
+  ],
+  "when": "Unlocked",
+  "source": "app/src/components/vault/VaultPage.tsx:123"
+ },
+ {
+  "id": "vault.searchToggle",
+  "page": "vault",
+  "section": "Items",
+  "label": "Search Vault",
+  "control": "button",
+  "states": [
+   "Icon only. Pressing it again closes the search"
+  ],
+  "when": "Unlocked",
+  "source": "app/src/components/vault/VaultPage.tsx:128"
+ },
+ {
+  "id": "vault.search",
+  "page": "vault",
+  "section": "Items",
+  "label": "Search Vault",
+  "control": "text field",
+  "states": [
+   "Placeholder: Search Vault",
+   "No result: Nothing matches."
+  ],
+  "when": "After the search button. Escape closes it",
+  "source": "app/src/components/vault/VaultPage.tsx:138"
+ },
+ {
+  "id": "vault.searchClose",
+  "page": "vault",
+  "section": "Items",
+  "label": "Close search",
+  "control": "button",
+  "states": [
+   "Icon only"
+  ],
+  "when": "While search is open",
+  "source": "app/src/components/vault/VaultPage.tsx:145"
+ },
+ {
+  "id": "vault.noMatch",
+  "page": "vault",
+  "section": "Items",
+  "label": "Nothing matches.",
+  "control": "message",
+  "when": "The open tab has items, but none fits the search",
+  "source": "app/src/components/vault/VaultPage.tsx:153"
+ },
+ {
+  "id": "vault.add",
+  "page": "vault",
+  "section": "Items",
+  "label": "Add item",
+  "control": "menu",
+  "options": [
+   "Login",
+   "Card",
+   "Contact info",
+   "Environment secret",
+   "Import"
+  ],
+  "when": "Unlocked. Import stands below a divider",
+  "source": "app/src/components/vault/VaultPage.tsx:131"
+ },
+ {
+  "id": "vault.item",
+  "page": "vault",
+  "section": "Items",
+  "label": "{item name}",
+  "control": "list",
+  "states": [
+   "Repeats for each item. Parts: icon, name, second line, Weak secret, arrow",
+   "Login: name, then user name or website",
+   "Card: \"{brand} ending in {last 4}\", then the name on the card",
+   "Contact: full name, then email or phone",
+   "Environment secret: the variable",
+   "Service key: \"{service} API key\", then the variable",
+   "A secret that a Bot form saved shows as an environment secret"
+  ],
+  "when": "Unlocked. The whole row opens the details",
+  "source": "app/src/components/vault/VaultPage.tsx:151"
+ },
+ {
+  "id": "vault.item.weak",
+  "page": "vault",
+  "section": "Items",
+  "label": "Weak secret",
+  "control": "value",
+  "when": "Not on Skydocked Home, on a row with a value under 8 characters or a common word",
+  "safety": "Skydocked cannot hide this value if a tool prints it",
+  "source": "app/src/components/vault/EntryRow.tsx:203"
+ },
+ {
+  "id": "vault.view.variable",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Variable",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, environment secret or service key. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:122"
+ },
+ {
+  "id": "vault.view.value",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Value",
+  "control": "value",
+  "states": [
+   "••••••••••••••. There is no way to show the saved value"
+  ],
+  "when": "Details dialog, titled with the item name, environment secret or service key. An empty field is left out",
+  "safety": "The saved value is never sent back to the screen",
+  "source": "app/src/components/vault/EntryRow.tsx:123"
+ },
+ {
+  "id": "vault.view.website",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Website",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, login. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:129"
+ },
+ {
+  "id": "vault.view.username",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Username",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, login. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:130"
+ },
+ {
+  "id": "vault.view.password",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Password",
+  "control": "value",
+  "states": [
+   "••••••••••••••. There is no way to show the saved value"
+  ],
+  "when": "Details dialog, titled with the item name, login. An empty field is left out",
+  "safety": "The saved value is never sent back to the screen",
+  "source": "app/src/components/vault/EntryRow.tsx:131"
+ },
+ {
+  "id": "vault.view.cardName",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Name on card",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, card. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:137"
+ },
+ {
+  "id": "vault.view.cardNumber",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Card number",
+  "control": "value",
+  "states": [
+   "•••• {last 4}"
+  ],
+  "when": "Details dialog, titled with the item name, card. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:138"
+ },
+ {
+  "id": "vault.view.expires",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Expires",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, card. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:139"
+ },
+ {
+  "id": "vault.view.zip",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Billing ZIP",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, card. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:140"
+ },
+ {
+  "id": "vault.view.fullName",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Full name",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, contact. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:146"
+ },
+ {
+  "id": "vault.view.address",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Address",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, contact. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:147"
+ },
+ {
+  "id": "vault.view.billing",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Billing address",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, contact, only when it differs from the address. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:149"
+ },
+ {
+  "id": "vault.view.phone",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Phone",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, contact. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:151"
+ },
+ {
+  "id": "vault.view.email",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Email",
+  "control": "value",
+  "when": "Details dialog, titled with the item name, contact. An empty field is left out",
+  "source": "app/src/components/vault/EntryRow.tsx:152"
+ },
+ {
+  "id": "vault.view.code",
+  "page": "vault",
+  "section": "Item details",
+  "label": "2FA code",
+  "control": "value",
+  "states": [
+   "{3 digits} {3 digits}, with {N} s left",
+   "··· ···: waiting for a code",
+   "An error text in place of the code"
+  ],
+  "when": "Details dialog, titled with the item name, login with a saved 2FA key. Renews itself while it is on screen",
+  "source": "app/src/components/vault/EntryRow.tsx:67"
+ },
+ {
+  "id": "vault.view.codeCopy",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Copy",
+  "control": "button",
+  "states": [
+   "Toast: Copied the code",
+   "Disabled while there is no code"
+  ],
+  "when": "Beside the 2FA code",
+  "source": "app/src/components/vault/EntryRow.tsx:74"
+ },
+ {
+  "id": "vault.view.test",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Test key",
+  "control": "button",
+  "states": [
+   "Test key",
+   "Testing: disabled",
+   "{service} accepted this key.",
+   "{service} accepted this key. It has limited permissions.",
+   "{service} refused this key. Copy it again, or make a new one.",
+   "{service} did not allow this check. The key may still work for what it is allowed to do.",
+   "{service} is limiting requests right now. Try again in a minute.",
+   "Could not reach {service}. Check the internet connection and try again.",
+   "{service} answered with error {N}, so Skydocked can't tell if this key works."
+  ],
+  "when": "Details dialog, titled with the item name, key of a listed service. On Home the server does the test",
+  "source": "app/src/components/vault/EntryRow.tsx:103"
+ },
+ {
+  "id": "vault.view.used",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Last used by {name} · {time ago}",
+  "control": "value",
+  "states": [
+   "Left out when it was never used",
+   "The name is Configured MCP server for a key that a local server got"
+  ],
+  "when": "Details dialog, titled with the item name",
+  "source": "app/src/components/vault/EntryRow.tsx:169"
+ },
+ {
+  "id": "vault.view.weak",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Too short or too common for Skydocked to hide if a tool prints it",
+  "control": "message",
+  "when": "Details dialog, titled with the item name, weak secret. Not on Skydocked Home",
+  "safety": "Warns that this value can reach a Bot if a tool prints it",
+  "source": "app/src/components/vault/EntryRow.tsx:170"
+ },
+ {
+  "id": "vault.view.remove",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Remove",
+  "control": "button",
+  "when": "Details dialog, titled with the item name. Opens the delete question",
+  "source": "app/src/components/vault/EntryRow.tsx:172"
+ },
+ {
+  "id": "vault.view.edit",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Edit",
+  "control": "button",
+  "when": "Details dialog, titled with the item name. Opens the form of the item",
+  "source": "app/src/components/vault/EntryRow.tsx:173"
+ },
+ {
+  "id": "vault.view.done",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Done",
+  "control": "button",
+  "when": "Details dialog, titled with the item name",
+  "source": "app/src/components/vault/EntryRow.tsx:174"
+ },
+ {
+  "id": "vault.delete",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Delete {item name}?",
+  "control": "dialog",
+  "states": [
+   "On this computer: You can recover this item only if you have a backup.",
+   "On Home: This removes the item from Home on every device. You’ll need a backup to restore it.",
+   "Toast: Deleted {item name}, or the error"
+  ],
+  "when": "After Remove",
+  "safety": "The only confirmation on the two pages before a removal",
+  "source": "app/src/components/vault/EntryRow.tsx:14"
+ },
+ {
+  "id": "vault.delete.confirm",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Delete",
+  "control": "button",
+  "when": "In the delete question",
+  "source": "app/src/components/vault/EntryRow.tsx:16"
+ },
+ {
+  "id": "vault.delete.cancel",
+  "page": "vault",
+  "section": "Item details",
+  "label": "Cancel",
+  "control": "button",
+  "when": "In the delete question",
+  "source": "app/src/components/dialogs/form.tsx:32"
+ },
+ {
+  "id": "vault.key.form",
+  "page": "vault",
+  "section": "Add environment secret",
+  "label": "Add environment secret",
+  "control": "dialog",
+  "states": [
+   "Add environment secret",
+   "Add a key for {service}",
+   "Edit {variable}"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:139"
+ },
+ {
+  "id": "vault.key.variable",
+  "page": "vault",
+  "section": "Add environment secret",
+  "label": "Variable",
+  "control": "text field",
+  "note": "Letters, digits and underscores",
+  "states": [
+   "Placeholder: SERVICE_API_KEY",
+   "Filled in for a listed service"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:29"
+ },
+ {
+  "id": "vault.key.value",
+  "page": "vault",
+  "section": "Add environment secret",
+  "label": "Value",
+  "control": "text field",
+  "states": [
+   "Value, placeholder Paste the key",
+   "New value, placeholder Leave empty to keep the saved one: when it is edited",
+   "Hidden, with Show/Hide"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:30"
+ },
+ {
+  "id": "vault.key.link",
+  "page": "vault",
+  "section": "Add environment secret",
+  "label": "Get a key from {service}",
+  "control": "link",
+  "when": "Only for a listed service. Opens the key page of the service",
+  "source": "app/src/components/vault/entry-dialogs.tsx:33"
+ },
+ {
+  "id": "vault.key.save",
+  "page": "vault",
+  "section": "Add environment secret",
+  "label": "Save key",
+  "control": "button",
+  "states": [
+   "Save key",
+   "Saving: disabled",
+   "Toast: Saved {name}"
+  ],
+  "when": "In the dialog",
+  "source": "app/src/components/vault/entry-dialogs.tsx:28"
+ },
+ {
+  "id": "vault.login.form",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Add a login",
+  "control": "dialog",
+  "states": [
+   "Add a login",
+   "Edit {name}",
+   "The dialog does not say that Bots cannot sign in with this item"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:141"
+ },
+ {
+  "id": "vault.login.name",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Name",
+  "control": "text field",
+  "states": [
+   "Required. Placeholder: GitHub"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:48"
+ },
+ {
+  "id": "vault.login.website",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Website",
+  "control": "text field",
+  "states": [
+   "Placeholder: https://github.com/login"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:49"
+ },
+ {
+  "id": "vault.login.username",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "User name or email",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:50"
+ },
+ {
+  "id": "vault.login.password",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Password",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide",
+   "New: no placeholder",
+   "Edit: Leave empty to keep the saved one"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:51"
+ },
+ {
+  "id": "vault.login.totp",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "2FA key (optional)",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide",
+   "New: The setup key that the site shows under its QR code",
+   "Edit: Leave empty to keep the saved one"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:52"
+ },
+ {
+  "id": "vault.login.totpRemove",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Remove the saved 2FA key",
+  "control": "checkbox",
+  "when": "Edit, only when a 2FA key is saved. Turns the field off",
+  "source": "app/src/components/vault/entry-dialogs.tsx:55"
+ },
+ {
+  "id": "vault.login.save",
+  "page": "vault",
+  "section": "Add a login",
+  "label": "Save login",
+  "control": "button",
+  "states": [
+   "Save login",
+   "Saving: disabled",
+   "Toast: Saved {name}"
+  ],
+  "when": "In the dialog",
+  "source": "app/src/components/vault/entry-dialogs.tsx:47"
+ },
+ {
+  "id": "vault.contact.form",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Add contact info",
+  "control": "dialog",
+  "states": [
+   "Add contact info",
+   "Edit contact info"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:142"
+ },
+ {
+  "id": "vault.contact.fullName",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Full name",
+  "control": "text field",
+  "states": [
+   "Required"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:104"
+ },
+ {
+  "id": "vault.contact.street",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Address",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:76"
+ },
+ {
+  "id": "vault.contact.street2",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Address line 2",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:77"
+ },
+ {
+  "id": "vault.contact.city",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "City",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:78"
+ },
+ {
+  "id": "vault.contact.region",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "State or region",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:79"
+ },
+ {
+  "id": "vault.contact.country",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Country",
+  "control": "text field",
+  "states": [
+   "Free text, with country names as suggestions"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:81"
+ },
+ {
+  "id": "vault.contact.postal",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "ZIP or postal code",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:84"
+ },
+ {
+  "id": "vault.contact.phone",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Phone",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:106"
+ },
+ {
+  "id": "vault.contact.email",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Email",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:107"
+ },
+ {
+  "id": "vault.contact.botNote",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Your Bots can read your contact info to fill in forms and bookings.",
+  "control": "message",
+  "when": "Not on Skydocked Home",
+  "safety": "True in code: a Bot gets the full contact through vault_list",
+  "source": "app/src/components/vault/entry-dialogs.tsx:111"
+ },
+ {
+  "id": "vault.contact.same",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Billing address is the same",
+  "control": "checkbox",
+  "states": [
+   "On for a new contact"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:113"
+ },
+ {
+  "id": "vault.contact.billing",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Billing address",
+  "control": "group",
+  "states": [
+   "The same six address fields again"
+  ],
+  "when": "When the checkbox is off",
+  "source": "app/src/components/vault/entry-dialogs.tsx:116"
+ },
+ {
+  "id": "vault.contact.save",
+  "page": "vault",
+  "section": "Add contact info",
+  "label": "Save contact",
+  "control": "button",
+  "states": [
+   "Save contact",
+   "Saving: disabled",
+   "Toast: Saved {name}"
+  ],
+  "when": "In the dialog",
+  "source": "app/src/components/vault/entry-dialogs.tsx:103"
+ },
+ {
+  "id": "vault.card.form",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Add a card",
+  "control": "dialog",
+  "states": [
+   "Add a card",
+   "Edit {brand} ending in {last 4}"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:143"
+ },
+ {
+  "id": "vault.card.name",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Name on the card",
+  "control": "text field",
+  "states": [
+   "Required"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:126"
+ },
+ {
+  "id": "vault.card.number",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Card number",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide",
+   "New: 1234 5678 9012 3456",
+   "Edit: Leave empty to keep the saved one"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:127"
+ },
+ {
+  "id": "vault.card.expires",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Expires",
+  "control": "text field",
+  "note": "Month and year, such as 08/29",
+  "states": [
+   "Required. Placeholder: 08/29"
+  ],
+  "source": "app/src/components/vault/entry-dialogs.tsx:129"
+ },
+ {
+  "id": "vault.card.zip",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Billing ZIP",
+  "control": "text field",
+  "source": "app/src/components/vault/entry-dialogs.tsx:130"
+ },
+ {
+  "id": "vault.card.noCode",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Skydocked doesn't store the security code.",
+  "control": "message",
+  "safety": "The form has no field for the security code",
+  "source": "app/src/components/vault/entry-dialogs.tsx:132"
+ },
+ {
+  "id": "vault.card.save",
+  "page": "vault",
+  "section": "Add a card",
+  "label": "Save card",
+  "control": "button",
+  "states": [
+   "Save card",
+   "Saving: disabled",
+   "Toast: Saved {name}"
+  ],
+  "when": "In the dialog",
+  "source": "app/src/components/vault/entry-dialogs.tsx:125"
+ },
+ {
+  "id": "vault.form.show",
+  "page": "vault",
+  "section": "All Vault forms",
+  "label": "Show",
+  "control": "button",
+  "states": [
+   "Show",
+   "Hide"
+  ],
+  "when": "In each secret field. Shows only what was typed now, never a saved value",
+  "source": "app/src/components/vault/vault-form.tsx:53"
+ },
+ {
+  "id": "vault.form.cancel",
+  "page": "vault",
+  "section": "All Vault forms",
+  "label": "Cancel",
+  "control": "button",
+  "when": "In each form, and in backup and restore",
+  "source": "app/src/components/dialogs/form.tsx:32"
+ },
+ {
+  "id": "vault.form.error",
+  "page": "vault",
+  "section": "All Vault forms",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "The dialog stays open and keeps what was typed"
+  ],
+  "when": "After a failed save",
+  "source": "app/src/components/vault/vault-form.tsx:40"
+ },
+ {
+  "id": "vault.import",
+  "page": "vault",
+  "section": "Import",
+  "label": "Import",
+  "control": "dialog",
+  "note": "Choose a .env file, or a CSV export from 1Password, Bitwarden or Chrome. You see what is in it before anything is saved.",
+  "when": "Add item, Import",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:140"
+ },
+ {
+  "id": "vault.import.homeNote",
+  "page": "vault",
+  "section": "Import",
+  "label": "Preview sends the entire file or pasted text, including passwords, to your Home server.",
+  "control": "message",
+  "when": "Skydocked Home",
+  "safety": "Warns before plain passwords leave this computer",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:125"
+ },
+ {
+  "id": "vault.import.text",
+  "page": "vault",
+  "section": "Import",
+  "label": "Or paste its text",
+  "control": "text field",
+  "states": [
+   "Placeholder: STRIPE_SECRET_KEY=..."
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:128"
+ },
+ {
+  "id": "vault.import.error",
+  "page": "vault",
+  "section": "Import",
+  "label": "{error text}",
+  "control": "message",
+  "states": [
+   "{file} is too large. The most is 8 MB.",
+   "Skydocked can't read this. Use a .env file, or a CSV export from 1Password, Bitwarden or Chrome."
+  ],
+  "when": "After a failure",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:130"
+ },
+ {
+  "id": "vault.import.plainNote",
+  "page": "vault",
+  "section": "Import",
+  "label": "An export holds your passwords as plain text. Delete the file after you import it.",
+  "control": "message",
+  "safety": "Skydocked does not delete the file",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:131"
+ },
+ {
+  "id": "vault.import.choose",
+  "page": "vault",
+  "section": "Import",
+  "label": "Choose file",
+  "control": "button",
+  "states": [
+   "Takes .env, .csv and .txt. Reads the file at once and opens the preview"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:133"
+ },
+ {
+  "id": "vault.import.preview",
+  "page": "vault",
+  "section": "Import",
+  "label": "Preview",
+  "control": "button",
+  "states": [
+   "Preview",
+   "Reading: disabled",
+   "Disabled when the text is empty"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:134"
+ },
+ {
+  "id": "vault.import.tally",
+  "page": "vault",
+  "section": "Import",
+  "label": "{source}: {N} new, {N} changed, {N} already saved, {N} skipped",
+  "control": "message",
+  "states": [
+   "Source: .env file, 1Password export, Bitwarden export or Chrome export",
+   "A count of 0 is left out"
+  ],
+  "when": "Preview",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:60"
+ },
+ {
+  "id": "vault.import.all",
+  "page": "vault",
+  "section": "Import",
+  "label": "Select all",
+  "control": "checkbox",
+  "when": "Preview",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:66"
+ },
+ {
+  "id": "vault.import.row",
+  "page": "vault",
+  "section": "Import",
+  "label": "{name}",
+  "control": "checkbox",
+  "states": [
+   "Repeats for each row. Parts: checkbox, name, detail, status, note",
+   "Status: New, Changed, Already saved, Skipped",
+   "Only New and Changed can be ticked. New rows start ticked, except values that look like settings. Changed rows start unticked",
+   "Notes: Replaces the one that is saved; Replaces the row above; A later line sets it again; Same as a row above; No value; No password; Not a login; Looks like a setting, not a secret; The name can have only letters, digits and underscores; Some of its text is too long, or has line breaks; Its 2FA key could not be read, so add it again later"
+  ],
+  "when": "Preview, in a table with the headings Name and Status",
+  "safety": "A saved item is replaced only when its row is ticked",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:77"
+ },
+ {
+  "id": "vault.import.back",
+  "page": "vault",
+  "section": "Import",
+  "label": "Back",
+  "control": "button",
+  "when": "Preview",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:96"
+ },
+ {
+  "id": "vault.import.saveError",
+  "page": "vault",
+  "section": "Import",
+  "label": "{error text}",
+  "control": "message",
+  "when": "Preview, after a failed save",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:94"
+ },
+ {
+  "id": "vault.import.save",
+  "page": "vault",
+  "section": "Import",
+  "label": "Save {N}",
+  "control": "button",
+  "states": [
+   "Save {N}",
+   "Saving: disabled",
+   "Disabled at 0",
+   "Toast: {N} added, {N} updated, {N} already saved, or Nothing to save"
+  ],
+  "when": "Preview",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:97"
+ },
+ {
+  "id": "vault.tools",
+  "page": "vault",
+  "section": "Vault tools",
+  "label": "Vault tools",
+  "control": "disclosure",
+  "states": [
+   "Closed at first"
+  ],
+  "when": "Unlocked. Holds everything below",
+  "source": "app/src/components/vault/VaultPage.tsx:156"
+ },
+ {
+  "id": "vault.backup.open",
+  "page": "vault",
+  "section": "Vault tools",
+  "label": "Back up",
+  "control": "button",
+  "states": [
+   "Disabled when the Vault is empty"
+  ],
+  "source": "app/src/components/vault/VaultPage.tsx:158"
+ },
+ {
+  "id": "vault.restore.open",
+  "page": "vault",
+  "section": "Vault tools",
+  "label": "Restore",
+  "control": "button",
+  "source": "app/src/components/vault/VaultPage.tsx:159"
+ },
+ {
+  "id": "vault.backup",
+  "page": "vault",
+  "section": "Back up the Vault",
+  "label": "Back up the Vault",
+  "control": "dialog",
+  "note": "Saves every entry in one encrypted file. Open it on another computer with Restore.",
+  "states": [
+   "Website logins are not in the backup, and the dialog does not say so"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:159"
+ },
+ {
+  "id": "vault.backup.passphrase",
+  "page": "vault",
+  "section": "Back up the Vault",
+  "label": "Passphrase",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide. Placeholder: At least 8 characters"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:153"
+ },
+ {
+  "id": "vault.backup.again",
+  "page": "vault",
+  "section": "Back up the Vault",
+  "label": "Passphrase again",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide",
+   "Different: The two passphrases are different. Type them again."
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:154"
+ },
+ {
+  "id": "vault.backup.note",
+  "page": "vault",
+  "section": "Back up the Vault",
+  "label": "Keep the passphrase somewhere safe. Nobody can open the backup without it.",
+  "control": "message",
+  "safety": "True in code: the file is encrypted with a key made from the passphrase",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:155"
+ },
+ {
+  "id": "vault.backup.save",
+  "page": "vault",
+  "section": "Back up the Vault",
+  "label": "Save backup",
+  "control": "button",
+  "states": [
+   "Save backup",
+   "Encrypting: disabled",
+   "Saves skydocked-vault-{date}.json"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:144"
+ },
+ {
+  "id": "vault.restore",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "Restore a backup",
+  "control": "dialog",
+  "note": "Adds the entries of a backup to this Vault. It deletes nothing, and keeps the newer version of an entry.",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:182"
+ },
+ {
+  "id": "vault.restore.homeNote",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "Restore sends the backup and passphrase to your Home server. Restore backups containing Bot forms on your computer instead.",
+  "control": "message",
+  "when": "Skydocked Home",
+  "safety": "Warns before the backup and its passphrase leave this computer",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:172"
+ },
+ {
+  "id": "vault.restore.file",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "No file chosen",
+  "control": "value",
+  "states": [
+   "No file chosen",
+   "{file name}"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:174"
+ },
+ {
+  "id": "vault.restore.choose",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "Choose backup",
+  "control": "button",
+  "source": "app/src/components/vault/transfer-dialogs.tsx:175"
+ },
+ {
+  "id": "vault.restore.passphrase",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "Passphrase",
+  "control": "text field",
+  "states": [
+   "Hidden, with Show/Hide",
+   "Wrong: This passphrase does not open the backup. Nothing was changed.",
+   "Wrong file: This is not a Skydocked Vault backup, or it is from a newer version of Skydocked."
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:177"
+ },
+ {
+  "id": "vault.restore.save",
+  "page": "vault",
+  "section": "Restore a backup",
+  "label": "Restore",
+  "control": "button",
+  "states": [
+   "Restore",
+   "Decrypting: disabled",
+   "Disabled until a file is chosen",
+   "Toast: Restored the backup: {N} added, {N} updated, {N} already saved"
+  ],
+  "source": "app/src/components/vault/transfer-dialogs.tsx:165"
+ },
+ {
+  "id": "vault.services",
+  "page": "vault",
+  "section": "Service keys",
+  "label": "{service}",
+  "control": "button",
+  "options": [
+   "Anthropic",
+   "OpenAI",
+   "xAI",
+   "Deepgram",
+   "ElevenLabs",
+   "Stripe",
+   "Fly.io",
+   "Hetzner",
+   "GitHub"
+  ],
+  "states": [
+   "Plus icon, \"Add a {service} key\": opens an empty key form",
+   "Check icon, \"Replace the {service} key\": opens the saved key"
+  ],
+  "when": "Unlocked, under Vault tools",
+  "source": "app/src/components/vault/VaultPage.tsx:46"
+ },
+ {
+  "id": "vault.services.note",
+  "page": "vault",
+  "section": "Service keys",
+  "label": "Test supported keys here. Manage model keys in Providers.",
+  "control": "message",
+  "when": "Not on Skydocked Home",
+  "safety": "These keys do not run the models. The model keys are stored separately",
+  "source": "app/src/components/vault/VaultPage.tsx:164"
+ },
+ {
+  "id": "vault.cloudTokens",
+  "page": "vault",
+  "section": "Used by Skydocked itself",
+  "label": "{cloud} API token",
+  "control": "value",
+  "note": "Remove it in Boxes, under BYO Cloud.",
+  "states": [
+   "Stored"
+  ],
+  "when": "Not on Skydocked Home, one row for each cloud with a saved token. The section is absent without one",
+  "source": "app/src/components/byo-boxes/ByoCloudPage.tsx:138"
+ },
+ {
+  "id": "vault.sites.row",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "{site}",
+  "control": "list",
+  "states": [
+   "Repeats for each login. Parts: site, user name, Delete"
+  ],
+  "when": "Desktop build, not on skydocked home, unlocked",
+  "safety": "This list, not the Logins tab, is what a Bot can sign in with",
+  "source": "app/src/components/dialogs/site-logins.tsx:49"
+ },
+ {
+  "id": "vault.sites.delete",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Delete",
+  "control": "button",
+  "states": [
+   "Toast: Deleted the login for {site}"
+  ],
+  "when": "In each row. Deletes at once, with no confirmation",
+  "safety": "An open browser page stays signed in",
+  "source": "app/src/components/dialogs/site-logins.tsx:50"
+ },
+ {
+  "id": "vault.sites.empty",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "No logins saved",
+  "control": "message",
+  "when": "Desktop build, no logins",
+  "source": "app/src/components/dialogs/site-logins.tsx:55"
+ },
+ {
+  "id": "vault.sites.loading",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Loading logins…",
+  "control": "message",
+  "when": "Desktop build, until the list is read",
+  "source": "app/src/components/dialogs/site-logins.tsx:56"
+ },
+ {
+  "id": "vault.sites.error",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "{error text}",
+  "control": "message",
+  "when": "Desktop build, after a failure",
+  "source": "app/src/components/dialogs/site-logins.tsx:58"
+ },
+ {
+  "id": "vault.sites.note",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "A Bot can sign in with one of these, but it never gets the password. Skydocked asks you each time.",
+  "control": "message",
+  "states": [
+   "Then: They are encrypted in the keychain of this desktop.",
+   "Or: They are encrypted in the folder of agentd. The key is a file in the same folder, so whoever can read that folder can read them."
+  ],
+  "when": "Desktop build",
+  "safety": "True in code, in both modes. No rule turns the question off",
+  "source": "app/src/components/dialogs/site-logins.tsx:60"
+ },
+ {
+  "id": "vault.sites.website",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Website",
+  "control": "text field",
+  "states": [
+   "Required. Placeholder: example.com. Only https sites. example.com and www.example.com are two sites"
+  ],
+  "when": "Desktop build, always open below the list",
+  "source": "app/src/components/dialogs/site-logins.tsx:63"
+ },
+ {
+  "id": "vault.sites.username",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "User name",
+  "control": "text field",
+  "states": [
+   "Required"
+  ],
+  "when": "Desktop build",
+  "source": "app/src/components/dialogs/site-logins.tsx:64"
+ },
+ {
+  "id": "vault.sites.password",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Password",
+  "control": "text field",
+  "states": [
+   "Required, at least 8 characters. No Show button"
+  ],
+  "when": "Desktop build",
+  "safety": "A shorter password is refused, because Skydocked could not hide it from Bots",
+  "source": "app/src/components/dialogs/site-logins.tsx:65"
+ },
+ {
+  "id": "vault.sites.save",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Save login",
+  "control": "button",
+  "states": [
+   "Disabled while busy",
+   "Toast: Saved the login for {site}"
+  ],
+  "when": "Desktop build. Saving the same site again replaces its login",
+  "source": "app/src/components/dialogs/site-logins.tsx:66"
+ },
+ {
+  "id": "vault.sites.web",
+  "page": "vault",
+  "section": "Website logins",
+  "label": "Website logins need the desktop app",
+  "control": "message",
+  "note": "There, agentd keeps them encrypted, and a Bot can sign in only when you allow it.",
+  "when": "Web build",
+  "source": "app/src/components/dialogs/site-logins.tsx:76"
+ }
+]

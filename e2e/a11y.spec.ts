@@ -110,7 +110,7 @@ test.describe("Skydocked accessibility", () => {
     await page.keyboard.press("Control+,");
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
     await page.locator('.settings-nav [data-page="providers"]').click();
-    await expect(page.getByRole("searchbox", { name: "Search providers" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
     const providers = await runAxe(page, "settings-providers");
     expect(providers.filter((violation) => violation.impact === "critical")).toEqual([]);
     await page.getByRole("button", { name: /^Anthropic/ }).click();
@@ -118,20 +118,20 @@ test.describe("Skydocked accessibility", () => {
     const accounts = await runAxe(page, "settings-provider-add-account");
     expect(accounts.filter((violation) => violation.impact === "critical")).toEqual([]);
 
-    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Settings" }).getByLabel("Back to the chat").click();
     await page.keyboard.press("Control+Shift+M");
     await expect(page.getByRole("dialog", { name: "Apps" })).toBeVisible();
     await page.getByRole("dialog", { name: "Apps", exact: true }).getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "Skills", exact: true }).click();
-    await expect(page.locator('.skills [data-skill="weekly-report"]')).toBeVisible();
+    await expect(page.locator('.skills-look [data-item="own:weekly-report"]')).toBeVisible();
     const skills = await runAxe(page, "connect-apps-skills");
     expect(skills.filter((violation) => violation.impact === "critical")).toEqual([]);
 
-    await page.getByRole("button", { name: "Connect P-Stack" }).click();
-    await expect(page.getByRole("region", { name: "P-Stack" }).getByRole("button", { name: "Connect", exact: true })).toBeVisible();
+    const pstack = page.locator('.skills-look [data-item$="/pstack"]');
+    await pstack.locator(".s-item-head").click();
+    await expect(pstack.getByRole("button", { name: "Connect", exact: true })).toBeVisible();
     const pack = await runAxe(page, "skill-pack");
     expect(pack.filter((violation) => violation.impact === "critical")).toEqual([]);
-    await page.keyboard.press("Escape");
 
     await page.keyboard.press("Escape");
     await page.locator('[data-action="composer-menu"]').click();
@@ -148,21 +148,23 @@ test.describe("Skydocked accessibility", () => {
       await page.goto(`/?demo&theme=${theme}`);
       await expect(page.locator("#composer-input")).toBeVisible();
       await page.keyboard.press("Control+,");
-      await page.locator('.settings-nav [data-page="skills"]').click();
-      const work = page.getByRole("switch", { name: "Work skills" });
+      await page.locator('.dialog-settings [data-action="skills"]').click();
+      const work = page.getByRole("switch", { name: "Use work skills" });
       await expect(work).toBeChecked();
       await scan("skills");
       await work.click();
       await expect(work).not.toBeChecked();
       await scan("skills-off");
-      await page.locator('.skill-open[data-category="work"]').click();
-      await page.locator(".skill-row [data-skill]").first().click();
+      const first = page.locator('[data-category="work"] .s-item-head').first();
+      await first.click();
       await expect(page.getByRole("button", { name: /^Category/ })).toBeVisible();
       await scan("category-off");
       await work.click();
       await expect(work).toBeChecked();
-      await page.locator(".skill-row [data-skill]").first().hover();
+      await first.hover();
       await scan("category");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog", { name: "Apps" })).toHaveCount(0);
       await page.keyboard.press("Escape");
 
       await page.keyboard.press("Control+Shift+m");
@@ -198,7 +200,7 @@ test.describe("Skydocked accessibility", () => {
       await scan("recording", ".recording");
       await openSettingsPage(page, "meetings");
       await expect(page.getByRole("button", { name: "Open Harbor map review" })).toBeVisible();
-      await scan("settings", ".meetings-page");
+      await scan("settings", ".settings-page");
     });
   }
 

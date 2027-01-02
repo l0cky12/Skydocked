@@ -1,10 +1,19 @@
 import type { SkillSummary } from "../../core/skills/types";
 import { openDialog } from "../../ui/overlay-state";
-import { ConnectorsPage } from "../connectors/ConnectorsPage";
+import { ConnectorsPage, type AppsStart } from "../connectors/ConnectorsPage";
+import { openObsidian } from "../connectors/ObsidianDetail";
 
-const show = (initial: "All" | "Skills", skill?: SkillSummary, onClose?: () => void) =>
-  openDialog({ ...(onClose && { onClose }), className: "dialog-wide dialog-apps", label: "Apps", body: <ConnectorsPage initial={initial} skill={skill} /> });
+const show = (start: AppsStart, onClose?: () => void) =>
+  openDialog({ ...(onClose && { onClose }), className: "dialog-wide dialog-apps", ownLook: true, label: "Apps", body: <ConnectorsPage {...start} /> });
 
-export const connectApps = (onClose: () => void) => show("All", undefined, onClose);
-export const openApps = () => show("All");
-export const openSkills = (skill?: SkillSummary) => show("Skills", skill);
+export const connectApps = (onClose: () => void) => show({ initial: "All" }, onClose);
+export const openApps = () => show({ initial: "All" });
+
+/** Opens Skills, at one skill if there is one. The skills of Obsidian are on the page of Obsidian. */
+export function openSkills(skill?: SkillSummary) {
+  if (skill && !skill.pack && skill.provider === "Obsidian") openObsidian();
+  else show({ initial: "Skills", skill });
+}
+
+/** Settings stays open below, and Skills shows the way back to it. */
+export const openSkillsFromSettings = () => show({ initial: "Skills", fromSettings: true });

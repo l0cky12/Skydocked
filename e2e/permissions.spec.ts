@@ -8,9 +8,14 @@ async function openPermissions(page: Page) {
   await expect(page.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
 }
 
-async function pick(page: Page, control: string, choice: string) {
-  await page.getByRole("button", { name: control, exact: true }).click();
-  await page.getByRole("menuitemradio", { name: choice, exact: true }).click();
+const mode = (page: Page, name: string) => page.getByRole("radiogroup", { name: "Review mode" }).getByRole("radio", { name: new RegExp(`^${name}`) });
+const rules = (page: Page, list: "Never allow" | "Ask first" | "Never ask") => page.getByRole("list", { name: list });
+
+async function addRule(page: Page, list: string, text: string) {
+  const form = page.getByRole("form", { name: "Add a rule" });
+  await form.getByRole("textbox", { name: "Rule" }).fill(text);
+  await form.getByRole("radio", { name: list }).click();
+  await form.getByRole("button", { name: "Add rule" }).click();
 }
 
 async function screenshot(page: Page, info: TestInfo, name: string) {
@@ -26,38 +31,42 @@ test.describe("Permissions settings", () => {
   test("saves and deletes exception rules, and keeps saved settings after reload", async ({ page }, info) => {
     await screenshot(page, info, "permissions");
     await expect(page.getByText("Reviewer model", { exact: true })).toBeVisible();
-    await pick(page, "Review mode: Auto-review", "Run everything");
+    await mode(page, "Run everything").click();
+    const question = page.getByRole("alertdialog");
+    await expect(mode(page, "Auto-review")).toBeChecked();
+    await question.getByRole("button", { name: "Cancel" }).click();
+    await expect(question).toHaveCount(0);
+    await expect(mode(page, "Auto-review")).toBeChecked();
+    await mode(page, "Run everything").click();
+    await question.getByRole("button", { name: "Turn on Run everything" }).click();
+    await expect(mode(page, "Run everything")).toBeChecked();
     await expect(page.getByText("Reviewer model", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Review mode: Run everything" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Add Ask first rule" }).click();
-    await page.getByRole("textbox", { name: "Ask first rule" }).fill("Purchases over $50");
+    await addRule(page, "Ask first", "Purchases over $50");
+    await expect(rules(page, "Ask first")).toContainText("Purchases over $50");
     await screenshot(page, info, "ask-first");
-    await page.getByRole("button", { name: "Save Ask first rule" }).click();
-    await expect(page.getByText("Purchases over $50")).toBeVisible();
-
-    await page.getByRole("button", { name: "Add Never ask rule" }).click();
-    await page.getByRole("textbox", { name: "Never ask rule" }).fill("Emails to my team at example.test");
-    await screenshot(page, info, "never-ask");
-    await page.getByRole("button", { name: "Cancel Never ask rule" }).click();
-    await expect(page.getByText("Emails to my team at example.test")).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Add Never ask rule" }).click();
-    await page.getByRole("textbox", { name: "Never ask rule" }).fill("Emails to my team at example.test");
-    await page.getByRole("button", { name: "Save Never ask rule" }).click();
-    await expect(page.getByText("Emails to my team at example.test")).toBeVisible();
+    await addRule(page, "Never ask", "Emails to my team at example.test");
+    await expect(rules(page, "Never ask")).toContainText("Emails to my team at example.test");
 
     await page.reload();
     await expect(page.locator("#composer-input")).toBeVisible();
     await openPermissions(page);
-    await expect(page.getByRole("button", { name: "Review mode: Run everything" })).toBeVisible();
-    await expect(page.getByText("Emails to my team at example.test")).toBeVisible();
-    await page.getByRole("button", { name: "Edit Ask first rule 1" }).click();
-    await page.getByRole("textbox", { name: "Ask first rule" }).fill("Purchases over $75");
-    await page.getByRole("button", { name: "Save Ask first rule" }).click();
-    await expect(page.getByText("Purchases over $75")).toBeVisible();
-    await page.getByRole("button", { name: "Delete Ask first rule 1" }).click();
-    await expect(page.getByText("Purchases over $75")).toHaveCount(0);
+    await expect(mode(page, "Run everything")).toBeChecked();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(rules(page, "Never ask")).toContainText("Emails to my team at example.test");
+
+    const edit = page.getByRole("form", { name: "Edit rule" });
+    const open = page.getByRole("button", { name: "Edit rule: Purchases over $50" });
+    await open.click();
+    await edit.getByRole("textbox", { name: "Rule" }).fill("Something else");
+    await edit.getByRole("button", { name: "Cancel" }).click();
+    await expect(rules(page, "Ask first")).toContainText("Purchases over $50");
+    await open.click();
+    await edit.getByRole("textbox", { name: "Rule" }).fill("Purchases over $75");
+    await edit.getByRole("button", { name: "Save rule" }).click();
+    await expect(rules(page, "Ask first")).toContainText("Purchases over $75");
+    await page.getByRole("button", { name: "Delete rule: Purchases over $75" }).click();
+    await expect(rules(page, "Ask first")).toHaveCount(0);
   });
 
   test("exports history without exposing old permission controls", async ({ page }) => {
@@ -65,7 +74,7 @@ test.describe("Permissions settings", () => {
     await expect(page.getByText("On this computer")).toHaveCount(0);
     await expect(page.getByText("Tool rules")).toHaveCount(0);
     const downloading = page.waitForEvent("download");
-    await page.getByRole("button", { name: "JSON", exact: true }).click();
+    await page.getByRole("button", { name: "Save approval history as JSON" }).click();
     const download = await downloading;
     expect(download.suggestedFilename()).toMatch(/^skydocked-approvals-.+\.json$/);
     expect(JSON.parse(await readFile(await download.path(), "utf8")).entries).toHaveLength(2);
@@ -97,13 +106,13 @@ test.describe("Permissions settings", () => {
     await page.getByRole("button", { name: "Inspect Skydocked Permissions Test CA" }).click();
     await expect(page.getByText("Skydocked Permissions Test CA", { exact: true })).toBeVisible();
     await expect(page.getByText("Expires", { exact: false })).toBeVisible();
-    await expect(page.locator(".permission-pem")).toContainText("BEGIN CERTIFICATE");
+    await expect(page.locator(".settings-page .s-code")).toContainText("BEGIN CERTIFICATE");
     await screenshot(page, info, "trusted-ca");
     await page.getByRole("button", { name: "Remove Skydocked Permissions Test CA" }).click();
     await expect(page.getByText("Skydocked Permissions Test CA", { exact: true })).toHaveCount(0);
   });
 
-  test("shows Tailscale only after a Marketplace account connects", async ({ page }) => {
+  test("shows Tailscale only after an account connects in Apps", async ({ page }) => {
     await page.locator('.settings-nav [data-page="account"]').click();
     await expect(page.getByText("Tailscale", { exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
@@ -119,7 +128,7 @@ test.describe("Permissions settings", () => {
     await openPermissions(page);
     await page.locator('.settings-nav [data-page="account"]').click();
     await expect(page.getByText("Tailscale", { exact: true })).toBeVisible();
-    await expect(page.getByText("Connected in Marketplace", { exact: true })).toBeVisible();
+    await expect(page.getByText("Connected in Apps", { exact: true })).toBeVisible();
   });
 
   test("wraps 100 long rules, then clears old blocks without losing them", async ({ page }, info) => {
@@ -134,23 +143,25 @@ test.describe("Permissions settings", () => {
     await expect(page.locator("#composer-input")).toBeVisible();
     await openPermissions(page);
     await page.setViewportSize({ width: 390, height: 800 });
-    await expect(page.getByLabel("Add Never allow rule")).toBeDisabled();
-    await expect(page.getByRole("button", { name: /^Clear block on/ })).toHaveCount(3);
+    const form = page.getByRole("form", { name: "Add a rule" });
+    await form.getByRole("radio", { name: "Never allow" }).click();
+    await expect(form.getByRole("button", { name: "Add rule" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^Clear the block on/ })).toHaveCount(3);
     expect(await page.locator(".settings-page").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
     await screenshot(page, info, "long-rules");
-    for (const label of ["write_file", "calendar writes", "Files and commands on this computer"]) {
-      await page.getByRole("button", { name: "Clear block on " + label }).click();
+    for (const label of ["write_file", "Calendar writes", "Files and commands on this computer"]) {
+      await page.getByRole("button", { name: "Clear the block on " + label }).click();
     }
-    await expect(page.getByRole("button", { name: /^Clear block on/ })).toHaveCount(0);
-    await expect(page.getByLabel("Edit Never allow rule 100")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /^Clear the block on/ })).toHaveCount(0);
+    await expect(rules(page, "Never allow").getByRole("listitem")).toHaveCount(100);
   });
 
   test("keeps settings controls within the dialog at mobile width", async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 800 });
     const panel = page.locator(".settings-page");
     expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-    await page.getByRole("button", { name: "Add Ask first rule" }).click();
-    await page.getByRole("textbox", { name: "Ask first rule" }).fill("Purchases over $50");
+    await addRule(page, "Ask first", "Purchases over $50");
+    await expect(rules(page, "Ask first")).toContainText("Purchases over $50");
     expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await screenshot(page, info, "permissions-mobile");
   });

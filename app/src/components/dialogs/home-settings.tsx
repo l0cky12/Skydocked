@@ -1,14 +1,14 @@
-import { HistoryTransfer } from "./history-transfer";
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "../../lib/store";
 import { shell, troubleOf, type MoveFollowUp } from "../../native/bridge";
 import { domainOf, draftsOnDevice, managedCloud, profileOf, syncWords } from "../../native/home";
 import { core, home, mode, preferences, saveNow, useView, useWorld } from "../../ui/session";
 import { lock } from "../vault/home";
-import { Icon } from "../Icon";
-import { ask, Field, textIn } from "./form";
-import { Row, Section } from "./setting-rows";
+import { allFilled, useEntry } from "./entry";
+import { HistoryTransfer } from "./history-transfer";
+import "./home-settings.css";
+import { BigChoices, Buttons, Glyph, None, Page, Sheet, Status, Sure, Tell, Way } from "./setting-parts";
+import { Row, Section, type Choice } from "./setting-rows";
 
 type Sync = NonNullable<typeof home>;
 
@@ -28,7 +28,7 @@ export function HomeNotice({ sync, open }: { sync: Sync; open: () => void }) {
   const { state, unsaved } = status;
   const slow = useAfter(1500, state === "pending");
   if (state === "pending") {
-    return slow ? <div className="home-notice" role="status">Saving bot changes…</div> : null;
+    return slow ? <div className="home-notice" role="status">Saving Bot changes…</div> : null;
   }
   if (state !== "offline" && state !== "unsent" && state !== "conflict") return null;
   const { label } = syncWords(status);
@@ -44,27 +44,81 @@ export function HomeNotice({ sync, open }: { sync: Sync; open: () => void }) {
   );
 }
 
+/**
+ * Changes the account of this device. A dialog covers the window meanwhile, because nothing may change here while it runs.
+ * `work` says whether the window has to open other Bots afterwards.
+ */
+function useAccountChange() {
+  const [busy, setBusy] = useState("");
+  const [trouble, setTrouble] = useState("");
+  const [switchTrouble, setSwitchTrouble] = useState("");
+  const open = async () => {
+    setSwitchTrouble("");
+    setBusy("Opening your Bots…");
+    try {
+      await shell.homeSwitch();
+    } catch (reason) {
+      setSwitchTrouble(troubleOf(reason));
+    }
+  };
+  const run = async (what: string, work: () => Promise<"switch" | "stay">) => {
+    if (busy) return;
+    setBusy(what);
+    setTrouble("");
+    try {
+      if (await work() === "switch") await open();
+      else setBusy("");
+    } catch (reason) {
+      setTrouble(troubleOf(reason));
+      setBusy("");
+    }
+  };
+  const progress = busy && (
+    <dialog
+      className="dialog dialog-small settings-look home-progress" aria-label="Skydocked Home" onCancel={(event) => event.preventDefault()}
+      ref={(node) => { if (node && !node.open) node.showModal(); }}
+    >
+      <p role="status">{switchTrouble || busy}</p>
+      {switchTrouble && <button type="button" className="pill is-solid" onClick={() => void open()}>Try again</button>}
+    </dialog>
+  );
+  return { isBusy: busy !== "", run, progress, trouble: trouble && <Tell kind="bad">{trouble}</Tell> };
+}
+type AccountChange = ReturnType<typeof useAccountChange>;
+
+async function saveDevice() {
+  if ((!home || home.loaded()) && !(await saveNow())) throw new Error("Skydocked could not save changes on this device. Try again.");
+}
+
 function BotStatus({ sync }: { sync: Sync }) {
   const status = useStore(sync.status, (s) => s);
+  const [asks, setAsks] = useState(false);
   const { state, unsaved } = status;
   const { label, note } = syncWords(status);
-  const reload = () => ask({
-    title: "Reload saved bots?",
-    text: "This discards bot changes on this device and loads the version in Skydocked Home. Message drafts stay on this device.",
-    confirm: "Reload saved bots",
-    danger: true,
-    onSubmit: () => void sync.refresh(true),
-  });
-  const waiting = state === "pending" || state === "loading";
+  const canLoad = unsaved && state !== "pending";
+  const canRetry = state === "unsent" || state === "offline" || state === "saved";
   return (
-    <Row label={<span role="status">{label}</span>} note={note}>
-      {unsaved && state !== "pending" && <button className="pill" onClick={reload}>Reload saved bots</button>}
-      {state !== "conflict" && (
-        <button className="pill" disabled={waiting} onClick={() => void sync.retry()}>
-          {state === "unsent" ? "Save now" : state === "offline" ? "Try again" : "Refresh"}
-        </button>
+    <>
+      <Row label={<span role="status">{label}</span>} note={note}>
+        {canLoad && <button type="button" className="pill" data-action="load-home-bots" onClick={() => setAsks(true)}>Load Home’s version</button>}
+        {canRetry && (
+          <button type="button" className={state === "unsent" ? "pill is-solid" : "pill"} onClick={() => void sync.retry()}>
+            {state === "unsent" ? "Save now" : state === "offline" ? "Try again" : "Refresh"}
+          </button>
+        )}
+      </Row>
+      {asks && canLoad && (
+        <Sure
+          confirm="Load Home’s version" onCancel={() => setAsks(false)}
+          onConfirm={() => {
+            setAsks(false);
+            void sync.refresh(true);
+          }}
+        >
+          Load Home’s version? This throws away the Bot changes on this device. Message drafts stay.
+        </Sure>
       )}
-    </Row>
+    </>
   );
 }
 
@@ -75,321 +129,324 @@ function Drafts() {
   return (
     <Row
       label={<span role="status">{count === 0 ? "No message drafts" : count === 1 ? "1 message draft" : `${count} message drafts`}</span>}
-      note={count === 0
-        ? "A message you start writing is kept on this device until you send it."
-        : "Kept on this device only. Skydocked Home does not receive a draft until you send it."}
+      note={count === 0 ? "A message you start writing stays on this device until you send it" : "They stay on this device until you send them"}
     />
   );
 }
 
-/** Skydocked Home runs on a box that belongs to a Skydocked Cloud plan, so that plan is the one thing to explain before signing in. */
-const PLAN = "Skydocked Home is a shared workspace powered by Skydocked Cloud. It needs a Skydocked Cloud plan and runs on one box from that plan.";
+const SIGN_OUT = "Sign out on this device? Skydocked opens the Bots on this computer. Your Home Bots stay in Skydocked Home, and drafts and unsaved Bot changes come back when you sign in again.";
+const UNSAVED = "The Bot changes that are not saved to Home yet do not show on this computer until then.";
+const MOVED = "If you moved this Skydocked to Home, the old copy stays as a backup and a new local workspace starts.";
 
-function Connected({ sync, signOut }: { sync: Sync; signOut: () => void }) {
-  if (mode.kind !== "home") return null;
-  const confirm = () => ask({
-    title: "Sign out on this device?",
-    text: "Skydocked will open your local bots. Your Home bots stay in Skydocked Home."
-      + (sync.status.get().unsaved ? " Bot changes that have not saved to Skydocked Home will not appear in local mode." : "")
-      + " Message drafts and unsaved bot changes stay on this device for this account, and come back when you sign in to it again."
-      + " If you moved this installation, Skydocked keeps the old backup inactive and starts a new local workspace.",
-    confirm: "Sign out",
-    onSubmit: signOut,
+/** Account while this window works in Skydocked Home. */
+export function HomeAccount() {
+  const change = useAccountChange();
+  const [asks, setAsks] = useState(false);
+  if (mode.kind !== "home" || !home) return null;
+  const signOut = () => void change.run("Signing out…", async () => {
+    await saveDevice();
+    // Signing out must still work offline. The server expires an unreachable grant.
+    await lock().catch(() => {});
+    await shell.homeLogout();
+    return "switch";
   });
   return (
     <>
       <Section title="Skydocked Home">
-        <Row lead={<Icon name="skydocked" size={24} />} label={mode.account.email} note={`Skydocked Cloud, ${domainOf(mode.server)}`}>
-          <button className="pill" onClick={confirm}>Sign out</button>
+        <Row lead={<Glyph icon="person" />} label={mode.account.email} note={`Skydocked Cloud, ${domainOf(mode.server)}`}>
+          <button type="button" className="pill" data-action="home-sign-out" aria-label="Sign out of Skydocked Home" onClick={() => setAsks(true)}>Sign out</button>
         </Row>
+        {asks && (
+          <Sure
+            confirm="Sign out" onCancel={() => setAsks(false)}
+            onConfirm={() => {
+              setAsks(false);
+              signOut();
+            }}
+          >
+            {[SIGN_OUT, home.status.get().unsaved && UNSAVED, MOVED].filter(Boolean).join(" ")}
+          </Sure>
+        )}
+        {change.trouble}
+        <p className="s-about">Skydocked Home is a shared workspace that runs on one box of your Skydocked Cloud plan. Sign in with the same email on your other devices to see the same Bots and chats.</p>
+        <p className="s-about">To change your plan or billing, sign out of Skydocked Home first.</p>
       </Section>
       <Section title="On this device">
-        <BotStatus sync={sync} />
+        <BotStatus sync={home} />
         <Drafts />
       </Section>
-      <p>{PLAN} Conversations and routines run there. Sign in with the same email on your other devices to see the same bots and chats.</p>
-      <p>Plan and billing cannot be changed while you are signed in to Skydocked Home. Sign out of Skydocked Home to manage them in local mode.</p>
+      {change.progress}
     </>
   );
 }
 
-/** Shown under the Skydocked Cloud plan and boxes of a local Skydocked, so the plan leads to the shared workspace. */
-const syncLabels = {
-  disconnected: "Disconnected", syncing: "Synchronizing…", current: "Up to date",
-  offline: "Offline. You can keep working on this device.", pending: "Changes waiting to sync",
-  conflict: "Review changes from another device", expired: "Sign-in expired. Disconnect and sign in again.",
-  unsupported: "Update the Home server to sync settings.", deleted: "Synced settings were removed from Home.",
-  restored: "Home has an earlier or different copy. Review before syncing.",
-  confirm: "Check these settings before syncing to this account.", storage: "Check saved settings on this device and try again.",
-};
+const SYNCED = "Theme, accent, density, spell check and word wrap stay the same on all your devices. Chats, keys and sign-ins stay on this one.";
 
-const scope = "Sync theme, accent, density, spell check and line wrapping. Chats stay here unless you transfer a copy. Providers, credentials and commands stay here.";
-
-export function SharedWorkspaceLink({ open }: { open: () => void }) {
-  const { account, phase } = useStore(preferences.status, (s) => s);
-  return (
-    <div className="home-settings home-link">
-      <Section title="Skydocked Home">
-        <Row label={account ? syncLabels[phase] : "Sync settings"} note={account?.email ?? scope}>
-          <button className="pill" data-action="open-home" onClick={open}>{account ? "Manage sync" : "Sign in to Skydocked Home"}</button>
-        </Row>
-      </Section>
-    </div>
-  );
+type Phase = ReturnType<typeof preferences.status.get>["phase"];
+interface PhaseWords {
+  readonly text: string;
+  readonly kind?: "on" | "ask" | "bad";
+  readonly note?: string;
+  /** Another try cannot help before the user does something else. */
+  readonly stuck?: true;
 }
+const PHASES: Readonly<Record<Phase, PhaseWords>> = {
+  disconnected: { text: "Off" },
+  syncing: { text: "Syncing…", stuck: true },
+  current: { text: "Up to date", kind: "on" },
+  offline: { text: "Offline. You can keep working on this device." },
+  pending: { text: "Changes waiting to sync" },
+  conflict: { text: "Two versions. Choose one.", kind: "ask", stuck: true },
+  expired: { text: "Sign-in expired", kind: "bad", note: "Disconnect, then sign in again.", stuck: true },
+  unsupported: { text: "Update the Home server to sync settings", kind: "bad" },
+  deleted: { text: "Synced settings were removed from Home", kind: "ask", stuck: true },
+  restored: { text: "Home has an earlier or different copy", kind: "ask", note: "Review it before you sync.", stuck: true },
+  confirm: { text: "Check these settings before you sync", kind: "ask", note: "This account has not synced with this device before.", stuck: true },
+  storage: { text: "Skydocked could not save the sync on this device", kind: "bad", note: "Check the settings that are saved on this device, then try again." },
+};
+const DAMAGED = "Cannot read the sync sign-in";
 
-function MoveQueueReview({ initial, close }: { initial: MoveFollowUp[]; close: () => void }) {
-  const [messages, setMessages] = useState(initial);
-  const [selected, setSelected] = useState<string>();
-  const [loading, setLoading] = useState(false);
-  const working = useRef(false);
-  const [error, setError] = useState("");
-
-  async function update(request: () => Promise<{ messages: MoveFollowUp[] }>) {
-    if (working.current) return;
-    working.current = true;
-    setLoading(true);
-    setSelected(undefined);
-    setError("");
-    try {
-      setMessages((await request()).messages);
-    } catch (reason) {
-      setMessages([]);
-      setError(troubleOf(reason));
-    } finally {
-      working.current = false;
-      setLoading(false);
-    }
-  }
-
+/** Leads from the Account page of a local Skydocked to the page below. */
+export function SyncWay({ to, open }: { to: string; open: () => void }) {
+  const { account, phase } = useStore(preferences.status, (s) => s);
+  const isDamaged = !account && phase === "storage";
+  const { text, kind } = PHASES[phase];
   return (
-    <Section title="Queued messages on this device">
-      <div className="home-move-review">
-        <p>Queued messages must be sent or canceled before moving. This list includes messages from chats that are no longer in your sidebar.</p>
-        {error && <p role="alert">{error}</p>}
-        {loading && <p role="status">Checking queued messages…</p>}
-        {!loading && !error && messages.length === 0 && <p role="status">No queued messages on this device.</p>}
-        <ul>
-          {messages.map((message) => (
-            <li key={message.revision}>
-              <p className="home-queued-text">{message.text}</p>
-              <p><small>Chat {message.sessionId} · Message {message.id}</small></p>
-              {selected === message.revision ? (
-                <>
-                  <p>Cancel this queued message? It will be removed from the queue.</p>
-                  <button className="pill" type="button" onClick={() => setSelected(undefined)}>Keep message</button>
-                  <button className="pill" type="button" disabled={loading}
-                    onClick={() => void update(() => shell.cancelMoveFollowUp(message))}>Confirm cancellation</button>
-                </>
-              ) : (
-                <button className="pill" type="button" disabled={loading || selected !== undefined}
-                  onClick={() => setSelected(message.revision)}>Cancel queued message</button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <button className="pill" type="button" disabled={loading} onClick={() => void update(shell.homeMoveFollowUps)}>Refresh list</button>
-        <button className="pill" type="button" disabled={loading} onClick={close}>Back to move</button>
-      </div>
+    <Section title="Sync settings">
+      <Way
+        to={to} lead={<Glyph icon="refresh" />} label="Same settings on every device" data={{ "data-action": "open-home" }} onOpen={open}
+        note={account ? `Shared through Skydocked Home as ${account.email}` : `${SYNCED} This goes through Skydocked Home.`}
+        right={<Status kind={kind}>{isDamaged ? DAMAGED : text}</Status>}
+      />
     </Section>
   );
 }
 
-function SyncSettings({ disconnect }: { disconnect: () => void }) {
-  const { account, phase, comparison } = useStore(preferences.status, (s) => s);
-  const remote = comparison?.remote.appearance;
-  const labels = { theme: "Theme", accent: "Accent", density: "Density", spelling: "Spell check", wordWrap: "Line wrapping" };
-  const display = (value: string | boolean) => typeof value === "boolean" ? value ? "On" : "Off" : value;
-  if (!account) return null;
+const SETTINGS = [["theme", "Theme"], ["accent", "Accent"], ["density", "Density"], ["spelling", "Spell check"], ["wordWrap", "Word wrap"]] as const;
+const shown = (value: string | boolean | undefined) =>
+  typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1) : value ? "On" : "Off";
+
+function Versions() {
+  const comparison = useStore(preferences.status, (s) => s.comparison);
+  if (!comparison) return null;
+  const { local, remote: { appearance: remote } } = comparison;
   return (
     <>
-      <Section title="Sync settings">
-        <Row label={<span role="status">{syncLabels[phase]}</span>} note={scope}>
-          <button className="pill" disabled={phase === "syncing"} onClick={() => void preferences.refresh()}>Sync now</button>
+      <table className="s-split">
+        <caption className="sr">{remote ? "Settings that differ" : "Settings on this device"}</caption>
+        <thead><tr><th scope="col">Setting</th><th scope="col">This device</th>{remote && <th scope="col">Home</th>}</tr></thead>
+        <tbody>
+          {SETTINGS.filter(([key]) => local[key] !== remote?.[key]).map(([key, name]) => (
+            <tr key={key}><th scope="row">{name}</th><td>{shown(local[key])}</td>{remote && <td>{shown(remote[key])}</td>}</tr>
+          ))}
+        </tbody>
+      </table>
+      <Row
+        label={remote ? "Which version should win when both changed?" : "Upload settings from this device?"}
+        note={remote ? "Changes to different settings are combined by themselves." : "Sync waits for your choice. You can also disconnect."}
+      >
+        {remote && <button type="button" className="pill" data-action="use-home" onClick={() => void preferences.resolve("remote")}>Use Home</button>}
+        <button type="button" className="pill" data-action="use-local" onClick={() => void preferences.resolve("local")}>
+          {remote ? "Use this device" : "Upload settings"}
+        </button>
+      </Row>
+    </>
+  );
+}
+
+function SyncParts({ change }: { change: AccountChange }) {
+  const { account, phase } = useStore(preferences.status, (s) => s);
+  if (!account) return null;
+  const { text, note = SYNCED, stuck } = PHASES[phase];
+  const disconnect = () => void change.run("Disconnecting…", async () => {
+    await preferences.disconnect();
+    return "stay";
+  });
+  return (
+    <>
+      <Section title="Sync">
+        <Row label={<span role="status">{text}</span>} note={note}>
+          <button type="button" className="pill" data-action="sync-now" disabled={stuck} onClick={() => void preferences.refresh()}>Sync now</button>
         </Row>
-        {comparison && (
-          <>
-            {(["theme", "accent", "density", "spelling", "wordWrap"] as const).map((key) =>
-              comparison.local[key] !== remote?.[key] && (
-                <Row key={key} label={labels[key]} note={remote
-                  ? `This device · ${display(comparison.local[key])}    Home · ${display(remote[key])}`
-                  : `This device · ${display(comparison.local[key])}`} />
-              ))}
-            <Row label={remote ? "Which version should win when both changed?" : "Upload settings from this device?"}
-              note={remote ? "Changes to different settings are combined automatically." : "Sync waits for your choice. You can also disconnect."}>
-              {remote && <button className="pill" onClick={() => void preferences.resolve("remote")}>Use Home</button>}
-              <button className="pill" data-action="use-local" onClick={() => void preferences.resolve("local")}>{remote ? "Use this device" : "Upload settings"}</button>
-            </Row>
-          </>
-        )}
+        <Versions />
       </Section>
       <Section title="Connected account">
-        <Row label={account.email} note={domainOf(account.server)}>
-          <button className="pill" data-action="disconnect-sync" onClick={disconnect}>Disconnect</button>
+        <Row label={account.email} note={`${domainOf(account.server)}. Disconnecting stops sync and keeps your settings on this device.`}>
+          <button type="button" className="pill" data-action="disconnect-sync" disabled={change.isBusy} onClick={disconnect}>Disconnect</button>
         </Row>
+        {account.deviceId && <Row label="Sync device ID"><span className="fact s-mono">{account.deviceId}</span></Row>}
+        {change.trouble}
       </Section>
-      <p>Disconnecting stops sync and keeps your settings on this device.</p>
-      {account.deviceId && <p>Sync device ID · <code>{account.deviceId}</code></p>}
       <HistoryTransfer key={account.session} account={account} />
     </>
   );
 }
 
-export function HomeSettings() {
-  const { account, phase } = useStore(preferences.status, (s) => s);
-  const [remote, setRemote] = useState(false);
-  const password = useRef<HTMLInputElement>(null);
-  const [move, setMove] = useState(false);
-  const [review, setReview] = useState<MoveFollowUp[] | null>(null);
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
-  const [switchError, setSwitchError] = useState("");
-  const cloud = managedCloud(mode);
+interface Queue {
+  readonly messages: readonly MoveFollowUp[];
+  readonly busy: boolean;
+  readonly trouble: string;
+}
 
-  async function reviewQueues() {
-    setBusy("Checking queued messages…");
-    setError("");
-    try {
-      setReview((await shell.homeMoveFollowUps()).messages);
-    } catch (reason) {
-      setError(troubleOf(reason));
-    } finally {
-      setBusy("");
-    }
-  }
+/** The messages that wait to be sent. Skydocked cannot move to Home before they are sent or canceled. */
+function useMoveQueue() {
+  const [queue, setQueue] = useState<Queue | null>(null);
+  const working = useRef(false);
+  const update = async (request: () => Promise<{ messages: MoveFollowUp[] }>) => {
+    if (working.current) return;
+    working.current = true;
+    setQueue((old) => ({ messages: old?.messages ?? [], busy: true, trouble: "" }));
+    const next = await request().then(
+      ({ messages }) => ({ messages, busy: false, trouble: "" }),
+      (reason: unknown) => ({ messages: [], busy: false, trouble: troubleOf(reason) }),
+    );
+    working.current = false;
+    setQueue((old) => old && next);
+  };
+  return {
+    queue, update, hide: () => setQueue(null),
+    show: (messages: readonly MoveFollowUp[]) => setQueue({ messages, busy: false, trouble: "" }),
+    blocks: queue !== null && (queue.busy || queue.trouble !== "" || queue.messages.length > 0),
+  };
+}
 
-  async function open() {
-    setSwitchError("");
-    setBusy("Opening your bots…");
-    try {
-      await shell.homeSwitch();
-    } catch (reason) {
-      setSwitchError(troubleOf(reason));
-    }
-  }
-
-  async function change(form?: FormData) {
-    if (busy) return;
-    setBusy(form ? move ? "Moving to Skydocked Home. This can take a few minutes." : "Signing in…" : "Signing out…");
-    setError("");
-    try {
-      if (form && move) {
-        const { messages } = await shell.homeMoveFollowUps();
-        if (messages.length) {
-          setReview(messages);
-          setBusy("");
-          return;
-        }
-      }
-      if ((!home || home.loaded()) && !(await saveNow())) throw new Error("Skydocked could not save changes on this device. Try again.");
-      if (form) {
-        await shell.homeLogin({
-          server: cloud?.address ?? textIn(form, "server").trim(), email: textIn(form, "email").trim(), password: textIn(form, "password"),
-          ...(remote && { remote: true }), move, bots: move ? core.snapshot().bots.map(profileOf) : [],
-        });
-        if (!move && !remote) {
-          void preferences.connect();
-          setBusy("");
-          return;
-        }
-      } else {
-        // Signing out must still work offline. The server expires an unreachable grant.
-        await lock().catch(() => {});
-        await shell.homeLogout();
-      }
-      await open();
-    } catch (reason) {
-      setError(troubleOf(reason));
-      setBusy("");
-    }
-  }
-
+function QueuedMessage({ message, onDrop }: { message: MoveFollowUp; onDrop: () => void }) {
+  const [asks, setAsks] = useState(false);
+  const line = useRef<HTMLDivElement>(null);
+  const chat = useWorld(({ bots }) => bots.find(({ id }) => id === message.sessionId)?.name);
+  const wasAsked = useRef(false);
+  useLayoutEffect(() => {
+    if (asks || wasAsked.current) line.current?.querySelector("button")?.focus({ preventScroll: true });
+    wasAsked.current = asks;
+  }, [asks]);
   return (
-    <div className="home-settings">
-      {mode.kind === "home" && home ? <Connected sync={home} signOut={() => void change()} /> : account ? (
-        <SyncSettings disconnect={() => {
-          setBusy("Disconnecting…");
-          void preferences.disconnect().catch((reason) => setError(troubleOf(reason))).finally(() => setBusy(""));
-        }} />
-      ) : (
-        <>
-          <p>{remote || move ? PLAN : scope}</p>
-          {phase === "storage" && (
-            <Section title="Cannot read sync sign-in">
-              <p role="alert">Keep the unreadable file as a backup and sign in again. Revoke the old device on Home if possible.</p>
-              <button className="pill" onClick={() => {
-                setError("");
-                void shell.repairSync().then(preferences.connect).catch((reason) => setError(troubleOf(reason)));
-              }}>Set aside damaged sign-in</button>
-            </Section>
-          )}
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            if (review) return;
-            const form = new FormData(event.currentTarget);
-            if (password.current) password.current.value = "";
-            void change(form);
-          }}>
-            {cloud ? (
-              <Section>
-                <Row label="Skydocked Cloud" note={`You will sign in to ${cloud.domain}. Use your Skydocked Cloud email and password.`} />
-              </Section>
-            ) : (
-              <Field required label="Skydocked Cloud service address" name="server" type="url" placeholder="https://" />
-            )}
-            <Field required label="Email" name="email" type="email" autoComplete="username" />
-            <Field ref={password} required label="Password" name="password" type="password" autoComplete="off" />
-            <Section>
-              <label className="home-move">
-                <input type="checkbox" name="remote" checked={remote} onChange={(event) => {
-                  setRemote(event.target.checked);
-                  setMove(false);
-                  setReview(null);
-                }} />
-                Open an existing remote workspace instead
-              </label>
-              {remote && <p>Switches to remote bots and chats. Local services pause until you sign out.</p>}
-              <label className="home-move">
-                <input type="checkbox" name="move" checked={move} onChange={(event) => { setMove(event.target.checked); setRemote(false); setReview(null); }} />
-                Move this installation to an empty Skydocked Home
-              </label>
-              <p>{move
-                ? "Finish active chats first. Skydocked sends bots, chats, memories, rooms, routines, run history and tasks to Skydocked Home. Event routines arrive paused because their connections stay on this computer. The local copy stays offline as a backup. Files, drafts, permissions and provider secrets stay here."
-                : "Leave both options off to keep working locally and sync settings."}</p>
-              {move && !review && <button className="pill home-review-button" type="button" disabled={!!busy}
-                onClick={() => void reviewQueues()}>Review queued messages</button>}
-            </Section>
-            {move && review && <MoveQueueReview initial={review} close={() => setReview(null)} />}
-            <button className="pill is-solid" type="submit" disabled={!!busy || !!review}>{move ? "Sign in and move" : "Sign in"}</button>
-          </form>
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {busy && (
-        <dialog className="dialog dialog-small home-progress" ref={(node) => { if (node && !node.open) node.showModal(); }}
-          aria-label="Skydocked Home" onCancel={(event) => event.preventDefault()}>
-          <p role="status">{switchError || busy}</p>
-          {switchError && <button className="pill" onClick={() => void open()}>Try again</button>}
-        </dialog>
+    <div className="home-queued" ref={line} data-queued={message.id}>
+      <Row label={message.text} note={chat ? `In the chat with ${chat}` : `In the chat ${message.sessionId}`}>
+        {!asks && <button type="button" className="pill" aria-label={`Cancel queued message: ${message.text}`} onClick={() => setAsks(true)}>Cancel message</button>}
+      </Row>
+      {asks && (
+        <div className="s-sure" role="alertdialog" aria-label="Cancel this message?">
+          <p>Cancel this queued message? It leaves the queue.</p>
+          <Buttons>
+            <button type="button" className="pill" data-escape="" onClick={() => setAsks(false)}>Keep message</button>
+            <button type="button" className="pill is-danger" onClick={onDrop}>Cancel it</button>
+          </Buttons>
+        </div>
       )}
     </div>
   );
 }
 
-/** The Skydocked Home sign-in of a local Skydocked, opened from Account. */
-export function HomePage({ back }: { back: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const leave = () => {
-    const page = heading.current?.closest(".settings-page");
-    flushSync(back);
-    page?.querySelector<HTMLElement>('[data-action="open-home"]')?.focus();
+function QueueDrawer({ queue: { messages, busy, trouble }, update }: { queue: Queue; update: ReturnType<typeof useMoveQueue>["update"] }) {
+  return (
+    <div className="s-drawer" data-queue="">
+      {trouble && <Tell kind="bad">{trouble}</Tell>}
+      {busy ? <p className="s-none" role="status">Checking queued messages…</p> : messages.map((message) => (
+        <QueuedMessage key={message.revision} message={message} onDrop={() => void update(() => shell.cancelMoveFollowUp(message))} />
+      ))}
+      {!busy && !trouble && messages.length === 0 && <None>No queued messages on this device</None>}
+      <Buttons end>
+        <button type="button" className="pill" disabled={busy} onClick={() => void update(shell.homeMoveFollowUps)}>{busy ? "Checking…" : "Refresh list"}</button>
+      </Buttons>
+    </div>
+  );
+}
+
+type HomeWay = "sync" | "open" | "move";
+const WAYS: readonly (Choice<HomeWay> & { readonly note: string })[] = [
+  { value: "sync", label: "Sync settings only", note: "Your Bots and chats stay on this computer." },
+  { value: "open", label: "Work in a remote workspace", note: "Switches this window to the Bots and chats on Skydocked Home. Services on this computer pause until you sign out." },
+  { value: "move", label: "Move this Skydocked to Home", note: "Sends Bots, chats, memories, rooms, routines, run history and tasks to an empty Skydocked Home. The copy here stays offline as a backup." },
+];
+
+function SignIn({ change }: { change: AccountChange }) {
+  const [way, setWay] = useState<HomeWay>("sync");
+  const { queue, update, show, hide, blocks } = useMoveQueue();
+  const cloud = managedCloud(mode);
+  const server = useEntry({
+    name: "server", label: "Skydocked Cloud service address", type: "url", placeholder: "https://", note: "Skydocked Cloud runs your Home and checks this sign-in.",
+  });
+  const email = useEntry({ name: "email", label: "Email", type: "email", autoComplete: "username" });
+  const password = useEntry({ name: "password", label: "Password", type: "password" });
+  const moves = way === "move";
+  const pick = (next: HomeWay) => {
+    setWay(next);
+    hide();
+  };
+  const signIn = () => {
+    if (blocks || !allFilled(...(cloud ? [] : [server]), email, password)) return;
+    const details = { server: cloud?.address ?? server.value.trim(), email: email.value.trim(), password: password.value };
+    password.clear();
+    void change.run(moves ? "Moving to Skydocked Home. This can take a few minutes." : "Signing in…", async () => {
+      if (moves) {
+        const { messages } = await shell.homeMoveFollowUps();
+        if (messages.length) {
+          show(messages);
+          return "stay";
+        }
+      }
+      await saveDevice();
+      await shell.homeLogin({ ...details, ...(way === "open" && { remote: true }), move: moves, bots: moves ? core.snapshot().bots.map(profileOf) : [] });
+      if (way !== "sync") return "switch";
+      void preferences.connect();
+      return "stay";
+    });
   };
   return (
+    <Section title="What should Skydocked Home do?">
+      <BigChoices label="What should Skydocked Home do?" name="home-way" choices={WAYS} value={way} onPick={pick} disabled={change.isBusy} />
+      <p className="s-about">
+        Skydocked Home runs day and night on one box of your Skydocked Cloud plan.{" "}
+        {way === "sync" ? `It passes your settings on to your other devices. ${SYNCED}` : "All your devices share its Bots and chats."}
+      </p>
+      {moves && (
+        <>
+          <Tell kind="warn">
+            Finish active chats first. Event routines arrive paused, because their connections stay on this computer. Files, drafts, permissions, keys and sign-ins stay here.
+          </Tell>
+          <Row label="Queued messages" note="Send or cancel them before you move. The list includes chats that are no longer in your sidebar.">
+            <button type="button" className="pill" data-action="review-queue" aria-expanded={queue !== null} onClick={() => queue ? hide() : void update(shell.homeMoveFollowUps)}>
+              {queue ? "Hide list" : "Review queued messages"}
+            </button>
+          </Row>
+          {queue && <QueueDrawer queue={queue} update={update} />}
+        </>
+      )}
+      <Sheet title="Sign in to Skydocked Home" confirm={moves ? "Sign in and move" : "Sign in"} disabled={change.isBusy || blocks} onSubmit={signIn}>
+        {cloud ? <p className="s-about">You will sign in to {cloud.domain}. Use your Skydocked Cloud email and password.</p> : server.field}
+        <div className="s-two">{email.field}{password.field}</div>
+      </Sheet>
+      {change.trouble}
+    </Section>
+  );
+}
+
+function Damaged() {
+  const [trouble, setTrouble] = useState("");
+  const repair = () => {
+    setTrouble("");
+    void shell.repairSync().then(preferences.connect).catch((reason: unknown) => setTrouble(troubleOf(reason)));
+  };
+  return (
+    <Section title={DAMAGED}>
+      <Tell kind="bad" side={<button type="button" className="pill" onClick={repair}>Set aside damaged sign-in</button>}>
+        Keep the unreadable file as a backup and sign in again. Revoke the old device on Home if you can.
+      </Tell>
+      {trouble && <Tell kind="bad">{trouble}</Tell>}
+    </Section>
+  );
+}
+
+/** The Skydocked Home sign-in of a local Skydocked, and its sync once it is signed in. */
+export function HomePage({ back }: { back: () => void }) {
+  const { account, phase } = useStore(preferences.status, (s) => s);
+  const change = useAccountChange();
+  const view: "sync" | "damaged" | "sign-in" = account ? "sync" : phase === "storage" ? "damaged" : "sign-in";
+  const parts: Record<typeof view, ReactNode> = { sync: <SyncParts change={change} />, damaged: <Damaged />, "sign-in": <SignIn change={change} /> };
+  return (
     <>
-      <button className="settings-back" onClick={leave}><Icon name="chevronRight" size={15} />Account</button>
-      <h2 tabIndex={-1} ref={heading}>Skydocked Home</h2>
-      <HomeSettings />
+      <Page key={view} title="Skydocked Home" back={{ label: "Account", go: back }}>{parts[view]}</Page>
+      {change.progress}
     </>
   );
 }

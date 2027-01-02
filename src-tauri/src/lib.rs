@@ -111,6 +111,7 @@ struct Shell {
     point_and_chat: PointAndChat,
     kokoro: Kokoro,
     in_quick_chat: Mutex<Option<String>>,
+    quick_calls: quick_chat::Calls,
 }
 
 pub fn run() {
@@ -278,6 +279,7 @@ fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
         point_and_chat: PointAndChat::default(),
         kokoro: Kokoro::new(data.join("kokoro-heart"), executable),
         in_quick_chat: Mutex::default(),
+        quick_calls: quick_chat::Calls::default(),
     });
     windows::create_main(app.handle(), decorated, main_first)?;
     #[cfg(target_os = "linux")]
@@ -397,7 +399,9 @@ fn on_window_event(window: &Window, event: &WindowEvent) {
         }
         (QUICK_CHAT, WindowEvent::CloseRequested { api, .. }) => {
             api.prevent_close();
-            let _ = window.hide();
+            if let Some(window) = window.get_webview_window(QUICK_CHAT) {
+                let _ = quick_chat::hide(&window);
+            }
         }
         (MAIN | QUICK_CHAT, WindowEvent::DragDrop(DragDropEvent::Drop { paths, position })) => {
             send_drop(window, *position, paths);
@@ -408,6 +412,7 @@ fn on_window_event(window: &Window, event: &WindowEvent) {
             }
             if label == QUICK_CHAT {
                 *shell.in_quick_chat.lock().unwrap() = None;
+                quick_chat::closed(window.app_handle());
             }
             window.state::<Accounts>().current().follows.stop(label, None);
         }

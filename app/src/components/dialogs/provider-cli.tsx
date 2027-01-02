@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { isUsable, type Model } from "../../core/providers/catalog";
+import { isUsable } from "../../core/providers/catalog";
 import type { CliStatus, Install, Login, LoginMethod } from "../../core/providers/types";
 import { troubleOf } from "../../native/bridge";
 import { copyText } from "../../ui/actions";
 import { aimAt, opensSignIn, providers } from "../../ui/models";
 import { toast } from "../../ui/overlay-state";
-import { ProviderRow, type Tone } from "./provider-row";
+import type { Tone } from "./provider-row";
 
 /** People know their subscription, not the program that opens it. A program can also be signed in with an account that pays per use, so the notes don't say who pays. */
 const NOTES: Readonly<Record<string, string>> = {
@@ -31,7 +31,7 @@ export function chipOf({ path, problem, signedIn, login, install, agent, methods
 
 type Ending = Exclude<Login["state"], "pending" | "completed">;
 
-const LOGIN_ENDINGS: Readonly<Record<Ending, string>> = {
+export const LOGIN_ENDINGS: Readonly<Record<Ending, string>> = {
   failed: "The sign-in failed. Start again.",
   timed_out: "The sign-in took too long. Start again.",
   cancelled: "Sign-in cancelled.",
@@ -43,7 +43,7 @@ const INSTALL_ENDINGS: Readonly<Record<Ending, string>> = {
   cancelled: "Install cancelled.",
 };
 
-function useRequest() {
+export function useRequest() {
   const [busy, setBusy] = useState(false);
   const run = async (request: Promise<unknown>) => {
     setBusy(true);
@@ -115,9 +115,9 @@ function Output({ text }: { text: string }) {
   return <pre className="install-output scrolls" role="log" aria-label="Installer output" tabIndex={0} ref={box}>{text}</pre>;
 }
 
-const installNoteOf = ({ name, path, methods }: CliStatus, { state, error }: Install) => {
+export const installNoteOf = ({ name, path, methods }: CliStatus, { state, error }: Install) => {
   if (state === "pending") return `Installing ${name}.${methods.length ? " Sign-in starts when it is done." : ""}`;
-  if (state === "completed") return `The installer finished, but agentd ${path ? `finds ${path} first and can't use it. Remove or update that one, then check` : `can't find ${name}. Check`} again.`;
+  if (state === "completed") return `The installer finished, but Skydocked’s service ${path ? `finds ${path} first and can't use it. Remove or update that one, then check` : `can't find ${name}. Check`} again.`;
   return error ?? INSTALL_ENDINGS[state];
 };
 
@@ -162,31 +162,5 @@ export function OtherMethod({ cli }: { cli: LoginTarget }) {
     <button className="link-button cli-device" disabled={busy} onClick={() => void run(cli.account ? providers.account(provider, { action: "login", id: cli.account, method: other }) : providers.start(provider, other))}>
       {otherMethodText(other)}
     </button>
-  );
-}
-
-export function CliRow({ cli, models }: { cli: LoginTarget; models?: readonly Model[] }) {
-  const { provider, name } = cli;
-  const [tone, status] = chipOf(cli);
-  return (
-    <ProviderRow provider={provider} name={name} note={<CliNote cli={cli} />} tone={tone} status={status} action={<CliAction cli={cli} />} {...(models && { models })}>
-      <InstallState cli={cli} />
-      <OtherMethod cli={cli} />
-      <LoginState cli={cli} />
-    </ProviderRow>
-  );
-}
-
-export function CliNote({ cli }: { cli: CliStatus }) {
-  const { provider, path, version, problem, install } = cli;
-  return (
-    <>
-      {path && <small>{version && `${version} · `}<code>{path}</code></small>}
-      {path && problem && <small className="provider-problem">{problem}</small>}
-      {!isUsable(cli) && install && <small>Install runs <code>{install.command}</code></small>}
-      {provider === "opencode-cli" && (
-        <small>It can also reach OpenRouter and DeepSeek models once you connect them in a terminal with <code>opencode auth login</code>.</small>
-      )}
-    </>
   );
 }

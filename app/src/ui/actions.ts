@@ -348,16 +348,17 @@ function canStartCall(botId: string) {
   return chatReady(botId) && !isInterviewing(botId);
 }
 
-export function startVoiceChat() {
+/** A model can take a moment to find. `isWanted` says whether the person still waits for the call then. */
+export function startVoiceChat(isWanted = () => !document.hidden) {
   if (view.get().voiceChat) return;
-  if (params.quick || params.point) return toast("Call in the main Skydocked window");
+  if (params.point) return toast("Call in the main Skydocked window");
   const bot = currentBot();
   if (build.simulated && bot) return view.set({ ...NO_CALL, voiceChat: { botId: bot.id, mode: "standard", speech: "off" }, callSince: Date.now() });
   if (!bot || !canStartCall(bot.id)) return toast("Finish the current conversation step first");
   if (view.get().prefs.offlineCalls) return startCall(bot);
   onceModelIsKnown(bot.id, () => {
     const current = currentBot();
-    if (!document.hidden && !view.get().voiceChat && current?.id === bot.id && canStartCall(bot.id)) startCall(current);
+    if (isWanted() && !view.get().voiceChat && current?.id === bot.id && canStartCall(bot.id)) startCall(current);
   });
 }
 export function toggleMute() {

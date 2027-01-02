@@ -433,7 +433,7 @@ The daemon also finds the skills that you installed for the CLI providers, which
 
 If the environment of the daemon sets `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, `OPENCODE_CONFIG_DIR`, or `XDG_CONFIG_HOME`, the daemon uses that folder.
 
-Your Bots can use each of these skills right away, on every provider. You do not approve them. Open Settings, Skills to see them, sorted into Work, Personal and Other:
+Your Bots can use each of these skills right away, on every provider. You do not approve them. Open Apps, Skills to see them, sorted into Work, Personal and Other:
 
 - The switch on a category or a skill keeps it from every Bot. A skill that you turn off stays off when it changes.
 - The Bot menu limits a category or a skill to the Bots that you pick. The switch keeps that choice. Picking Bots for a category sets them for each skill in it.
@@ -443,7 +443,7 @@ The provider of `approvalReviewer`, or your default provider, chooses the catego
 
 **Read a skill before you install it.** Whatever is in these folders can give instructions to all your Bots. See [who can write to those folders](design.md#who-can-write-to-those-folders).
 
-- The daemon looks once when it starts, and again when you open Settings, Skills or run `agentctl skill refresh`.
+- The daemon looks once when it starts, and again when you open Apps, Skills or run `agentctl skill refresh`.
 - A chat keeps the text of a skill that it has already read, also after you turn the skill off or it changes. Start a new chat to leave that text out.
 - If two providers have different skills with the same slug, the Bots get the one that comes first in the table. The page names the providers whose version is not used.
 - If a saved skill, a pack or a connected Obsidian skill has the same slug, the Bots get that one.
@@ -474,10 +474,10 @@ A box is a Debian 13 computer with `agentd` and a desktop, which runs in your ow
 A Fly.io account without a credit card is on a trial, and Fly.io then [stops every Machine after 5 minutes](https://docs.fly.io/about/free-trial), even while you use the box. Its files stay, and **Connect** starts it again.
 
 The daemon keeps the cloud tokens, and a key for each box, in the Secret Service of the computer. Without one, it keeps them in its own encrypted file, and the key of that file is on the same disk. It never writes them in plain text, and never shows a cloud token again.
-Only the computer that created a box has its key, so only that computer can connect to it. A computer with the same cloud token can still list, start, stop, and destroy it.
+Only the computer that created a box has its key, so only that computer can connect to it. A computer with the same cloud token can still list, start, stop, and delete it.
 The daemon does not keep the Tailscale key. Hetzner keeps it in the user data of the server, so use a key that works once.
 
-The daemon checks that everyone can download `byoBoxImage` before it creates anything. It tells you whether the image is missing or private, or whether the registry is busy or down. In the second case, try again in a few minutes. If Fly.io cannot create the whole box, the daemon deletes the parts it made. If that fails too, the box stays in the list as `unhealthy`, and you must destroy it to end its cost.
+The daemon checks that everyone can download `byoBoxImage` before it creates anything. It tells you whether the image is missing or private, or whether the registry is busy or down. In the second case, try again in a few minutes. If Fly.io cannot create the whole box, the daemon deletes the parts it made. If that fails too, the box stays in the list as `unhealthy`, and you must delete it to end its cost.
 On Hetzner, all boxes share a firewall named `orbit-box`. It is free, and the daemon never deletes it.
 A box has a `state` of `starting`, `running`, `stopping`, `stopped`, or `unhealthy`. On Hetzner, `running` means that the server is on. The box in it needs a few more minutes the first time, and never answers if the Tailscale key was used or expired.
 An `unhealthy` box did not start, or is not complete. Its `region` and `size` are `null` if the cloud does not know them.
@@ -853,7 +853,7 @@ A run asks for approval like any other session. To stop a run, send its `id` as 
 
 #### Routine suggestions
 
-In the main desktop window, go to Settings > General > Routines and turn on Suggest routines. Try asking “Show my open tasks” or “What's on my calendar today?” after connecting Google. When the Bot completes a single matching read, Skydocked can offer a Friday task review or a weekday agenda. Review the schedule, upcoming runs, instructions, Google account, permitted read and scheduled model before saving. A suggestion expires after ten minutes.
+In the main desktop window, go to **Settings > General > Conversations** and turn on **Suggest routines**. Try asking “Show my open tasks” or “What's on my calendar today?” after connecting Google. When the Bot completes a single matching read, Skydocked can offer a Friday task review or a weekday agenda. Review the schedule, upcoming runs, instructions, Google account, permitted read and scheduled model before saving. A suggestion expires after ten minutes.
 
 Skydocked can also suggest the time you usually check. It looks for three checks within a 90-minute band on consecutive days, consecutive weekdays or the same weekday in three consecutive weeks. The checks must use the same Bot, account, source and time zone. Skydocked offers at most one draft per Google account per local day. It skips matching saved and paused routines.
 

@@ -39,6 +39,21 @@ fn get_permissions() -> &'static str {
 }
 
 #[tauri::command]
+fn can_start_quick_call() -> &'static str {
+    "free"
+}
+
+#[tauri::command]
+fn start_voice_call() -> &'static str {
+    "listening"
+}
+
+#[tauri::command]
+fn start_dictation() -> &'static str {
+    "recording"
+}
+
+#[tauri::command]
 fn set_permissions() -> &'static str {
     "saved"
 }
@@ -47,6 +62,9 @@ fn call(window: &str, command: &str) -> Result<String, String> {
     let app = mock_builder()
         .invoke_handler(tauri::generate_handler![
             list_skills,
+            can_start_quick_call,
+            start_voice_call,
+            start_dictation,
             delete_skill,
             act_on_skill_packs,
             set_obsidian_skills,
@@ -114,4 +132,13 @@ fn only_the_main_window_can_read_or_save_permissions() {
             assert!(call(window, command).unwrap_err().contains("not allowed"), "{window}: {command}");
         }
     }
+}
+
+#[test]
+fn quick_chat_may_call_and_may_not_dictate() {
+    assert_eq!(call("quick-chat", "can_start_quick_call").as_deref(), Ok("free"));
+    for window in ["main", "quick-chat"] {
+        assert_eq!(call(window, "start_voice_call").as_deref(), Ok("listening"), "{window}");
+    }
+    assert!(call("quick-chat", "start_dictation").is_err());
 }

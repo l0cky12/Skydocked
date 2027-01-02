@@ -263,10 +263,14 @@ check("settings changes the theme and the accent", async (t) => {
 });
 check("a select opened while its dialog is still appearing stays beside its button", async (t) => {
   const gap = await t.evaluate(`(async () => {
-    Skydocked.openSettings();
-    const button = document.querySelector('dialog[open] [data-pick="theme"]');
-    button.click();
+    Skydocked.openSettings("usage");
     const running = document.querySelector("dialog[open]").getAnimations();
+    if (!running.length) throw new Error("The dialog appears without an animation");
+    for (const a of running) a.pause();
+    let button;
+    while (!(button = document.querySelector('dialog[open] [data-pick="usage"]'))) await new Promise(requestAnimationFrame);
+    button.click();
+    for (const a of running) a.play();
     await Promise.all(running.map((a) => a.finished));
     await Promise.all(document.querySelector(".menu").getAnimations().map((a) => a.finished));
     const menu = document.querySelector(".menu").getBoundingClientRect(), box = button.getBoundingClientRect();

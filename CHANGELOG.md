@@ -23,11 +23,15 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - On Windows, ask for a desktop task in a local chat and Computer Use starts in your default browser without a confirmation. **Esc** stops it from any app
 - **Esc** stops Computer Use from any app on X11, Hyprland, Sway and Windows, also while it starts. With a `hyprland.conf` configuration it is **Ctrl+Alt+Esc**. The Skydocked window stays open meanwhile, and the chat shows each step and the window or browser tab it happens in
 - Bots share useful facts with each other by clear rules, and ask first about your health, money and legal matters. **Settings > Memory** shows which Bot saved each fact and opens the message it came from. A newer fact replaces the older one, and **Undo** in the chat brings it back
-- **Color** in **Settings > Computer Use**, with eight colors and a picker for any other, for the border, the pointer and the pill that show a Computer Use session
+- **Color** in **Settings > General > Computer Use**, with eight colors and a picker for any other, for the border, the pointer and the pill that show a Computer Use session
 - First-run setup with one Bot, the Chief of Staff. Tell it your name, name it, choose its shape and color, and pick what you want help with. All of it is optional
 - Your Bot leads through setup. It thinks while Skydocked starts, works while you sign in, and celebrates when it is ready
 - An **AI accounts** page in setup that says whether Skydocked can answer, which subscription each program works with, and what to do when something fails. Open it again from **Settings > General**
 - Ideas for a first message to the Chief of Staff, which follow the topics you picked in setup. Skydocked writes the one you choose in the message field, and you send it
+- Settings takes the place of the chat list and the chat. The list on the left shows the sections of the open page, and a click goes to one. General holds the look, typing, Quick Chat, Computer Use, backups and updates. Skills are in Connect apps, with a link from Settings
+- **Start a voice chat when Quick Chat opens** in **Settings > General > Quick Chat**, off at first
+- Press **Alt** twice in the full-screen desktop of a box to give control back
+- **Run everything** in **Settings > Permissions** asks before it turns on, and says what your Bots can then do without you
 - **Search settings** above the pages of Settings. It finds pages, sections and single settings by name, by description or by a common word such as `dark mode`, shows where each one is, and takes you to it. **Ctrl K** finds single settings too
 - Skydocked opens on the last Bot you used, also after you close the window to the tray
 - Quick Chat window in four layouts, opened with a global shortcut, the tray, or `orbit --quick-chat` ([#13])
@@ -69,7 +73,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - Tell a Bot "use my cloud computer dev", and its chat moves there and goes on while your computer is off. A masked form asks for the API key of the model there. **Bring back** in the menu of the Bot undoes it
 - A routine that has no Bot shows on the first Bot of the sidebar
 - Masked forms in the chat for a password, an API key, or a sign-in that a Bot needs, which save it in the keychain and tell the Bot only its name
-- The Ctrl K palette opens skills in Connect apps or in Settings, and routines in the Routines window ([#65])
+- The Ctrl K palette opens skills in Connect apps, and routines in the Routines window ([#65])
 - Export of a conversation as Markdown or JSON ([#28])
 - **Preview** on HTML and SVG code blocks, which shows the result in a sandboxed panel beside the chat, with its source, **Copy**, and **Download**
 - Instructions and a model for each Bot in **Manage**, and facts that a Bot saves in its own chat stay with that Bot
@@ -149,7 +153,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - Search private catalogs in Connect apps. Choose the skills to download and the Bots that can use them. Each update waits for your approval.
 - Edit a template’s name, instructions and avatar before you create a Bot.
 - Add Email Inbox Manager, Overheard, Projects Manager, Researchy and Tradbot from the template website.
-- The skills that you installed for Claude Code, Codex, Grok and OpenCode work for every Bot without an approval, also after an update. **Settings > Skills** sorts them into Work, Personal and Other, and turns a category or a skill off or limits it to some Bots. A skill that you rejected before stays off. Use `agentctl skill on` and `agentctl skill off` in place of `approve` and `reject`
+- The skills that you installed for Claude Code, Codex, Grok and OpenCode work for every Bot without an approval, also after an update. **Apps > Skills** sorts them into Work, Personal and Other, and turns a category or a skill off or limits it to some Bots. A skill that you rejected before stays off. Use `agentctl skill on` and `agentctl skill off` in place of `approve` and `reject`
 - Obsidian in Connect apps has a page of its own with **Connect**, one switch for all of its skills, and one for each
 - With many skills, a Bot sees the name of each one and a short summary, in place of only the first ones
 - Model services: Anthropic, OpenAI, xAI, OpenRouter, Gemini, Ollama, and servers with an OpenAI-compatible API ([#1], [#9])

@@ -23,6 +23,7 @@ const COMMANDS: &[&str] = &[
     "bug_reporting_enabled",
     "byo_clouds",
     "calendar_review",
+    "can_start_quick_call",
     "cancel_connector_login",
     "cancel_dictation",
     "cancel_download",

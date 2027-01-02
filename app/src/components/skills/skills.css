@@ -1,0 +1,13 @@
+/* The Skills page has the look of Settings inside the Apps window. */
+.settings-look.skills-look { font-size: 15.5px; line-height: 1.6; color: var(--text); container: paper / inline-size; }
+.skills-look .settings-sheet { padding-bottom: 40px; }
+@media (max-width: 600px) { .settings-look.skills-look .settings-sheet { padding-inline: 0; } }
+.settings-look .skill-text pre { max-height: 340px; overflow: auto; user-select: text; }
+.settings-look .skill-text > small { color: var(--dim); font-size: 13px; }
+.settings-look .skill-path { display: block; padding: 9px 0; font: 13.5px/1.5 var(--font-mono); overflow-wrap: anywhere; }
+.settings-look .skill-problem { display: block; }
+.settings-look .skill-problem code { font: 13px/1.5 var(--font-mono); }
+.settings-look .skill-sheet [name="instructions"] { font-family: var(--font-mono); font-size: 14px; }
+.settings-look .skill-update .s-buttons { margin: 0 0 12px; }
+.settings-look .skill-pack .s-log { margin-top: 10px; }
+.settings-look .s-sub > .setting-row + .s-items > .s-item:first-child { border-top-color: var(--hair); }

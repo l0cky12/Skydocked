@@ -222,6 +222,16 @@ impl Voice {
         }
     }
 
+    /// Tells the call to end, and does not wait for it.
+    pub fn end_call(&self, id: u32) {
+        self.call_control(id, CallControl::stop);
+    }
+
+    /// Whether a call, a dictation or a test has the microphone.
+    pub fn is_busy(&self) -> bool {
+        self.lock().is_some()
+    }
+
     pub fn mute_call(&self, id: u32, muted: bool) {
         self.call_control(id, |control| control.change(if muted { Mode::Muted } else { Mode::Listening }));
     }

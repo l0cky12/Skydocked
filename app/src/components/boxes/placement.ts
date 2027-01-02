@@ -15,7 +15,12 @@ export const platformOf = (host: BoxHost) => host.platform ?? "docker";
 export const isLocal = ({ address }: Pick<BoxHost, "address">) => address === "local" || /^(unix|npipe):/.test(address);
 export const runsAs = (host: BoxHost) => platformOf(host) === "docker" ? "Docker container" : `${platforms[platformOf(host)]} VM`;
 export const same = (a: Target | null | undefined, b: Target | null | undefined) => a?.host === b?.host && a?.box === b?.box;
-export const listOf = (bots: readonly Pick<Bot, "name">[]) => new Intl.ListFormat("en").format(bots.map(({ name }) => name));
+const joined = (names: readonly string[]) => names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join("");
+export const listOf = (bots: readonly Pick<Bot, "name">[]) => joined(bots.map(({ name }) => name));
+/** Short, for a row in a list. */
+export const someOf = (bots: readonly Pick<Bot, "name">[]) => bots.length > 3 ? `${bots.slice(0, 2).map(({ name }) => name).join(", ")} and ${bots.length - 2} more` : listOf(bots);
+
+export const whereHost = (host: BoxHost) => isLocal(host) ? platforms[platformOf(host)] : `${platforms[platformOf(host)]}, ${host.address}`;
 
 export function freeName(base: string, taken: readonly string[]): string {
   const names = [base, ...taken.map((_, index) => `${base}-${index + 2}`)];
@@ -36,6 +41,8 @@ export function directory(hosts: readonly BoxHost[], placement: Placement, roste
   const inHome = location === "home";
   const machine = network ? "Your network" : inHome ? "Home server" : "This PC";
   const here = inHome ? "the Home server" : "this PC";
+  /** Where a Bot works that has no computer. */
+  const directly = inHome ? "Home server, directly" : "This PC, directly";
   const { defaultBox, assignments, privateBoxes } = placement;
   const bots = roster.filter((bot) => !bot.hidden && !bot.shared);
   const local = hosts.filter(isLocal);
@@ -45,7 +52,7 @@ export function directory(hosts: readonly BoxHost[], placement: Placement, roste
     if (!local.some((host) => host.name === name)) return name;
     return local.length > 1 ? `${machine} (${name})` : machine;
   };
-  const labelOf = (target: Target | null) => target ? `${target.box} · ${placeOf(target.host)}` : `Directly on ${here}`;
+  const labelOf = (target: Target) => `${target.box} on ${placeOf(target.host)}`;
   const assigned = (id: string) => assignments.find(({ bot }) => bot === id)?.target ?? null;
   const current = (id: string) => assigned(id) ?? defaultBox;
   const owner = (target: Target) => privateBoxes.find((entry) => same(entry.target, target))?.bot ?? places.find((place) => same(place.target, target))?.box.privateBot;
@@ -69,7 +76,7 @@ export function directory(hosts: readonly BoxHost[], placement: Placement, roste
   /** The computers that agentd refuses to delete, because Bots depend on them. */
   const inUse = (target: Target) => same(target, defaultBox) || bots.some(({ id }) => same(assigned(id), target));
 
-  return { inHome, network, machine, here, hosts, bots, local, defaultBox, placeOf, labelOf, assigned, current, owner, reserved, members, shared, inUse, select, review, canProvision };
+  return { inHome, network, machine, here, directly, hosts, bots, local, defaultBox, placeOf, labelOf, assigned, current, owner, reserved, members, shared, inUse, select, review, canProvision };
 }
 
 export type Directory = ReturnType<typeof directory>;

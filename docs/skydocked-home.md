@@ -8,13 +8,13 @@ To carry a chat to another device, open it, choose **Check for a copy** and ente
 
 ## Remove a private sync device
 
-In **Settings → Account → Manage sync**, check the sync device ID on the computers you still use. Each sign-in has its own ID. To remove an old or lost device, stop the private Home daemon on its server. Run `agentctl home sync-devices` there with the server's original `AGENTD_HOME`. Match the 16-character IDs and expiry dates against the devices you want to keep. Use `agentctl home revoke-sync <device-ID>` for the unwanted enrollment and list devices again before restarting the server.
+In **Settings → Account → Sync settings**, check the sync device ID on the computers you still use. Each sign-in has its own ID. To remove an old or lost device, stop the private Home daemon on its server. Run `agentctl home sync-devices` there with the server's original `AGENTD_HOME`. Match the 16-character IDs and expiry dates against the devices you want to keep. Use `agentctl home revoke-sync <device-ID>` for the unwanted enrollment and list devices again before restarting the server.
 
 These commands take the server's exclusive lock. Revocation ends future sync with that sign-in. It preserves local profiles, downloaded copies, settings on Home and separate remote workspace sessions. Someone with the account password can sign in again. If you suspect account compromise, also secure the server and credentials.
 
 ## Existing remote workspaces
 
-The rest of this guide covers the earlier remote workspace. Choose **Open an existing remote workspace instead** to use it. This pauses local services and requires a working connection. Existing remote installations keep this selection on upgrade. Sign out to return to local operation. A prior move keeps its original local copy retired.
+The rest of this guide covers the earlier remote workspace. To use it, choose **Work in a remote workspace** when you sign in. This pauses local services and requires a working connection. Existing remote installations keep this selection on upgrade. Sign out to return to local operation. A prior move keeps its original local copy retired.
 
 In this mode Skydocked Home keeps one working copy of your Bots on a private Skydocked Cloud box. Your desktop can be off when your laptop signs in. A scheduled routine can run while both are off. When you reopen the desktop, you get the laptop's saved work.
 
@@ -24,10 +24,10 @@ Local Skydocked still works without an account. To use Home, your operator must 
 
 1. On the computer with your work, open Settings > Account. Create an account or sign in and choose a plan. If an operator has configured `cloudUrl`, Skydocked uses that service. Otherwise enter the trusted HTTPS service address in Skydocked Home.
 2. Finish active work and answer pending approvals. Wait for any Bot and routine deletions to finish. Review [what moves](#what-moves), including the contents of your messages.
-3. In Settings > Account, choose “Sign in to Skydocked Home” and enter the same email and password. Check “Move this installation to an empty Skydocked Home”. Choose “Sign in and move”. Skydocked stays open and changes to the account. The first sign-in can take a few minutes to provision the box. Retry if Skydocked says it is starting.
+3. In Settings > Account, choose “Sign in to Skydocked Home” and enter the same email and password. Choose “Move this Skydocked to Home”. Choose “Sign in and move”. Skydocked stays open and changes to the account. The first sign-in can take a few minutes to provision the box. Retry if Skydocked says it is starting.
 4. Check your Bots, a known conversation and the routine history. In Settings > Providers, add a key for the model you want to run on the box, or [sign in to a subscription](#providers-on-a-private-home) if your operator allows it. Your computer's model logins and keys stay local. Review any scheduled work that needs a provider, local file or connected service before relying on it.
 5. Wait for “Bots saved to Skydocked Home” in Settings > Account. Check for unsent messages too. Quit the desktop and turn it off.
-6. On the laptop, open Skydocked Home, select **Open an existing remote workspace instead**, leave the move box unchecked and sign in. Open the same chat and send a reply. Wait for the reply, change a Bot, wait for the save confirmation and quit Skydocked. Reopen the first computer and check both changes.
+6. On the laptop, open Skydocked Home, choose **Work in a remote workspace** and sign in. Open the same chat and send a reply. Wait for the reply, change a Bot, wait for the save confirmation and quit Skydocked. Reopen the first computer and check both changes.
 
 You can sign in on a new device before the move. Reading an empty account leaves it empty. Once you create work in it, Skydocked refuses to replace it. There is no automatic merge of two existing installations.
 
@@ -45,7 +45,7 @@ The CLI has its own device session in `$AGENTD_HOME/home-session.json`. It works
 
 ## Providers on a private Home
 
-A single-account server initialized with `agentctl home init` can opt in with `SKYDOCKED_PRIVATE_HOME_CLI=1` on the daemon. Its devices can then save API keys, sign in to Codex, Claude Code and Grok, and install and sign in to coding agents. Without it, **Settings → Providers** says that the owner has not allowed this. Install the Codex, Claude Code and Grok executables on the server's PATH before starting it. Use a dedicated unprivileged user with a persistent private `AGENTD_HOME`, no personal CLI profiles or API keys, and a trusted HTTPS connection. Every signed-in device can manage and use the accounts, including any existing server sign-ins. Only enable this on a server and devices you control.
+A single-account server initialized with `agentctl home init` can opt in with `SKYDOCKED_PRIVATE_HOME_CLI=1` on the daemon. Its devices can then save API keys, sign in to Codex, Claude Code and Grok, and install and sign in to coding agents. Without it, **Settings → Providers** is read-only and says how the owner can allow this. Install the Codex, Claude Code and Grok executables on the server's PATH before starting it. Use a dedicated unprivileged user with a persistent private `AGENTD_HOME`, no personal CLI profiles or API keys, and a trusted HTTPS connection. Every signed-in device can manage and use the accounts, including any existing server sign-ins. Only enable this on a server and devices you control.
 
 On a Skydocked Cloud that you run yourself, the operator allows Codex, Claude Code and Grok sign-ins for every new Home. API keys always work there, and coding agents do not. Build the box image with the three CLIs and set `HOME_CLI=1` on the control plane. Each account has its own box, so its sign-ins stay apart from those of other accounts. The setting is off by default, and boxes that are not a Home ignore it.
 

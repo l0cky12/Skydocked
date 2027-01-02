@@ -154,8 +154,8 @@ try {
       await account();
       await page.locator('[name=server]').fill(server);
       await page.locator('[name=email]').fill(email);
-      await page.locator('.home-settings [name=password]').fill(password);
-      await page.locator('.home-settings [type=submit]').click();
+      await page.locator('.settings-sheet [name=password]').fill(password);
+      await page.locator('.settings-sheet [type=submit]').click();
       if (seed) await page.getByRole('button', { name: 'Upload settings', exact: true }).click();
       await page.getByText('Up to date', { exact: true }).first().waitFor();
       await shoot('sync');
@@ -189,22 +189,21 @@ try {
   const a = await screen('desktop');
   const b = await screen('laptop');
   const tour = async state => {
-    for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'skills', 'boxes', 'permissions', 'vault']) {
+    for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'boxes', 'permissions', 'vault']) {
       await a.tab(id);
-      if (id === 'providers') await a.page.getByRole('button', { name: 'Add provider', exact: true }).waitFor();
-      if (id === 'usage') await a.page.getByText('Loading usage…').waitFor({ state: 'hidden' });
+      if (id === 'providers') await a.page.getByLabel('Search providers').waitFor();
+      if (id === 'usage') await a.page.getByText('Loading your usage…').waitFor({ state: 'hidden' });
       if (id === 'vault') await a.page.getByRole('button', { name: 'Add item' }).waitFor();
-      if (id === 'boxes') await a.page.getByText('Nothing attached', { exact: true }).waitFor();
-      if (id === 'skills') await a.page.getByText('Loading your skills.').waitFor({ state: 'hidden' });
+      if (id === 'boxes') await a.page.getByText('No computers yet.').waitFor();
       if (id === 'vault' && state !== 'local') await a.page.locator('[data-entry="Training login"]').waitFor();
       assert.doesNotMatch(await a.shoot(state + '-' + id), /No such Home endpoint|not_found/);
     }
   };
   await tour('local');
   await a.page.getByRole('button', { name: 'Add item' }).click();
-  await a.page.getByRole('menuitem', { name: 'Login', exact: true }).click();
+  await a.page.getByRole('menuitem', { name: /^Login/ }).click();
   for (const [key, value] of Object.entries({ title: 'Training login', url: 'https://example.test', username: email, password })) {
-    await a.page.locator('.vault-editor [name=' + key + ']').last().fill(value);
+    await a.page.locator('.s-vault-form [name=' + key + ']').last().fill(value);
   }
   await a.page.getByRole('button', { name: 'Save login' }).click();
   await a.page.locator('[data-entry="Training login"]').waitFor();
@@ -213,28 +212,28 @@ try {
   await a.shoot('locked');
   await a.page.getByRole('button', { name: 'Unlock Vault' }).click();
   await a.page.locator('[data-entry="Training login"]').waitFor();
-  const provider = a.page.locator('.provider[data-provider="openai-compatible"] button');
-  const detail = a.page.locator('.account-detail[data-provider="openai-compatible"]');
+  const provider = a.page.locator('.settings-page [data-provider="openai-compatible"]');
+  const accountOf = name => a.page.locator('.s-item-head', { hasText: name });
   async function addAccount(name) {
     await a.tab('providers');
-    await a.page.getByRole('button', { name: 'Add provider', exact: true }).click();
-    await a.page.getByRole('searchbox', { name: 'Search providers' }).fill('LM Studio');
+    await a.page.getByLabel('Search providers').fill('LM Studio');
     await provider.click();
-    const form = a.page.getByRole('form', { name: 'Add account' });
+    const form = a.page.locator('.settings-page form.s-sheet');
+    if (!await form.count()) await a.page.getByRole('button', { name: 'Add API key' }).click();
     await form.getByLabel('Account name').fill(name);
     await form.getByLabel('Server address').fill(models.url + '/' + name + '/v1');
-    await form.getByLabel('API key (optional)').fill('fixture-' + name);
+    await form.locator('[name=key]').fill('fixture-' + name);
     await a.shoot('setup-' + name);
     await form.getByRole('button', { name: 'Verify and save' }).click();
-    await detail.getByRole('button', { name, exact: true }).waitFor();
+    await accountOf(name).waitFor();
     assert(requests.includes(name));
   }
   async function checkAccount(name, label) {
-    const account = detail.getByRole('button', { name, exact: true });
+    const account = accountOf(name);
     if (await account.getAttribute('aria-expanded') !== 'true') await account.click();
     requests.length = 0;
-    await detail.getByRole('button', { name: 'Test connection' }).click();
-    await detail.getByText('Model list received').waitFor();
+    await a.page.getByRole('button', { name: 'Test connection' }).click();
+    await a.page.getByText('Model list received').waitFor();
     assert(requests.includes(name));
     await a.shoot(label);
   }
@@ -250,7 +249,7 @@ try {
     if (device === a) {
       await device.page.getByLabel('Repeat passphrase').fill(passphrase);
       await device.page.getByText('Encrypt and send', { exact: true }).click();
-      await device.page.getByText('Encrypted copy sent.', { exact: false }).waitFor();
+      await device.page.getByText('Copy sent.', { exact: false }).waitFor();
     } else {
       await device.page.getByText('Import copy', { exact: true }).click();
       await device.page.getByText('Saved to Imported copies', { exact: false }).waitFor();
@@ -322,8 +321,8 @@ try {
   await a.page.getByText('Up to date', { exact: true }).waitFor();
   await b.restart();
   await b.account();
-  await b.page.getByText('Review changes from another device', { exact: true }).waitFor();
-  assert.match(await b.shoot('conflict'), /This device · Green\s+Home · Pink/);
+  await b.page.getByText('Two versions. Choose one.', { exact: true }).waitFor();
+  assert.match(await b.shoot('conflict'), /Accent\s+Green\s+Pink/);
   await b.page.getByRole('button', { name: 'Use this device' }).click();
   await b.page.getByText('Up to date', { exact: true }).waitFor();
   await a.page.getByText('Sync now', { exact: true }).click();
@@ -349,7 +348,7 @@ try {
   await home.boot();
   await b.account();
   await b.page.getByText('Sync now', { exact: true }).click();
-  await b.page.getByText('Sign-in expired.', { exact: false }).waitFor();
+  await b.page.getByText('Sign-in expired', { exact: false }).waitFor();
   await b.shoot('revoked');
   await a.account();
   await a.page.getByText('Sync now', { exact: true }).click();
@@ -360,7 +359,7 @@ try {
   writeFileSync(accountFile, JSON.stringify(expired));
   await home.boot();
   await a.page.getByText('Sync now', { exact: true }).click();
-  await a.page.getByText('Sign-in expired.', { exact: false }).waitFor();
+  await a.page.getByText('Sign-in expired', { exact: false }).waitFor();
   await a.shoot('expired');
   await tour('expired');
   const disconnect = async () => {

@@ -1,0 +1,5 @@
+.settings-look .s-permissions { min-width: 0; margin: 0; padding: 0; border: 0; }
+.settings-look .s-permissions ~ section[data-part] { margin-top: 30px; }
+.settings-look .s-permissions:disabled :is(button, textarea) { opacity: .6; pointer-events: none; }
+.settings-look .s-say .s-grow { flex: 1; }
+.settings-look .s-mode + .setting-row { border-top-color: transparent; }

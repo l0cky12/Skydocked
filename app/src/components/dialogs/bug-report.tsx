@@ -1,14 +1,17 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { describeDetails, hasHiddenCharacters, isEmail, looksPrivate, reportText, trimLog, type BugReport, type Progress, type ReportDetails, type Submission } from "../../core/bug-report";
 import { list, number, object, text as string } from "../../lib/parse";
 import { openDocument } from "../../lib/storage";
 import { createStore, useStore } from "../../lib/store";
 import { isNative, shell } from "../../native/bridge";
 import { copyText, saveFile } from "../../ui/actions";
-import { closeDialog, openDialog } from "../../ui/overlay-state";
+import { closeDialog } from "../../ui/overlay-state";
 import { savedToDisk, uiStorage } from "../../ui/session";
-import { Switch } from "../Switch";
+import "./bug-report.css";
 import { readDiagnostics, serviceDetails } from "./computer-status";
+import { openSettingDialog } from "./setting-dialog";
+import { Buttons, SettingField, Status, Tell } from "./setting-parts";
+import { Row, Section, SwitchRow } from "./setting-rows";
 
 /** The random id proves to the reporting service that this device sent the report. */
 interface Receipt {
@@ -70,21 +73,20 @@ function ReceiptRow({ id, number }: Receipt) {
     setState(await shell.bugReportStatus(id).catch(() => "unknown" as const));
   };
   return (
-    <li>
-      <span>Report {number}</span>
-      <span role="status">{state && progressWords[state]}</span>
-      <button className="pill" disabled={state === "checking"} aria-label={`Check status of report ${number}`} onClick={check}>Check status</button>
-    </li>
+    <Row label={`Report ${number}`}>
+      <span role="status">{state && <Status>{progressWords[state]}</Status>}</span>
+      <button type="button" className="pill" disabled={state === "checking"} aria-label={`Check status of report ${number}`} onClick={check}>Check status</button>
+    </Row>
   );
 }
 
 function ReportHistory() {
   const receipts = useStore(reports, (state) => state.receipts);
   return (
-    <div className="report-content">
-      <p>The latest reports from this device.</p>
-      <ul>{receipts.map((receipt) => <ReceiptRow key={receipt.id} {...receipt} />)}</ul>
-    </div>
+    <>
+      <p className="s-about">The latest reports from this device.</p>
+      <div className="setting-card">{receipts.map((receipt) => <ReceiptRow key={receipt.id} {...receipt} />)}</div>
+    </>
   );
 }
 
@@ -127,7 +129,18 @@ function findProblem({ description, steps, email }: Answers): { field: Field; me
   return email && !isEmail(email) ? { field: "email", message: "Enter an email address such as name@example.com, or leave this empty." } : null;
 }
 
-function ReportForm() {
+function forgetSent() {
+  if (reports.get().attempt?.status === "sent") reports.set({ attempt: null });
+}
+
+const ABOUT = {
+  /** The build has the reporting service. */
+  sends: "Only the Skydocked team can read this. Leave out passwords.",
+  saves: "Saves one file with your description, facts about this computer and, if you want, the recent log. Nothing is sent. The file stays on this computer until you share it. Leave out passwords.",
+  copies: "The browser can’t send reports itself. Copy the report and paste it on GitHub. Leave out passwords.",
+};
+
+export function ReportForm({ onDone = closeDialog }: { onDone?: () => void }) {
   const attempt = useStore(reports, (state) => state.attempt);
   const [previous, setPrevious] = useState(attempt && attempt.status !== "sent" ? attempt.report : null);
   const [draft, setDraft] = useState<Answers>(previous ? answersOf(previous) : { description: "", steps: "", email: "", withLog: true });
@@ -136,19 +149,21 @@ function ReportForm() {
   const [enabled, setEnabled] = useState<boolean | null>(isNative ? null : false);
   const { details, log } = useFacts(previous);
   const form = useRef<HTMLFormElement>(null);
-  const id = useId();
 
   useEffect(() => {
     if (isNative) void shell.bugReportingEnabled().then(setEnabled, () => setEnabled(false));
   }, []);
 
   if (attempt?.status === "sent") {
+    const done = () => {
+      onDone();
+      forgetSent();
+    };
     return (
-      <div className="report-content">
-        <p role="status">Report {attempt.number} was received. Thank you.</p>
-        <p>{attempt.saved ? "To see how far it is, open About Skydocked, My reports." : "Skydocked could not save this number on this device, so write it down."}</p>
-        <div className="dialog-actions"><button className="pill is-solid" autoFocus onClick={closeDialog}>Done</button></div>
-      </div>
+      <Tell kind={attempt.saved ? "good" : "warn"} side={<button type="button" className="pill" autoFocus onClick={done}>Done</button>}>
+        Report {attempt.number} was received. Thank you.{" "}
+        {attempt.saved ? "To see how far it is, open About Skydocked, My reports." : "Skydocked could not save this number on this device, so write it down."}
+      </Tell>
     );
   }
 
@@ -192,89 +207,92 @@ function ReportForm() {
     const name = `skydocked-report-${new Date().toLocaleDateString("en-CA")}.txt`;
     saveFile({ name, type: "text/plain", text: reportText(shown) });
   };
-  const invalid = (field: Field) => visible?.field === field && { "aria-invalid": true, "aria-describedby": `${id}-problem` };
-  const problemOf = (field: Field) => visible?.field === field && <p id={`${id}-problem`} role="alert">{visible.message}</p>;
-  const saveButton = <button className="pill" type="button" data-action="save-report" disabled={waitsForLog} onClick={save}>Save report</button>;
+  const troubleOf = (field: Field) => (visible?.field === field ? visible.message : undefined);
+  const copy = () => {
+    if (isReady()) void copyText([answers.description, answers.steps, describeDetails(details).join("\n")].filter(Boolean).join("\n\n"), "Copied report without the log");
+  };
+  const cancel = () => {
+    reports.set({ attempt: null });
+    onDone();
+  };
+  const savesOnly = enabled === false;
+  const saveButton = (look: string) => <button className={look} type="button" data-action="save-report" disabled={waitsForLog} onClick={save}>Save report</button>;
+  const security = (
+    <Row label="A security problem" note="Report it in private, so that nobody can use it before it is fixed">
+      <a className="pill" href={reportSecurity} target="_blank" rel="noreferrer">Report privately</a>
+    </Row>
+  );
 
   return (
-    <form className="report-content" ref={form} noValidate onSubmit={send}>
-      <label className="field">
-        <span>What went wrong?</span>
-        <textarea autoFocus rows={5} maxLength={4000} disabled={sending} value={draft.description} name="description" {...invalid("description")}
-          placeholder="I clicked Connect in Apps and the window went blank." onChange={(event) => change({ description: event.target.value })} />
-      </label>
-      {problemOf("description")}
-      <p>
-        {enabled === false ? "This version can’t send reports itself. Save the report, or post it on GitHub, where anyone can read it." : "Only the Skydocked team can read this."}{" "}
-        Leave out passwords.{" "}
-        <a href={reportSecurity} target="_blank" rel="noreferrer">Report a security problem</a>
-      </p>
-      {isNative && (
-        <>
-          <div className="report-row">
-            <span>Include the recent log</span>
-            <Switch type="button" label="Include the recent log" on={draft.withLog} disabled={sending} onToggle={() => change({ withLog: !draft.withLog })} />
-          </div>
-          <p className="report-note">
-            Helps find the cause. Messages, names and keys are left out.{enabled !== false && " Deleted after 90 days."}
-          </p>
-          {waitsForLog && <p className="report-note" role="status">Reading the log…</p>}
-          {log === null && draft.withLog && <p className="report-note" role="status">The log could not be read. You can still report the problem.</p>}
-        </>
-      )}
-      <details open={showsMore} onToggle={(event) => setShowsMore(event.currentTarget.open)}>
-        <summary>{enabled === false ? "Add steps" : "Add steps or an email for a reply"}</summary>
-        <label className="field">
-          <span>Steps to make it happen again (optional)</span>
-          <textarea rows={3} maxLength={4000} disabled={sending} value={draft.steps} name="steps" {...invalid("steps")}
-            onChange={(event) => change({ steps: event.target.value })} />
-        </label>
-        {problemOf("steps")}
-        {enabled !== false && (
+    <>
+      <form className="s-sheet report-form" aria-label="Report a problem" ref={form} noValidate onSubmit={send}>
+        <SettingField label="What went wrong?" trouble={troubleOf("description")}>
+          {(ids) => (
+            <textarea {...ids} autoFocus rows={5} maxLength={4000} disabled={sending} value={draft.description} name="description"
+              placeholder="What you did, and what happened instead" onChange={(event) => change({ description: event.target.value })} />
+          )}
+        </SettingField>
+        <p className="s-about">{ABOUT[!savesOnly ? "sends" : isNative ? "saves" : "copies"]}</p>
+        {isNative && (
           <>
-            <label className="field">
-              <span>Email for a reply (optional)</span>
-              <input type="email" autoComplete="email" maxLength={254} disabled={sending} value={draft.email} name="email" {...invalid("email")}
-                placeholder="name@example.com" onChange={(event) => change({ email: event.target.value })} />
-            </label>
-            {problemOf("email")}
-            <p className="report-note">Used only to answer this report. Deleted after 90 days.</p>
+            <SwitchRow
+              label="Include the recent log" on={draft.withLog} disabled={sending} onToggle={() => change({ withLog: !draft.withLog })}
+              note={`Helps find the cause. Messages, names and keys are left out.${savesOnly ? "" : " Deleted after 90 days."}`}
+            />
+            {waitsForLog && <p className="s-about" role="status">Reading the log…</p>}
+            {log === null && draft.withLog && <p className="s-about" role="status">The log could not be read. You can still report the problem.</p>}
           </>
         )}
-      </details>
-      <details className="report-preview">
-        <summary>{enabled === false ? "See what is saved" : "See what is sent"}</summary>
-        <div className="report-text" tabIndex={0} role="region" aria-label="What the report contains"><pre>{reportText(shown)}</pre></div>
-      </details>
-      {failure && <p role="alert">{failure}</p>}
-      {enabled === false ? (
-        <div className="dialog-actions">
-          {isNative && saveButton}
-          <button className="pill" type="button"
-            onClick={() => isReady() && copyText([answers.description, answers.steps, describeDetails(details).join("\n")].filter(Boolean).join("\n\n"), "Copied report without the log")}>Copy report</button>
-          <a className="pill is-solid" href={newIssue} target="_blank" rel="noreferrer">Open GitHub</a>
-        </div>
-      ) : (
-        <div className="dialog-actions">
-          {failure && saveButton}
-          <button type="button" className="pill" disabled={sending} onClick={() => {
-            reports.set({ attempt: null });
-            closeDialog();
-          }}>{attempt?.status === "failed" ? "Discard report" : "Cancel"}</button>
-          <button type="submit" className="pill is-solid" disabled={!enabled || sending || waitsForLog}>{sending ? "Sending…" : "Send report"}</button>
-        </div>
-      )}
-    </form>
+        <details className="s-log" open={showsMore} onToggle={(event) => setShowsMore(event.currentTarget.open)}>
+          <summary>{savesOnly ? "Add steps" : "Add steps or an email for a reply"}</summary>
+          <SettingField label="Steps to make it happen again (optional)" trouble={troubleOf("steps")}>
+            {(ids) => (
+              <textarea {...ids} rows={3} maxLength={4000} disabled={sending} value={draft.steps} name="steps" onChange={(event) => change({ steps: event.target.value })} />
+            )}
+          </SettingField>
+          {!savesOnly && (
+            <SettingField label="Email for a reply (optional)" note="Used only to answer this report. Deleted after 90 days." trouble={troubleOf("email")}>
+              {(ids) => (
+                <input {...ids} type="email" autoComplete="email" maxLength={254} disabled={sending} value={draft.email} name="email"
+                  placeholder="name@example.com" onChange={(event) => change({ email: event.target.value })} />
+              )}
+            </SettingField>
+          )}
+        </details>
+        <details className="s-log report-whole">
+          <summary>{!savesOnly ? "See what is sent" : isNative ? "See what is saved" : "See the whole report"}</summary>
+          <pre className="s-code" tabIndex={0} role="region" aria-label="What the report contains">{reportText(shown)}</pre>
+        </details>
+        {failure && <Tell kind="bad">{failure}</Tell>}
+        <Buttons>
+          <button type="button" className="pill" data-action="cancel-report" disabled={sending} onClick={cancel}>{attempt?.status === "failed" ? "Discard report" : "Cancel"}</button>
+          {savesOnly ? isNative && saveButton("pill is-solid") : (
+            <>
+              {failure && saveButton("pill")}
+              <button type="submit" className="pill is-solid" disabled={!enabled || sending || waitsForLog}>{sending ? "Sending…" : "Send report"}</button>
+            </>
+          )}
+        </Buttons>
+      </form>
+      {savesOnly ? (
+        <Section title="Post on GitHub instead">
+          <Tell kind="warn">Anyone can read this issue on GitHub, and it never includes the log. Leave out private information.</Tell>
+          <Row label="Write it yourself" note="Copy the report and paste it on GitHub. GitHub asks you to sign in.">
+            <button type="button" className="pill" data-action="copy-report" onClick={copy}>Copy report</button>
+            <a className="pill" href={newIssue} target="_blank" rel="noreferrer">Open GitHub</a>
+          </Row>
+          {security}
+        </Section>
+      ) : <div className="setting-card">{security}</div>}
+    </>
   );
 }
 
-export const openReport = () => openDialog({
+export const openReport = () => openSettingDialog({
   className: "dialog-report",
   title: "Report a problem",
   body: <ReportForm />,
-  onClose() {
-    if (reports.get().attempt?.status === "sent") reports.set({ attempt: null });
-  },
+  onClose: forgetSent,
 });
 
 export function ReportActions() {
@@ -284,7 +302,7 @@ export function ReportActions() {
       <button className="pill is-solid" data-action="report-bug" onClick={openReport}>Report a problem</button>
       {receipts.length > 0 && (
         <button className="pill" data-action="my-reports"
-          onClick={() => openDialog({ className: "dialog-report", title: "My reports", body: <ReportHistory /> })}>My reports</button>
+          onClick={() => openSettingDialog({ className: "dialog-report", title: "My reports", body: <ReportHistory /> })}>My reports</button>
       )}
     </>
   );

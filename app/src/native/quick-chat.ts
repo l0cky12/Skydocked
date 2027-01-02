@@ -1,7 +1,7 @@
 import { gapIn } from "../core/activity";
 import type { Bot, Item } from "../core/types";
 import { createStore, useStore } from "../lib/store";
-import { focusComposer, selectBot } from "../ui/actions";
+import { endVoiceChat, focusComposer, isReady, selectBot, startVoiceChat, toggleMute } from "../ui/actions";
 import { menuOpen } from "../ui/overlay-state";
 import { providers } from "../ui/models";
 import { params } from "../ui/params";
@@ -46,6 +46,7 @@ export function onQuickKeyDown(event: KeyboardEvent) {
     "Alt ArrowUp": () => stepBot(-1),
     "Alt ArrowDown": () => stepBot(1),
     "Ctrl o": openInApp,
+    "Ctrl d": view.get().voiceChat ? () => void (event.repeat || toggleMute()) : undefined,
   }[`${event.ctrlKey ? "Ctrl " : ""}${event.altKey ? "Alt " : ""}${event.key}`];
   if (!run) return;
   event.preventDefault();
@@ -73,6 +74,44 @@ function reportReads() {
 }
 
 let openings = 0;
+/** The opening that is on the screen. The page starts with its window on the screen. */
+let shown: number | null = 0;
+
+/** Each opening starts at most one call, and none while another call, dictation or test has the microphone. */
+function callOnOpening(opening: number) {
+  const isWanted = () => shown === opening;
+  const { prefs, voiceChat } = view.get();
+  if (!prefs.voiceOnPoint || voiceChat) return;
+  const begin = async () => {
+    if (isWanted() && await shell.canStartQuickCall() && isWanted()) startVoiceChat(isWanted);
+  };
+  const isLoaded = () => {
+    const bot = currentBot();
+    return bot !== undefined && isReady(bot.id);
+  };
+  if (isLoaded()) return void begin();
+  const stop = core.subscribe(() => {
+    if (isWanted() && !isLoaded()) return;
+    stop();
+    void begin();
+  });
+}
+
+function onHidden() {
+  shown = null;
+  endVoiceChat();
+}
+
+/** The list of Bots hides the question that the call waits for. */
+function showQuestions() {
+  let last = view.get().callStatus;
+  view.subscribe(() => {
+    const { callStatus } = view.get();
+    if (callStatus !== last && callStatus === "Review in chat") setTalking(true);
+    last = callStatus;
+  });
+}
+
 let lastOpening = Promise.resolve();
 
 /** Two reads of the disk can finish in either order, so each opening waits for the one before it. */
@@ -81,6 +120,7 @@ function onOpened(botId: string | null) {
   void providers.load();
   const opening = ++openings;
   const isNewest = () => opening === openings;
+  shown = opening;
   const open = async () => {
     if (!isNewest()) return;
     try {
@@ -89,6 +129,7 @@ function onOpened(botId: string | null) {
       setTalking(botId !== null);
       const bot = botId ?? currentBot()?.id;
       if (bot) chooseBot(bot);
+      callOnOpening(opening);
     } finally {
       if (isNewest()) palette.set({ opening: false });
     }
@@ -99,9 +140,13 @@ function onOpened(botId: string | null) {
 
 export async function runQuickChat(started: Promise<void>) {
   await shell.onQuickChatOpened(onOpened);
+  await shell.onQuickChatHidden(onHidden);
   await watchStatus();
   await started;
   const bot = currentBot();
   if (bot) chooseBot(bot.id);
   reportReads();
+  showQuestions();
+  // An opening during the start could not know the setting yet.
+  if (shown !== null) callOnOpening(shown);
 }

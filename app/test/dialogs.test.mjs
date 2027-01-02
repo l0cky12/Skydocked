@@ -17,6 +17,7 @@ const { settingsPages } = await load("/src/components/dialogs/settings.tsx");
 const { openPreset } = await load("/src/components/connectors/ConnectorForm.tsx");
 const { client } = await load("/src/components/connectors/client.ts");
 const { connectorNow } = await load("/src/components/connectors/state.ts");
+const { AddFact } = await load("/src/components/dialogs/memory.tsx");
 const { overlays } = await load("/src/ui/overlay-state.ts");
 const { coalescePoll } = await load("/src/ui/polled.ts");
 
@@ -30,8 +31,7 @@ test("General keeps older preferences readable without offering an untranslated 
 });
 
 test("choosing a fact category does not submit the fact", () => {
-  const memory = settingsPages.find(({ id }) => id === "memory");
-  const html = renderToStaticMarkup(createElement(memory.Content));
+  const html = renderToStaticMarkup(createElement(AddFact, { onClose() {} }));
   assert.match(html, /<button type="button"[^>]*data-pick="memory-category"/);
 });
 

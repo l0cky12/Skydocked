@@ -66,7 +66,13 @@ function helpers(tab, url) {
       await t.pick("Apps");
     },
     async select(label, value) {
-      await t.mark(`[...document.querySelectorAll(".setting-row")].find((el) => el.innerText.trim().startsWith(${JSON.stringify(label)}))?.querySelector("button, .select")`);
+      const row = `[...document.querySelectorAll(".setting-row")].find((el) => el.innerText.trim().startsWith(${JSON.stringify(label)}))`;
+      await until(row);
+      if (await t.evaluate(`Boolean(${row}.querySelector("[role=radiogroup]"))`)) {
+        await t.mark(`[...${row}.querySelectorAll("[role=radio]")].find((el) => el.innerText.trim() === ${JSON.stringify(value)})`);
+        return;
+      }
+      await t.mark(`${row}.querySelector("button, .select")`);
       await t.pick(value);
     },
     async select_bot(id) {

@@ -26,6 +26,7 @@ import "./styles/bot-chat.css";
 import "./styles/app.css";
 import "./styles/quick.css";
 import "./styles/models.css";
+import "./styles/settings.css";
 import "./components/point-and-chat/point-and-chat.css";
 import { isNative, shell } from "./native/bridge";
 import { runMainWindow } from "./native/desktop";

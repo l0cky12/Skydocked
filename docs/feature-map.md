@@ -152,6 +152,7 @@ See [local-first desktop parity](local-first.md), [remote deployment parity](hom
 | Open the desktop of a box, and connect a phone | `POST /v1/byo-boxes/:cloud/boxes/:box/connect` | `npx vitest run test/byo-boxes.test.ts -t "gives a link with a ticket that the bridge of the box accepts, and an address and token for the phone"` |
 | Destroy a box and its files | `DELETE /v1/byo-boxes/:cloud/boxes/:box` | `npm run verify:live -- byo-boxes`, `npx vitest run test/byo-boxes.test.ts -t "is created, stopped, started and destroyed"` |
 | Cloud tokens stay private | `agentd` | `npx vitest run test/byo-boxes.test.ts -t "keeps every token out of answers, logs and readable files, from the first save to the end"` |
+| Give control of the desktop of a box back with two presses of Alt | The desktop of a box in the browser | `node --test scripts/box-viewer.test.mjs` |
 
 ### Connectors
 
@@ -656,7 +657,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Open a pinned Bot | Top of the [sidebar](images/sidebar.png) | `npm --prefix e2e test -- sidebar-avatars.spec.ts` |
 | See which Bot is working, asks you, has an unread reply or has an unsent draft | Sidebar. A Bot moves only for one of these reasons | `npm --prefix e2e test -- sidebar.spec.ts` |
 | Jump to a Bot that asks you and is out of sight | Count at the top of the sidebar, or above the plus button when it is collapsed | `npm --prefix e2e test -- sidebar.spec.ts` |
-| Open Apps or install an update | Account menu at the bottom of the sidebar | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings has the installed skills" "the sidebar offers only an available desktop update and opens its details without installing"` |
+| Open Apps or install an update | Account menu at the bottom of the sidebar | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings links to the skills" "the sidebar offers only an available desktop update and opens its details without installing"` |
 | Find a Bot or a settings page | Ctrl K | `SKYDOCKED_PAGE=app/dist/index.html node tools/visual/interact.mjs "the palette filters, moves with arrows and opens a Bot" "the palette opens a settings page"` |
 | Find a message and open its conversation there | Ctrl K | `node tools/visual/saving.mjs "the desktop palette shows what agentd found and opens the conversation at that message" "the conversation opened from a search result is open after a reload" "a message that agentd finds before the window has it is opened when it arrives" "the desktop palette searches the loaded conversations while agentd does not answer" "the desktop palette drops an old answer when agentd stops answering" "the desktop palette marks the best message when agentd answers"` |
 | Find a skill or a routine | Ctrl K | `node tools/visual/saving.mjs "the palette finds a skill and shows it in Apps" "the palette finds a routine with its Bot and opens it" "skills that load late join the palette and leave the marked row alone"` |
@@ -702,7 +703,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Install a CLI, then sign in to it | Settings, Providers | `node tools/visual/saving.mjs "a failed install shows its output"` |
 | Sign in to a CLI | Settings, Providers | `node tools/visual/saving.mjs "signing in to Claude Code takes the pasted code" "signing in to Codex shows a device code" "a sign-in can be cancelled"` |
 | Save and delete a login for a website | Settings, Vault, `GET /v1/browser/logins`, `PUT /v1/browser/logins/:site`, `DELETE /v1/browser/logins/:site` | `npm run verify:live -- browser`, `node tools/visual/saving.mjs "the Vault saves and deletes a website login and never shows its password"` |
-| Download a speech model with one click, and find the best one for this computer | Settings, Voice | `node tools/visual/saving.mjs "the Voice page opens on Local with the best model for this computer first" "Use downloads a model with its progress, then Dictate uses it, also after a reload" "a download can be cancelled, and one that fails says why" "the model list can be searched and filtered, and says what does not fit" "the Voice page still lists the models when the hardware cannot be read"` |
+| Download a speech model with one click, and find the best one for this computer | Settings, Voice | `node tools/visual/saving.mjs "the Voice page lists the models until one is chosen, with the best model for this computer first" "Use downloads a model with its progress, then Dictate uses it, also after a reload" "a download can be cancelled, and one that fails says why" "the model list can be searched and filtered, and says what does not fit" "the Voice page still lists the models when the hardware cannot be read"` |
 | Use a model file, a model folder or a speech server of your own | Settings, Voice, Models, **Add custom model** | `node tools/visual/saving.mjs "a custom model file or folder is added from its path" "a custom speech server is added by its address"` |
 | Dictate with Deepgram, ElevenLabs, OpenAI Whisper or xAI Grok | Settings, Voice, Models | `node tools/visual/saving.mjs "a cloud provider needs its key, and Dictate then sends the recording there"`, `npx vitest run test/speech.test.ts` |
 | Order the microphones, and test one | Settings, Voice, Microphone | `node tools/visual/saving.mjs "the microphones keep their order, also one that is not connected" "the microphone test plays the recording back, or says why it cannot record" "the microphone test ends the dictation of the composer, and closing or hiding the window ends the test"` |
@@ -710,7 +711,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Get a voice when a Bot has none that works | Play | `node tools/visual/saving.mjs "a Bot without a voice that works asks for one, and settings download it"` |
 | See that voice-to-text needs the desktop app, in the browser | Settings, Voice | `node tools/visual/saving.mjs "the browser says that voice needs the desktop app and keeps its simulated dictation"` |
 | Keep your own and shared words for dictation | Settings, Voice, Advanced | `node tools/visual/saving.mjs "both dictionaries take words and drop them, and a dictation is written with their spelling"` |
-| See which API keys are set and how to set up one | Settings, Providers | `node tools/visual/saving.mjs "the API key rows show what agentd uses"` |
+| See which API keys are set and how to set up one | Settings, Providers | `node tools/visual/saving.mjs "the provider rows show what agentd uses"` |
 | Switch a model off, so the model picker hides it | Settings, Providers, the models of a provider | `node tools/visual/saving.mjs "a model that is switched off leaves the picker"` |
 | See what used this week's tokens by source, Bot, routine, provider or model, inspect one day, and filter to one provider | Settings, Usage | `npm run verify:live -- usage` |
 | Limit the tokens of a Bot or a routine for each week, and choose the local model that goes on after it | Settings, Usage, `GET /v1/usage-limits`, `PUT /v1/usage-limits` | `npx vitest run test/usage-limits.test.ts`, `npm --prefix e2e test -- usage.spec.ts` |
@@ -726,6 +727,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | See the state of this computer and agentd | Details, Computer | `node tools/visual/saving.mjs "the computer view shows this computer and a running agentd" "the computer view says when agentd is stopped"`, `npx vitest run test/diagnostics.test.ts -t "names the workspace that config.json chooses"` |
 | Open on the last Bot after the window closes or Skydocked quits | Start of the app | `node tools/visual/saving.mjs "closing the desktop window" "the desktop app starts on the last Bot"` |
 | Chat in a small window in one of four layouts | Super Space, tray menu, `skydocked --quick-chat`; the layout is in Settings, Quick Chat | `node tools/visual/saving.mjs "the picker fits every Quick Chat window"` |
+| Start a voice chat each time Quick Chat opens, and end it when the window hides | Settings, General | `node --test app/test/quick-chat-call.test.mjs`, `cargo test --test capabilities` |
 | Choose whether to send crash and health reports | Settings | `node tools/visual/saving.mjs "crash and health reports are off until the user turns them on"` |
 | Choose the Stable or Nightly update channel, check for an update, read its notes, and update and restart | Settings, Updates | `node tools/visual/saving.mjs "the desktop Updates section shows the installed version" "notes as text and installs with progress" "an update check that fails says why" "updates apply only to the desktop app"` |
 | Add, search and delete saved facts | Settings, Memory | `node tools/visual/saving.mjs "the Memory page adds, finds and deletes a fact"` |
@@ -745,7 +747,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Add a bundled or newly published Bot template from the website | Apps, Bot templates, `skydocked-bot://install/<id>/<version>` | `node --test app/test/live-templates.test.mjs` |
 | Edit a Bot template before creating a Bot | Apps, Bot templates | `node --test app/test/native.test.mjs` |
 | Create, edit and delete skills | Apps, Skills | `node tools/visual/saving.mjs "Apps creates, edits and deletes a skill" "a new skill never replaces one with the same folder"` |
-| Turn a category or a provider skill on or off, pick its Bots, read it and move it | Settings, Skills | `node tools/visual/saving.mjs "provider skills are on in Settings" "the Skills page"` |
+| Turn a category or a provider skill on or off, pick its Bots, read it and move it | Apps, Skills | `node tools/visual/saving.mjs "provider skills are on, and" "the Skills page"` |
 | Connect Obsidian, and turn its skills on or off | Apps, Obsidian | `npm --prefix e2e test -- marketplace.spec.ts` |
 | See where a skill comes from, and why the list is empty | Apps, Skills | `node tools/visual/saving.mjs "Apps shows where a skill comes from, and Escape goes back to it" "Apps says when skills load, cannot be read or are missing"` |
 | Connect, manage and disconnect MCP servers | Apps | `npm run verify:live -- connectors` |
@@ -753,7 +755,7 @@ Run it with `npm run test:e2e:install && npm run test:e2e`.
 | Health badges, Check now, Reconnect and recent tool errors | Apps | `npx vitest run test/connector-health.test.ts` |
 | Run Skydocked in your own Fly.io or Hetzner account, with its state and cost | Settings, Boxes, BYO Cloud | `npm run verify:live -- byo-boxes` |
 | See which cloud tokens are stored | Settings, Vault | `npm run verify:live -- byo-boxes` |
-| Find a connector or a Google service, and sign in to Google | Apps, Ctrl Shift M | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings has the installed skills" "the search in Apps filters Google and the connectors" "a Google account signs in and is removed in Apps"` |
+| Find a connector or a Google service, and sign in to Google | Apps, Ctrl Shift M | `node tools/visual/saving.mjs "Apps lists Google and the connectors, and Settings links to the skills" "the search in Apps filters Google and the connectors" "a Google account signs in and is removed in Apps"` |
 | Share, manage, apps, new Bot and computer dialogs | Their buttons | `SKYDOCKED_PAGE=app/dist/index.html node tools/visual/interact.mjs "opens a dialog that Escape closes"` |
 | Revisit Bots and preview a switch before committing | Ctrl+[ and Ctrl+], hold Ctrl and press Tab or Shift+Tab, Escape cancels | `node --test app/test/visits.test.mjs` |
 | Append selected chat text, send from the header, change unread state or open the catalog | Ctrl+L, Ctrl+Enter, Ctrl+Alt+U, Ctrl+Shift+W | `npm --prefix e2e test -- desktop-shortcuts.spec.ts` |

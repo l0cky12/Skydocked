@@ -1,0 +1,12 @@
+.account-select { display: grid; min-width: 0; gap: 6px; margin: 14px 0; }
+.account-select select { width: 100%; min-width: 0; height: 35px; padding: 0 10px; font: inherit; border-radius: 9px; border: 1px solid var(--field-border); background: var(--menu); color: var(--text); text-overflow: ellipsis; }
+.account-select select:focus-visible { outline: 2px solid var(--accent); }
+.picker-reasoning .account-select { margin: 0; padding: 10px 12px; color: var(--text-soft); border-bottom: 1px solid var(--menu-separator); }
+.picker-reasoning .account-select select { height: 30px; padding-inline: 6px; font-size: 12px; }
+.picker-reasoning:has(.account-select) { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 740px) {
+  .picker-reasoning .account-select { display: flex; align-items: center; padding-block: 6px; }
+  .picker-reasoning:has(.account-select) { max-height: 152px; }
+}
+.picker-models > .account-select { display: flex; align-items: center; gap: 8px; margin: 4px 10px; font-size: 12px; white-space: nowrap; }
+.picker-models > .account-select select { height: 30px; padding-inline: 6px; }

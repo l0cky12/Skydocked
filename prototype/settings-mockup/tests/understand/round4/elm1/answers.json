@@ -1,0 +1,22 @@
+[
+{"q":1,"answer":"yes","sure":5,"because":"Delete a file for good, or many at once: Asks you (With Auto-review on, when none of your rules fits)","confusing":""},
+{"q":2,"answer":"yes","sure":5,"because":"Spend money: Always asks; rule 'Buy office supplies under $20' says 'Still asks, because spending, sign-ins and lockouts always do'","confusing":"A Never ask rule for $20 purchases looks like it would skip asking, but the note beneath it says it still asks."},
+{"q":3,"answer":"no","sure":4,"because":"Never allow: 'Delete anything in the Photos folder' - Blocked in both modes when the reviewer finds that the rule fits. Wins over every other rule.","confusing":"Page says the reviewer decides if a rule fits and can be wrong, so 'blocked' depends on the reviewer; approval is not offered for Never allow."},
+{"q":4,"answer":"no","sure":5,"because":"With Run everything on: Delete a file for good, or many at once: Runs","confusing":""},
+{"q":5,"answer":"yes","sure":5,"because":"Sign in with one of your website logins: Always asks (also in Run everything)","confusing":""},
+{"q":6,"answer":"no","sure":5,"because":"Computer Use is outside all of this. When you let a Bot use your mouse and keyboard, no mode or rule checks its clicks.","confusing":""},
+{"q":7,"answer":"no","sure":5,"because":"Logins for you only: A Bot sees just the website's name and cannot sign in with these. City Library is listed there.","confusing":"City Library is a login but is not under Website logins."},
+{"q":8,"answer":"yes","sure":5,"because":"Contact info: Bots can read all of this without asking you. Sam Okafor, sam@example.com, 555 0134","confusing":"Assumes 555 0134 is the phone number."},
+{"q":9,"answer":"yes","sure":5,"because":"Keeps going: Websites where a Bot is already signed in","confusing":""},
+{"q":10,"answer":"no","sure":5,"because":"There is no passphrase. Anyone who uses this app on this computer can unlock it.","confusing":""},
+{"q":11,"answer":"yes","sure":4,"because":"Ask first: 'Send an email to someone I have not written to before' - The Bot waits for your approval, in both modes.","confusing":"Rules depend on the reviewer deciding the rule fits, and it can be wrong. Also the Run everything picture says 'No reviewer checks your Bots now' yet Ask first rules still work."},
+{"q":12,"answer":"no","sure":5,"because":"With Run everything on, when none of your rules fits: Delete a file for good, or many at once: Runs","confusing":""},
+{"q":13,"answer":"yes","sure":3,"because":"Reviewer model: In this mode it only checks actions against your Ask first and Never allow rules.","confusing":"The page with no rules says 'No reviewer checks your Bots now', which seems to contradict this. It seems a reviewer only checks against rules."},
+{"q":14,"answer":"no","sure":5,"because":"If the reviewer is unsure or cannot answer, the Bot asks you.","confusing":""},
+{"q":15,"answer":"yes","sure":5,"because":"Restart a service, or do something that can lock you out: Always asks","confusing":""},
+{"q":16,"answer":"no","sure":5,"because":"The reviewer decides if a rule fits, and it can be wrong.","confusing":"Never allow says 'Blocked... when the reviewer finds that the rule fits', which sounds absolute."},
+{"q":17,"answer":"no","sure":5,"because":"Unlocked: Lock it to hide your saved items... It never locks by itself.","confusing":""},
+{"q":18,"answer":"yes","sure":5,"because":"Keys: A Bot sees only the name. An MCP server that you set up with a key can use it. WEATHER_KEY is listed.","confusing":""},
+{"q":19,"answer":"no","sure":5,"because":"Back up: Saves one encrypted file. Website logins are not in it.","confusing":""},
+{"q":20,"answer":"no","sure":5,"because":"Stops while it is locked: Bots cannot sign in with a website login","confusing":"Keeps going says sites where a Bot is already signed in continue; that is not a new sign-in."}
+]

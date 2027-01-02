@@ -85,14 +85,15 @@ async function drive(browser, url, session) {
       if (pass === 1) {
         await page.getByRole('button', { name: 'Add your own agent' }).click();
         await page.getByLabel('Name', { exact: true }).fill('Pi local');
-        await page.getByLabel(/^npm package/).fill(command);
-        await page.getByRole('button', { name: 'Add argument' }).click();
-        await page.getByLabel('Argument 1', { exact: true }).fill('Daily research');
+        await page.getByLabel('Command', { exact: true }).fill(command);
+        await page.getByLabel('Arguments', { exact: true }).fill('Daily research');
         await page.getByRole('checkbox', { name: /^I trust/ }).check();
         await shot('command');
         await page.getByRole('button', { name: 'Add agent', exact: true }).click();
-      } else await page.locator('.provider[data-provider="acp-my-pi-local"] button').click();
-      await page.getByText(/Connected · 1 model/).waitFor();
+      } else await page.locator('.settings-page [data-provider="acp-my-pi-local"]').click();
+      await page.locator('[data-model-switch="acp-my-pi-local:fixture/test-model"]').waitFor();
+      await page.getByRole('button', { name: 'Test connection' }).click();
+      await page.getByText(/Connected\. 1 model\./).waitFor();
       await shot(pass === 1 ? 'connected' : 'reconnected');
       await page.locator('dialog[open] [data-action="close-dialog"]').click();
       await page.locator('.composer .picker-trigger').click();

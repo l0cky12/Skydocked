@@ -128,12 +128,12 @@ async function usePage({ agent, step, folder, bots }) {
       await shows('.settings-nav [data-page="memory"]');
       await tab.click('.settings-nav [data-page="memory"]');
       await shows('[data-memory] [data-memory-source]');
-      await tab.evaluate(`document.querySelectorAll('.memory-rules, .memory-history').forEach((el) => { el.open = true; })`);
+      await tab.evaluate(`document.querySelectorAll('.memories .s-log').forEach((el) => { el.open = true; })`);
       await shoot('3-memory-page');
-      await tab.evaluate(`document.querySelector('.memory-search').scrollIntoView({ block: 'start' })`);
+      await tab.evaluate(`document.querySelector('.memories .s-find').scrollIntoView({ block: 'start' })`);
       await shoot('4-memory-facts');
       const facts = await tab.evaluate(`[...document.querySelectorAll('[data-memory]')].map((row) => [row.querySelector('b').innerText, row.querySelector('[data-memory-source]')?.innerText])`);
-      assert.match(facts.find(([text]) => text === 'Works until 3')[1], /^Pip, from your chat · /);
+      assert.match(facts.find(([text]) => text === 'Works until 3')[1], /^Pip, from your chat/);
       await tab.evaluate(`[...document.querySelectorAll('[data-memory]')].find((row) => row.querySelector('b').innerText === 'Works until 3').querySelector('button[data-memory-source]').click()`);
       await becomes(`!document.querySelector('.settings-nav')`);
       await says('.msg.from-user[data-jumped]', 'I work until 3 now, not 5.');

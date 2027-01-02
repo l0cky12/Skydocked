@@ -42,7 +42,7 @@ export function openWindow(search) {
     requestAnimationFrame: (run) => setTimeout(run),
     HTMLTextAreaElement: class {},
     location: new URL(`http://skydocked.test/${search}`),
-    document: { hasFocus: () => page.focused, getElementById: () => null },
+    document: { hasFocus: () => page.focused, getElementById: () => null, querySelectorAll: () => [] },
     addEventListener: windowEvents.addEventListener.bind(windowEvents),
     __TAURI_INTERNALS__: {
       transformCallback: (run) => callbacks.push(run) - 1,

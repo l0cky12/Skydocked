@@ -160,7 +160,7 @@ export class FlyProvider implements ByoBoxProvider {
   /** Fly.io takes a whole config and no part of one, so this sends back what it gave with other sleep settings. The machine restarts when they change. */
   async setAlwaysOn(name: string, on: boolean): Promise<void> {
     const { app, machine } = await this.#find(name);
-    if (!machine) throw new ByoError('failed', `Fly.io did not finish creating ${name}. Destroy it, then create it again.`);
+    if (!machine) throw new ByoError('failed', `Fly.io did not finish creating ${name}. Delete it, then create it again.`);
     const path = `/apps/${app}/machines/${machine.id}`;
     const { config } = await this.#api.call('GET', path, WholeMachine);
     const wanted = { autostop: on ? 'off' : 'stop', min_machines_running: on ? 1 : 0 };
@@ -195,7 +195,7 @@ export class FlyProvider implements ByoBoxProvider {
 
   async #change(name: string, action: 'start' | 'stop', done: BoxState[]): Promise<ByoBox> {
     const found = await this.#find(name);
-    if (!found.machine) throw new ByoError('failed', `Fly.io did not finish creating ${name}. Destroy it, then create it again.`);
+    if (!found.machine) throw new ByoError('failed', `Fly.io did not finish creating ${name}. Delete it, then create it again.`);
     if (done.includes(boxOf(found).state)) return boxOf(found);
     await this.#api.call('POST', `/apps/${found.app}/machines/${found.machine.id}/${action}`, Anything);
     return boxOf({ app: found.app, machine: await this.#machine(found.app) });
@@ -215,7 +215,7 @@ export class FlyProvider implements ByoBoxProvider {
       await this.#tokens.forget(name);
       return cause;
     } catch {
-      return new ByoError('failed', `${errorMessage(cause)}. Skydocked could not remove what it had created, so destroy the box in the list to stop its cost.`);
+      return new ByoError('failed', `${errorMessage(cause)}. Skydocked could not remove what it had created, so delete the box in the list to stop its cost.`);
     }
   }
 }

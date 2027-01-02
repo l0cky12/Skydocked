@@ -41,7 +41,7 @@ On Ubuntu 24.04, Bots cannot run commands until an administrator allows bubblewr
 
 3. Choose **Start chatting**, type a message, and press **Enter**.
 
-To use another model, choose it in the message field at any time. Skydocked keeps your choice. To open setup again, choose **Settings > General > Set up Skydocked**.
+To use another model, choose it in the message field at any time. Skydocked keeps your choice. To open setup again, choose **Settings > General > Conversations > Set up Skydocked**.
 
 The Bot answers in the conversation. In **Auto-review** (the default), routine actions can run automatically, including file writes and commands the reviewer considers ordinary. **Run everything** skips risk review. Both modes honor blocks and matching **Ask first** rules. If an approval card appears, read the call before choosing **Allow**. See [how Skydocked decides](SECURITY.md#approvals).
 
@@ -67,7 +67,7 @@ Whole Office files can include hidden sheets, comments, and notes. Attach a clea
 
 ## Use multiple model accounts
 
-Open **Settings → Providers**, choose a service, and select **Add account**. Give it a name such as Work, then sign in or paste its API key. A provider you have not signed in to has 0 accounts and stays out of the model picker. A sign-in that this computer already has shows up as **This computer**. CLI subscriptions and API keys have separate accounts, so choose **Codex** for a ChatGPT subscription or **OpenAI** for an API key.
+Open **Settings → Providers**, choose a provider, then sign in or add an API key. To name an account, for example Work, use **Rename** afterwards. A provider that you have not connected is under **Add a provider** and stays out of the model picker. A sign-in that this computer already has shows up as **This computer**. CLI subscriptions and API keys have separate accounts, so choose **Codex** for a ChatGPT subscription or **OpenAI** for an API key.
 
 Choose **Set default** to change the account used by chats and Bots that follow this provider’s default. The model list comes from that account. For a specific account, choose a model and **Account** in the chat bar or **Manage Bot**. A chat bar choice takes priority over the Bot setting. A pinned account stays selected when the default changes. If you remove it, choose another account before continuing.
 
@@ -75,9 +75,9 @@ Additional API keys are encrypted in `provider-keys.enc` in the agentd home. Eac
 
 ## Control a local desktop
 
-Choose a vision model, close private content on every monitor and type a task in chat. On [experimental Windows](docs/windows.md#computer-use), send a task such as “open x.com and click Following” and it starts at once in a new browser tab. On Linux, send a clear desktop task directly or choose **+ → Start Computer Use** before typing. Choosing it with a draft starts the task immediately. The session ends when the task is done. On X11, which includes Linux Mint, and on Windows, the bot has its own pointer. On [Wayland](docs/computer-use/README.md#wayland) it shares yours, and on most Wayland desktops touching the mouse or keyboard ends the session. If you click or type, the bot waits until you stop and looks at the screen again. A browser task on Windows shares only that browser window. In a full desktop session the model receives screenshots of all monitors and open window titles so it can switch between apps. Press **Stop** at any time, or **Esc** on Windows. Change the color of the border and the pointer in **Settings → Computer Use**.
+Choose a vision model, close private content on every monitor and type a task in chat. On [experimental Windows](docs/windows.md#computer-use), send a task such as “open x.com and click Following” and it starts at once in a new browser tab. On Linux, send a clear desktop task directly or choose **+ → Start Computer Use** before typing. Choosing it with a draft starts the task immediately. The session ends when the task is done. On X11, which includes Linux Mint, and on Windows, the bot has its own pointer. On [Wayland](docs/computer-use/README.md#wayland) it shares yours, and on most Wayland desktops touching the mouse or keyboard ends the session. If you click or type, the bot waits until you stop and looks at the screen again. A browser task on Windows shares only that browser window. In a full desktop session the model receives screenshots of all monitors and open window titles so it can switch between apps. Press **Stop** at any time, or **Esc** on Windows. Change the color of the border and the pointer in **Settings → General → Computer Use**.
 
-For per-input review or, on Linux, a single Chrome tab or X11 window, use **Settings → Computer Use → Open Computer Use**. [Setup, privacy and test recording](docs/computer-use/README.md)
+For per-input review or, on Linux, a single Chrome tab or X11 window, use **Settings → General → Computer Use → Open Computer Use**. [Setup, privacy and test recording](docs/computer-use/README.md)
 
 ## Get a Bot template
 
@@ -99,15 +99,15 @@ To browse templates from your configured GitHub catalogs without leaving Skydock
 
 ## Call a Bot
 
-In Settings > Voice, the Models tab chooses how to transcribe your speech. Try Moonshine Tiny for English on an older CPU or Parakeet v3 for more accurate recognition. On the Read aloud tab, download the voice model that Skydocked recommends for your computer, or add the key of an online service. Offline packs run on the CPU on Windows x64 and Linux x64 or ARM64. Paradee is the smallest download. Kokoro offers 26 US and UK voices.
+In **Settings > Voice**, **Speech model** chooses how to transcribe your speech. Try Moonshine Tiny for English on an older CPU or Parakeet v3 for more accurate recognition. Under **Read aloud**, download the voice model that Skydocked recommends for your computer, or add the key of an online service. Offline packs run on the CPU on Windows x64 and Linux x64 or ARM64. Paradee is the smallest download. Kokoro offers 26 US and UK voices.
 
 For the nine conversation voices, download Paradee 1.3 (Puck and Fable), Supertonic 3 FP32 (F1, M4 and F5), KittenTTS 2 Pico (Otis), Piper Northern English (Northern English Male) and Kokoro (George and Emma). In the Bot’s voice picker, choose **Conversation** to show just those installed voices. The filter appears when the picker has more than eight voices from multiple sources. Check the [Supertonic model terms](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE) before using that pack.
 
-On Windows x64, select Moonshine Tiny under **Settings > Voice > Models** for local English recognition. If it is installed and no recognition model is selected, Skydocked picks it automatically. Use **Microphone > Test** to check your input. Skydocked keeps up to 12 fixed preview clips in memory for quick replay. It does not cache the text or audio of your replies for this feature.
+On Windows x64, select Moonshine Tiny under **Settings > Voice > Speech model** for local English recognition. If it is installed and no recognition model is selected, Skydocked picks it automatically. Use **Test microphone** to check your input. Skydocked keeps up to 12 fixed preview clips in memory for quick replay. It does not cache the text or audio of your replies for this feature.
 
 Each Bot has its own voice for calls and Play. Open the Bot's side panel and choose Voice to hear samples, choose a voice and set the speed. New Bots start with the first voice of the voice model in use. During a call, open the call and choose **Voice** to change the next reply.
 
-Open a Bot's chat and choose Start voice chat beside the microphone. Wait for Listening. The Bot starts to answer with its first sentence, while it still writes the rest. Speak to interrupt, for example with “Change the report to use bullet points”. A noise or a short “okay” does not cut the Bot off. If a tool runs at that time, the Bot answers you first and makes the change when the tool ends. Other people who talk near the microphone can interrupt too. If you pause inside a sentence and go on, the Bot takes it as one message. Use the cards in the chat or in the open call to approve or deny tools. A spoken “yes” cannot approve a tool. Use headphones if Skydocked reports that echo cancellation is unavailable. After your first call, Skydocked keeps the speech models loaded and the microphone open, so that the next call starts at once. It does not record between calls. To save up to 900 MB of memory, turn off **Settings > Voice > Advanced > Keep calls ready**.
+Open a Bot's chat and choose Start voice chat beside the microphone. Wait for Listening. The Bot starts to answer with its first sentence, while it still writes the rest. Speak to interrupt, for example with “Change the report to use bullet points”. A noise or a short “okay” does not cut the Bot off. If a tool runs at that time, the Bot answers you first and makes the change when the tool ends. Other people who talk near the microphone can interrupt too. If you pause inside a sentence and go on, the Bot takes it as one message. Use the cards in the chat or in the open call to approve or deny tools. A spoken “yes” cannot approve a tool. Use headphones if Skydocked reports that echo cancellation is unavailable. After your first call, Skydocked keeps the speech models loaded and the microphone open, so that the next call starts at once. It does not record between calls. To save up to 900 MB of memory, turn off **Settings > Voice > Calls > Keep calls ready**.
 
 You can type in another chat, use a room or open Settings while you talk. The call is a small island at the top of the chat, and it follows you. Its waveform shows your voice in white and the Bot's in its color. Click the island to open the call over the chat, and press Escape or choose **Back to the chat** to fold it. A message that you type folds it too. Say “end call” on its own or choose **End voice chat**. While muted, use the button.
 
@@ -115,7 +115,7 @@ The words of a call stay out of the chat. After you hang up, the chat shows one 
 
 For the fastest answers, pick a model with an API key, because the Claude Code, Codex, Grok and OpenCode programs give a reply only when it is complete. On a computer without a fast processor, Piper answers sooner than Kokoro.
 
-Desktop voice calls work without Skydocked Home. For a fully local call, use a local Bot, select an installed Ollama chat model, download a speech recognition model and choose a downloaded voice for the Bot. Turn on **Settings > Voice > Advanced > Offline calls only**. Once the models are installed, calls need no internet connection or API key. Skydocked disables tools for those turns and refuses a remote model. Offline mode applies to calls. It leaves dictation and manual playback settings alone. Your local model writes the report too. The report belongs to the chat, so switching that chat to a hosted model later can send it the report.
+Desktop voice calls work without Skydocked Home. For a fully local call, use a local Bot, select an installed Ollama chat model, download a speech recognition model and choose a downloaded voice for the Bot. Turn on **Settings > Voice > Calls > Offline calls only**. Once the models are installed, calls need no internet connection or API key. Skydocked disables tools for those turns and refuses a remote model. Offline mode applies to calls. It leaves dictation and manual playback settings alone. Your local model writes the report too. The report belongs to the chat, so switching that chat to a hosted model later can send it the report.
 
 For hosted speech, [check the provider options and costs](prototypes/orbit-voice/providers.md). Recognition sends audio, playback sends reply text, and the Bot's model receives the conversation. [Compare voice samples and desktop measurements](prototypes/orbit-voice/README.md).
 
@@ -134,7 +134,7 @@ In the main desktop window, open a private message’s menu and choose **Remind 
 - Linked items are checked every six hours and when due. Skydocked verifies old alerts when you return. Choose **Only if the date changes** to skip ordinary due alerts. Set quiet hours for one reminder, snooze it or stop tracking. You have a minute to undo.
 - On a sent Gmail draft card, choose **Check later for a reply**. At the deadline Skydocked reads the thread’s message metadata. If you choose to follow up, review the text and original To recipients. Sending checks the thread again and leaves out Cc and Bcc.
 - When a Bot asks to create or move a Google Calendar event, choose **Check availability**. You can check additional calendars on the same account. Keep the time, check another time or cancel. Saving requires confirmation and a fresh check.
-- A warning in the Bot’s chat links to routines that need attention. Reviewing skipped matches leaves them skipped. In Settings, **Suggest routines** lets Skydocked offer schedules for repeated reminders and Google checks. Use **Count for routines** on an eligible reply to include a check it missed. Review the days before saving.
+- A warning in the Bot’s chat links to routines that need attention. Reviewing skipped matches leaves them skipped. In **Settings > General > Conversations**, **Suggest routines** lets Skydocked offer schedules for repeated reminders and Google checks. Use **Count for routines** on an eligible reply to include a check it missed. Review the days before saving.
 
 Keep the desktop app running for reminder notifications. Missed checks resume when the computer wakes. Reminder records and Gmail checks stay with the daemon where you set them up and do not move with a Home transfer. Private reminders do not call a model. A scheduled Bot routine can use a paid model.
 
@@ -142,7 +142,7 @@ Keep the desktop app running for reminder notifications. Missed checks resume wh
 
 [Skydocked Home](docs/skydocked-home.md) keeps your Bots, chats, memories, tasks and schedules on one private box in Skydocked Cloud. The box runs even when both computers are off. It needs a deployed Skydocked Cloud service and one free box on your plan.
 
-On the computer that has your work, open Settings > Account and choose “Sign in to Skydocked Home”. Check “Move this installation to an empty Skydocked Home”. After the move, set up a model provider on the box. On your other computer, sign in to the same account with the move box unchecked. The [iPhone client](apps/mobile/README.md#sign-in-to-skydocked-cloud) and `agentctl home login` can join too.
+On the computer that has your work, open Settings > Account and choose “Sign in to Skydocked Home”. Choose “Move this Skydocked to Home”. After the move, set up a model provider on the box. On your other computer, sign in to the same account and choose “Work in a remote workspace”. The [iPhone client](apps/mobile/README.md#sign-in-to-skydocked-cloud) and `agentctl home login` can join too.
 
 ## Common questions
 
@@ -154,7 +154,7 @@ On the computer that has your work, open Settings > Account and choose “Sign i
 
 **Do routines run while Skydocked is closed?** Skydocked Home runs scheduled routines while your devices are off. In local mode, [run agentd as a service](docs/install.md#choose-how-agentd-runs) and leave that computer on.
 
-**Does Skydocked update itself?** Checks are manual. Choose **Settings > Updates > Check**. For Arch or a build without a configured updater, [install the new version yourself](docs/install.md#update-skydocked).
+**Does Skydocked update itself?** Checks are manual. Choose **Settings > General > Updates and help > Check for updates**. For Arch or a build without a configured updater, [install the new version yourself](docs/install.md#update-skydocked).
 
 **Does Skydocked run on macOS or Windows?** No package is planned for them in v1.0. You can build a [preview for Windows 11](docs/windows.md) yourself. The daemon is untested on macOS.
 

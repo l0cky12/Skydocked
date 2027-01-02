@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { BotDesign } from "../../core/bot-design";
 import { ABOUT_LIMIT, BOT_NAME_LIMIT, INSTRUCTIONS_LIMIT, SHAPES, type Bot, type BotDraft, type Routine } from "../../core/types";
 import { useStore } from "../../lib/store";
-import { createBot, deleteBot, startOver } from "../../ui/actions";
+import { createBot, deleteBot } from "../../ui/actions";
 import { openDialog, toast } from "../../ui/overlay-state";
-import { build } from "../../ui/build";
 import { chatChange, core, home } from "../../ui/session";
 import { RoutineForm } from "../routines/RoutineForm";
 import { AreaField, ask, Field, FormButtons, textIn } from "./form";
@@ -89,15 +88,6 @@ export function confirmDelete(botId: string) {
     onSubmit: () => deleteBot(botId),
   });
 }
-
-export const confirmReset = () =>
-  ask({
-    title: build.reset.title,
-    text: build.reset.text,
-    confirm: "Reset",
-    danger: true,
-    onSubmit: startOver,
-  });
 
 export const askRoutine = (botId: string, routine?: Routine, onSaved?: (routineId: string) => void) =>
   openDialog({

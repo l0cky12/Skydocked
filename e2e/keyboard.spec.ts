@@ -118,9 +118,9 @@ test.describe("Skydocked keyboard navigation", () => {
     await settings.locator('.settings-nav [data-page="memory"]').focus();
     await page.keyboard.press("?");
     await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
-    await settings.getByRole("searchbox", { name: "Search memory" }).focus();
+    await settings.getByRole("textbox", { name: "Search memory" }).focus();
     await page.keyboard.press("?");
-    await expect(settings.getByRole("searchbox", { name: "Search memory" })).toHaveValue("?");
+    await expect(settings.getByRole("textbox", { name: "Search memory" })).toHaveValue("?");
   });
 
   test("? does nothing inside the model picker", async ({ page }) => {
@@ -193,9 +193,9 @@ test.describe("Skydocked keyboard navigation", () => {
     const nav = page.getByRole("dialog", { name: "Settings" }).locator(".settings-nav [data-page]");
     await expect(nav.first()).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(nav.nth(1)).toBeFocused();
+    await expect(page.locator(".settings-parts button").first()).toBeFocused();
     await page.keyboard.press("End");
-    await expect(nav.last()).toBeFocused();
+    await expect(page.locator(".settings-nav .settings-row").last()).toBeFocused();
     await nav.filter({ hasText: "Memory" }).focus();
     await page.keyboard.press("Enter");
     await expect(nav.filter({ hasText: "Memory" })).toHaveAttribute("aria-current", "page");
@@ -265,10 +265,10 @@ test.describe("Skydocked keyboard navigation", () => {
   test("Escape closes only the top dialog and focus returns to the opener", async ({ page }) => {
     await openApp(page);
     const settings = await openSettingsPage(page, "memory");
-    const remove = settings.getByRole("button", { name: "Delete The beta opens in September" });
+    const remove = settings.getByRole("button", { name: "Delete: The beta opens in September" });
     await remove.click();
-    const confirm = page.getByRole("dialog", { name: "Delete this fact?" });
-    await expect(confirm.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
+    const confirm = page.locator(".s-sure", { hasText: "Delete this fact?" });
+    await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(confirm).toHaveCount(0);

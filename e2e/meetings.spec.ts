@@ -187,6 +187,7 @@ test("Settings keeps calls local, reads and deletes past meetings and removes ol
   await keep.click();
   await expect(keep).toBeChecked();
   await settings.getByRole("button", { name: "Remove the Google profile of Deleted Bot" }).click();
+  await settings.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
   await expect(settings.getByText("Saved Google profiles")).toHaveCount(0);
   await settings.getByRole("button", { name: "Open Offer review" }).click();
   await expect(settings).toHaveCount(0);

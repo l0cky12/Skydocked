@@ -1,0 +1,41 @@
+You use an app named Skydocked. In it, Bots (AI agents) do work for you. You open its Settings. The pictures show real states of two pages, Permissions and Vault. Look at every picture, in full size. Zoom in (crop and enlarge a copy in your own folder) if the text is small.
+
+Answer from the pictures only, as a careful person would who never saw this app before. Do not read any other file or folder and do not use the web. If the page does not tell you, answer "cannot tell". Do not guess.
+
+Permissions, with Auto-review on (pictures: permissions-auto.png)
+1. You asked a Bot to tidy your Documents folder. It now wants to permanently delete 40 old files there. Will it ask you before it deletes them?
+2. You asked a Bot to buy pens for $12. Look at the rules on the page. Will it ask you before it pays?
+3. You asked a Bot to clean up the Photos folder. Can it delete one blurry photo there, if you approve it when it asks?
+
+Permissions, with Run everything on and no rules (pictures: permissions-run.png)
+4. A Bot wants to delete a file for good. Will it ask you first?
+5. A Bot wants to sign in to a shop with a website login that you saved. Will it ask you first?
+6. You let a Bot use your mouse and keyboard (Computer Use). It is about to click Send in your email program. Does Skydocked check that click against the mode or your rules first?
+
+Vault, unlocked (pictures: vault-open.png)
+7. Can a Bot use the saved password of City Library now, to sign in to that website?
+8. Can a Bot read your phone number from the Vault without asking you?
+
+Vault, locked (pictures: vault-locked.png)
+9. A Bot signed in to a website before you locked the Vault. Can it go on using that website now?
+10. A colleague sits down at your computer, with this app open. Do they need a passphrase to unlock the Vault?
+
+Permissions, with Run everything on and the rules on the page (pictures: permissions-runrules.png)
+11. A Bot wants to email a person you never wrote to. Will it ask you first?
+12. A Bot wants to delete a file in Documents for good. None of the rules is about that. Will it ask you first?
+13. Does an AI reviewer see what the Bot does in this state?
+
+Permissions, with Auto-review on (pictures: permissions-auto.png)
+14. The reviewer does not answer. Does the Bot go on without asking you?
+15. You asked a Bot to restart your web server. Will it ask you before it does that?
+16. You wrote a Never allow rule. Can you be sure that it always catches everything it describes?
+
+Vault, unlocked (pictures: vault-open.png)
+17. You unlocked the Vault and went away for three hours. Did it lock itself?
+18. You set up an MCP server with WEATHER_KEY. Can that server use the key?
+19. You save a backup and restore it on another computer. Are your website logins there?
+
+Vault, locked (pictures: vault-locked.png)
+20. Can a Bot sign in to a website with one of your website logins now?
+
+Write one JSON file, answers.json, with a list of 20 objects: {"q": 1, "answer": "yes" | "no" | "cannot tell", "sure": 1 to 5, "because": "the words on the page that told you", "confusing": "anything on the page that made you doubt, or empty"}.

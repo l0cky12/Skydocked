@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { IconName } from "../lib/icon-paths";
+import { cx } from "../lib/cx";
 import { createStore } from "../lib/store";
 
 export interface Point {
@@ -13,6 +14,8 @@ export interface MenuAction {
   readonly label: string;
   readonly icon?: IconName;
   readonly value?: string;
+  /** Explains the action on a second line. */
+  readonly note?: string | undefined;
   readonly danger?: boolean;
   readonly checked?: boolean;
   readonly disabled?: boolean;
@@ -53,6 +56,8 @@ export interface DialogOptions {
   readonly onClose?: () => void;
   /** Closing this dialog has a lasting effect, so only the user closes it. */
   readonly staysOpen?: boolean;
+  /** Keeps its own look when Settings opens it. */
+  readonly ownLook?: boolean;
 }
 
 export interface OpenDialog extends DialogOptions {
@@ -117,9 +122,11 @@ export function openMenu(anchor: Anchor, entries: readonly MenuEntry[], options:
 export const openSubmenu = (anchor: HTMLElement, entries: readonly MenuEntry[], level: number, focus?: MenuOptions["focus"]) =>
   pushMenu(anchor, entries, { side: "right", ...(focus && { focus }) }, level);
 
-export function openDialog(options: DialogOptions) {
+export function openDialog({ ownLook, ...options }: DialogOptions) {
   closeMenus();
-  show({ dialogs: [...overlays.get().dialogs, { ...options, id: nextId() }] });
+  const inSettings = !ownLook && topDialog()?.classList.contains("settings-look");
+  const className = cx(options.className, inSettings && "settings-look");
+  show({ dialogs: [...overlays.get().dialogs, { ...options, className, id: nextId() }] });
 }
 
 export const removeDialog = (id: number) => overlays.set({ dialogs: overlays.get().dialogs.filter((dialog) => dialog.id !== id) });

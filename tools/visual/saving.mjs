@@ -689,35 +689,97 @@ check("text on every accent is readable in light and dark", async (t) => {
 });
 check("Boxes keeps the last scan when returning from host setup or bot assignments", async (t) => {
   await t.evaluate('Skydocked.openSettings("boxes")');
-  const status = ".box-platforms [role=status]";
-  await t.see(status, "Detected on this PC");
+  const part = "document.querySelector('[data-scan]')";
+  const status = "[data-scan] [role=status]";
+  await t.see(status, "Found on this PC");
   await t.act("scan");
-  await t.see(status, "Detected just now");
-  for (const action of ["add-host", "roster"]) {
-    await t.act(action);
-    await t.click(".box-bar button.box-text");
-    await t.see(status, "Detected");
-    equal(await t.evaluate(`document.querySelector(${js(status)}).innerText`), "Detected just now", action);
+  await t.see(status, "Found on this PC");
+  const found = await t.evaluate(`${part}.innerText`);
+  for (const way of ['[data-action="add-host"]', '[data-way="default"]']) {
+    await t.click(way);
+    await t.until('document.querySelector("[data-action=settings-back]")');
+    equal(await has(t, "[data-scan]"), false, way);
+    // A new scan would first say "Looking on this PC".
+    const shown = await t.evaluate(`(async () => {
+      const said = [];
+      document.querySelector('[data-action="settings-back"]').click();
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise(requestAnimationFrame);
+        said.push(${part}?.innerText);
+      }
+      return said;
+    })()`);
+    equal(shown.at(-1), found, way);
+    equal(shown.some((text) => text?.includes("Looking")), false, way);
   }
 });
+const NEVER_ALLOW = '.s-permissions [data-rules="neverAllow"]';
 check("Permissions keeps a connected app block after reopening Settings", async (t) => {
   const open = async () => {
     await t.key(",", { ctrl: true });
-    await t.click('.settings-nav [data-page="permissions"]');
-    await t.until('document.querySelector(".permissions")');
-    for (const key of ["reads", "writes"]) equal(await has(t, `.permissions [data-toggle="${key}"]`), false, key);
-    await t.see(".permissions", "Never allow");
+    await t.click('dialog[open] .settings-nav [data-page="permissions"]');
+    await t.until('document.querySelector(".s-permissions")');
+    for (const key of ["reads", "writes"]) equal(await has(t, `.s-permissions [data-toggle="${key}"]`), false, key);
+    await t.see(NEVER_ALLOW, "Never allow");
   };
   const rule = "Never create Calendar events";
   await open();
-  await t.click('button[aria-label="Add Never allow rule"]');
+  await t.click('.s-permissions [data-pick="rule-list"] button:first-child');
+  await t.click(".s-permissions [name=rule]");
   await t.type(rule);
   await t.key("Enter");
-  await t.see(".permission-rule", rule);
+  await t.see(`${NEVER_ALLOW} li`, rule);
   await t.key("Escape");
   await t.gone("dialog[open]");
   await open();
-  await t.see(".permission-rule", rule);
+  await t.see(`${NEVER_ALLOW} li`, rule);
+});
+
+const MODE = '.s-permissions [data-pick="review-mode"]';
+const RUN = `${MODE} button:last-child`;
+const savedMode = (t) => t.evaluate('JSON.parse(sessionStorage.getItem("skydocked.demo.permissions") ?? "{}").mode ?? "auto"');
+async function openPermissions(t) {
+  await t.key(",", { ctrl: true });
+  await t.click('dialog[open] .settings-nav [data-page="permissions"]');
+  await t.until(`document.querySelector(${js(MODE)})`);
+}
+check("Run everything turns on only after a yes", async (t) => {
+  await openPermissions(t);
+  const stays = async (way) => {
+    equal(await savedMode(t), "auto", way);
+    equal(await t.evaluate(`document.querySelector(${js(RUN)}).ariaChecked`), "false", way);
+    await t.until(`document.activeElement === document.querySelector(${js(RUN)})`);
+  };
+  for (const way of ["Cancel", "Escape", "arrow key"]) {
+    if (way === "arrow key") {
+      await t.evaluate(`document.querySelector(${js(MODE)}).querySelector("button").focus()`);
+      await t.key("ArrowDown");
+    } else await t.click(RUN);
+    await t.see(".s-sure", "without asking you");
+    equal(await savedMode(t), "auto", `${way}, before an answer`);
+    if (way === "Cancel") await t.click(".s-sure .pill:not(.is-danger)");
+    else await t.key("Escape");
+    await t.gone(".s-sure");
+    await stays(way);
+  }
+  await t.click(RUN);
+  await t.click(".s-sure .is-danger");
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "true"`);
+  equal(await savedMode(t), "run", "after the yes");
+  await t.until(`document.activeElement === document.querySelector(${js(RUN)})`);
+});
+check("a saved Run everything opens without a question, and lowering it needs none", async (t) => {
+  await t.evaluate(`sessionStorage.setItem("skydocked.demo.permissions", JSON.stringify({ mode: "run", askFirst: [], neverAsk: [], neverAllow: [], computer: "auto", groups: {}, routeThroughComputer: false, certs: [], routeActive: false, cloud: true }))`);
+  await reload(t);
+  await openPermissions(t);
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "true"`);
+  equal(await has(t, ".s-sure"), false, "question on opening");
+  await t.click(RUN);
+  equal(await has(t, ".s-sure"), false, "question for the mode that is already on");
+  await t.click(`${MODE} button:first-child`);
+  await t.until(`document.querySelector(${js(RUN)}).ariaChecked === "false"`);
+  equal(await has(t, ".s-sure"), false, "question on lowering");
+  equal(await savedMode(t), "auto", "after lowering");
 });
 check("every switch in Settings keeps its new position", async (t) => {
   const flipped = {};
@@ -725,7 +787,7 @@ check("every switch in Settings keeps its new position", async (t) => {
   const general = async (each) => {
     await t.key(",", { ctrl: true });
     await t.see(OPEN_DIALOG, "Theme");
-    await t.click('.settings-nav [data-page="general"]');
+    await t.click('dialog[open] .settings-nav [data-page="general"]');
     for (const key of await t.evaluate(`[...document.querySelectorAll("dialog[open] [data-toggle]")].map((el) => el.dataset.toggle)`)) await each(key);
   };
   await general(async (key) => {
@@ -756,7 +818,7 @@ check("the order of the Library survives a reload", async (t) => {
 const servicesShown = (t) => t.evaluate(`[...document.querySelectorAll('dialog[open] [data-google-service]')].map((el) => el.dataset.googleService)`);
 const presetsShown = (t) => t.evaluate(`[...document.querySelectorAll('dialog[open] [data-preset]')].map((el) => el.dataset.preset)`);
 const PRESETS = ["cloudflare", "github", "tailscale", "vercel"];
-check("Apps lists Google and the connectors, and Settings has the installed skills", async (t) => {
+check("Apps lists Google and the connectors, and Settings links to the skills", async (t) => {
   await t.key("M", { ctrl: true, shift: true });
   await t.see(OPEN_DIALOG, "Google Sites");
   await t.see(OPEN_DIALOG, "Tailscale");
@@ -767,7 +829,12 @@ check("Apps lists Google and the connectors, and Settings has the installed skil
   await t.key(",", { ctrl: true });
   await t.see(OPEN_DIALOG, "Theme");
   equal(await has(t, '[data-page="connectors"]'), false, "Connectors page in Settings");
-  equal(await has(t, '[data-page="skills"]'), true, "Skills page in Settings");
+  equal(await has(t, '[data-page="skills"]'), false, "Skills page in Settings");
+  await press(t, '.dialog-settings [data-action="skills"]');
+  await t.until(`document.querySelector('.dialog-apps .skills-look [data-item="own:weekly-report"]')`);
+  await press(t, '[data-action="settings-back"]');
+  await t.gone(".dialog-apps");
+  await t.see(OPEN_DIALOG, "Theme");
 });
 check("the search in Apps filters Google and the connectors", async (t) => {
   await t.open_apps();
@@ -936,7 +1003,7 @@ async function writeDraft(t, text) {
   await t.click("#composer-input");
   await t.type(text);
 }
-async function askForReset(t, row = "Sample data", title = "Go back to the sample data?") {
+async function askForReset(t) {
   // Account asks which apps are connected, to show the network of Skydocked Cloud.
   await t.evaluate(`{
     const shell = globalThis.__TAURI_INTERNALS__;
@@ -944,9 +1011,16 @@ async function askForReset(t, row = "Sample data", title = "Go back to the sampl
     if (shell) shell.invoke = async (command, args, options) => (await invoke(command, args, options)) ?? (command === "connector_overview" ? { connectors: [] } : null);
   }`);
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="account"]');
-  await t.mark(`[...document.querySelectorAll("dialog[open] .setting-row")].find((el) => el.innerText.includes(${js(row)}))?.querySelector("button")`);
-  await t.see(".dialog-small", title);
+  await t.click('dialog[open] .settings-nav [data-page="account"]');
+  await t.click('[data-action="start-over"]');
+  await t.see(".s-sure", "Start over?");
+  // The question scrolls into view, and a click on a moving button misses it.
+  await t.until(`(async () => {
+    const top = () => document.querySelector(".s-sure").getBoundingClientRect().top;
+    const before = top();
+    await new Promise((done) => setTimeout(done, 100));
+    return top() === before;
+  })()`);
 }
 const ACTIONS = {
   "sending a message": (t) => t.key("Enter"),
@@ -958,8 +1032,8 @@ const ACTIONS = {
   },
   "going back to the sample": async (t) => {
     await askForReset(t);
-    await t.click('.dialog-small [type="submit"]');
-    await t.gone(".dialog-small");
+    await t.click(".s-sure .is-danger");
+    await t.gone(".s-sure");
   },
 };
 for (const [name, act] of Object.entries(ACTIONS)) {
@@ -1298,14 +1372,14 @@ check("Settings can put the sample back, and Cancel changes nothing", async (t) 
   await t.send("Hello there");
   await t.key("b", { ctrl: true });
   await askForReset(t);
-  await t.click('.dialog-small [data-action="close-dialog"]');
-  await t.gone(".dialog-small");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
   equal(await t.evaluate(`Skydocked.bot("marlow").name`), "Marla", "name after Cancel");
   await t.key("Escape");
   await t.gone("dialog[open]");
   await askForReset(t);
-  await t.click('.dialog-small [type="submit"]');
-  await t.gone(".dialog-small");
+  await t.click(".s-sure .is-danger");
+  await t.gone(".s-sure");
   const isSample = async () => {
     await t.see(".hero-name", "Marlow");
     equal(await t.evaluate(`[...document.querySelectorAll(".msg")].some((el) => el.innerText.includes("Hello there"))`), false, "old message");
@@ -1593,14 +1667,32 @@ const LOGIN_PAGE = "https://example.com/skydocked-sample-sign-in";
 const press = (t, selector) => t.until(`document.querySelector(${js(selector)})`).then(() => t.click(selector));
 const model = (key) => `[data-model="${key}"]`;
 const effort = (level) => `[data-effort="${level}"]`;
-const row = (provider, rest = "") => `.provider[data-provider="${provider}"]${rest}`;
-const detail = (provider, rest = "") => `.account-detail[data-provider="${provider}"]${rest}`;
+const row = (brand) => `.s-way[data-provider="${brand}"]`;
+const item = (provider, id = "primary", rest = " .s-item-head") => `[data-item="${provider}:${id}"]${rest}`;
+const DEEP = ".settings-page .s-top";
 /** The row that a program shares with the API of the same company. */
 const ROWS = { "codex-cli": "openai", "claude-cli": "anthropic", "grok-cli": "xai", "opencode-cli": "opencode" };
 async function openProvider(t, provider) {
-  if (await has(t, ".account-back")) await press(t, ".account-back");
-  await press(t, row(ROWS[provider] ?? provider, " .account-summary"));
-  await t.until(`document.querySelector(${js(detail(provider))})`);
+  await leaveProvider(t);
+  await press(t, row(ROWS[provider] ?? provider));
+  await t.until(`document.querySelector('.settings-page [data-action="settings-back"]')`);
+}
+async function leaveProvider(t) {
+  if (!await has(t, '.settings-page [data-action="settings-back"]')) return;
+  await press(t, '.settings-page [data-action="settings-back"]');
+  await t.see(`${DEEP} h2`, "Providers");
+}
+const named = (name, scope = ".settings-page") => `[...document.querySelectorAll(${js(`${scope} :is(button, a.pill)`)})].find((el) => (el.ariaLabel ?? el.innerText.trim()) === ${js(name)} && !el.disabled)`;
+async function pressNamed(t, name, scope) {
+  await t.until(named(name, scope));
+  await t.mark(named(name, scope));
+}
+/** Opens the account with this name and returns the selector of its details. */
+async function openAccount(t, label) {
+  const head = `[...document.querySelectorAll(".s-item-head")].find((el) => el.querySelector("b").firstChild.data === ${js(label)})`;
+  await t.until(head);
+  if (await t.evaluate(`${head}.ariaExpanded === "false"`)) await t.mark(head);
+  return t.evaluate(`${head}.closest(".s-item").dataset.item`);
 }
 const inPicker = (t, attribute) => t.evaluate(`[...document.querySelectorAll(".picker [data-${attribute}]")].map((el) => el.dataset.${attribute})`);
 const pressed = (t, selector) => t.until(`document.querySelector(${js(selector)})?.getAttribute("aria-pressed") === "true"`);
@@ -1619,57 +1711,62 @@ async function openProviders(t) {
   // Settings that just closed stay in the page while they fade, and their buttons would be found first.
   await t.until(`!document.querySelector("dialog.is-closing")`);
   await t.evaluate(`void Skydocked.openSettings("providers")`);
-  await t.until(`document.querySelector('.providers[aria-busy="false"] .provider')`);
+  await t.until(`document.querySelector(".s-way[data-provider]") && !document.querySelector('[data-action="check-providers"]').disabled`);
 }
 
-const skillNames = (t) => t.evaluate(`[...document.querySelectorAll(".skills [data-skill]")].map((el) => el.dataset.skill)`);
+const ownSkill = (slug) => `[data-item="own:${slug}"]`;
+const programSkill = (slug) => `[data-item="program:${slug}"]`;
+const openItem = (t, item) => press(t, `${item} .s-item-head`);
+const skillNames = (t) => t.evaluate(`[...document.querySelectorAll('.skills-look [data-item^="own:"]')].map((el) => el.dataset.item.slice(4))`);
 async function openSkills(t) {
-  await t.open_apps();
+  await t.key("M", { ctrl: true, shift: true });
   await press(t, '[data-action="app-categories"]');
   await t.pick("Skills");
-  await t.until(`document.querySelector('.skills[aria-busy="false"] [data-skill]')`);
+  await t.until(`document.querySelector('.skills-look [data-item^="own:"]') && document.querySelector('.skills-look [data-item^="program:"]')`);
 }
 async function fillSkill(t, fields) {
   for (const [name, value] of Object.entries(fields)) {
-    await t.evaluate(`document.querySelector('.skill-editor [name="${name}"]').select()`);
+    await t.evaluate(`document.querySelector('.skill-sheet [name="${name}"]').select()`);
     await t.type(value);
   }
 }
-const saveSkill = (t) => t.click(".skill-editor footer .is-solid");
+const saveSkill = (t) => t.click('.skill-sheet [type="submit"]');
 
 check("Apps creates, edits and deletes a skill", async (t) => {
   await openSkills(t);
   await t.act("new-skill");
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
-  await fillSkill(t, { name: "Trip plan", description: "Use for travel.", instructions: "Ask for the dates." });
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="folder"]').value`), "trip-plan", "the suggested folder");
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
   await saveSkill(t);
-  await t.see(".skills", "Use for travel.");
+  await t.see(".skill-sheet", "Fill in \u201cName\u201d.");
+  await fillSkill(t, { name: "Trip plan", description: "Use for travel.", instructions: "Ask for the dates." });
+  equal(await t.evaluate(`document.querySelector('.skill-sheet [name="folder"]').value`), "trip-plan", "the suggested folder");
+  await saveSkill(t);
+  await t.see(ownSkill("trip-plan"), "Use for travel.");
   equal(await skillNames(t), ["meeting-notes", "trip-plan", "weekly-report"], "skills after the create");
 
-  await press(t, '[data-skill="trip-plan"]');
-  await t.until(`document.querySelector('.skill-editor [name="instructions"]')?.value === "Ask for the dates."`);
+  await openItem(t, ownSkill("trip-plan"));
+  await t.act("edit-skill");
+  await t.until(`document.querySelector('.skill-sheet [name="instructions"]')?.value === "Ask for the dates."`);
   await fillSkill(t, { name: "Travel plan" });
   await saveSkill(t);
-  await t.see(".skills", "Travel plan");
+  await t.see(ownSkill("trip-plan"), "Travel plan");
   equal(await skillNames(t), ["meeting-notes", "trip-plan", "weekly-report"], "skills after the edit");
 
-  await press(t, '[data-skill="trip-plan"]');
-  await press(t, ".skill-editor .is-danger");
-  await t.see(".dialog-small", "Delete Travel plan?");
-  await t.click(".dialog-small .is-danger");
-  await t.until(`document.querySelector(".skills") && !document.querySelector('[data-skill="trip-plan"]')`);
+  await t.act("delete-skill");
+  await t.see(".s-sure", "Delete Travel plan?");
+  await t.click(".s-sure .is-danger");
+  await t.gone(ownSkill("trip-plan"));
   equal(await skillNames(t), ["meeting-notes", "weekly-report"], "skills after the delete");
 });
 
 check("a new skill never replaces one with the same folder", async (t) => {
   await openSkills(t);
   await t.act("new-skill");
-  await t.until(`document.querySelector(".skill-editor")`);
+  await t.until(`document.querySelector(".skill-sheet")`);
   await fillSkill(t, { name: "Weekly report", description: "Another one.", instructions: "Replace it." });
   await saveSkill(t);
-  await t.see('.skill-editor [role="alert"]', "already exists");
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="instructions"]').value`), "Replace it.", "the typed text");
+  await t.see('.skill-sheet [role="alert"]', "already exists");
+  equal(await t.evaluate(`document.querySelector('.skill-sheet [name="instructions"]').value`), "Replace it.", "the typed text");
 });
 
 /** The user's own two skills and the ones from providers. */
@@ -1731,7 +1828,7 @@ check("the skill picker says when nothing matches, keeps Tab inside and closes w
   await t.until(`document.activeElement.matches('[data-action="composer-menu"]')`);
   await openSkillPicker(t);
   await t.act("manage-skills");
-  await t.see(".dialog-apps .skills", "Weekly report");
+  await t.see(".dialog-apps .skills-look", "Weekly report");
 });
 
 const skillPickerFits = (t, menu = ".skill-menu") => t.evaluate(`(() => {
@@ -1746,98 +1843,85 @@ check("the skill picker fits a narrow window", async (t) => {
 
 check("Apps shows where a skill comes from, and Escape goes back to it", async (t) => {
   await openSkills(t);
-  await t.see(".skills .setting-row", "skills/weekly-report/SKILL.md");
-  await press(t, '[data-skill="weekly-report"]');
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
-  await t.see(".skill-editor", "skills/weekly-report/SKILL.md");
+  await openItem(t, ownSkill("weekly-report"));
+  await t.act("edit-skill");
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
+  await t.see(".skill-sheet", "skills/weekly-report/SKILL.md");
   await t.key("Escape");
-  await t.until(`document.activeElement.dataset.skill === "weekly-report"`);
+  await t.until(`document.activeElement.dataset.action === "edit-skill"`);
   await t.act("new-skill");
-  await t.until(`document.querySelector(".skill-editor")`);
+  await t.until(`document.activeElement.matches('.skill-sheet [name="name"]')`);
   await t.key("Escape");
   await t.until(`document.activeElement.dataset.action === "new-skill"`);
-  await press(t, '[data-skill="weekly-report"]');
-  await press(t, ".skill-editor .is-danger");
-  await t.click(".dialog-small .is-danger");
-  await t.gone(".dialog-small");
+  await t.act("delete-skill");
+  await t.click(".s-sure .is-danger");
+  await t.gone(ownSkill("weekly-report"));
   await t.until(`document.activeElement.dataset.action === "new-skill"`);
   await t.key("Escape");
   await t.gone("dialog[open]");
 });
 
-async function openSkillSettings(t) {
-  await t.evaluate(`void Skydocked.openSettings("skills")`);
-  await t.until(`document.querySelector(".skill-tiles")`);
-}
 async function searchSkills(t, text) {
-  await t.click('[aria-label="Search skills"]');
+  await t.click('.skills-look [aria-label="Search skills"]');
   await t.type(text);
 }
-const isOn = (t, label) => t.evaluate(`document.querySelector(${js(`.switch[aria-label="${label}"]`)}).ariaChecked === "true"`);
-const flip = (t, label) => press(t, `.switch[aria-label="${label}"]`);
+const toggle = (label) => `.skills-look .switch[aria-label="${label}"]`;
+const isOn = (t, label) => t.evaluate(`document.querySelector(${js(toggle(label))}).ariaChecked === "true"`);
+const flip = (t, label) => press(t, toggle(label));
 
-check("provider skills are on in Settings, and a switch or the Bot menu changes who has them", async (t) => {
-  await openSkillSettings(t);
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-tiles b")].map((el) => el.innerText)`), ["Work", "Personal", "Other"], "the categories");
-  await press(t, '[data-category="work"]');
-  await t.until(`document.activeElement.innerText === "Work"`);
-  await t.see(".access-bar", "All Bots");
-  equal(await isOn(t, "Release notes"), true, "a skill that the user never touched");
+check("provider skills are on, and a switch or the Bot menu changes who has them", async (t) => {
+  await openSkills(t);
+  equal(await t.evaluate(`[...document.querySelectorAll(".skills-look [data-category]")].map((el) => el.dataset.category)`), ["work", "personal", "other"], "the categories");
+  const releaseNotes = programSkill("release-notes");
+  await t.see(releaseNotes, "All Bots");
 
-  await press(t, ".access-bar .access-pill");
+  await press(t, '[aria-label^="Who can use Work skills"]');
   await press(t, '.access-list [data-bot="quill"]');
   await t.key("Escape");
-  await t.see(".access-bar", "Quill only");
-  await flip(t, "Work skills");
-  await t.until(`document.querySelector(".skill-rows .switch").disabled`);
-  equal(await isOn(t, "Release notes"), false, "a skill in a category that is off");
-  await flip(t, "Work skills");
-  await t.see(".access-bar", "Quill only");
-  equal(await isOn(t, "Release notes"), true, "a skill after its category is on again");
+  await t.see(releaseNotes, "Quill only");
+  await flip(t, "Use work skills");
+  await t.see(releaseNotes, "Off");
+  await openItem(t, releaseNotes);
+  await t.until(`document.querySelector(${js(toggle("Bots can use this skill"))}).disabled`);
+  equal(await isOn(t, "Bots can use this skill"), false, "a skill in a category that is off");
+  await flip(t, "Use work skills");
+  await t.see(releaseNotes, "Quill only");
+  equal(await isOn(t, "Bots can use this skill"), true, "a skill after its category is on again");
 
-  await press(t, '[data-skill="release-notes"]');
-  await t.see(".skill-row dl", "From Claude Code");
+  await t.see(releaseNotes, "From Claude Code");
   await press(t, '[aria-label="Read Release notes"]');
-  await t.see(".skill-editor", "SKILL.md");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-editor textarea")].map((el) => [el.readOnly, el.value.split("\\n").at(-1)])`),
-    [[true, "Then do the work in small steps."], [true, "## Fixed"]], "the text of the skill");
-  await t.key("Escape");
+  await t.until(`document.querySelectorAll(".skill-text pre").length === 2`);
+  equal(await t.evaluate(`[...document.querySelectorAll(".skill-text pre")].map((el) => el.textContent.split("\\n").at(-1))`),
+    ["Then do the work in small steps.", "## Fixed"], "the text of the skill");
   await press(t, '[aria-label="Category: Work"]');
   await t.pick("Personal");
-  await t.gone('[data-skill="release-notes"]');
-  await press(t, ".settings-back");
-  await t.until(`document.activeElement.dataset.category === "work"`);
-  await press(t, '[data-category="personal"]');
-  await t.see(".skill-rows", "Quill only");
+  await t.until(`document.querySelector(${js(`[data-category="personal"] ${releaseNotes}`)})`);
+  await t.see(releaseNotes, "Quill only");
+  await t.until(`document.activeElement.closest(${js(releaseNotes)})`);
 });
 
 check("the Skills page finds a new skill by itself, and its search opens a skill", async (t) => {
-  await openSkillSettings(t);
-  await t.see('[data-category="other"]', "4 skills");
+  await openSkills(t);
   await searchSkills(t, "complaint");
-  await t.see(".skill-rows", "Bug report");
-  await press(t, '[data-skill="bug-report"]');
-  await t.see(".skill-row dl", "From Grok");
+  await t.see(programSkill("bug-report"), "Bug report");
+  equal(await t.evaluate(`document.querySelectorAll('.skills-look [data-item^="program:"]').length`), 1, "the skills that match");
+  await openItem(t, programSkill("bug-report"));
+  await t.see(programSkill("bug-report"), "From Grok");
 });
 
-check("the Skills page says when your own skill is used, and never offers a provider skill in Apps", async (t) => {
-  await openSkillSettings(t);
-  await searchSkills(t, "meeting-notes");
-  await press(t, '[data-skill="meeting-notes"]');
-  await t.see(".skill-row dl", "Bots get your own meeting-notes skill instead.");
-  await t.key("Escape");
-  await t.gone("dialog[open]");
+check("the Skills page says when your own skill is used, and never asks for an approval", async (t) => {
   await openSkills(t);
-  equal(await skillNames(t), ["meeting-notes", "weekly-report"], "skills in Apps");
-  equal(await t.evaluate(`/waiting for your approval|release notes/i.test(document.querySelector(".dialog-apps").innerText)`), false, "a provider skill in Apps");
+  await openItem(t, programSkill("meeting-notes"));
+  await t.see(programSkill("meeting-notes"), "Bots get your own meeting-notes skill instead.");
+  equal(await skillNames(t), ["meeting-notes", "weekly-report"], "your own skills");
+  equal(await t.evaluate(`/waiting for your approval/i.test(document.querySelector(".dialog-apps").innerText)`), false, "an approval");
 });
 
 for (const width of [380, 1100]) check(`the Skills page fits a window of ${width}px`, async (t) => {
-  await openSkillSettings(t);
-  await press(t, '[data-category="work"]');
-  await press(t, '[data-skill="slide-deck"]');
-  await t.see(".skill-row dl", "Codex has a different version, which is not used.");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skills-page button")].every((button) => {
+  await openSkills(t);
+  await openItem(t, programSkill("slide-deck"));
+  await t.see(programSkill("slide-deck"), "Codex has a different version, which is not used.");
+  equal(await t.evaluate(`[...document.querySelectorAll(".skills-look button")].every((button) => {
     const box = button.getBoundingClientRect();
     return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
   })`), true, "every button inside the window");
@@ -1845,12 +1929,12 @@ for (const width of [380, 1100]) check(`the Skills page fits a window of ${width
 
 check("a skill that loads late does not replace the new skill the user started", async (t) => {
   await openSkills(t);
-  await t.evaluate(`document.querySelector('[data-skill="weekly-report"]').click(); document.querySelector('[data-action="new-skill"]').click()`);
-  await t.until(`document.activeElement.matches('.skill-editor [name="name"]')`);
+  await openItem(t, ownSkill("weekly-report"));
+  await t.until(`document.querySelector('[data-action="edit-skill"]')`);
+  await t.evaluate(`document.querySelector('[data-action="edit-skill"]').click(); document.querySelector('[data-action="new-skill"]').click()`);
+  await t.until(`document.querySelectorAll(".skill-sheet").length === 2`);
   await t.evaluate(`new Promise((resolve) => setTimeout(resolve, 300))`);
-  equal(await t.evaluate(`document.querySelector('.skill-editor [name="name"]')?.value`), "", "the name in the new skill");
-  await t.key("Escape");
-  await t.until(`document.activeElement.dataset.action === "new-skill"`);
+  equal(await t.evaluate(`document.activeElement === document.querySelector('.skill-sheet [name="name"]') && document.activeElement.value`), "", "the name in the new skill");
 });
 
 async function openPalette(t, text) {
@@ -1864,15 +1948,17 @@ check("the palette finds a skill and shows it in Apps", async (t) => {
   await t.see(".palette-row[aria-selected=true]", "Weekly report");
   await t.key("Enter");
   await t.until(`document.querySelector('.dialog-apps [data-category="Skills"][aria-pressed="true"]')`);
-  await t.until(`document.activeElement.dataset.skill === "weekly-report"`);
+  await t.until(`document.activeElement.closest('[data-item="own:weekly-report"]')`);
+  await t.until(`document.querySelector('[data-item="own:weekly-report"] [data-action="edit-skill"]')`);
 });
 
-check("the palette shows a provider skill in Settings, and an Obsidian skill on its own page", async (t) => {
+check("the palette shows a provider skill in Apps, and an Obsidian skill on its own page", async (t) => {
   await openPalette(t, "slide deck");
   await t.see(".palette-row[aria-selected=true]", "Slide deck");
   await t.key("Enter");
-  await t.see('.dialog-settings [aria-current="page"]', "Skills");
-  equal(await t.evaluate(`[...document.querySelectorAll(".skill-rows [data-skill]")].map((el) => el.dataset.skill)`), ["slide-deck"], "the skill on the page");
+  await t.see(programSkill("slide-deck"), "Codex has a different version");
+  await t.until(`document.activeElement.closest(${js(programSkill("slide-deck"))})`);
+  await t.until(`(() => { const box = document.activeElement.getBoundingClientRect(); return box.top > 0 && box.bottom < innerHeight; })()`);
   await t.key("Escape");
   await t.gone("dialog[open]");
   await t.open_apps();
@@ -1909,9 +1995,9 @@ check("skills that load late join the palette and leave the marked row alone", a
   await t.see(".palette-list", "Skills · by description");
   await t.see(".palette-row[aria-selected=true]", "Vault skill 37");
   await t.key("Enter");
-  await t.until(`document.activeElement.dataset.skill === "skill-37"`);
+  await t.until(`document.activeElement.closest('[data-item="own:skill-37"]')`);
   await t.until(`(() => {
-    const row = document.activeElement.closest(".setting-row").getBoundingClientRect();
+    const row = document.activeElement.closest(".s-item-head").getBoundingClientRect();
     const pane = document.activeElement.closest(".scrolls").getBoundingClientRect();
     return row.top >= pane.top && row.bottom <= pane.bottom;
   })()`);
@@ -2060,11 +2146,11 @@ check("a model that is switched off leaves the picker, keeps running and stays o
   await t.key("Escape");
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, detail("claude-cli", " .provider-models"));
   await t.evaluate(`document.querySelector(${js(modelSwitch(key))}).focus()`);
   await t.key(" ");
   await t.until(`document.querySelector(${js(modelSwitch(key))}).ariaChecked === "false"`);
-  await t.see(detail("claude-cli", " .provider-models"), "3 of 4 on");
+  await leaveProvider(t);
+  await t.see(row("anthropic"), "2 accounts, 4 models");
   await reload(t);
   await openPicker(t);
   equal((await savedPrefs(t)).disabledModels, [key], "the saved models");
@@ -2349,18 +2435,21 @@ function ownServer() {
     const answer = await invoke(command, args);
     if (command !== "provider_overview") return answer;
     const cli = { ...answer.cli[0], provider: "grok-cli", name: "Grok", path: null, signedIn: null, models: [], methods: [], install: null };
-    return { ...answer, cli: [cli], api: [{ provider: "openai-compatible", key: null, problem: null, models: [model], modelsProblem: null }] };
+    return { ...answer, accounts: [], connected: ["openai-compatible"], cli: [cli], api: [{ provider: "openai-compatible", name: "OpenAI-compatible server", brand: "openai-compatible", key: null, problem: null, models: [model], modelsProblem: null }] };
   };
 }
 check("a server of the user's own has model switches, and an agentd that cannot install offers no install", async (t) => {
   await openDesktop(t, ownServer);
   await t.key(",", { ctrl: true });
   await press(t, '[data-page="providers"]');
-  await press(t, row("openai-compatible", " .provider-models"));
+  await t.see(row("openai-compatible"), "1 model");
+  await openProvider(t, "openai-compatible");
   await t.click(modelSwitch("openai-compatible:mine-7b"));
-  await t.see(row("openai-compatible", " .provider-models"), "0 of 1 on");
-  await t.see(row("grok-cli"), "Not installed");
-  equal(await has(t, row("grok-cli", " .pill")), false, "an install button");
+  await leaveProvider(t);
+  await t.see(row("openai-compatible"), "0 model");
+  await openProvider(t, "grok-cli");
+  await t.see(".settings-page .s-status", "Not installed");
+  equal(await t.evaluate(`[...document.querySelectorAll(".settings-page button")].filter((el) => el.innerText.startsWith("Install")).length`), 0, "an install button");
 });
 
 async function answerSkills(t, how, value) {
@@ -2375,16 +2464,16 @@ check("Apps says when skills load, cannot be read or are missing", async (t) => 
   await t.key("M", { ctrl: true, shift: true });
   await press(t, '[data-action="app-categories"]');
   await t.pick("Skills");
-  await t.see('.skills [role="status"]', "Loading skills");
+  await t.see('.skills-look [role="status"]', "your skills");
   await answerSkills(t, "reject", NO_ANSWER);
-  await t.see('.skills [role="alert"]', "agentd did not answer");
-  equal(await has(t, ".skills .empty"), false, "the empty state after an error");
+  await t.see('.skills-look [role="alert"]', "agentd did not answer");
+  equal(await has(t, ".skills-look .s-none"), false, "the empty state after an error");
   await t.act("retry-skills");
   await answerSkills(t, "resolve", { skills: [], broken: [BROKEN] });
-  await t.see(".skills .empty", "No skills yet");
-  await t.see(".skills .setting-row", BROKEN.problem);
-  equal(await has(t, ".skills [role=alert]"), false, "the error after a retry");
-  await t.until(`document.activeElement.matches(".skills")`);
+  await t.see(".skills-look .s-none", "No skills yet");
+  await t.see(".skills-look", BROKEN.problem);
+  equal(await has(t, ".skills-look [role=alert]"), false, "the error after a retry");
+  await t.until(`document.activeElement.matches('[data-action="new-skill"]')`);
 });
 
 check("the skill picker says when skills load, cannot be read or are missing", async (t) => {
@@ -3171,10 +3260,10 @@ const selectOption = async (t, selector, value) => {
 check("provider accounts keep the Bot pin through a default change and offer a chat override", async (t) => {
   await openProviders(t);
   await openProvider(t, "anthropic");
-  await press(t, detail("anthropic", " .account-heading .is-solid"));
+  await press(t, '[data-action="add-key"]');
   await fill(t, "key", "sample-key-never-keep");
-  await press(t, ".account-form [type=submit]");
-  await t.see(detail("anthropic", " .account-list"), "Account 2");
+  await pressNamed(t, "Verify and save");
+  await t.see(".s-item-head", "Account 2");
   const studio = await t.evaluate('Skydocked.providers.overview.accounts.find((each) => each.label === "Account 2").id');
   await cancel(t);
   await t.act("manage");
@@ -3188,10 +3277,12 @@ check("provider accounts keep the Bot pin through a default change and offer a c
   await t.gone(OPEN_DIALOG);
   await openProviders(t);
   await openProvider(t, "anthropic");
-  await press(t, '[aria-label="Set Account 2 as default"]');
-  await t.see(`[data-account="${studio}"]`, "Default");
-  await press(t, '[aria-label="Set Saved key as default"]');
-  await t.see('[data-account="primary"]', "Default");
+  await openAccount(t, "Account 2");
+  await pressNamed(t, "Set default: Account 2");
+  await t.see(item("anthropic", studio), "Default");
+  await openAccount(t, "Saved key");
+  await pressNamed(t, "Set default: Saved key");
+  await t.see(item("anthropic"), "Default");
   await cancel(t);
   await openPicker(t);
   equal(await t.evaluate('document.querySelector(".account-select select").value'), studio, "the Bot account");
@@ -3214,167 +3305,185 @@ check("provider accounts stay searchable on a narrow screen with a long list and
     ...Array.from({ length: 22 }, (_, i) => ({ id: "team" + i, label: "North American operations · Project " + (i+1), isDefault: false, provider: "codex-cli", login: null, key: null })),
   ] })`);
   await t.see(row("openai"), "22 accounts");
-  equal(await t.evaluate(`[...document.querySelectorAll(".account-summary")].every(el => el.lastElementChild.getBoundingClientRect().right <= el.closest(".setting-card").getBoundingClientRect().right)`), true, "chevrons inside the list");
+  equal(await t.evaluate(`[...document.querySelectorAll(".s-way")].every(el => el.lastElementChild.getBoundingClientRect().right <= el.closest(".setting-card").getBoundingClientRect().right)`), true, "chevrons inside the list");
   await openProvider(t, "codex-cli");
   await press(t, '[aria-label="Find an account"]');
   await t.type("project 18");
-  await t.until('document.querySelectorAll("[data-account]").length === 1');
-  await t.see(".account-list", "Project 18");
-  await press(t, detail("codex-cli", " .account-other"));
-  await t.see(".login-device", "SAMP-LE12");
-  equal(await t.evaluate(`document.querySelector(".login-device").getBoundingClientRect().bottom <= document.querySelector(".account-list").getBoundingClientRect().bottom`), true, "device code in view");
-  await press(t, ".account-options .pill");
-  await t.until('document.querySelectorAll("[data-account]").length === 22');
+  await t.until('document.querySelectorAll("[data-item]").length === 1');
+  await t.see("[data-item]", "Project 18");
+  await pressNamed(t, "Use a code on another device");
+  await t.see(".sign-in-steps .s-code", "SAMP-LE12");
+  await t.until(`(() => {
+    const code = document.querySelector(".sign-in-steps .s-code").getBoundingClientRect();
+    const page = document.querySelector(".settings-page").getBoundingClientRect();
+    return code.top >= page.top && code.bottom <= page.bottom && code.right <= page.right;
+  })()`);
+  await pressNamed(t, "Cancel", ".sign-in-steps");
+  await t.gone(".sign-in-steps");
+  await press(t, '[aria-label="Clear search"]');
+  await t.until('document.querySelectorAll("[data-item]").length === 22');
 }, { width: 370, height: 820 });
 
 check("the Providers page shows each state of a CLI", async (t) => {
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, ".account-name");
-  await t.see(detail("claude-cli"), "Signed in");
-  await press(t, ".account-info summary");
-  await t.see(detail("claude-cli"), "/home/sample/.local/bin/claude");
-  await t.see(detail("claude-cli"), "4 models");
-  await t.see(detail("claude-cli", " .pill.is-quiet"), "Reconnect");
+  await t.see(item("claude-cli"), "Signed in");
+  await press(t, item("claude-cli"));
+  await t.until(named("Reconnect"));
+  await t.mark(`[...document.querySelectorAll(".settings-page summary")].find((el) => el.innerText === "About Claude Code")`);
+  await t.see(".settings-page", "/home/sample/.local/bin/claude");
+  equal(await t.evaluate(`document.querySelectorAll('[data-model-switch^="claude-cli:"]').length`), 4, "the models");
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .account-heading .pill"), "Sign in");
-  equal(await has(t, detail("codex-cli", " .provider-chip")), false, "a status before any sign-in");
-  equal(await has(t, detail("codex-cli", " [data-account]")), false, "an account before any sign-in");
+  await t.until(named("Sign in: Codex"));
+  equal(await has(t, ".settings-page .s-status"), false, "a status before any sign-in");
+  equal(await has(t, "[data-item]"), false, "an account before any sign-in");
   await openProvider(t, "grok-cli");
-  await t.see(detail("grok-cli", " .provider-chip"), "Not installed");
-  await t.see(detail("grok-cli"), "Install runs");
-  await t.see(detail("grok-cli", " .pill.is-quiet"), "Install");
+  await t.see(".settings-page", "Not installed yet. Install runs this command, then opens the sign-in page");
+  await t.see(".settings-page", "@xai-official/grok");
+  await t.until(named("Install and sign in"));
   await openProvider(t, "opencode-cli");
-  await t.see(detail("opencode-cli"), "opencode auth login");
+  await t.see(".settings-page", "opencode auth login");
   await t.evaluate(`Skydocked.replaceProviders({ ...Skydocked.providers.overview, cli: Skydocked.providers.overview.cli.map((each) => each.provider === "claude-cli" ? { ...each, signedIn: null } : { ...each, path: "/bin/old", problem: "This version is too old.", signedIn: null, models: [] }) })`);
   await openProvider(t, "claude-cli");
-  await t.see(detail("claude-cli", " .provider-chip"), "Unknown");
-  await press(t, ".account-name");
-  await t.see(detail("claude-cli", " .pill.is-quiet"), "Sign in");
+  await t.see(item("claude-cli"), "Not checked");
+  await press(t, item("claude-cli"));
+  await t.until(named("Sign in", item("claude-cli", "primary", "")));
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .provider-chip"), "Not usable");
-  await t.see(detail("codex-cli"), "This version is too old.");
-  await t.see(detail("codex-cli", " .pill.is-quiet"), "Install");
+  await t.see(item("codex-cli"), "Not usable");
+  await t.see(".settings-page [role=alert]", "This version is too old.");
+  await t.until(named("Install and sign in"));
 });
 
 check("a failed install shows its output and can be tried again, and a finished one starts the sign-in", async (t) => {
   await openProviders(t);
   await openProvider(t, "opencode-cli");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .provider-chip"), "Installing");
-  await t.until(`document.querySelector(${js(detail("opencode-cli", " .provider-chip"))}).innerText === "Install failed"`, 9000);
-  await t.see(detail("opencode-cli", " .install-output"), "EACCES");
-  await t.see(detail("opencode-cli", " .pill.is-quiet"), "Try again");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .provider-chip"), "Installing");
-  await t.see(detail("opencode-cli", " .pill.is-quiet"), "Cancel");
-  await press(t, detail("opencode-cli", " .pill.is-quiet"));
-  await t.see(detail("opencode-cli", " .login-panel"), "cancelled");
+  await pressNamed(t, "Install and sign in");
+  await t.see('[data-steps="install"]', "Installing OpenCode");
+  await t.until(named("Try again"), 9000);
+  await t.see(".settings-page [role=alert]", "npm could not write to ~/.local.");
+  await t.mark(`[...document.querySelectorAll(".settings-page summary")].find((el) => el.innerText === "Installer output")`);
+  await t.see(".installer-output", "EACCES");
+  await pressNamed(t, "Try again");
+  await t.see('[data-steps="install"]', "Installing OpenCode");
+  await pressNamed(t, "Cancel");
+  await t.see(".settings-page .s-tell", "Install cancelled.");
   await openProvider(t, "grok-cli");
-  await press(t, detail("grok-cli", " .pill.is-quiet"));
-  await t.until(`document.querySelector(${js(detail("grok-cli", " .provider-chip"))}).innerText === "Signing in"`, 12000);
-  await t.until(`document.querySelector(${js(detail("grok-cli", " .login-device"))})`, 9000);
+  await pressNamed(t, "Install and sign in");
+  await t.until(`document.querySelector(".sign-in-steps .s-code")?.innerText === "SAMP-LE12"`, 15000);
+  await leaveProvider(t);
+  await t.see(`${row("xai")} .s-status`, "Signing in");
 });
 
 check("signing in to Claude Code takes the pasted code and never keeps it", async (t) => {
+  const CODE = '.sign-in-steps input[type="text"]';
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await press(t, ".account-name");
-  await press(t, detail("claude-cli", " .pill.is-quiet"));
-  await t.see(detail("claude-cli", " .provider-chip"), "Signing in");
-  await t.until(`document.querySelector(${js(detail("claude-cli", " a"))})?.href === ${js(LOGIN_PAGE)}`);
-  await press(t, detail("claude-cli", " .login-code input"));
+  await press(t, item("claude-cli"));
+  await pressNamed(t, "Reconnect");
+  await t.see(item("claude-cli"), "Signing in");
+  await t.until(`document.querySelector(".sign-in-steps a")?.href === ${js(LOGIN_PAGE)}`);
+  await press(t, CODE);
   await t.type("expired");
   await t.key("Enter");
-  await t.see(detail("claude-cli", " .login-panel"), "The sign-in code has expired. Start again.");
-  await press(t, detail("claude-cli", " .pill.is-quiet"));
-  await press(t, detail("claude-cli", " .login-code input"));
+  await t.see(item("claude-cli"), "Sign-in failed");
+  await t.see(item("claude-cli", "primary", " [role=alert]"), "The sign-in code has expired. Start again.");
+  await pressNamed(t, "Sign in again");
+  await press(t, CODE);
   await t.type("secret-code-123");
-  await t.click(detail("claude-cli", " .login-code button"));
-  await t.see(detail("claude-cli", " .provider-chip"), "Signed in");
-  await t.gone(detail("claude-cli", " .login-panel"));
+  await pressNamed(t, "Submit code");
+  await t.see(item("claude-cli"), "Signed in");
+  await t.gone("[data-steps]");
   equal(await t.evaluate(`JSON.stringify({ ...localStorage }).includes("secret-code-123") || document.documentElement.innerHTML.includes("secret-code-123")`), false, "the code is still here");
 }, SAVED_THEME);
 
 check("signing in to Codex shows a device code and ends by itself", async (t) => {
   await openProviders(t);
   await openProvider(t, "codex-cli");
-  await press(t, detail("codex-cli", " .account-other"));
-  await t.see(detail("codex-cli", " .login-device"), "SAMP-LE12");
-  equal(await has(t, detail("codex-cli", " .login-code")), false, "a field for a code");
-  await t.until(`document.querySelector(${js(detail("codex-cli", " .provider-chip"))}).innerText === "Signed in"`, 9000);
-  await t.gone(detail("codex-cli", " .login-panel"));
-  equal(await has(t, ".account-default"), false, "a default label on the only account");
-  await press(t, ".account-back");
-  await t.see(row("openai"), "1 account");
+  await pressNamed(t, "Use a code on another device");
+  await t.see(".sign-in-steps .s-code", "SAMP-LE12");
+  equal(await has(t, ".sign-in-steps input"), false, "a field for a code");
+  await t.until(`document.querySelector(".s-item-head .s-status")?.innerText === "Signed in"`, 9000);
+  await t.gone("[data-steps]");
+  await seesToast(t, "Signed in to OpenAI");
+  equal(await has(t, '[aria-label^="Set default"]'), false, "a default to choose with only one account");
+  await leaveProvider(t);
+  await t.see(row("openai"), "Account 1, 3 models");
+  await t.see(`${row("openai")} .s-status`, "Connected");
 });
 
 check("a sign-in can be cancelled, and is only polled while the page is open", async (t) => {
   await openProviders(t);
   await openProvider(t, "codex-cli");
-  await press(t, detail("codex-cli", " .account-heading .pill"));
-  await t.see(detail("codex-cli", " .login-panel"), "Open the sign-in page");
+  await pressNamed(t, "Sign in: Codex");
+  await t.see(".sign-in-steps", "Open the sign-in page");
   await press(t, `${OPEN_DIALOG} [data-action="close-dialog"]`);
   await t.gone("dialog[open]");
   await t.wait(5000);
   await openProviders(t);
+  await t.see(`${row("openai")} .s-status`, "Signing in");
   await openProvider(t, "codex-cli");
-  await t.see(detail("codex-cli", " .provider-chip"), "Signing in");
-  await press(t, detail("codex-cli", " .account-options .pill.is-quiet"));
-  await t.gone(detail("codex-cli", " [data-account]"));
-  await t.gone(detail("codex-cli", " .provider-chip"));
+  await pressNamed(t, "Cancel", ".sign-in-steps");
+  await t.gone("[data-steps]");
+  equal(await has(t, "[data-item]"), false, "an account after a cancelled sign-in");
+  await t.until(named("Sign in: Codex"));
 });
 
-check("the API key rows show what agentd uses and how to set up a key", async (t) => {
+check("the provider rows show what agentd uses and how to set up the others", async (t) => {
   await openProviders(t);
-  const rows = await t.evaluate(`[...document.querySelectorAll(".account-directory .provider")].map((el) => [el.dataset.provider, el.querySelector(".account-summary small").innerText])`);
-  equal(rows, [
-    ["openai", "Sign in or API key"], ["anthropic", "2 accounts"], ["gemini", "Check setup"], ["xai", "Sign in or API key"], ["openrouter", "1 account"],
-    ["opencode", "Sign in or API key"], ["github-copilot", "Sign in"], ["pi", "API key"], ["ollama", "Running"],
-  ], "the provider summaries");
+  const rows = (part) => t.evaluate(`[...document.querySelectorAll('[data-part="${part}"] .s-way')].map((el) => [el.dataset.provider, el.querySelector("small").innerText, el.querySelector(".s-status").innerText])`);
+  equal(await rows("Your providers"), [
+    ["anthropic", "2 accounts, 5 models", "Connected"], ["gemini", "Saved key", "Needs attention"],
+    ["openrouter", "Saved key, 26 models", "Connected"], ["ollama", "No account needed, 1 model", "Connected"],
+  ], "the providers in use");
+  equal(await rows("Add a provider"), [
+    ["openai", "ChatGPT Plus, $20 a month, or an API key", "Not connected"], ["xai", "SuperGrok, $30 a month, or an API key", "Not connected"],
+    ["opencode", "Sign in, or an API key", "Not connected"], ["github-copilot", "Copilot Pro, $10 a month", "Not connected"], ["pi", "API key", "Not connected"],
+  ], "the other providers");
   await openProvider(t, "anthropic");
-  await t.see(detail("anthropic"), "Claude Opus 5.6 · Medium");
+  await t.see(".settings-page", "Claude Opus 5.6, medium effort");
   await openProvider(t, "gemini");
-  await t.see(detail("gemini", " .provider-chip"), "Check setup");
-  await t.see(detail("gemini"), "Gemini did not accept the API key.");
+  await t.see(item("gemini"), "Needs attention");
+  await t.see(".settings-page [role=alert]", "Gemini did not accept the API key.");
   await openProvider(t, "xai");
-  equal(await has(t, detail("xai", " .provider-chip")), false, "a status before anybody added a key");
-  await t.see(detail("xai", " .account-heading .pill"), "Add API key");
+  equal(await has(t, ".settings-page .s-status"), false, "a status before anybody added a key");
+  await t.until(named("Add API key"));
 });
 
 check("every account can be removed, the next one becomes the default, and the provider leaves the picker with the last one", async (t) => {
+  const heads = `[...document.querySelectorAll('[data-item^="claude-cli:"] .s-item-head')]`;
+  const defaults = `${heads}.filter((el) => el.querySelector(".s-chip")?.innerText === "Default").map((el) => el.querySelector("b").firstChild.data)`;
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await t.see('[data-account="primary"]', "This computer");
+  await t.see(item("claude-cli"), "This computer");
   for (const label of ["Account 2", "Account 3"]) {
-    await press(t, ".account-heading .is-solid");
-    await press(t, ".login-code input");
+    await pressNamed(t, "Sign in: Claude Code");
+    await press(t, ".sign-in-steps input");
     await t.type("good-code");
     await t.key("Enter");
     await t.until(`Skydocked.providers.overview.accounts.some((each) => each.label === ${js(label)} && !each.isNew)`);
   }
   const remove = async (label) => {
-    if (await has(t, '.account-name[aria-expanded="true"]')) await press(t, '.account-name[aria-expanded="true"]');
-    await t.evaluate(`[...document.querySelectorAll(".account-name")].find((el) => el.innerText === ${js(label)}).click()`);
-    await press(t, ".remove-account");
-    await press(t, ".account-form [type=submit]");
-    await t.until(`![...document.querySelectorAll(".account-name")].some((el) => el.innerText === ${js(label)})`);
+    const id = await openAccount(t, label);
+    await pressNamed(t, `Remove ${label}`);
+    await t.see(".s-sure", `Remove ${label}?`);
+    await pressNamed(t, "Remove", ".s-sure");
+    await t.gone(`[data-item="${id}"]`);
   };
   await remove("This computer");
-  await t.see(detail("claude-cli"), "Use the Claude Code sign-in of this computer");
-  equal(await t.evaluate(`document.querySelector(".account-default").closest("li").querySelector(".account-name").innerText`), "Account 2", "the next default");
+  await t.see(".settings-page", "Use the Claude Code sign-in of this computer");
+  equal(await t.evaluate(defaults), ["Account 2"], "the next default");
   await remove("Account 2");
-  await t.gone(".account-default");
+  equal(await t.evaluate(defaults), ["Account 3"], "the last default");
   await remove("Account 3");
-  await t.gone(detail("claude-cli", " .provider-chip"));
+  equal(await t.evaluate(`${heads}.length`), 0, "accounts that are left");
   await cancel(t);
   await openPicker(t);
   equal(await t.evaluate(`document.querySelectorAll('.picker [data-model^="claude-cli:"]').length`), 0, "models of a provider without an account");
   await t.key("Escape");
   await openProviders(t);
   await openProvider(t, "claude-cli");
-  await t.evaluate(`[...document.querySelectorAll(".account-help button")].at(0).click()`);
-  await t.see('[data-account="primary"]', "This computer");
+  await pressNamed(t, "Use the Claude Code sign-in again");
+  await t.see(item("claude-cli"), "This computer");
 });
 
 check("without any provider the picker leads to Providers", async (t) => {
@@ -3388,47 +3497,49 @@ check("without any provider the picker leads to Providers", async (t) => {
   await t.see(`${OPEN_DIALOG} h2`, "Providers");
 });
 
-check("an older agentd that reports no accounts keeps its Providers page", async (t) => {
+check("an older agentd that reports no accounts asks for an update", async (t) => {
   await openDesktop(t);
   await t.key(",", { ctrl: true });
   await press(t, '[data-page="providers"]');
-  await press(t, '[aria-label="Set up xAI"]');
-  await t.see("#setup-xai", "XAI_API_KEY");
-  await t.see("#setup-xai", "secrets.json");
-  await press(t, '[aria-label="Set up Anthropic"]');
-  equal(await t.evaluate(`document.getElementById("setup-anthropic").innerText.includes("secrets.json")`), false, "a file agentd does not read for Anthropic");
-  equal(await has(t, ".key-steps input"), false, "a field that cannot save");
+  await t.see(".settings-page .s-tell", "Update Skydocked to see your providers here. Nothing was changed.");
+  await t.until(named("Check again"));
+  equal(await has(t, ".settings-page :is(.s-way, input)"), false, "a control that cannot work");
 });
 
 async function openMemory(t, fact = "Prefers short answers") {
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="memory"]');
+  await t.click('dialog[open] .settings-nav [data-page="memory"]');
   await t.see(OPEN_DIALOG, fact);
 }
 const savedFacts = (t) => t.evaluate(`[...document.querySelectorAll("[data-memory] b")].map((el) => el.innerText)`);
 const factsBecome = (t, wanted) => t.until(`JSON.stringify([...document.querySelectorAll("[data-memory] b")].map((el) => el.innerText)) === ${js(JSON.stringify(wanted))}`);
 
+const SURE = ".s-sure";
+const openAddFact = async (t) => {
+  await memoryTool(t, "add");
+  await press(t, '.s-sheet [name="fact"]');
+};
 check("the Memory page adds, finds and deletes a fact", async (t) => {
   await openMemory(t);
   const before = await savedFacts(t);
-  await press(t, '.memory-add [name="fact"]');
+  await openAddFact(t);
   await t.type("Standup is at ten");
-  await press(t, '.memory-add [name="subject"]');
+  await press(t, '.s-sheet [name="subject"]');
   await t.type("Sample team");
   await t.key("Enter");
   await seesToast(t, "Saved to memory");
   await factsBecome(t, ["Standup is at ten", ...before]);
   await t.see("[data-memory] small", "Sample team · About you");
-  equal(await t.evaluate(`document.querySelector('.memory-add [name="fact"]').value`), "", "the field after saving");
+  await t.until(`!document.querySelector('.s-sheet')`);
 
-  await press(t, ".memory-search input");
+  await press(t, ".memories .s-find input");
   await t.type("team standup");
   await factsBecome(t, ["Standup is at ten"]);
-  await press(t, "[data-memory] .round");
-  await t.see(OPEN_DIALOG, "Delete this fact?");
-  await press(t, `${OPEN_DIALOG} [type="submit"]`);
+  await press(t, "[data-memory] .s-ib");
+  await t.see(SURE, "Delete this fact?");
+  await confirmDelete(t);
   await t.see(".memories", "No fact matches.");
-  await t.evaluate(`document.querySelector(".memory-search input").select()`);
+  await t.evaluate(`document.querySelector(".memories .s-find input").select()`);
   await t.key("Backspace");
   await factsBecome(t, before);
 });
@@ -3447,7 +3558,7 @@ async function shootMemory(t, name, selector) {
   await t.until(`!document.querySelector(".toast:not(.is-closing)")?.checkVisibility()`, 8000);
   await shoot(t, name);
 }
-const confirmDialog = (t) => press(t, `${OPEN_DIALOG} [type="submit"]`);
+const confirmDelete = (t) => press(t, `${SURE} .pill.is-danger`);
 async function chooseMemoryFile(t, name, content) {
   await t.evaluate(`{
     const files = new DataTransfer();
@@ -3462,39 +3573,40 @@ check("Select mode deletes the chosen facts after one confirmation that counts t
   await openMemory(t);
   const [first, second, third] = await savedFacts(t);
   await memoryTool(t, "select");
-  await t.click('label[data-memory="1"]');
-  await t.click('label[data-memory="2"]');
-  await t.see(".memory-tools", "2 selected");
-  await shootMemory(t, "memory-select", ".memory-search");
+  await t.click('[data-memory="1"] label');
+  await t.click('[data-memory="2"] label');
+  await t.see(".s-picked", "2 selected");
+  await shootMemory(t, "memory-select", ".memories");
   await memoryTool(t, "delete-selected");
-  await t.see(OPEN_DIALOG, "Delete 2 facts?");
-  await confirmDialog(t);
+  await t.see(SURE, "Delete 2 facts?");
+  await confirmDelete(t);
   await seesToast(t, "Deleted 2 facts");
-  await t.see(".memory-tools", "0 selected");
+  await t.until(`!document.querySelector(".s-picked")`);
   equal(await savedFacts(t), [third], `the facts left after deleting ${first} and ${second}`);
-  await t.click("[data-select-all]");
-  await t.see(".memory-tools", "1 selected");
+  await memoryTool(t, "select");
+  await t.click(".s-picked .s-tick input");
+  await t.see(".s-picked", "1 selected");
   await memoryTool(t, "done");
-  await t.until(`document.querySelector("[data-memory] .round")`);
+  await t.until(`document.querySelector("[data-memory] .s-ib")`);
 });
 
 check("the duplicate finder keeps the chosen fact of a group and deletes the rest", async (t) => {
   await openMemory(t);
   const before = await savedFacts(t);
-  await press(t, '.memory-add [name="fact"]');
+  await openAddFact(t);
   await t.type("prefers short answers, result first!");
-  await t.key("Enter");
+  await press(t, '.s-sheet [type="submit"]');
   await seesToast(t, "Saved to memory");
   await memoryTool(t, "duplicates");
-  await t.see(".memory-tools", "1 group of near-duplicates.");
-  equal(await t.evaluate(`[...document.querySelectorAll("[data-duplicate] b")].map((el) => el.innerText)`), ["prefers short answers, result first!", before[0]], "the group");
-  await t.click('[data-duplicate="1"]');
-  await shootMemory(t, "memory-duplicates", ".memory-tools");
+  await t.see(".memories .s-bar", "1 group of near-duplicates");
+  equal(await t.evaluate(`[...document.querySelectorAll("[data-duplicate-group] .s-big b")].map((el) => el.innerText)`), ["prefers short answers, result first!", before[0]], "the group");
+  await t.click('[data-duplicate-group] .s-big:nth-child(2)');
+  await shootMemory(t, "memory-duplicates", ".memories");
   await memoryTool(t, "keep-one");
-  await t.see(OPEN_DIALOG, `Keeps "${before[0]}".`);
-  await confirmDialog(t);
+  await t.see(SURE, `Delete 1 fact? Keeps “${before[0]}”.`);
+  await confirmDelete(t);
   await seesToast(t, "Deleted 1 fact");
-  await t.see(".memory-tools", "No near-duplicates.");
+  await t.see(".memories .s-bar", "No near-duplicates.");
   await memoryTool(t, "done");
   await factsBecome(t, before);
 });
@@ -3504,19 +3616,20 @@ check("memory exports as JSON and imports only the new facts of a file", async (
   await openMemory(t);
   const before = await savedFacts(t);
   await t.see('[data-memory-tool="export"]', "Export all");
-  await shootMemory(t, "memory-export", ".memory-search");
+  await shootMemory(t, "memory-export", ".memories");
   await memoryTool(t, "export");
   await seesToast(t, "Downloading skydocked-memories-");
   const file = JSON.parse(await savedFile(t));
   equal([file.format, file.memories.map(({ text }) => text), Object.keys(file.memories[0])], ["skydocked-memories", before, ["text", "category", "subject", "createdAt", "updatedAt"]], "the export");
 
   await chooseMemoryFile(t, "broken.json", "{");
-  await t.see(".memory-trouble", "This file is not complete JSON.");
+  await t.see(".memories .s-tell.is-bad", "This file is not complete JSON.");
   equal(await savedFacts(t), before, "the facts after a broken file");
 
   file.memories.push({ text: "Standup is at ten", category: "workstream", subject: "Sample team" }, { text: "", category: "world" });
   await chooseMemoryFile(t, "memories.json", js(file));
-  await t.see("[data-import-preview]", "memories.json: 1 new, 3 already saved, 1 invalid.");
+  await t.see("[data-import-preview] h3", "memories.json");
+  await t.see("[data-import-preview]", "1 new, 3 already saved, 1 invalid.");
   await shootMemory(t, "memory-import-preview", "[data-import-preview]");
   await memoryTool(t, "import-new");
   await seesToast(t, "Imported 1 fact");
@@ -4100,9 +4213,9 @@ check("Start over in a Skydocked from before the Chief of Staff lets the Chief u
   await firstLaunch(t);
   await settledWithoutWizard(t, "wizard for a known user");
   await sendsWith(t, "Hello", null);
-  await askForReset(t, "Start over", "Start over?");
-  await t.click('.dialog-small [type="submit"]');
-  await t.gone(".dialog-small");
+  await askForReset(t);
+  await t.click(".s-sure .is-danger");
+  await t.gone(".s-sure");
   await t.key("Escape");
   await t.gone("dialog[open]");
   equal(await listedBots(t), ["chief-of-staff"], "the Bots");
@@ -4499,7 +4612,8 @@ async function updatesApp(t) {
   await beforeLoad(t, `localStorage.setItem("shell:onboarding_completed", '{"version":1,"value":true}'); (${standInShell})(); (${freshInstall})(); (${updaterShell})();`);
   await openUpdates(t);
 }
-const channelShown = (t) => t.evaluate(`document.querySelector('[data-pick="update-channel"]').innerText.trim()`);
+const channelShown = (t) => t.evaluate(`document.querySelector('[data-pick="update-channel"] [aria-checked="true"]').innerText.trim()`);
+const pickChannel = (t, place) => t.click(`[data-pick="update-channel"] [role="radio"]:nth-child(${place})`);
 
 check("the sidebar offers only an available desktop update and opens its details without installing", async (t) => {
   const button = ".account-update";
@@ -4511,14 +4625,14 @@ check("the sidebar offers only an available desktop update and opens its details
   equal(await has(t, button), false, "already current");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   await t.key("Escape");
   await dialogsGone(t);
   await t.act("account-menu");
   await t.pick("Update ready");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   equal(await t.evaluate("installs"), [], "review before install");
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   equal(await has(t, button), false, "the offer belonged to another channel");
 });
 
@@ -4526,13 +4640,13 @@ check("the desktop Updates section shows the installed version and keeps the cho
   await updatesApp(t);
   await t.see(OPEN_DIALOG, "0.2.0");
   equal(await channelShown(t), "Stable", "the first channel");
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   await t.until(`localStorage.getItem("shell:update_channel")?.includes("nightly")`);
   await openUpdates(t);
   equal(await channelShown(t), "Nightly", "the channel after a restart");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   equal(await t.evaluate("checked"), ["nightly"], "the channels that were checked");
 });
 check("an available update shows its notes as text and installs with progress, and a refused one says why", async (t) => {
@@ -4541,27 +4655,28 @@ check("an available update shows its notes as text and installs with progress, a
   await t.see(OPEN_DIALOG, "Skydocked is up to date");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
-  await t.see(".update-notes", "<img src=x onerror=alert(1)> stays text");
-  equal(await has(t, ".update-notes img"), false, "markup in the notes");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
+  await t.click(".s-log:has(.update-text) summary");
+  await t.see(".update-text", "<img src=x onerror=alert(1)> stays text");
+  equal(await has(t, ".update-text img"), false, "markup in the notes");
   await t.act("install-update");
   await t.see(OPEN_DIALOG, "Downloaded 50%");
   equal(await t.evaluate("installs"), [["stable", "0.3.0"]], "the installs");
   await t.evaluate(`installTrouble = { kind: "signature", message: "InvalidSignature" }; finishInstall()`);
-  await t.see('.update-trouble[role="alert"]', "signature did not verify. Nothing was installed.");
+  await t.see('.is-trouble[role="alert"]', "signature did not verify. Nothing was installed.");
 });
 check("an update check that fails says why", async (t) => {
   await updatesApp(t);
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   await t.evaluate(`refusal = { kind: "unpublished", message: "Could not fetch a valid release JSON from the remote" }`);
   await t.act("check-for-update");
-  await t.see('.update-trouble[role="alert"]', "No nightly release has been published yet.");
+  await t.see('.is-trouble[role="alert"]', "No nightly release has been published yet.");
   await t.evaluate(`refusal = { kind: "offline", message: "error sending request" }`);
   await t.act("check-for-update");
-  await t.see(".update-trouble", "Skydocked cannot reach the release server.");
+  await t.see(".is-trouble", "Skydocked cannot reach the release server.");
   await t.evaluate(`refusal = { kind: "unconfigured", message: "this build has no public key for update signatures" }`);
   await t.act("check-for-update");
-  await t.see(".update-trouble", "without the key that verifies them");
+  await t.see(".is-trouble", "without the key that verifies them");
   equal(await has(t, ".account-update"), false, "a failed check has no offer");
 });
 check("the browser build says that updates apply only to the desktop app", async (t) => {
@@ -4647,7 +4762,7 @@ async function openAbout(t) {
   await t.see(".dialog-about", "Report a problem");
 }
 
-const PREVIEW = ".report-preview pre";
+const PREVIEW = ".report-whole pre";
 const LOG_SWITCH = '.dialog-report [role="switch"]';
 /** The preview is closed at first, so this reads its text and not what shows. */
 const previewHas = (t, text) => t.until(`document.querySelector(${js(PREVIEW)})?.textContent.includes(${js(text)})`);
@@ -4684,7 +4799,7 @@ check("bug report shows what it sends, sends it once and keeps a receipt through
   await t.until('document.activeElement?.name === "description"');
   equal(await t.evaluate("reports.length"), 0, "nothing sent without words");
   await fill(t, "description", "The tray icon disappears after waking my computer.");
-  await t.click(".report-preview summary");
+  await t.click(".report-whole summary");
   await t.see(PREVIEW, "The tray icon disappears");
   await t.see(PREVIEW, "Skydocked: 0.2.2-nightly.20261231.115, AppImage");
   await t.see(PREVIEW, "meeting failed step=opening");
@@ -4701,7 +4816,7 @@ check("bug report shows what it sends, sends it once and keeps a receipt through
   await t.act("my-reports");
   await t.see(".dialog-report", "Report 42");
   equal(await t.evaluate("lookups"), [], "no background lookups");
-  await t.click(".dialog-report li button");
+  await t.click(".dialog-report .setting-row button");
   await t.see(".dialog-report", "Accepted");
   equal(await t.evaluate("lookups"), [posted[0].id], "asks with the id that only this device has");
 });
@@ -4718,7 +4833,7 @@ check("bug report takes steps and an email, checks both, and leaves the log out"
   await sendReport(t);
   equal(await t.evaluate("reports"), [], "secrets and hidden text blocked");
   await fill(t, "description", "The window went blank");
-  await t.click(".dialog-report details:not(.report-preview) summary");
+  await t.click(".dialog-report details:not(.report-whole) summary");
   await fill(t, "steps", "Open Apps");
   await fill(t, "email", "sam");
   await sendReport(t);
@@ -4756,7 +4871,7 @@ check("bug report can be discarded after an error and a new report starts empty"
   await sendReport(t);
   await t.see(".dialog-report [role=alert]", "Check your connection");
   await t.see(".dialog-report", "Discard report");
-  await t.click('.dialog-report .dialog-actions [type="button"]:not([data-action])');
+  await t.click('.dialog-report [data-action="cancel-report"]');
   await reopenReport(t);
   await t.see(".dialog-report", "Send report");
   equal(await t.evaluate('document.querySelector(".dialog-report textarea").value'), "", "discarded text");
@@ -4807,7 +4922,7 @@ check("bug report goes out without the log and agentd, keeps its id on retry, an
 
 check("bug report in a build without the service saves the description and the log in one file and sends nothing", async (t) => {
   await openReport(t, { enabled: false });
-  await t.see(".dialog-report", "can’t send reports itself");
+  await t.see(".dialog-report", "Nothing is sent.");
   equal(await has(t, '.dialog-report [type="submit"]'), false, "no direct sending");
   await t.evaluate(`navigator.clipboard.writeText = async (text) => clipboard.push(text);
     URL.createObjectURL = (blob) => { globalThis.savedFile = blob; return "blob:saved"; };
@@ -4819,7 +4934,7 @@ check("bug report in a build without the service saves the description and the l
   equal(text.startsWith("Skydocked problem report\n\nWhat went wrong\nMy reminder never came.\n\nFacts\nSkydocked: 0.2.2-nightly.20261231.115, AppImage\n"), true, "saved words and facts");
   equal(text.endsWith(LOG), true, "saved log");
   equal(await t.evaluate("/^skydocked-report-\\d{4}-\\d\\d-\\d\\d\\.txt$/.test(savedName)"), true, "file name");
-  await t.click(".dialog-report .dialog-actions button:not([data-action])");
+  await t.click('.dialog-report [data-action="copy-report"]');
   await t.until('clipboard[0]?.includes("My reminder never came.")');
   equal(await t.evaluate('clipboard[0].includes("step=opening")'), false, "the copy for GitHub has no log");
   equal(await t.evaluate("reports"), [], "nothing sent");
@@ -4939,7 +5054,7 @@ function localVoice() {
       globalThis.packDownload = {
         tell: (done, total) => globalThis.shellCallbacks.get(progress.id)({ index: index++, message: { done, total } }),
         finish: () => { localStorage.setItem("pack:" + pack, "installed"); resolve(); },
-        cancel: () => reject({ kind: "refused", message: "Download cancelled" }),
+        cancel: () => reject({ kind: "refused", message: "The offline voice download was cancelled." }),
       };
     }),
     prepare_kokoro: () => globalThis.voiceLoading,
@@ -4995,22 +5110,35 @@ const hearsVoice = (t, place = "on this computer") => t.see(".composer-note", `L
 const voiceCalls = (t) => t.evaluate("voiceCalls.map(([command]) => command)");
 const recordings = async (t) => (await voiceCalls(t)).filter((command) => RECORDING.test(command));
 const useModel = (id) => `[data-use-model="${id}"]`;
-const usesModel = (t, id) => t.until(`document.querySelector('${useModel(id)}[aria-pressed="true"]')`);
+const inUse = (t, list, name) => t.until(`[...document.querySelectorAll('[aria-label="${list}"] .setting-row')].some(({ innerText }) => innerText.startsWith("${name}") && innerText.includes("In use"))`);
+const usesModel = (t, name) => inUse(t, "Speech models", name);
+const usesVoices = (t, name) => inUse(t, "Voices", name);
 const voiceIs = (t, text) => t.see('[data-check="voice"]', text);
-const microphones = (t) => t.evaluate(`[...document.querySelectorAll("[data-microphone]")].map((state) => [state.dataset.microphone, state.innerText].join(" ").trim())`);
+const microphones = (t) => t.evaluate(`[...document.querySelectorAll("[data-microphone]")].map((state) => [state.dataset.microphone, state.querySelector(".s-status").innerText].join(" "))`);
 const listedModels = (t) => t.evaluate(`[...document.querySelectorAll("[data-use-model]")].map(({ dataset }) => dataset.useModel)`);
 async function openVoice(t) {
   await t.until(`document.querySelector("#sidebar [data-bot]")`);
   await t.key(",", { ctrl: true });
-  await press(t, '.settings-nav [data-page="voice"]');
+  await press(t, `${OPEN_DIALOG} .settings-nav [data-page="voice"]`);
   await t.see(`${OPEN_DIALOG} h2`, "Voice");
 }
-const voiceTab = (t, tab) => press(t, `[data-voice-tab="${tab}"]`);
-const openAdvanced = (t) => press(t, ".voice-advanced > summary");
+const openModels = (t) => press(t, '[data-action="change-speech-model"][aria-expanded="false"]');
+const openVoices = (t) => press(t, '[data-action="change-voice-model"][aria-expanded="false"]');
 async function saveVoiceKey(t, id, value = "example-key") {
-  await press(t, `#setup-${id} [name=key]`);
+  const field = `.setting-row:has([data-cloud-key=${id}]) + .s-sheet [name=key]`;
+  await press(t, field);
+  await t.evaluate(`document.querySelector("${field}").select()`);
   await t.type(value);
   await t.key("Enter");
+}
+/** The question scrolls into view, so a click waits until its button stands still. */
+async function confirmSure(t) {
+  await t.until(`document.querySelector(".s-sure .is-danger")`);
+  await t.evaluate(`(async () => {
+    const place = () => document.querySelector(".s-sure .is-danger").getBoundingClientRect().y;
+    for (let last = null; last !== place(); await new Promise((resolve) => setTimeout(resolve, 150))) last = place();
+  })()`);
+  await t.click(".s-sure .is-danger");
 }
 async function pickVoice(t, name, label) {
   await press(t, `[data-pick="${name}"]`);
@@ -5028,20 +5156,18 @@ async function closeSettings(t) {
 async function useLocalVoice(t) {
   await desktopVoice(t);
   await t.evaluate(`voice.installed = ["parakeet-v3"]; window.dispatchEvent(new Event("focus"))`);
-  await t.see(OPEN_DIALOG, "downloaded");
-  await press(t, useModel("parakeet-v3"));
+  await press(t, '[aria-label="Use Parakeet v3"]');
   await voiceIs(t, "Ready");
   await closeSettings(t);
 }
 
-check("the Voice page opens on Local with the best model for this computer first", async (t) => {
+check("the Voice page lists the models until one is chosen, with the best model for this computer first", async (t) => {
   await desktopVoice(t);
-  await t.see('[data-voice-tab="models"][aria-selected="true"]', "Models");
   await voiceIs(t, "Not ready");
-  await t.see(OPEN_DIALOG, "Press Use on a model below");
-  await t.see(OPEN_DIALOG, "AMD Ryzen 7 5800U, 8 cores, 16 GB of memory");
+  await t.see(OPEN_DIALOG, "No model chosen");
+  await t.see(OPEN_DIALOG, "AMD Ryzen 7 5800U, 8 cores, 16 GB memory. Parakeet v3 fits it best.");
   equal((await listedModels(t))[0], "parakeet-v3", "the first model");
-  equal(await t.evaluate(`[...document.querySelectorAll(".setting-row:has([data-use-model])")].filter((row) => row.innerText.includes("Recommended for this device")).map((row) => row.querySelector("[data-use-model]").dataset.useModel)`), ["parakeet-v3"], "the recommended model");
+  equal(await t.evaluate(`[...document.querySelectorAll(".setting-row:has([data-use-model])")].filter((row) => row.innerText.includes("Recommended")).map((row) => row.querySelector("[data-use-model]").dataset.useModel)`), ["parakeet-v3"], "the recommended model");
   for (const old of ["Hardware", "Setup Moonshine Tiny", "Set up"]) equal((await textOf(t, OPEN_DIALOG)).includes(old), false, old);
   await shoot(t, "voice-local");
 });
@@ -5050,18 +5176,18 @@ check("Use downloads a model with its progress, then Dictate uses it, also after
   await press(t, useModel("parakeet-v3"));
   await t.until("globalThis.download");
   await t.evaluate("download.tell(420, 1000)");
-  await t.until(`document.querySelector('[role="progressbar"][aria-label="Download"]')?.ariaValueNow === "42"`);
+  await t.until(`document.querySelector('[role="meter"][aria-label="Download of Parakeet v3"]')?.ariaValueNow === "42"`);
   equal(await t.evaluate(`document.querySelector('${useModel("base")}').disabled`), true, "a second download");
   await shoot(t, "voice-downloading");
   await pickVoice(t, "voice-filter", "Downloaded");
   await t.until(`!document.querySelector('${useModel("base")}')`);
-  await t.see(OPEN_DIALOG, "42%");
+  await t.see(OPEN_DIALOG, "Downloading, 42% of ");
   await closeSettings(t);
   await openVoice(t);
-  await t.see(OPEN_DIALOG, "42%");
+  await t.see(OPEN_DIALOG, "Downloading, 42% of ");
   await t.evaluate("download.finish()");
   await seesToast(t, "Dictate now uses Parakeet v3");
-  await usesModel(t, "parakeet-v3");
+  await usesModel(t, "Parakeet v3");
   await voiceIs(t, "Ready");
   await closeSettings(t);
   await t.act("dictate");
@@ -5074,8 +5200,9 @@ check("Use downloads a model with its progress, then Dictate uses it, also after
   await openVoice(t);
   await t.see(OPEN_DIALOG, "Parakeet v3");
   await voiceIs(t, "Not ready");
+  await openModels(t);
   await t.evaluate(`voice.installed = ["parakeet-v3"]; window.dispatchEvent(new Event("focus"))`);
-  await usesModel(t, "parakeet-v3");
+  await usesModel(t, "Parakeet v3");
   await voiceIs(t, "Ready");
 });
 check("a download can be cancelled, and one that fails says why", async (t) => {
@@ -5117,30 +5244,30 @@ check("a custom model file or folder is added from its path and stands in the li
   };
   await t.act("add-custom-model");
   await adopt("/tmp/holiday");
-  await t.see(".dialog-custom-model [role=alert]", "No speech model that Skydocked knows is in this folder");
+  await t.see(".s-sheet [role=alert]", "No speech model that Skydocked knows is in this folder");
   await adopt("/models/moonshine-base");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "moonshine-base");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Moonshine Base");
   await voiceIs(t, "Ready");
   await t.act("add-custom-model");
   await adopt("/models/ggml-mine.bin");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "file");
-  await t.see(".setting-row:has([data-use-model=file])", "Custom");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Your whisper.cpp file");
+  await t.see('.setting-row:has([aria-label="Edit Your whisper.cpp file"])', "Custom");
   await t.until(`voiceCalls.findLast(([command]) => command === "voice_status")[1].engine.path === "/models/ggml-mine.bin"`);
   await press(t, '[aria-label="Search models"]');
   await t.type("ggml-mine");
-  await t.until(`document.querySelectorAll("[data-use-model]").length === 1 && document.querySelector('${useModel("file")}')`);
+  await t.until(`document.querySelectorAll('[aria-label="Speech models"] .setting-row').length === 1 && document.querySelector('[aria-label="Edit Your whisper.cpp file"]')`);
 });
 check("a custom speech server is added by its address, and can be edited", async (t) => {
   await desktopVoice(t);
   await t.act("add-custom-model");
-  await press(t, ".dialog-custom-model [value=server]");
+  await press(t, '[data-pick="custom-kind"] [role=radio]:nth-child(2)');
   await press(t, '[name="serverUrl"]');
   await t.type("http://127.0.0.1:9/inference");
   await t.key("Enter");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "server");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Your speech server");
   await voiceIs(t, "Ready");
   await t.until(`voiceCalls.findLast(([command]) => command === "voice_status")[1].engine.address === "http://127.0.0.1:9/inference"`);
   await press(t, '[aria-label="Edit Your speech server"]');
@@ -5151,11 +5278,14 @@ check("the Voice page still lists the models when the hardware cannot be read", 
   await t.evaluate(`voice.hardware = null; window.dispatchEvent(new Event("focus"))`);
   await t.see(OPEN_DIALOG, "The processor could not be read");
   equal(await t.evaluate(`document.querySelector('${useModel("turbo")}').disabled`), false, "a model that may fit");
-  equal((await textOf(t, OPEN_DIALOG)).includes("Recommended for this device"), false, "a guess");
+  equal((await textOf(t, OPEN_DIALOG)).includes("Recommended"), false, "a guess");
 });
 check("a cloud provider needs its key, and Dictate then sends the recording there", async (t) => {
   await desktopVoice(t);
-  for (const id of ["elevenlabs", "openai", "xai", "deepgram"]) equal(await t.evaluate(`document.querySelector('${useModel(id)}').disabled`), true, `${id} without a key`);
+  for (const id of ["elevenlabs", "openai", "xai", "deepgram"]) {
+    await t.see(`[data-cloud-key=${id}]`, "Add key");
+    equal(await has(t, useModel(id)), false, `${id} without a key`);
+  };
   await press(t, "[data-cloud-key=deepgram]");
   await t.see(OPEN_DIALOG, "Sends each recording to Deepgram");
   await shoot(t, "voice-cloud");
@@ -5178,6 +5308,7 @@ check("a cloud provider needs its key, and Dictate then sends the recording ther
   await hearsVoice(t, "for Deepgram");
   await t.evaluate(`voice.installed = ["base"]`);
   await openVoice(t);
+  await openModels(t);
   await press(t, useModel("base"));
   await t.until(`voiceCalls.some(([command]) => command === "cancel_dictation")`);
   await t.gone(".composer-note");
@@ -5185,12 +5316,11 @@ check("a cloud provider needs its key, and Dictate then sends the recording ther
 check("the microphones keep their order, also one that is not connected", async (t) => {
   await desktopVoice(t);
   await t.evaluate(`voice.microphones = [{ id: "laptop", name: "Built-in Audio" }, { id: "desk", name: "Desk Microphone" }]`);
-  await voiceTab(t, "microphone");
   await t.act("refresh-microphones");
-  await t.see(OPEN_DIALOG, "2. Desk Microphone");
+  await t.until(`document.querySelectorAll("[data-microphone]").length === 2`);
   await t.click('[aria-label="Move Desk Microphone up"]');
-  await t.see(OPEN_DIALOG, "1. Desk Microphone");
-  equal(await microphones(t), ["desk In use", "laptop"], "the order");
+  await t.until(`document.querySelector("[data-microphone]").dataset.microphone === "desk"`);
+  equal(await microphones(t), ["desk In use", "laptop Connected"], "the order");
   await t.evaluate("voice.microphones = voice.microphones.slice(0, 1)");
   await t.act("refresh-microphones");
   await t.see(OPEN_DIALOG, "Not connected");
@@ -5207,12 +5337,11 @@ check("the microphones keep their order, also one that is not connected", async 
 });
 check("the microphone test plays the recording back, or says why it cannot record", async (t) => {
   await desktopVoice(t);
-  await voiceTab(t, "microphone");
   await t.act("test-microphone");
-  await t.see(OPEN_DIALOG, "Say something. 10 seconds left.");
+  await t.see(OPEN_DIALOG, "Say something. It stops by itself after 10 seconds.");
   await t.act("test-microphone");
-  await t.see(OPEN_DIALOG, "This is how you sound");
-  await t.see('[data-action="test-microphone"]', "Test");
+  await t.see(OPEN_DIALOG, "Playing back what you said");
+  await t.see('[data-action="test-microphone"]', "Test again");
   equal(await recordings(t), ["start_microphone_test", "finish_microphone_test"], "the calls");
   await t.evaluate(`voice.refused = "The microphone could not be opened"`);
   await t.act("test-microphone");
@@ -5224,7 +5353,6 @@ check("the microphone test ends the dictation of the composer, and closing or hi
   await t.act("dictate");
   await hearsVoice(t);
   await openVoice(t);
-  await voiceTab(t, "microphone");
   await t.see('[data-action="test-microphone"]:enabled', "Test");
   await t.act("test-microphone");
   await t.see('[data-action="test-microphone"]', "Stop");
@@ -5232,7 +5360,6 @@ check("the microphone test ends the dictation of the composer, and closing or hi
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
   await openVoice(t);
-  await voiceTab(t, "microphone");
   await t.see('[data-action="test-microphone"]', "Test");
   await t.act("test-microphone");
   await t.see('[data-action="test-microphone"]', "Stop");
@@ -5329,7 +5456,7 @@ check("Dictate asks for a model until one is chosen", async (t) => {
 });
 check("the browser says that voice needs the desktop app and keeps its simulated dictation", async (t) => {
   await openVoice(t);
-  await t.see(OPEN_DIALOG, "Needs the desktop app");
+  await t.see(OPEN_DIALOG, "Speech models need the desktop app");
   equal(await has(t, '[data-action="test-microphone"], [data-use-model]'), false, "choices that cannot work");
   await closeSettings(t);
   await t.act("dictate");
@@ -5395,7 +5522,6 @@ async function dictateHere(t, place) {
 
 check("both dictionaries take words and drop them, and a dictation is written with their spelling", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await hasWords(t, "Shared dictionary", ["agentd"]);
   await addWords(t, "personal", "TypeScript, Kubernetes, ");
   await hasWords(t, "Your dictionary", ["Kubernetes", "TypeScript"]);
@@ -5418,12 +5544,10 @@ check("both dictionaries take words and drop them, and a dictation is written wi
   equal(await t.evaluate("cleanups"), [], "cleanup is off until it is switched on");
   await t.open(installed);
   await openVoice(t);
-  await openAdvanced(t);
   await hasWords(t, "Your dictionary", ["TypeScript"]);
 });
 check("cleanup picks a provider, model and effort independently of chat", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   const trigger = '[data-pick="cleanup-model"]';
   await t.evaluate(`document.querySelector('${trigger}').scrollIntoView({block: "center"})`);
@@ -5444,7 +5568,6 @@ check("cleanup picks a provider, model and effort independently of chat", async 
   await t.until("cleanups.length === 1");
   equal(await t.evaluate("cleanups[0].selection"), { provider: "claude-cli", model: "opus", effort: "low" }, "saved cleanup choice");
   await openVoice(t);
-  await openAdvanced(t);
   await press(t, trigger);
   await press(t, ".picker-inherit");
   await t.see(trigger, "Same as the chat");
@@ -5452,7 +5575,6 @@ check("cleanup picks a provider, model and effort independently of chat", async 
 });
 check("the cleanup picker fits a narrow window and Escape keeps the current choice", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   const trigger = '[data-pick="cleanup-model"]';
   await press(t, trigger);
@@ -5468,11 +5590,10 @@ check("cleanup sends the text and the nearby draft, and writes the answer", asyn
   await saveVoiceKey(t, "deepgram");
   await t.until(`document.querySelector('${useModel("deepgram")}:enabled')`);
   await press(t, useModel("deepgram"));
-  await openAdvanced(t);
   await addWords(t, "personal", "TypeScript, microphone");
   equal(await has(t, '[data-pick="cleanup-model"]'), false, "cleanup choices while it is off");
   await press(t, '[data-toggle="cleanup"]');
-  await pickVoice(t, "cleanup-instructions", "Your own");
+  await press(t, '[data-pick="cleanup-instructions"] [role=radio]:nth-child(2)');
   await press(t, '[name="cleanup-custom"]');
   await t.type("Use British spelling.");
   await press(t, '[name="cleanup-cue"]');
@@ -5494,7 +5615,6 @@ check("cleanup sends the text and the nearby draft, and writes the answer", asyn
 });
 check("a cleanup that is cancelled leaves the draft alone", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   await closeSettings(t);
   await t.evaluate("cleanupHeld = true");
@@ -5525,7 +5645,6 @@ check("Copy and Play sit on a reply, and Play turns into Stop until the reply is
   await press(t, `${reply} [data-action="read-aloud"]`);
   await seesToast(t, "Skydocked found no voice on this computer");
   await openVoice(t);
-  await voiceTab(t, "read-aloud");
   await press(t, '[data-toggle="readAloud"]');
   await t.see(OPEN_DIALOG, "Replies have no Play button.");
   await closeSettings(t);
@@ -5551,7 +5670,7 @@ check("a Bot without a voice that works asks for one, and settings download it",
   await press(t, "[data-download-pack=kokoro]");
   await t.until("globalThis.packDownload");
   await t.evaluate("packDownload.finish()");
-  await pressed(t, "[data-use-voices=kokoro]");
+  await usesVoices(t, "Kokoro");
   await closeSettings(t);
   await press(t, PLAY);
   await t.until("voice.spokenLocally");
@@ -5560,28 +5679,29 @@ check("a Bot without a voice that works asks for one, and settings download it",
 });
 check("voice models install, cancel, retry and are removed, and a Bot that loses its voice asks again", async (t) => {
   await useSpokenWords(t);
-  await voiceTab(t, "read-aloud");
+  await openVoices(t);
   await t.until('document.querySelector("[data-download-pack=kokoro]:enabled")');
   await shoot(t, "library");
   await press(t, "[data-download-pack=piper]");
   await t.until("globalThis.packDownload");
   await t.evaluate("packDownload.tell(25, 100)");
-  await t.see('[role="progressbar"][aria-label="Piper"]', "25%");
+  await t.until(`document.querySelector('[role="meter"][aria-label="Download of Piper"]')?.ariaValueNow === "25"`);
+  await t.see(OPEN_DIALOG, "Downloading, 25%");
   await t.evaluate("packDownload.tell(100, 100)");
-  await t.see('[role="progressbar"][aria-label="Piper"]', "Installing");
-  await press(t, '[aria-label="Cancel Piper"]');
-  await t.see("[data-download-pack=piper]", "Retry");
-  for (const pack of ["piper", "kokoro", "kitten"]) {
+  await t.see(OPEN_DIALOG, "Installing");
+  await press(t, '[aria-label="Cancel the download of Piper"]');
+  await t.see("[data-download-pack=piper]:enabled", "Download");
+  for (const [pack, name] of [["piper", "Piper"], ["kokoro", "Kokoro"], ["kitten", "KittenTTS"]]) {
     await press(t, `[data-download-pack=${pack}]`);
     await t.evaluate("packDownload.finish()");
-    await t.until(`document.querySelector("[data-use-voices=${pack}]")`);
+    await t.until(`document.querySelector('[aria-label="Remove ${name}"]')`);
   }
-  await pressed(t, "[data-use-voices=piper]");
+  await usesVoices(t, "Piper");
   await t.evaluate("voiceLoading = new Promise((resolve) => { globalThis.voiceLoaded = resolve; }); 0");
   await press(t, '[data-action="preview-voice"]');
   await t.see(OPEN_DIALOG, "Preparing the voice");
   await press(t, '[data-action="preview-voice"]');
-  await t.see('[data-action="preview-voice"]', "Play");
+  await t.see('[data-action="preview-voice"]', "Hear it");
   await t.evaluate("voiceLoaded(), voiceLoading = undefined");
   equal(await t.evaluate("voice.spokenLocally ?? null"), null, "speech after Stop while the model loads");
   await press(t, '[data-action="preview-voice"]');
@@ -5602,10 +5722,10 @@ check("voice models install, cancel, retry and are removed, and a Bot that loses
   await t.until("voice.spokenLocally");
   equal(await t.evaluate("voice.spokenLocally"), { text: "Nice to meet you.", pack: "kitten", voice: "Luna", speed: 1 }, "Read aloud after a restart");
   await openVoice(t);
-  await voiceTab(t, "read-aloud");
+  await openVoices(t);
   await press(t, '[aria-label="Remove KittenTTS"]');
   await t.see(OPEN_DIALOG, "You will have to choose another voice");
-  await press(t, ".dialog-small[open] .is-danger");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
   await closeSettings(t);
   await t.see(".voice-lost", "Luna needs KittenTTS, which is not downloaded. Choose another voice.");
@@ -5751,8 +5871,9 @@ check("a hosted voice gets the text of the reply only, and says why it fails", a
   await approvePlayback();
   await t.until("CSS.highlights.has('reading')");
   await openVoice(t);
-  await press(t, "[data-cloud-key=xai]");
-  await press(t, "#setup-xai .pill.is-quiet");
+  await press(t, '[aria-label="Remove the key for xAI Grok"]');
+  await t.see(".s-sure", "lose it too");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
 });
 
@@ -5879,7 +6000,7 @@ const savedFile = (t) => t.evaluate(`window.saved`);
 async function openBackup(t) {
   await t.key(",", { ctrl: true });
   await t.act("backup");
-  await t.see(".dialog-backup", "Backup and import");
+  await t.see(OPEN_DIALOG, "Backup and import");
 }
 async function chooseFile(t, name, content) {
   await t.evaluate(`{
@@ -5890,7 +6011,7 @@ async function chooseFile(t, name, content) {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }`);
 }
-const previewStates = (t) => t.evaluate(`[...document.querySelectorAll(".import-preview .setting-row")].map((el) => el.innerText.split("\\n").at(-1).trim())`);
+const previewStates = (t) => t.evaluate(`[...document.querySelectorAll("[data-import-preview] li .s-status")].map((el) => el.innerText.trim())`);
 const conversationFile = (name, ...texts) => ({
   format: "skydocked-conversation", version: 1, exportedAt: "2026-12-01T09:00:00.000Z", bot: { id: "from-elsewhere", name },
   items: texts.map((md, i) => ({ id: `m${i}`, kind: "text", from: "bot", md })),
@@ -5905,7 +6026,7 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   await seesToast(t, "Downloading skydocked-backup-");
   const backup = JSON.parse(await savedFile(t));
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "There is nothing new to add.");
+  await t.see("[data-import-preview]", "There is nothing new to add.");
   const states = await previewStates(t);
   equal([states.length, states.filter((state) => !["Already in Skydocked", "No messages"].includes(state))], [backup.conversations.length, []], "states");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
@@ -5914,7 +6035,7 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   const { bot, items } = backup.conversations.find(({ items }) => items.some(({ kind }) => kind === "text"));
   items.find(({ kind }) => kind === "text").md = "Changed on another computer";
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await seesToast(t, "Imported 1 conversation");
   equal(await currentWorld(t), world, "the current conversations");
@@ -5922,12 +6043,12 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   await reload(t);
   equal(await currentWorld(t), world, "the current conversations after a reload");
   await openBackup(t);
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "Already imported");
+  await t.see("[data-import-preview]", "Already imported");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
   await t.act("view-copy");
-  await t.see(".dialog-file", `${bot.name}`);
+  equal(await t.evaluate(`document.querySelector(".s-pre-copy").getAttribute("aria-label")`), `Copy of ${bot.name}`, "whose copy");
   await t.see(".imported-transcript", "Changed on another computer");
 }, SAVED_THEME);
 check("a conversation is saved as a web page, as Markdown and as JSON", async (t) => {
@@ -5944,20 +6065,20 @@ check("a conversation is saved as a web page, as Markdown and as JSON", async (t
 check("an imported copy cannot run what it holds, and is removed on its own", async (t) => {
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", `<img src=x onerror="window.ran = true"><script>window.ran = true</script>`));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await t.act("view-copy");
   await t.see(".imported-transcript", "<img src=x");
   equal(await t.evaluate(`[window.ran ?? false, document.querySelectorAll(".imported-transcript :is(img, script)").length]`), [false, 0], "what ran");
-  await t.key("Escape");
-  await t.gone(".dialog-file");
+  await t.act("view-copy");
+  await t.gone(".imported-transcript");
   await chooseFile(t, "again.json", { ...conversationFile("Pip", "Hi"), items: JSON.parse(await stored(t, IMPORTS)).value[0].items });
-  await t.see(".import-preview", "Already imported");
+  await t.see("[data-import-preview]", "Already imported");
   await t.act("remove-copy");
-  await t.click(`${OPEN_DIALOG}:not(.dialog-backup, .dialog-settings) [type="submit"]`);
+  await t.click(".s-sure .is-danger");
   await t.gone('[data-action="view-copy"]');
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   equal(JSON.parse(await stored(t, IMPORTS)).value, [], "copies");
 }, SAVED_THEME);
 check("a file can be imported over plain HTTP from another computer", async (t) => {
@@ -5965,9 +6086,9 @@ check("a file can be imported over plain HTTP from another computer", async (t) 
   equal(await t.evaluate("isSecureContext"), false, "secure page");
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
 }, SAVED_THEME);
 check("a file that is not a good export is refused and says why", async (t) => {
   await openBackup(t);
@@ -5979,42 +6100,42 @@ check("a file that is not a good export is refused and says why", async (t) => {
     ["x".repeat(2 * 1024 * 1024 + 1), "larger than 2 MB"],
   ]) {
     await chooseFile(t, "wrong.json", content);
-    await t.see('.backup-note[role="alert"]', reason);
-    equal(await has(t, ".import-preview"), false, "a preview");
+    await t.see('.s-tell[role="alert"]', reason);
+    equal(await has(t, "[data-import-preview]"), false, "a preview");
   }
   equal(await stored(t, IMPORTS), null, "copies");
 }, SAVED_THEME);
 check("an import that cannot be saved adds nothing and says so", async (t) => {
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.evaluate(`Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }`);
   await t.act("confirm-import");
-  await t.see('.backup-note[role="alert"]', "pip.json was not imported. The copies could not be saved.");
+  await t.see('.s-tell[role="alert"]', "pip.json was not imported. The copies could not be saved.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy");
 }, SAVED_THEME);
 check("imported copies cannot fill the storage the conversations use", async (t) => {
   await openBackup(t);
   for (const name of ["One", "Two"]) {
     await chooseFile(t, `${name}.json`, conversationFile(name, name + "é".repeat(600_000)));
-    await t.see(".import-preview", "1 will be added.");
+    await t.see("[data-import-preview]", "1 will be added.");
     await t.act("confirm-import");
-    if (name === "One") await t.see('.dialog-backup [data-action="view-copy"]', "View");
+    if (name === "One") await t.see('.dialog-settings [data-action="view-copy"]', "View");
   }
-  await t.see('.backup-note[role="alert"]', "up to 2 MB together");
+  await t.see('.s-tell[role="alert"]', "up to 2 MB together");
   equal(JSON.parse(await stored(t, IMPORTS)).value.map(({ bot }) => bot.name), ["One"], "copies");
 }, SAVED_THEME);
 check("an import keeps the copy that another tab saves at the same time", async (t) => {
   await openBackup(t);
   await chooseFile(t, "one.json", conversationFile("One", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await t.evaluate(`new Promise((held) => {
     navigator.locks.request(${js(IMPORTS)}, () => new Promise((release) => { window.releaseLock = release; held(); }));
   })`);
   await chooseFile(t, "two.json", conversationFile("Two", "Hello"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await t.see('[data-action="confirm-import"]:disabled', "Import 1 conversation");
   const saved = JSON.parse(await stored(t, IMPORTS));
@@ -6022,7 +6143,7 @@ check("an import keeps the copy that another tab saves at the same time", async 
   const [one] = saved.value;
   await t.evaluate(`localStorage.setItem(${js(IMPORTS)}, ${js(js({ ...saved, value: [one, { ...one, id: "other", bot: { id: "third", name: "Three" } }] }))})`);
   await t.evaluate("releaseLock()");
-  await t.see('.dialog-backup [aria-label="View the copy of Two"]', "View");
+  await t.see('.dialog-settings [aria-label="View the copy of Two"]', "View");
   await seesToast(t, "Imported 1 conversation");
   equal(JSON.parse(await stored(t, IMPORTS)).value.map(({ bot }) => bot.name), ["One", "Three", "Two"], "copies");
 }, SAVED_THEME);
@@ -6030,17 +6151,17 @@ check("the import preview follows a copy that another tab removes", async (t) =>
   await openBackup(t);
   const file = conversationFile("One", "Hi");
   await chooseFile(t, "one.json", file);
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await chooseFile(t, "one.json", file);
-  await t.see(".import-preview", "There is nothing new to add.");
+  await t.see("[data-import-preview]", "There is nothing new to add.");
   await t.evaluate(`{
     const otherTab = document.body.appendChild(document.createElement("iframe"));
     otherTab.contentWindow.localStorage.removeItem(${js(IMPORTS)});
   }`);
-  await t.see(".import-preview", "1 will be added.");
-  equal(await has(t, '.dialog-backup [data-action="view-copy"]'), false, "the removed copy is still listed");
+  await t.see("[data-import-preview]", "1 will be added.");
+  equal(await has(t, '.dialog-settings [data-action="view-copy"]'), false, "the removed copy is still listed");
 }, SAVED_THEME);
 check("a file that is read slowly does not replace the one chosen after it", async (t) => {
   await openBackup(t);
@@ -6053,10 +6174,10 @@ check("a file that is read slowly does not replace the one chosen after it", asy
   }`);
   await chooseFile(t, "slow.json", conversationFile("Slow", "Hi"));
   await chooseFile(t, "fast.json", conversationFile("Fast", "Hi"));
-  await t.see(".import-preview", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
   await t.evaluate("finishSlow()");
   await t.wait(200);
-  await t.see(".import-preview", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
 }, SAVED_THEME);
 
 /** Runs after freshInstall. Each write of the copies waits until the check answers it. */
@@ -6094,42 +6215,42 @@ const answerCopyWrite = async (t, how) => {
 check("the desktop app says a copy is imported only when it is on the disk", async (t) => {
   await openDesktopBackup(t, heldCopies);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await t.until("copyWrites.length === 1");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy before it is saved");
   equal(await has(t, '[data-action="cancel-import"]:disabled'), true, "cancel is disabled while it is saved");
   await answerCopyWrite(t, "reject");
   await answerCopyWrite(t, "resolve");
-  await t.see('.backup-note[role="alert"]', "pip.json was not imported. The copies could not be saved.");
+  await t.see('.s-tell[role="alert"]', "pip.json was not imported. The copies could not be saved.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy after the disk failed");
   await t.act("confirm-import");
   await answerCopyWrite(t, "resolve");
   await seesToast(t, "Imported 1 conversation");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
 });
 check("the desktop app says when the disk may hold a copy that was not imported", async (t) => {
   await openDesktopBackup(t, heldCopies);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await answerCopyWrite(t, "reject");
   await t.until("copyWrites.length === 1");
-  equal(await has(t, '.backup-note[role="alert"]'), false, "an answer before the undo is saved");
+  equal(await has(t, '.s-tell[role="alert"]'), false, "an answer before the undo is saved");
   await answerCopyWrite(t, "reject");
-  await t.see('.backup-note[role="alert"]', "pip.json may not be imported.");
+  await t.see('.s-tell[role="alert"]', "pip.json may not be imported.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy");
 });
 check("a backup and an import wait for conversations that have not loaded", async (t) => {
   await openDesktopBackup(t, heldConversations);
-  await t.see(".dialog-backup", "A backup needs every conversation. Not loaded yet:");
+  await t.see(OPEN_DIALOG, "A backup needs every conversation. Not loaded yet:");
   equal(await has(t, '[data-action="save-workspace"]:disabled'), true, "the backup is disabled");
   const id = await t.evaluate("heldFollows[0].botId");
   await chooseFile(t, "pip.json", { ...conversationFile("Pip", "Hi"), bot: { id, name: "Pip" } });
-  await t.see(".import-preview", "1 cannot be compared until the current conversation has loaded.");
+  await t.see("[data-import-preview]", "1 cannot be compared until the current conversation has loaded.");
   equal([await previewStates(t), await has(t, '[data-action="confirm-import"]:disabled')], [["Not compared yet"], true], "the preview");
   await t.evaluate("loadConversations()");
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.until(`!document.querySelector('[data-action="save-workspace"]').disabled`);
 });
 check("the import preview follows a conversation that changes while it is open", async (t) => {
@@ -6138,9 +6259,9 @@ check("the import preview follows a conversation that changes while it is open",
   await t.evaluate("loadConversations()");
   const file = conversationFile("Pip", "Hi");
   await chooseFile(t, "pip.json", { ...file, bot: { id, name: "Pip" }, items: [{ ...file.items[0], id: "t1" }] });
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.evaluate(`sayTo(followed, "Hi")`);
-  await t.see(".import-preview", "Already in Skydocked");
+  await t.see("[data-import-preview]", "Already in Skydocked");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
 });
 
@@ -6446,8 +6567,10 @@ check("Reset drops the waiting files, and a file that is still being added", asy
   await holdReading(t);
   await drop(t, ["report.pdf", "main.rs"]);
   await askForReset(t);
-  await t.click('.dialog-small [type="submit"]');
+  await t.click(".s-sure .is-danger");
   await waitsFor(t, 0);
+  await t.key("Escape");
+  await dialogsGone(t);
   await t.send("After the reset");
   await t.until(`[...document.querySelectorAll(".msg.from-user")].some((el) => el.innerText.includes("After the reset"))`);
   await t.evaluate("letRead()");
@@ -6772,22 +6895,28 @@ check("nothing follows the browser of a Bot that nobody looks at", async (t) => 
 check("the Vault saves and deletes a website login and never shows its password", async (t) => {
   await openUsedDesktop(t, heldBrowser);
   await t.key(",", { ctrl: true });
-  await t.click('.settings-nav [data-page="vault"]');
-  await t.until(`document.querySelector(".vault-tools summary") !== null`);
-  await t.click('.vault-tools summary');
-  await t.see(".site-logins", "No logins saved");
+  await t.click('dialog[open] .settings-nav [data-page="vault"]');
+  await t.act("add-site-login");
+  const section = '[data-part="Website logins"]';
+  await t.see(section, "No logins saved");
   await fill(t, "site", "example");
   await fill(t, "username", "ada");
   await fill(t, "password", "fake-password-1");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins-trouble", "is not a website");
+  await t.click(".s-vault-form [type=submit]");
+  await t.see(".s-vault-form .s-tell.is-bad", "is not a website");
   await fill(t, "site", "example.com");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins", "example.com");
-  await t.until(`document.querySelector('.site-logins [name="password"]').value === ""`);
+  await t.click(".s-vault-form [type=submit]");
+  await t.gone(".s-vault-form");
+  await t.see(section, "example.com");
   equal([await t.evaluate("savedPassword"), await t.evaluate(`document.body.innerText.includes("fake-password-1")`)], ["fake-password-1", false], "the password");
   await t.click('[data-delete-login="example.com"]');
-  await t.see(".site-logins", "No logins saved");
+  await t.see(".s-sure", "Delete the login for example.com?");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
+  await t.see(section, "example.com");
+  await t.click('[data-delete-login="example.com"]');
+  await t.click(".s-sure .is-danger");
+  await t.see(section, "No logins saved");
 });
 /** Keeps draft cards like agentd, and counts the messages that a connector would send. */
 function draftCards() {
@@ -6981,7 +7110,10 @@ check("closing the desktop window leaves the room", async (t) => {
 check("closing the desktop window closes Settings, the dialog over it and menus", async (t) => {
   await openUsedDesktop(t, junoWorks);
   await openJuno(t);
-  await askForReset(t, "Start over", "Start over?");
+  await t.key(",", { ctrl: true });
+  await t.see(".dialog-settings", "General");
+  await t.click('dialog[open] .settings-nav [data-action="share"], .settings-side [data-action="share"]');
+  await t.until(`document.querySelectorAll("dialog[open]").length === 2`);
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
   await opensOn(t, "juno");

@@ -1,0 +1,8 @@
+{
+  "General › Input › Check spelling while typing": { "now": "General › Typing › Check spelling while typing", "why": "“Input” is a computer word. “Typing” says what it is about." },
+  "General › Input › Send message with": { "now": "General › Typing › Send message with", "why": "“Input” is a computer word. “Typing” says what it is about." },
+  "General › Setup › Set up Skydocked": { "now": "General › Conversations › Set up Skydocked", "why": "A section with one button joined Conversations." },
+  "General › Updates › Channel": { "now": "General › Updates and help › Channel", "why": "Updates and Diagnostics are one section now." },
+  "General › Diagnostics › Send crash and health reports": { "now": "General › Updates and help › Send crash and health reports", "why": "Updates and Diagnostics are one section now." },
+  "Voice › Microphone › Microphones › Priority": { "now": "Voice › Microphone › Priority", "why": "The heading “Microphones” inside “Microphone” is gone." }
+}
