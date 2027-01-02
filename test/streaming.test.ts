@@ -1,8 +1,8 @@
 import { createInterface } from "node:readline";
-import { gate } from "./cast.js";
+import { client, gate } from "./cast.js";
 import { expect, it } from "vitest";
-import { makeHome, Session, spawnDaemon } from "./helpers.js";
-import { candidate, delta, startServer } from "./model-server.js";
+import { makeHome, Session, spawnDaemon, until } from "./helpers.js";
+import { candidate, delta, sse, startServer, type Responder } from "./model-server.js";
 import type { AgentEvent } from "../src/events.js";
 
 type Update = AgentEvent | { kind: "assistant_draft"; seq: number; turnId: string; text: string };
@@ -109,4 +109,47 @@ it("withholds a split key and discards the paused reply on Stop", async () => {
   } finally {
     stream.destroy();
   }
+});
+
+function streamingHome(baseURL: string) {
+  const home = makeHome({ provider: { kind: "openai", model: "m", baseURL, apiKeyName: "STREAM_KEY" } });
+  return () => spawnDaemon(home, { env: { STREAM_KEY: "fake-stream-key-0123456789" } });
+}
+
+it("recovers a bot reply after connection loss before headers and mid-stream", async () => {
+  const server = await startServer(
+    response => response.destroy(),
+    response => {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.write(frame(delta({ content: "partial" })), () => response.destroy());
+    },
+    sse(delta({ content: "complete" }, "stop")),
+  );
+  const start = streamingHome(server.url);
+  const { api } = await start();
+  const session = await Session.create(api);
+  const { send, done } = client(api, session);
+  await send("one", "hello");
+  expect(await done("one")).toMatchObject({ status: "completed" });
+  expect(server.received).toHaveLength(3);
+  const events = await session.events();
+  expect(events.filter(e => e.kind === "turn_started")).toHaveLength(1);
+  expect(events.filter(e => e.kind === "assistant_message")).toHaveLength(1);
+  expect(await session.reply()).toBe("complete");
+});
+
+it("keeps the retry limit across a daemon crash and accepts the next chat message", async () => {
+  const drop: Responder = response => response.destroy();
+  const server = await startServer(drop, drop, drop, sse(delta({ content: "back" }, "stop")));
+  const start = streamingHome(server.url);
+  const first = await start();
+  const original = await Session.create(first.api);
+  await original.post("hello", "one");
+  await until("retry scheduled", async () => (await original.events()).some(e => e.kind === "model_deferred"));
+  await first.kill();
+  const session = new Session((await start()).api, original.id);
+  expect(await session.settled()).toMatchObject({ status: "idle", lastTurn: { status: "failed" } });
+  expect(server.received).toHaveLength(3);
+  expect(await session.send("again")).toMatchObject({ lastTurn: { status: "completed" } });
+  expect(await session.reply()).toBe("back");
 });

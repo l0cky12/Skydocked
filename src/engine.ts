@@ -26,7 +26,7 @@ import { askReason, MemorySharing, saveSettled, type SharingDecision } from './m
 import { renderText } from './output.js';
 import { appBlocked, decide, defaults, reviewAction, reviewKey, reviewReason, type Review } from './permissions.js';
 import { approvalReason, deniedByRule, type Gated } from './policy.js';
-import { AccessRefused, estimateTokens, isToolUse, RateLimited, RequestRejected, type AssistantBlock, type Message, type ModelReply, type Provider, type ToolSpec, type ToolUseBlock } from './provider.js';
+import { AccessRefused, estimateTokens, isToolUse, ProviderConnectionLost, RateLimited, RequestRejected, type AssistantBlock, type Message, type ModelReply, type Provider, type ToolSpec, type ToolUseBlock } from './provider.js';
 import { recalled } from './recalled.js';
 import type { ReadEvidence, RoutineSuggestions } from './routines/suggestions.js';
 import type { Secrets } from './secrets.js';
@@ -595,10 +595,11 @@ export class Engine {
     }
     const route = { sessionId, selection: turn.selection, voiceCall, standIn: turn.standIn };
     const about = { sessionId, provider: this.#providerOf(route), kind: step.kind, ...(voiceCall && { mode: voiceCall }) };
+    const retryEvents = origin.kind === 'task' || origin.kind === 'chat' ? events : undefined;
     const failure = turn.standIn ? NO_STAND_IN : undefined;
     switch (step.kind) {
       case 'start_segment':
-        return this.#withModel(turnId, route, signal, () => this.#startSegment(route, events, turn, step.summarizeThrough, signal), failure, origin.kind === 'task' ? events : undefined, about);
+        return this.#withModel(turnId, route, signal, () => this.#startSegment(route, events, turn, step.summarizeThrough, signal), failure, retryEvents, about);
       case 'call_model':
         return this.#withModel(turnId, route, signal, async () => {
           const provider = this.#modelFor(route);
@@ -646,7 +647,7 @@ export class Engine {
           } finally {
             draft?.close();
           }
-        }, failure, origin.kind === 'task' ? events : undefined, about);
+        }, failure, retryEvents, about);
       case 'stop_at_limit':
         return [{ kind: 'turn_ended', turnId, status: 'failed', reason: `stopped after ${this.#limits.maxModelCallsPerTurn} model calls` }];
       case 'end_with_question':
@@ -794,9 +795,10 @@ export class Engine {
     } catch (error) {
       if (signal.aborted) log.stopped();
       else log.failed(error, error instanceof RateLimited ? { outcome: 'limited', retryMs: error.retryAfterMs } : {});
-      if (error instanceof RateLimited && events && error.retryAfterMs <= 300_000) {
+      const retryAfterMs = error instanceof RateLimited ? error.retryAfterMs : error instanceof ProviderConnectionLost ? 0 : undefined;
+      if (events && retryAfterMs !== undefined && retryAfterMs <= 300_000) {
         const attempts = events.filter(event => event.kind === 'model_deferred' && event.turnId === turnId).length;
-        if (attempts < 2) return [{ kind: 'model_deferred', turnId, retryAt: Date.now() + Math.max(error.retryAfterMs, 500 * 2 ** attempts) }];
+        if (attempts < 2) return [{ kind: 'model_deferred', turnId, retryAt: Date.now() + Math.max(retryAfterMs, 500 * 2 ** attempts) }];
       }
       return [
         ...(error instanceof RequestRejected ? [{ kind: 'request_rejected' as const, turnId }] : []),

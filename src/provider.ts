@@ -18,6 +18,7 @@ export type StopReason = 'tool_use' | 'end_turn' | 'max_tokens' | 'refusal' | 'u
 export type ModelRequest = { /** Local metadata for scripted providers, never part of the prompt. */ scriptedRoutine?: boolean; system: string; tools: ToolSpec[]; messages: Message[]; allowTools: boolean; dictation?: 'built-in' | 'custom'; /** Someone on a call waits for the first words. */ spoken?: true; outputSchema?: Record<string, unknown> };
 export type ModelReply = { content: AssistantBlock[]; stopReason: StopReason; stopDetail: string; usage: Usage; model: string };
 
+export class ProviderConnectionLost extends Error {}
 export class RequestRejected extends Error {}
 /** `no_account` means that nobody has signed in or saved a key. The other two mean that the provider did not accept what is saved. */
 export type AccessTrouble = 'no_account' | 'sign_in' | 'api_key';
@@ -115,11 +116,19 @@ async function* eventData(body: ReadableStream<Uint8Array>, lost: (error: unknow
   }
 }
 
+const TRANSIENT_CODES = new Set([
+  'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH',
+  'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+]);
+
 const lostIn =
   ({ url, signal }: ApiRequest, problem: string) =>
   (error: unknown): never => {
     signal.throwIfAborted();
-    throw new Error(`${problem} ${new URL(url).host} (${NetworkError.safeParse(error).data?.cause.code ?? 'network error'})`, { cause: error });
+    const code = NetworkError.safeParse(error).data?.cause.code;
+    const message = `${problem} ${new URL(url).host} (${code ?? 'network error'})`;
+    if (code && TRANSIENT_CODES.has(code)) throw new ProviderConnectionLost(message, { cause: error });
+    throw new Error(message, { cause: error });
   };
 
 async function send(request: ApiRequest, init: { method: string; body?: string }, requestFetch: typeof fetch = fetch): Promise<Response> {
