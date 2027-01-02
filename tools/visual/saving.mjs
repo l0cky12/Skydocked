@@ -3408,27 +3408,32 @@ async function openMemory(t, fact = "Prefers short answers") {
 const savedFacts = (t) => t.evaluate(`[...document.querySelectorAll("[data-memory] b")].map((el) => el.innerText)`);
 const factsBecome = (t, wanted) => t.until(`JSON.stringify([...document.querySelectorAll("[data-memory] b")].map((el) => el.innerText)) === ${js(JSON.stringify(wanted))}`);
 
+const SURE = ".s-sure";
+const openAddFact = async (t) => {
+  await memoryTool(t, "add");
+  await press(t, '.s-sheet [name="fact"]');
+};
 check("the Memory page adds, finds and deletes a fact", async (t) => {
   await openMemory(t);
   const before = await savedFacts(t);
-  await press(t, '.memory-add [name="fact"]');
+  await openAddFact(t);
   await t.type("Standup is at ten");
-  await press(t, '.memory-add [name="subject"]');
+  await press(t, '.s-sheet [name="subject"]');
   await t.type("Sample team");
   await t.key("Enter");
   await seesToast(t, "Saved to memory");
   await factsBecome(t, ["Standup is at ten", ...before]);
   await t.see("[data-memory] small", "Sample team · About you");
-  equal(await t.evaluate(`document.querySelector('.memory-add [name="fact"]').value`), "", "the field after saving");
+  await t.until(`!document.querySelector('.s-sheet')`);
 
-  await press(t, ".memory-search input");
+  await press(t, ".memories .s-find input");
   await t.type("team standup");
   await factsBecome(t, ["Standup is at ten"]);
-  await press(t, "[data-memory] .round");
-  await t.see(OPEN_DIALOG, "Delete this fact?");
-  await press(t, `${OPEN_DIALOG} [type="submit"]`);
+  await press(t, "[data-memory] .s-ib");
+  await t.see(SURE, "Delete this fact?");
+  await confirmDelete(t);
   await t.see(".memories", "No fact matches.");
-  await t.evaluate(`document.querySelector(".memory-search input").select()`);
+  await t.evaluate(`document.querySelector(".memories .s-find input").select()`);
   await t.key("Backspace");
   await factsBecome(t, before);
 });
@@ -3447,7 +3452,7 @@ async function shootMemory(t, name, selector) {
   await t.until(`!document.querySelector(".toast:not(.is-closing)")?.checkVisibility()`, 8000);
   await shoot(t, name);
 }
-const confirmDialog = (t) => press(t, `${OPEN_DIALOG} [type="submit"]`);
+const confirmDelete = (t) => press(t, `${SURE} .pill.is-danger`);
 async function chooseMemoryFile(t, name, content) {
   await t.evaluate(`{
     const files = new DataTransfer();
@@ -3462,39 +3467,40 @@ check("Select mode deletes the chosen facts after one confirmation that counts t
   await openMemory(t);
   const [first, second, third] = await savedFacts(t);
   await memoryTool(t, "select");
-  await t.click('label[data-memory="1"]');
-  await t.click('label[data-memory="2"]');
-  await t.see(".memory-tools", "2 selected");
-  await shootMemory(t, "memory-select", ".memory-search");
+  await t.click('[data-memory="1"] label');
+  await t.click('[data-memory="2"] label');
+  await t.see(".s-picked", "2 selected");
+  await shootMemory(t, "memory-select", ".memories");
   await memoryTool(t, "delete-selected");
-  await t.see(OPEN_DIALOG, "Delete 2 facts?");
-  await confirmDialog(t);
+  await t.see(SURE, "Delete 2 facts?");
+  await confirmDelete(t);
   await seesToast(t, "Deleted 2 facts");
-  await t.see(".memory-tools", "0 selected");
+  await t.until(`!document.querySelector(".s-picked")`);
   equal(await savedFacts(t), [third], `the facts left after deleting ${first} and ${second}`);
-  await t.click("[data-select-all]");
-  await t.see(".memory-tools", "1 selected");
+  await memoryTool(t, "select");
+  await t.click(".s-picked .s-tick input");
+  await t.see(".s-picked", "1 selected");
   await memoryTool(t, "done");
-  await t.until(`document.querySelector("[data-memory] .round")`);
+  await t.until(`document.querySelector("[data-memory] .s-ib")`);
 });
 
 check("the duplicate finder keeps the chosen fact of a group and deletes the rest", async (t) => {
   await openMemory(t);
   const before = await savedFacts(t);
-  await press(t, '.memory-add [name="fact"]');
+  await openAddFact(t);
   await t.type("prefers short answers, result first!");
-  await t.key("Enter");
+  await press(t, '.s-sheet [type="submit"]');
   await seesToast(t, "Saved to memory");
   await memoryTool(t, "duplicates");
-  await t.see(".memory-tools", "1 group of near-duplicates.");
-  equal(await t.evaluate(`[...document.querySelectorAll("[data-duplicate] b")].map((el) => el.innerText)`), ["prefers short answers, result first!", before[0]], "the group");
-  await t.click('[data-duplicate="1"]');
-  await shootMemory(t, "memory-duplicates", ".memory-tools");
+  await t.see(".memories .s-bar", "1 group of near-duplicates");
+  equal(await t.evaluate(`[...document.querySelectorAll("[data-duplicate-group] .s-big b")].map((el) => el.innerText)`), ["prefers short answers, result first!", before[0]], "the group");
+  await t.click('[data-duplicate-group] .s-big:nth-child(2)');
+  await shootMemory(t, "memory-duplicates", ".memories");
   await memoryTool(t, "keep-one");
-  await t.see(OPEN_DIALOG, `Keeps "${before[0]}".`);
-  await confirmDialog(t);
+  await t.see(SURE, `Delete 1 fact? Keeps “${before[0]}”.`);
+  await confirmDelete(t);
   await seesToast(t, "Deleted 1 fact");
-  await t.see(".memory-tools", "No near-duplicates.");
+  await t.see(".memories .s-bar", "No near-duplicates.");
   await memoryTool(t, "done");
   await factsBecome(t, before);
 });
@@ -3504,19 +3510,20 @@ check("memory exports as JSON and imports only the new facts of a file", async (
   await openMemory(t);
   const before = await savedFacts(t);
   await t.see('[data-memory-tool="export"]', "Export all");
-  await shootMemory(t, "memory-export", ".memory-search");
+  await shootMemory(t, "memory-export", ".memories");
   await memoryTool(t, "export");
   await seesToast(t, "Downloading skydocked-memories-");
   const file = JSON.parse(await savedFile(t));
   equal([file.format, file.memories.map(({ text }) => text), Object.keys(file.memories[0])], ["skydocked-memories", before, ["text", "category", "subject", "createdAt", "updatedAt"]], "the export");
 
   await chooseMemoryFile(t, "broken.json", "{");
-  await t.see(".memory-trouble", "This file is not complete JSON.");
+  await t.see(".memories .s-tell.is-bad", "This file is not complete JSON.");
   equal(await savedFacts(t), before, "the facts after a broken file");
 
   file.memories.push({ text: "Standup is at ten", category: "workstream", subject: "Sample team" }, { text: "", category: "world" });
   await chooseMemoryFile(t, "memories.json", js(file));
-  await t.see("[data-import-preview]", "memories.json: 1 new, 3 already saved, 1 invalid.");
+  await t.see("[data-import-preview] h3", "memories.json");
+  await t.see("[data-import-preview]", "1 new, 3 already saved, 1 invalid.");
   await shootMemory(t, "memory-import-preview", "[data-import-preview]");
   await memoryTool(t, "import-new");
   await seesToast(t, "Imported 1 fact");

@@ -38,7 +38,7 @@ export function createMemories(service: MemoryService, troubleOf: (error: unknow
   /** A slow answer to an earlier search must not replace the answer to a later one. */
   async function search(query: string) {
     const request = ++latest;
-    store.set({ query });
+    store.set(store.get().found ? { query } : { query, trouble: null });
     try {
       const [found, trace] = await Promise.all([service.listMemories(query.trim()), service.traceMemories().catch(() => null)]);
       if (request === latest) store.set({ found, trace: trace ?? NO_TRACE, trouble: null });

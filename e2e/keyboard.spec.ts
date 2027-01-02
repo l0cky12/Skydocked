@@ -265,10 +265,10 @@ test.describe("Skydocked keyboard navigation", () => {
   test("Escape closes only the top dialog and focus returns to the opener", async ({ page }) => {
     await openApp(page);
     const settings = await openSettingsPage(page, "memory");
-    const remove = settings.getByRole("button", { name: "Delete The beta opens in September" });
+    const remove = settings.getByRole("button", { name: "Delete: The beta opens in September" });
     await remove.click();
-    const confirm = page.getByRole("dialog", { name: "Delete this fact?" });
-    await expect(confirm.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
+    const confirm = page.locator(".s-sure", { hasText: "Delete this fact?" });
+    await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(confirm).toHaveCount(0);

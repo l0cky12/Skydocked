@@ -231,28 +231,32 @@ const GROUPS: readonly Group[] = [
     ],
   },
 
-  { page: "usage", path: ["This week"], words: "tokens used chart" },
+  { page: "usage", path: ["This week"], words: "tokens used chart provider model share" },
   {
     page: "usage", path: ["Weekly limits"], words: "cap budget quota tokens maximum",
     rows: [
-      { label: "At the limit", words: "stop continue local model" },
-      { label: "Limit a Bot or a routine", words: "add cap budget" },
+      { label: "Add a limit", note: "For a Bot or a routine. A reply that already runs can go a little over.", words: "cap budget" },
+      { label: "At the limit", when: local, words: "stop continue local model" },
+      { label: "At the limit", when: (facts) => facts.home, note: "Skydocked Home decides this", words: "stop continue local model" },
     ],
   },
 
-  { page: "memory", path: ["What your Bots share with each other"], words: "sharing rules privacy" },
-  {
-    page: "memory", path: ["Add a fact"], words: "remember save new",
-    rows: [{ label: "Category", words: "kind type" }],
-  },
   {
     page: "memory", path: ["Saved facts"], words: "list search forget delete",
     rows: [
+      { label: "Add a fact", at: '[data-memory-tool="add"]', words: "remember save new category" },
       { label: "Find duplicates", at: '[data-memory-tool="duplicates"]', words: "clean up repeated" },
-      { label: "Export all", at: '[data-memory-tool="export"]', words: "download backup save" },
-      { label: "Import", at: '[data-memory-tool="import"]', words: "upload restore file" },
     ],
   },
+  { page: "memory", path: ["What your Bots share"], words: "sharing rules privacy private each other" },
+  {
+    page: "memory", path: ["Move your facts"],
+    rows: [
+      { label: "Export", words: "download backup save" },
+      { label: "Import", note: "From a file that Skydocked exported", words: "upload restore" },
+    ],
+  },
+  { page: "memory", path: ["Earlier facts"], words: "history old replaced" },
 
   // An empty `find` opens the page anew, so that this also leaves a form such as Add host.
   { page: "boxes", find: "", path: ["Your hosts"], words: "add host server docker proxmox ssh computers attach" },

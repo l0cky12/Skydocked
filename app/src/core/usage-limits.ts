@@ -27,5 +27,9 @@ export function tokensIn(text: string): number | null {
 }
 
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+/** Written as people type it: "500k" or "1.2M". */
+export const compactTokens = (tokens: number) => compact.format(tokens).replace("K", "k");
+/** The text that `tokensIn` reads back as the same number. */
+export const typedTokens = (tokens: number) => (tokensIn(compactTokens(tokens)) === tokens ? compactTokens(tokens) : tokens.toLocaleString("en-US"));
 export const progressOf = ({ used, tokens }: UsageLimit) =>
-  used >= tokens ? `Limit of ${compact.format(tokens)} reached` : `${compact.format(used)} of ${compact.format(tokens)} tokens`;
+  used >= tokens ? `Limit of ${compactTokens(tokens)} reached` : `${compactTokens(used)} of ${compactTokens(tokens)} tokens used`;

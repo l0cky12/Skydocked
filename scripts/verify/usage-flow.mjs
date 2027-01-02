@@ -42,61 +42,64 @@ async function seed(home, { pip, quill, digest }) {
 }
 
 const views = {
-  'By source': ['You 745 74.5%', 'Routines 155 15.5%', 'Bot 100 10%'],
-  'By Bot': ['Pip 745 74.5%', 'Quill 150 15%', 'Deleted Bots 100 10%', 'Unknown Bot 5 <1%'],
-  'By routine': ['Not from a routine 745 74.5%', 'Digest 150 15%', 'Bot to Bot 100 10%', 'Deleted routines 5 <1%'],
+  'By source': ['You 745 75%', 'Routines 155 15%', 'Bot to Bot 100 10%'],
+  'By Bot': ['Pip 745 75%', 'Quill 150 15%', 'Deleted Bots 100 10%', 'Unknown Bot 5 <1%'],
+  'By routine': ['Not from a routine 745 75%', 'Digest 150 15%', 'Bot to Bot 100 10%', 'Deleted routines 5 <1%'],
   'By provider': ['OpenAI 750 75%', 'OpenRouter 250 25%'],
   'By model': ['fast · OpenAI 600 60%', 'fast · OpenRouter 250 25%', 'deep · OpenAI 150 15%'],
 };
 
 async function useSettings(tab, { step, folder, url }) {
   const { becomes, shows, says, shoot } = watching(tab, folder);
-  const rows = () => tab.evaluate(`[...document.querySelectorAll('.usage-legend li')].map((row) => [row.querySelector('bdi'), row.querySelector('span').firstChild, row.querySelector('em')].map((part) => part.textContent.trim()).join(' '))`);
-  const dailyTotals = () => tab.evaluate(`[...document.querySelectorAll('.usage-plot button')].map((day) => day.disabled ? null : Number(/, ([\\d,]+) tokens?$/.exec(day.ariaLabel)[1].replaceAll(',', '')))`);
+  const rows = () => tab.evaluate(`[...document.querySelectorAll('.s-split tbody tr')].map((row) => [...row.children].map((part) => part.textContent.trim()).join(' '))`);
+  const dailyTotals = () => tab.evaluate(`[...document.querySelectorAll('.s-col')].map((day) => day.disabled ? null : Number(/, ([\\d,]+) tokens?$/.exec(day.ariaLabel)[1].replaceAll(',', '')))`);
   const group = async (name) => {
     await tab.click('[data-pick="usage"]');
     await tab.evaluate(`[...document.querySelectorAll('[role="menuitemradio"]')].find((item) => item.textContent.trim() === ${JSON.stringify(name)}).click()`);
     await says('[data-pick="usage"]', name);
   };
 
-  await step('Settings > Usage opens on the week by source', async () => {
+  await step('Settings > Usage opens on the week by Bot', async () => {
     await tab.call('Emulation.setTimezoneOverride', { timezoneId: 'America/Chicago' });
     await tab.call('Page.addScriptToEvaluateOnNewDocument', { source: `Date = class extends Date { constructor(...given) { super(...(given.length ? given : [${NOW}])); } static now() { return ${NOW}; } }` });
     await tab.open(`${url}/?agentd&theme=dark`);
     await shows('#composer-input');
     await tab.key(',', { ctrl: true });
     await tab.click('[data-page="usage"]');
-    await says('.usage-heading', '1,000 tokens');
-    await says('.usage-heading', 'Dec 21 – Dec 27');
-    await says('[data-pick="usage"]', 'By source');
+    await says('.s-total', '1,000 tokens');
+    await says('.settings-page', 'December 21 to December 27');
+    await says('[data-pick="usage"]', 'By Bot');
   });
   for (const [name, expected] of Object.entries(views)) {
     await step(`${name} shows the same 1,000 tokens and days`, async () => {
       await group(name);
       assert.deepEqual(await rows(), expected);
       assert.deepEqual(await dailyTotals(), [100, 600, 195, 105, null, null, null]);
-      await says('.usage-heading', '1,000 tokens');
+      await says('.s-total', '1,000 tokens');
       await shoot(name.toLowerCase().replace(' ', '-'));
     });
   }
-  await step('the busiest day names its largest source', async () => {
+  await step('the busiest day shows its own numbers', async () => {
     await group('By source');
-    await tab.evaluate(`document.querySelectorAll('.usage-plot button')[1].focus()`);
-    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('.usage-readout > *')].map((row) => row.textContent)`), ['Tue, Dec 22 · 600 tokens', 'You450', 'Routines150']);
+    await tab.evaluate(`document.querySelectorAll('.s-col')[1].click()`);
+    await says('.s-total', '600 tokens on Tuesday, December 22');
+    assert.deepEqual(await rows(), ['You 450 75%', 'Routines 150 25%', 'Bot to Bot 0 0%']);
     await shoot('busiest-day');
+    await tab.click('.s-usage-bar .is-whole');
+    await says('.s-total', '1,000 tokens');
   });
   await step('OpenAI alone has 750 tokens, 80% on one model and 20% on the other', async () => {
     await group('By provider');
-    await tab.click('.usage-legend button[aria-label^="Show models for OpenAI,"]');
-    await says('.usage-heading', '750 tokens');
+    await tab.click('.s-split button[aria-label="Show the models of OpenAI"]');
+    await says('.s-total', '750 tokens');
     assert.deepEqual(await rows(), ['fast 600 80%', 'deep 150 20%']);
     assert.deepEqual(await dailyTotals(), [100, 600, 50, 0, null, null, null]);
     await shoot('openai-models');
-    await tab.click('.usage-filter');
-    await says('.usage-heading', '1,000 tokens');
+    await tab.click('[data-action="clear-provider"]');
+    await says('.s-total', '1,000 tokens');
   });
   await step('the page reported no error', async () => {
-    await becomes(`!document.querySelector('.usage-filter')`);
+    await becomes(`!document.querySelector('[data-action="clear-provider"]')`);
     assert.deepEqual(tab.errors, []);
   });
 }
