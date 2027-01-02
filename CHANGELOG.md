@@ -184,6 +184,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - The sign-in of an app finishes by itself when Skydocked Home runs on another computer. Before, the last page did not load and you had to paste its address
 - When you go back and forth between topics in one chat, the Bot knows which one you mean, also while it still works on the last answer. Before, "will it work there?" could get an answer about the wrong topic
 - Gemini, OpenRouter and every other API key work on a private Skydocked Home whose owner allows it. Before, only Claude, Codex and Grok did, and the others ended with "No such Home endpoint"
+- Empty or malformed sign-in requests no longer use up the sign-in attempts of a Skydocked Home
 - A new OpenRouter key, or that of another online provider, no longer shows "did not answer in time" when the provider takes more than five seconds to list its models. Skydocked now waits 15 seconds
 - A new request in a Bot chat no longer continues an old topic because of a word such as "them", and the Bot no longer asks which request to continue when the message is clear. "And what about VLANs?" finds its topic hours later, and so does "back to the exam" with a Claude model
 - **Stop** with a comma or with other words after it stops only the request that it names. "Cancel my gym membership" is a request to the Bot when nothing is running
@@ -200,7 +201,6 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - The API keys of the **Providers** page and of voice are encrypted on your computer, with the key in its keyring. Skydocked moves the ones it saved as text before when it starts. An older version cannot read them, so add them again if you go back
 - The approval card opens with the whole call in view, and shows invisible characters as codes ([#29])
 - The Anthropic client no longer follows redirects, which could send a conversation to another server ([#29])
-- Empty or malformed sign-in requests no longer use up the sign-in attempts of a Skydocked Home
 - A [security audit](docs/security-audit.md) lists the findings that are still open ([#29])
 
 ### In progress
