@@ -121,8 +121,7 @@ test.describe("Skydocked accessibility", () => {
     await page.getByRole("dialog", { name: "Settings" }).getByLabel("Back to the chat").click();
     await page.keyboard.press("Control+Shift+M");
     await expect(page.getByRole("dialog", { name: "Apps" })).toBeVisible();
-    await page.getByRole("dialog", { name: "Apps", exact: true }).getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("menuitemradio", { name: "Skills", exact: true }).click();
+    await page.locator('[data-nav="Skills"]:visible').click();
     await expect(page.locator('.skills-look [data-item="own:weekly-report"]')).toBeVisible();
     const skills = await runAxe(page, "connect-apps-skills");
     expect(skills.filter((violation) => violation.impact === "critical")).toEqual([]);
@@ -168,6 +167,7 @@ test.describe("Skydocked accessibility", () => {
       await page.keyboard.press("Escape");
 
       await page.keyboard.press("Control+Shift+m");
+      await page.getByRole("button", {name:"View Obsidian"}).click();
       await page.getByRole("button", { name: "Connect Obsidian" }).click();
       const obsidian = page.getByRole("switch", { name: "Obsidian skills" });
       await expect(obsidian).toBeChecked();

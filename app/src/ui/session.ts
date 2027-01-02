@@ -348,7 +348,7 @@ const sizes = {
 };
 const prefersDark = watchMedia("(prefers-color-scheme: dark)");
 
-export const useMedia = ({ get, subscribe }: Media) => useSyncExternalStore(subscribe, get);
+export const useMedia = ({ get, subscribe }: Media) => useSyncExternalStore(subscribe, get, get);
 
 const isDetailsOpen = ({ details, drawer }: Pick<View, "details" | "drawer">, narrow: boolean) =>
   narrow ? drawer === "details" : details;

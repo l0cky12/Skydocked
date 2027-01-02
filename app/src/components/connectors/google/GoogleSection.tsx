@@ -1,3 +1,4 @@
+import { MarketIcon } from "../MarketArt";
 import { AppPermissions } from "../AppPermissions";
 import calendar from "../../../assets/google/calendar.svg?raw";
 import contacts from "../../../assets/google/contacts.svg?raw";
@@ -191,7 +192,7 @@ function ServiceCard({ service, login, configured, detail = false, trouble, open
   const connect = accounts.length === 0 && current?.state !== "pending" && (
     <button className={detail ? "pill is-solid" : "pill is-quiet"} data-google-connect={id}
       aria-label={`Connect ${label}`} aria-description={AI_ACCESS} disabled={disabled} onClick={() => chooseAccount(service, reusable, start)}>
-      Connect
+      {detail ? <><MarketIcon name="plus" />Connect {label}</> : "Connect"}
     </button>
   );
   const useAnother = current?.account && !reconnecting && (
@@ -220,30 +221,40 @@ function ServiceCard({ service, login, configured, detail = false, trouble, open
     </>
   );
   if (detail) return (
-    <AppDetail appId={`google:${id}`} label={label} note={description} lead={lead} action={accounts.length ? <GoogleUninstall service={service} /> : connect}>
+    <AppDetail status={accounts.length ? accounts.some(a=>a.problem) ? "Reconnect" : "Connected" : current?.state === "pending" ? "Signing in" : undefined} appId={`google:${id}`} label={label} note={description} lead={lead} action={accounts.length ? <GoogleUninstall service={service} /> : connect}>
       {trouble && <p className="connector-trouble" role="alert">{trouble}</p>}
       {!configured && <p className="connector-note">{NOT_INCLUDED}</p>}
       {(accounts.length > 0 || current) && (
         <section className="google-service">
-          <h3>Accounts</h3>
           <div className="setting-card">
-            {accounts.map((account) => (
-              <AccountRow key={account.id} service={service} account={account} login={login} configured={configured} reconnect={() => start(account.id)} />
-            ))}
-            {signInStatus}
+            <div className="market-account-heading"><h3>{accounts.length > 1 ? "Accounts" : "Account"}</h3>
             {accounts.length > 0 && (
               <button className="google-add" data-google-add={id} aria-description={AI_ACCESS} disabled={disabled} aria-label={`Add another account to ${label}`} onClick={() => chooseAccount(service, reusable, start)}>
                 + Add another account
               </button>
             )}
+            </div>
+            {accounts.map((account) => (
+              <AccountRow key={account.id} service={service} account={account} login={login} configured={configured} reconnect={() => start(account.id)} />
+            ))}
+            {signInStatus}
           </div>
         </section>
       )}
       {accounts.length > 0 && <AppPermissions key={id} label={label} server={`orbit-${id}`} />}
-      <Section title="Google access">
-        <Row label="Google account access" note={permissions[id]}>{null}</Row>
-        <Row label="AI access" note={AI_ACCESS}>{null}</Row>
-      </Section>
+      {accounts.length ? (
+        <Section title="Google access">
+          <Row label="Google account access" note={permissions[id]}>{null}</Row>
+          <Row label="AI access" note={AI_ACCESS}>{null}</Row>
+        </Section>
+      ) : (
+        <section className="setting-card market-access">
+          <h3>Access requested</h3>
+          <p>{AI_ACCESS}</p>
+          <b>Google account access</b>
+          <p>{permissions[id]}</p>
+        </section>
+      )}
     </AppDetail>
   );
   return (

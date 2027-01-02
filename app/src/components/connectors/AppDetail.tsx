@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { MarketIcon } from "./MarketArt";
+import { createContext, useContext, useState, useLayoutEffect, useRef, type ReactNode } from "react";
 import { menuOpen, openDialog } from "../../ui/overlay-state";
 import { Fact, Row, Section } from "../dialogs/setting-rows";
 import type { Preset } from "../../core/connectors/types";
@@ -16,25 +18,68 @@ export function AppRow({ label, note, lead, open, children }: AppInfo & { open: 
     <div className="setting-row">
       <button className="app-summary" aria-label={`View ${label} details`} onClick={open}>
         {lead}
-        <span><b>{label}</b><small>{note}</small></span>
+        <span>
+          <b>{label}</b>
+          <small>{note}</small>
+        </span>
       </button>
       {children}
     </div>
   );
 }
 
-export function AppDetail({ appId, preset, label, note, lead, action, children }: AppInfo & { appId?: string | null; preset?: Preset | undefined; action: ReactNode }) {
+const DetailHeader = createContext<HTMLDivElement | null>(null);
+
+export function AppDetail({
+  status,
+  appId,
+  preset,
+  label,
+  note,
+  lead,
+  action,
+  children,
+}: AppInfo & { status?: string | undefined; appId?: string | null; preset?: Preset | undefined; action: ReactNode }) {
+  const header = useContext(DetailHeader);
   const info = appId ? appInformation.get(appId) : presetInformation(preset);
   return (
     <div className="app-detail scrolls">
-      <Row label={label} note={note} lead={lead}>{action}</Row>
+      {header ? (
+        <>
+          {createPortal(
+            <>
+              <span>{info?.category ?? preset?.category ?? "Apps"}</span>
+              {status && action}
+            </>,
+            header,
+          )}
+          <div className="setting-row market-identity">
+            {lead}
+            <span>
+              <b id="appName">{label}</b>
+              <small>
+                {status === "Connected" && <MarketIcon name="circle-check" />}
+                {status ?? "Not connected"}
+              </small>
+            </span>
+          </div>
+          <p className="market-lead">{note}</p>
+          {!status && <div className="market-connect">{action}</div>}
+        </>
+      ) : (
+        <Row label={label} note={note} lead={lead}>
+          {action}
+        </Row>
+      )}
       {children}
       {info && (
         <Section title="Information">
           <Fact label="Developer" value={info.developer} />
           <Fact label="Category" value={info.category} />
           <Row label="Website">
-            <a href={info.website} target="_blank" rel="noreferrer">{new URL(info.website).hostname}</a>
+            <a href={info.website} target="_blank" rel="noreferrer">
+              {new URL(info.website).hostname}
+            </a>
           </Row>
         </Section>
       )}
@@ -48,6 +93,7 @@ export const openAppDetail = (label: string, body: ReactNode) =>
 export type OpenAppDetail = (label: string, body: ReactNode) => void;
 
 export function AppDetailPage({ label, body, back, isForm }: { label: string; body: ReactNode; back: () => void; isForm?: boolean }) {
+  const [header, setHeader] = useState<HTMLDivElement | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = button.current?.closest("dialog");
@@ -74,14 +120,15 @@ export function AppDetailPage({ label, body, back, isForm }: { label: string; bo
   return (
     <section className={`apps-detail-page${isForm ? " is-form" : ""}`} aria-label={label}>
       <header>
-        <button ref={button} aria-label="Back to apps" onClick={back}>
-          <svg className="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={isForm ? "m15 5-7 7 7 7" : "M20 12H4m7-7-7 7 7 7"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        <div className="detail-controls" ref={setHeader} />
         <h2>{label}</h2>
+        <button ref={button} aria-label="Back to apps" onClick={back}>
+          <MarketIcon name="x" />
+        </button>
       </header>
-      <div className="apps-detail-body scrolls">{body}</div>
+      <div className="apps-detail-body scrolls">
+        <DetailHeader.Provider value={header}>{body}</DetailHeader.Provider>
+      </div>
     </section>
   );
 }

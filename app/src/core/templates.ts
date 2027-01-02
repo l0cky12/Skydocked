@@ -40,3 +40,8 @@ export function readTemplate(ref: TemplateRef, input: unknown): BotDraft | undef
     return undefined;
   }
 }
+
+export const bundledTemplates = templates.flatMap(ref => {
+  const draft = bundledTemplate(ref);
+  return draft ? [{ id: ref.id, name: draft.name, description: draft.about ?? "", instructions: draft.instructions ?? "", category: "Bot templates", repository: "Skydocked" }] : [];
+});

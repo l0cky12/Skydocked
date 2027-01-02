@@ -31,7 +31,7 @@ export function lastMatch({ recent }: SlackTrigger, timeOf: (at: string) => stri
   return last ? `${MATCHES[last.state]} at ${timeOf(last.at)}, from ${last.sender} in ${last.place}` : "No event has matched yet";
 }
 
-export const SLACK_DESCRIPTION = "Read, search and post messages, and start routines when something happens";
+const SLACK_DESCRIPTION = "Read, search and post messages, and start routines when something happens";
 
 export function summaryOf({ workspaces }: SlackOverview): string {
   const trouble = workspaces.find(({ state }) => state === "problem");
@@ -54,3 +54,9 @@ const MANIFEST = {
 };
 /** Opens the page of Slack that creates an app, with every permission and event already filled in. */
 export const NEW_APP_URL = `https://api.slack.com/apps?new_app=1&manifest_json=${encodeURIComponent(JSON.stringify(MANIFEST))}`;
+
+export function workspaceStatus(workspaces: readonly SlackWorkspace[]) {
+  if (workspaces.some(w => w.state === "problem")) return "Needs attention";
+  const pending = workspaces.find(w => w.state !== "connected");
+  return pending ? HEALTH[pending.state].label : workspaces.length ? "Connected" : "Available";
+}
