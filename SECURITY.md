@@ -113,6 +113,7 @@ On Linux, both tools start each program inside [bubblewrap](https://github.com/c
 - Change files in the workspace folder, and in a `/tmp` that is deleted afterwards
 - Read the system programs in `/usr`, and some common settings in `/etc`
 - See its own processes only
+- Read and add keys in the Linux kernel keyring of the login session, if `agentd` started in one. Skydocked keeps nothing there. Another program can, and two commands can pass data to each other through it
 
 It has no capabilities. Your other files, the token, the saved keys, and the database do not exist inside the sandbox. When the command ends or runs out of time, everything it started ends too.
 On Windows, the program runs in an [AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) instead, with a drive, a desktop, and named pipes of its own. It can:
