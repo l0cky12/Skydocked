@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -217,9 +217,14 @@ export function saveSecrets(home: string, secrets: Record<string, string>) {
 
 export function loadOrCreateToken(home: string): string {
   const path = join(home, 'token');
-  if (!existsSync(path)) {
+  const saved = lstatSync(path, { throwIfNoEntry: false });
+  // A power cut during the very first start can leave an empty file, which no client can have used.
+  if (!saved || (saved.isFile() && saved.size === 0)) {
     if (process.platform === 'win32') windowsPrivateStorage([home], { action: 'check' });
-    writeFileSync(path, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
+    const draft = `${path}.new`;
+    rmSync(draft, { force: true });
+    writeFileSync(draft, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx', flush: true });
+    renameSync(draft, path);
   }
   assertPrivate(path);
   return readFileSync(path, 'utf8').trim();

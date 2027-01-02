@@ -64,6 +64,19 @@ export class SiteLogins {
     return login;
   }
 
+  /**
+   * agentd can keep a saved password out of a chat only after it has read it, so turns wait for this.
+   * It reads them from a locked Vault too, as the Vault does with its own values.
+   */
+  async hideSaved(): Promise<void> {
+    const keychain = await this.#open();
+    const names = (await keychain.list()).filter((name) => name.startsWith(PREFIX));
+    await Promise.all(names.map(async (name) => {
+      const login = readLogin((await keychain.get(name)) ?? '');
+      if (login) this.#secrets.hideRotating(name, [login.password]);
+    }));
+  }
+
   async save(site: string, login: SiteLogin): Promise<void> {
     const name = PREFIX + site;
     this.#secrets.hideRotating(name, [login.password]);
