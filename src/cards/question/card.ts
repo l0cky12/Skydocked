@@ -73,8 +73,8 @@ export function checkedSettlement(questions: Question[], given: Settlement): Set
   return { state: 'answered', answers: questions.map((question) => checkedAnswer(question, given.answers)) };
 }
 
-/** Characters that a card does not show. Some scripts and emoji need the two joiners, U+200C and U+200D. */
-const UNSEEN = /(?![\u200c\u200d])[\p{Cf}\u{e0100}-\u{e01ef}]/gu;
+/** Characters that a card does not show. Some scripts and emoji need the two joiners and the emoji style, U+200C, U+200D and U+FE0F. */
+const UNSEEN = /(?![\u200c\u200d\ufe0f])\p{Default_Ignorable_Code_Point}/gu;
 
 /** The user did not see what the card left out, so it must not count as their words. */
 const quoted = (text: string) => JSON.stringify(text.replace(UNSEEN, ''));
