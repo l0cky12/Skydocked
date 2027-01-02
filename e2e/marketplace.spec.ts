@@ -6,7 +6,7 @@ async function marketplace(page: Page, theme = "dark") {
   await expect(page.locator("#composer-input")).toBeVisible();
   await page.keyboard.press("Control+Shift+m");
   const dialog = page.getByRole("dialog", { name: "Apps" });
-  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await expect(dialog.getByRole("combobox", { name: /^Search/ })).toBeFocused();
   await expect(dialog.getByText("Google Sites", { exact: true })).toBeVisible();
   return dialog;
 }
@@ -18,20 +18,20 @@ const details = (page: Page, name: string) => page.getByRole("region", { name, e
 const packItem = (page: Page, id: string) => page.locator(`.skills-look [data-item$="/${id}"]`);
 
 async function selectSkills(page: Page) {
-  await page.getByRole("dialog", { name: "Apps", exact: true }).getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitemradio", { name: "Skills", exact: true }).click();
+  await page.locator('[data-nav="Skills"]:visible').click();
+
 }
 
 test("legacy Workspace setup is absent from browse, suggestions and search", async ({ page }) => {
   const dialog = await marketplace(page);
   const setup = dialog.locator('[data-preset="google-workspace"]');
   await expect(setup).toHaveCount(0);
-  const search = dialog.getByRole("combobox");
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("Google");
   await expect(dialog.getByRole("option", { name: "Google Calendar", exact: true })).toBeVisible();
   await expect(dialog.getByRole("option", { name: "Google Workspace", exact: true })).toHaveCount(0);
   await search.fill("Google Workspace");
-  await expect(dialog.getByText("No apps match that search.")).toBeVisible();
+  await expect(dialog.getByText("No matches")).toBeVisible();
   await expect(dialog.getByRole("listbox")).toHaveCount(0);
   await search.press("Enter");
   await expect(setup).toHaveCount(0);
@@ -50,7 +50,7 @@ test("existing Workspace connections can still be managed", async ({ page }) => 
   });
   await page.keyboard.press("Control+Shift+m");
   const dialog = page.getByRole("dialog", { name: "Apps" });
-  await dialog.getByRole("combobox").fill("Google Workspace");
+  await dialog.getByRole("combobox", { name: /^Search/ }).fill("Google Workspace");
   await expect(dialog.locator('[data-preset="google-workspace"]')).toHaveCount(0);
   await dialog.getByRole("option", { name: /Calendar/ }).click();
   const detail = details(page, "Calendar");
@@ -62,18 +62,18 @@ test("existing Workspace connections can still be managed", async ({ page }) => 
 
 test("search, filter and open a skill or a custom connector", async ({ page }) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox");
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("no match for this query");
-  await expect(dialog.getByText("No apps match that search.")).toBeVisible();
+  await expect(dialog.getByText("No matches")).toBeVisible();
   await search.clear();
-  await dialog.getByText("View all").first().click();
+  await dialog.locator("#sort").selectOption("Name A–Z");
   await expect(dialog.getByText("GitHub", { exact: true })).toBeVisible();
-  await dialog.getByText("Communication", { exact: true }).click();
+  await dialog.locator('[data-nav="Communication"]:visible').click();
   await expect(dialog.locator("[data-google-service]")).toHaveCount(1);
-  await dialog.getByRole("button", { name: "Connect Slack" }).click();
+  await dialog.getByRole("button", { name: "View Slack" }).click();
   await expect(details(page, "Slack")).toBeVisible();
   await page.keyboard.press("Escape");
-  await dialog.getByRole("button", { name: "All", exact: true }).click();
+  await dialog.locator('[data-nav="Marketplace"]:visible').click();
   await dialog.getByRole("button", { name: "Add a custom app" }).click();
   await expect(details(page, "Add a custom connector")).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(1);
@@ -83,55 +83,59 @@ test("search, filter and open a skill or a custom connector", async ({ page }) =
   await search.fill("meeting notes");
   await dialog.getByRole("button", { name: "Open Meeting notes" }).click();
   await expect(dialog.locator('[data-item="own:meeting-notes"] .s-item-head')).toBeFocused();
-  await expect(dialog.getByRole("button", { name: "Skills", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.locator('aside [data-nav="Skills"]')).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("dialog", { name: "Settings" })).toHaveCount(0);
 });
 
 test("connect and remove a simulated account, then open the templates website", async ({ page }) => {
   const dialog = await marketplace(page);
+  await page.getByRole("button", { name: "View Gmail" }).click();
   await dialog.getByRole("button", { name: "Connect Gmail" }).click();
-  await expect(dialog.getByText("Finish signing in with Google in your browser")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Manage Gmail" })).toBeVisible();
+  await expect(details(page, "Gmail").getByText("Finish signing in with Google in your browser")).toBeVisible();
+  await expect(dialog.locator("[data-google-remove]")).toBeVisible();
+  await page.keyboard.press("Escape");
   await dialog.getByRole("button", { name: "Your apps" }).click();
   await expect(dialog.locator("[data-google-service]")).toHaveCount(1);
-  await dialog.getByRole("button", { name: "View Gmail details" }).click();
+  await dialog.getByRole("button", { name: "View Gmail" }).click();
   await dialog.getByRole("button", { name: "Remove an*******@example.com from Gmail" }).click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await dialog.getByRole("button", { name: "Back to apps" }).click();
-  await expect(dialog.getByText("No apps added yet.")).toBeVisible();
+  await expect(dialog.getByText("No connected apps")).toBeVisible();
   await page.context().route("https://www.skydocked.com/bots", (route) => route.fulfill({ body: "Catalog" }));
   const opened = page.context().waitForEvent("page");
   await dialog.getByRole("button", { name: "Bot templates" }).click();
+  await dialog.locator("[data-template]").first().click();
+  await page.getByRole("button", {name:"Browse templates online"}).click();
   const catalog = await opened;
   await expect(catalog).toHaveURL(/^https:\/\/www\.skydocked\.com\/bots#from=[a-f0-9-]{36}$/);
   await catalog.close();
-  await expect(dialog.locator("[data-template]")).toHaveCount(0);
+  await expect(dialog.locator("[data-template]")).toHaveCount(2);
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toHaveCount(0);
 });
 
-test("search matches packs and apps across categories and excludes bot templates", async ({ page }) => {
+test("search matches packs and apps across categories and includes bot templates", async ({ page }) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox");
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("skills");
-  await expect(dialog.getByRole("button", { name: "View Obsidian details" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "View Obsidian" })).toBeVisible();
   const matt = dialog.getByRole("button", { name: "Connect Matt Pocock Skills" });
   await expect(matt).toBeVisible();
   await expect(matt.locator("img")).toHaveAttribute("src", /matt-pocock\.jpg/);
   await expect(dialog.locator("[data-template]")).toHaveCount(0);
   await search.fill("Copy editor");
-  await expect(dialog.getByText("No apps match that search.")).toBeVisible();
+  await expect(dialog.locator('[data-template="editor"]')).toContainText("Bot template");
   await search.clear();
-  await dialog.getByRole("button", { name: "More", exact: true }).click();
-  await expect(page.getByRole("menuitemradio", { name: "Password managers" })).toHaveCount(0);
-  await page.getByRole("menuitemradio", { name: "Writing" }).click();
+
+  await expect(page.getByRole("button", { name: "Password managers" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Writing" }).click();
   await expect(dialog.getByRole("button", { name: "Connect Humanizer" })).toBeVisible();
   await expect(dialog.locator("[data-pack]")).toHaveCount(1);
 });
 
 test("read, connect and uninstall a whole skill pack", async ({ page }, info) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox");
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("P-Stack");
   await search.press("Tab");
   await selectSkills(page);
@@ -213,18 +217,19 @@ for (const width of [390, 1280]) {
   test(`catalog fits at ${width}px and Back preserves browse state`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: width < 780 ? 530 : 760 });
     const dialog = await marketplace(page);
-    const results = dialog.locator(".apps-results");
+    const results = dialog.locator("main");
     await expect.poll(() => results.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
-    const tiles = dialog.locator(".apps-group").first().locator(".app-tile");
+    const tiles = dialog.locator("#results .item");
     const columns = await tiles.evaluateAll(nodes => new Set(nodes.map(node => Math.round(node.getBoundingClientRect().x))).size);
     expect(columns).toBe(width < 780 ? 1 : 2);
     await dialog.screenshot({ path: info.outputPath(`apps-${width}.png`) });
 
-    const search = dialog.getByRole("combobox");
-    await dialog.getByRole("button", { name: "Productivity", exact: true }).click();
+    const search = dialog.getByRole("combobox", { name: /^Search/ });
+    if(width===390) await dialog.locator("#menu").click();
+    await dialog.locator('[data-nav="Productivity"]:visible').click();
     await search.fill("Google");
     await search.press("Tab");
-    const calendar = dialog.getByRole("button", { name: "View Google Calendar details" });
+    const calendar = dialog.getByRole("button", { name: "View Google Calendar" });
     await calendar.scrollIntoViewIfNeeded();
     if (width === 390) {
       await results.evaluate(el => el.scrollBy(0, 24));
@@ -237,13 +242,13 @@ for (const width of [390, 1280]) {
     await expect(back).toBeFocused();
     await expect(detail.getByRole("tablist")).toHaveCount(0);
     await expect(page.locator("dialog[open]")).toHaveCount(1);
-    await expect(dialog.getByRole("combobox")).toHaveCount(0);
+    await expect(dialog.locator(".apps-browse")).toHaveAttribute("inert", "");
     await dialog.screenshot({ path: info.outputPath(`detail-${width}.png`) });
     await detail.getByRole("link", { name: "calendar.google.com" }).scrollIntoViewIfNeeded();
     await dialog.screenshot({ path: info.outputPath(`information-${width}.png`) });
     await back.click();
     await expect(search).toHaveValue("Google");
-    await expect(dialog.getByRole("button", { name: "Productivity", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(dialog.locator('aside [data-nav="Productivity"]')).toHaveAttribute("aria-current", "page");
     await expect(calendar).toBeFocused();
     await expect.poll(() => results.evaluate(el => el.scrollTop)).toBe(scroll);
   });
@@ -253,11 +258,12 @@ for (const [theme, width] of [["light", 390], ["dark", 1280]] as const) {
   test(`Obsidian connects, keeps its choices and uninstalls in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     const dialog = await marketplace(page, theme);
-    await dialog.getByRole("combobox").fill("oBsIdIaN");
-    const row = dialog.locator(".setting-row");
+    await dialog.getByRole("combobox", { name: /^Search/ }).fill("oBsIdIaN");
+    const row = dialog.locator(".item");
     await expect(row).toHaveCount(1);
     await expect.poll(() => row.locator("img").evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await row.getByRole("button", { name: "Connect Obsidian" }).click();
+    await row.click();
+    await dialog.getByRole("button",{name:"Connect Obsidian"}).click();
     const detail = details(page, "Obsidian");
     await expect(detail.getByText("It does not link a vault")).toBeVisible();
     await expect(detail.getByRole("switch", { checked: true })).toHaveCount(8);
@@ -273,7 +279,8 @@ for (const [theme, width] of [["light", 390], ["dark", 1280]] as const) {
     await expect(detail.getByRole("switch", { name: "knap" })).not.toBeChecked();
     await page.keyboard.press("Escape");
     await closed(page);
-    await row.getByRole("button", { name: "Manage Obsidian" }).click();
+    await expect(row).toContainText("Connected");
+    await row.click();
     await expect(detail.getByRole("switch", { name: "knap" })).not.toBeChecked();
 
     await detail.getByRole("button", { name: "Uninstall", exact: true }).click();
@@ -283,7 +290,7 @@ for (const [theme, width] of [["light", 390], ["dark", 1280]] as const) {
     await expect(detail.getByRole("switch")).toHaveCount(0);
     await expect(detail.getByRole("button", { name: "Connect Obsidian" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(row.getByRole("button", { name: "Connect Obsidian" })).toBeVisible();
+    await expect(row).toContainText("Available");
   });
 }
 
@@ -306,7 +313,7 @@ test("Obsidian connects and changes with only the keyboard", async ({ page }) =>
   await page.keyboard.press("Space");
   await expect(detail.getByRole("switch", { checked: true })).toHaveCount(8);
   await page.keyboard.press("Escape");
-  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await expect(dialog.getByRole("combobox", { name: /^Search/ })).toBeFocused();
 });
 
 test("skills from providers are in Apps and work without an approval", async ({ page }) => {
@@ -368,9 +375,9 @@ test("review and edit a Dr. Eggbot proposal before creating the bot", async ({ p
 test("app suggestions wrap, stay visible, and preview Google permissions without signing in", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 570 });
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox", { name: "Search apps" });
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("app");
-  const options = dialog.getByRole("option");
+  const options = dialog.getByRole("listbox").getByRole("option");
   await expect(options).toHaveCount(8);
   await search.press("ArrowUp");
   await expect(options.last()).toHaveAttribute("aria-selected", "true");
@@ -393,7 +400,7 @@ test("app suggestions wrap, stay visible, and preview Google permissions without
 
 test("Obsidian suggestions open its page before anything is connected", async ({ page }) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox", { name: "Search apps" });
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("ob");
   await search.press("s");
   await dialog.getByRole("option", { name: "Obsidian" }).click();
@@ -402,7 +409,7 @@ test("Obsidian suggestions open its page before anything is connected", async ({
   await expect(detail.getByRole("switch")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(search).toHaveValue("obs");
-  await expect(dialog.getByRole("button", { name: "Connect Obsidian" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "View Obsidian" })).toBeVisible();
   await closed(page);
   await search.press("ArrowDown");
   await search.press("Enter");
@@ -412,11 +419,11 @@ test("Obsidian suggestions open its page before anything is connected", async ({
 
 test("app suggestions obey category, dismiss on Tab and open a matching pack by skill", async ({ page }) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox", { name: "Search apps" });
-  await dialog.locator('[data-category="Communication"]').click();
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
+  await dialog.locator('[data-nav="Communication"]:visible').click();
   await search.fill("obs");
   await expect(dialog.getByRole("listbox")).toHaveCount(0);
-  await dialog.locator('[data-category="All"]').click();
+  await dialog.locator('[data-nav="Marketplace"]:visible').click();
   await search.fill("sharpen");
   await expect(dialog.getByRole("option", { name: /P-Stack/ })).toBeVisible();
   await search.press("Tab");
@@ -428,7 +435,7 @@ test("app suggestions obey category, dismiss on Tab and open a matching pack by 
 
 test("every app opens its own detail page from the catalog and search", async ({ page }) => {
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox", { name: "Search apps" });
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   const apps = [
     ["GitHub", "GitHub", "Developer tools", "https://github.com/"],
     ["Tailscale", "Tailscale", "Developer tools", "https://tailscale.com/"],
@@ -447,7 +454,7 @@ test("every app opens its own detail page from the catalog and search", async ({
   ];
   for (const [name, developer, category, website] of apps) {
     const detail = details(page, name);
-    await dialog.getByRole("button", { name: `View ${name} details`, exact: true }).click();
+    await dialog.getByRole("button", { name: `View ${name}` }).click();
     await expect(detail.locator(".app-detail > .setting-row b")).toHaveText(name);
     const information = detail.locator(".app-detail > section").last();
     await expect(information.getByRole("heading", { name: "Information" })).toBeVisible();
@@ -465,16 +472,16 @@ test("every app opens its own detail page from the catalog and search", async ({
     await search.clear();
   }
   await dialog.getByRole("button", { name: "Your apps" }).click();
-  await expect(dialog.getByText("No apps added yet.")).toBeVisible();
+  await expect(dialog.getByText("No connected apps")).toBeVisible();
 });
 
 test("GitHub shows capabilities before setup and reflects a new connection", async ({ page }) => {
   const dialog = await marketplace(page);
-  const logo = await dialog.getByRole("button", { name: "View GitHub details" }).locator("img").evaluate(async (img: HTMLImageElement) => {
+  const logo = await dialog.getByRole("button", { name: "View GitHub" }).locator("img").evaluate(async (img: HTMLImageElement) => {
     await img.decode();
     return img.src;
   });
-  await dialog.getByRole("combobox").fill("GitHub");
+  await dialog.getByRole("combobox", { name: /^Search/ }).fill("GitHub");
   const option = dialog.getByRole("option", { name: /GitHub/ });
   await expect(option.locator("img")).toHaveJSProperty("src", logo);
   await option.click();
@@ -494,11 +501,12 @@ test("GitHub shows capabilities before setup and reflects a new connection", asy
 
 test("Slack uninstall removes all workspaces and preserves Obsidian", async ({ page }) => {
   const apps = await marketplace(page);
+  await apps.getByRole("button",{name:"View Obsidian"}).click();
   await apps.getByRole("button", { name: "Connect Obsidian" }).click();
   await expect(details(page, "Obsidian").getByRole("button", { name: "Uninstall" })).toBeVisible();
   await page.keyboard.press("Escape");
   await closed(page);
-  await apps.getByRole("button", { name: "Connect Slack" }).click();
+  await apps.getByRole("button", { name: "View Slack" }).click();
   const slack = details(page, "Slack");
   for (const button of ["Connect a workspace", "Add another workspace"]) {
     await slack.getByRole("button", { name: button }).click();
@@ -509,8 +517,8 @@ test("Slack uninstall removes all workspaces and preserves Obsidian", async ({ p
   }
   await expect(slack.locator("[data-slack-workspace]")).toHaveCount(2);
   await expect(slack.getByText("Tool permissions")).toHaveCount(0);
-  await slack.locator(".app-permissions > summary").click();
-  await expect(slack.getByRole("radiogroup", { name: "Post message" })).toBeVisible();
+
+  await expect(slack.getByRole("combobox", { name: "Post message" })).toBeVisible();
   await slack.getByRole("button", { name: "Uninstall" }).click();
   const confirm = page.getByRole("dialog", { name: "Uninstall Slack?" }).and(page.locator("dialog[open]"));
   await expect(confirm.getByText(/every Slack workspace connection/)).toBeVisible();
@@ -522,7 +530,7 @@ test("Slack uninstall removes all workspaces and preserves Obsidian", async ({ p
   await expect(slack.getByRole("button", { name: "Connect a workspace" })).toBeVisible();
   await expect(slack.getByText("Tool permissions")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(apps.getByRole("button", { name: "Manage Obsidian" })).toBeVisible();
+  await expect(apps.locator(".item[data-app=obsidian]")).toContainText("Connected");
 });
 
 test("a custom connector at a web address needs only a name and a URL", async ({ page }) => {
@@ -544,8 +552,8 @@ test("a custom connector at a web address needs only a name and a URL", async ({
   await add.click();
   await closed(page);
   await expect(page.locator(".connector-page")).toContainText("Connected, 3 tools");
-  await page.locator(".app-permissions > summary").click();
-  await expect(page.getByRole("radiogroup", { name: "Create item" })).toBeVisible();
+
+  await expect(page.getByRole("combobox", { name: "Create item" })).toBeVisible();
 });
 
 test("custom connector uninstall keeps other custom servers connected", async ({ page }) => {
@@ -562,19 +570,19 @@ test("custom connector uninstall keeps other custom servers connected", async ({
     await page.keyboard.press("Escape");
     await closed(page);
   }
-  await apps.getByRole("button", { name: "View notes-one details" }).click();
+  await apps.getByRole("button", { name: "Manage notes-one" }).click();
   const detail = details(page, "notes-one");
   await detail.getByRole("button", { name: "Uninstall" }).click();
   await page.getByRole("dialog", { name: "Uninstall notes-one?" }).getByRole("button", { name: "Uninstall" }).click();
   await expect(detail.getByRole("button", { name: "Connect", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(apps.getByRole("button", { name: "View notes-one details" })).toHaveCount(0);
-  await expect(apps.getByRole("button", { name: "View notes-two details" })).toBeVisible();
+  await expect(apps.getByRole("button", { name: "Manage notes-one" })).toHaveCount(0);
+  await expect(apps.getByRole("button", { name: "Manage notes-two" })).toBeVisible();
 });
 
 test("Tailscale uninstall clears both tailnet accounts", async ({ page }) => {
   const apps = await marketplace(page);
-  await apps.getByRole("combobox").fill("Tailscale");
+  await apps.getByRole("combobox", { name: /^Search/ }).fill("Tailscale");
   await apps.getByRole("option", { name: /Tailscale/ }).click();
   const detail = details(page, "Tailscale");
   await detail.getByRole("button", { name: "Connect", exact: true }).click();
@@ -596,12 +604,16 @@ test("Tailscale uninstall clears both tailnet accounts", async ({ page }) => {
 
 test("shows Gmail access and confirms uninstall without removing Calendar", async ({ page }, info) => {
   const apps = await marketplace(page);
+  await page.getByRole("button", { name: "View Gmail" }).click();
   await apps.getByRole("button", { name: "Connect Gmail", exact: true }).click();
-  await expect(apps.locator('[data-google-service="gmail"] [aria-label="Manage Gmail"]')).toBeVisible();
+  await expect(apps.locator("[data-google-remove]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "View Google Calendar" }).click();
   await apps.getByRole("button", { name: "Connect Google Calendar", exact: true }).click();
   await page.getByRole("button", { name: "Use ana@example.com" }).click();
-  await expect(apps.locator('[data-google-service="calendar"] [aria-label="Manage Google Calendar"]')).toHaveCount(1);
-  await apps.getByRole("button", { name: "View Gmail details" }).click();
+  await expect(apps.locator("[data-google-remove]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await apps.getByRole("button", { name: "View Gmail" }).click();
   const gmail = details(page, "Gmail");
   await expect(gmail.getByText("Tool permissions")).toHaveCount(0);
   await expect(gmail.getByText("Google account access", { exact: true })).toBeVisible();
@@ -611,13 +623,13 @@ test("shows Gmail access and confirms uninstall without removing Calendar", asyn
   await confirmation.screenshot({ path: info.outputPath("uninstall-gmail.png") });
   await confirmation.getByRole("button", { name: "Cancel" }).click();
   await expect(confirmation).toHaveCount(0);
-  await expect(gmail.getByText("Connected", { exact: true })).toBeVisible();
+  await expect(gmail.locator("[data-account-state=connected]")).toBeVisible();
   await gmail.getByRole("button", { name: "Uninstall", exact: true }).click();
   await confirmation.getByRole("button", { name: "Uninstall", exact: true }).click();
   await expect(gmail.getByRole("button", { name: "Connect Gmail" })).toBeVisible();
   await gmail.getByRole("button", { name: "Back to apps" }).click();
-  await apps.getByRole("button", { name: "View Google Calendar details" }).click();
-  await expect(details(page, "Google Calendar").getByText("Connected", { exact: true })).toBeVisible();
+  await apps.getByRole("button", { name: "View Google Calendar" }).click();
+  await expect(details(page, "Google Calendar").locator("[data-account-state=connected]")).toBeVisible();
 });
 
 async function browserApp(name: string) {
@@ -665,7 +677,7 @@ for (const name of ["Canva", "Vercel"]) test(`${name} opens sign-in once and kee
   await page.goto("/?demo&agentd");
   await expect(page.locator("#composer-input")).toBeVisible();
   await page.keyboard.press("Control+Shift+m");
-  const row = page.getByRole("button", { name: `View ${name} details` });
+  const row = page.getByRole("button", { name: `View ${name}` });
   await row.click();
   const detail = details(page, name);
   if (name === "Canva") await expect(detail.getByRole("link", { name: "www.canva.com" })).toHaveAttribute("href", preset.setupUrl);
@@ -679,14 +691,14 @@ for (const name of ["Canva", "Vercel"]) test(`${name} opens sign-in once and kee
   await expect(page.getByRole("link", { name: "Open the sign-in page" })).toHaveCount(0);
   await expect(page.locator(".dialog-connector")).toHaveCount(0);
   await page.getByRole("button", { name: "Back to apps" }).click();
-  await expect(row).toHaveCount(1);
+  await expect(page.locator(`.item[data-app="${preset.id}"]`)).toHaveCount(1);
   expect(opened).toHaveLength(1);
 });
 
 test("Docker shows all eleven skills, installs in one click and can be removed", async ({ page }, info) => {
   await page.setViewportSize({ width: 1600, height: 980 });
   const dialog = await marketplace(page);
-  const search = dialog.getByRole("combobox");
+  const search = dialog.getByRole("combobox", { name: /^Search/ });
   await search.fill("docker-compose-patterns");
   await dialog.getByRole("option", { name: /Docker/ }).click();
   const docker = details(page, "Docker");
@@ -720,58 +732,62 @@ test("Docker shows all eleven skills, installs in one click and can be removed",
 
 test("app permissions confirm grants, keep groups independent and fit narrow screens", async ({ page }, info) => {
   const apps = await marketplace(page);
+  await page.getByRole("button", { name: "View Gmail" }).click();
   await apps.getByRole("button", { name: "Connect Gmail", exact: true }).click();
-  await apps.getByRole("button", { name: "Manage Gmail" }).click();
+  await expect(apps.locator("[data-google-remove]")).toBeVisible();
   const gmail = details(page, "Gmail");
   const panel = gmail.locator(".app-permissions");
   const header = panel.locator(":scope > summary");
-  const send = panel.getByRole("radiogroup", { name: "Send message" });
+  const send = panel.getByRole("combobox", { name: "Send message" });
+  await expect(send).toBeVisible();
+  await header.click();
   await expect(send).toBeHidden();
   await header.click();
-  await expect(send.getByLabel("Default")).toBeChecked();
-  await send.getByLabel("Always allow").click();
+  await expect(send).toHaveValue("default");
+  await send.selectOption("allow");
   const confirm = page.getByRole("dialog", { name: /Always allow for/ });
-  await expect(confirm.getByText("send_message")).toBeVisible();
+  await expect(confirm.getByRole("listitem")).toHaveText("Send message");
   await confirm.getByRole("button", { name: "Cancel" }).click();
-  await expect(send.getByLabel("Default")).toBeChecked();
-  await send.getByLabel("Always allow").click();
+  await expect(send).toHaveValue("default");
+  await send.selectOption("allow");
   await confirm.getByRole("button", { name: "Always allow" }).click();
-  await expect(send.getByLabel("Always allow")).toBeChecked();
+  await expect(send).toHaveValue("allow");
   await panel.getByLabel("Set all Reads permissions").selectOption("deny");
   const deny = page.getByRole("dialog", { name: "Never allow for 2 actions?" });
   await expect(deny.getByRole("listitem")).toHaveCount(2);
+  await expect(deny.getByRole("button", { name: "Close", exact: true })).toBeFocused();
   await deny.getByRole("button", { name: "Never allow" }).click();
-  await expect(panel.getByLabel("Never allow").and(page.locator(":checked"))).toHaveCount(2);
+  await expect(panel.locator('select[data-rule="deny"]')).toHaveCount(2);
   await header.click();
   await expect(header).toContainText("1 always allowed");
   await header.click();
-  await expect(send.getByLabel("Always allow")).toBeChecked();
-  await expect(panel.getByRole("radiogroup", { name: "Create draft" }).getByLabel("Default")).toBeChecked();
+  await expect(send).toHaveValue("allow");
+  await expect(panel.getByRole("combobox", { name: "Create draft" })).toHaveValue("default");
   await header.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("permissions.png") });
   await page.setViewportSize({ width: 320, height: 740 });
   await send.scrollIntoViewIfNeeded();
   await expect.poll(() => panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
   await page.screenshot({ path: info.outputPath("narrow.png") });
-  await send.getByLabel("Default").click();
-  await expect(send.getByLabel("Default")).toBeChecked();
+  await send.selectOption("default");
+  await expect(send).toHaveValue("default");
 });
 
 test("Cloudflare exposes its own actions in one inline detail page", async ({ page }) => {
   const apps = await marketplace(page, "light");
-  await apps.getByRole("combobox").fill("Cloudflare");
+  await apps.getByRole("combobox", { name: /^Search/ }).fill("Cloudflare");
   await apps.getByRole("option", { name: "Cloudflare" }).click();
   const detail = details(page, "Cloudflare");
   await detail.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(detail.locator(".app-permissions")).toBeVisible();
   await expect(page.locator(".dialog-connector[open]")).toHaveCount(0);
-  await detail.locator(".app-permissions > summary").click();
+
   await expect(detail.getByText(/within the scope of your Cloudflare sign-in/)).toBeVisible();
   const mixed = detail.locator(".permission-group").filter({ hasText: "Writes & mixed" });
-  await expect(mixed.getByRole("radiogroup", { name: "Execute" })).toBeVisible();
-  await expect(detail.getByRole("radiogroup", { name: "Send message" })).toHaveCount(0);
+  await expect(mixed.getByRole("combobox", { name: "Execute" })).toBeVisible();
+  await expect(detail.getByRole("combobox", { name: "Send message" })).toHaveCount(0);
   await mixed.getByRole("button", { name: /Writes/ }).click();
-  await expect(mixed.getByRole("radiogroup")).toBeHidden();
+  await expect(mixed.locator("select[data-rule]")).toBeHidden();
 });
 
 test("a stale app permission is reported and reloaded without changing other servers", async ({ page }) => {
@@ -801,13 +817,108 @@ test("a stale app permission is reported and reloaded without changing other ser
   await page.keyboard.press("Control+Shift+m");
   await page.getByRole("button", { name: "Manage Canva" }).click();
   const panel = details(page, "Canva").locator(".app-permissions");
-  await panel.locator(":scope > summary").click();
-  await expect(panel.getByRole("radiogroup")).toHaveCount(1);
-  await panel.getByLabel("Never allow").click();
+
+  const actionMenu = panel.locator("select[data-rule]");
+  await expect(actionMenu).toHaveCount(1);
+  await actionMenu.selectOption("deny");
   await expect(panel.getByRole("alert")).toContainText("The action changed.");
-  await expect(panel.getByLabel("Default")).toBeChecked();
-  await expect(panel.getByLabel("Always allow")).toBeDisabled();
+  await expect(actionMenu).toHaveValue("deny");
+  await expect(actionMenu).toBeDisabled();
   await panel.getByRole("button", { name: "Reload" }).click();
-  await expect(panel.getByLabel("Never allow")).toBeChecked();
+  await expect(actionMenu).toHaveValue("deny");
   expect(writes).toEqual([{ actions: [{ name: action.name, readOnly: false, previous: null }], rule: "deny" }]);
+});
+
+for (const width of [320, 801]) test(`templates stay separate and searchable at ${width}px`, async ({page}) => {
+  await page.setViewportSize({width, height: 800});
+  const apps = await marketplace(page);
+  const count = await apps.locator("#total span").innerText();
+  if (width <= 800) await apps.locator("#menu").click();
+  const templates = apps.locator('h2 + [data-nav="Bot templates"]:visible');
+  await expect(templates).toContainText("2");
+  await templates.click();
+  await apps.locator("#sort").selectOption("Name A–Z");
+  await apps.getByRole("button", {name:"Cards", exact:true}).click();
+  await expect(apps.locator(".item").first()).toContainText("Code reviewer");
+  const search = apps.locator("input[type=search]");
+  await search.fill("drafts");
+  await search.press("Enter");
+  await expect(page.getByRole("dialog",{name:"Copy editor"})).toContainText("Preserve facts");
+  await page.keyboard.press("Escape");
+  await expect(search).toBeFocused();
+  await search.fill("gmail");
+  await apps.locator("#broaden").click();
+  await expect(search).toHaveValue("gmail");
+  await expect(apps.locator(".item[data-app=gmail]")).toBeVisible();
+  await search.fill("developer tools");
+  await expect(apps.locator(".item").first()).toHaveAttribute("data-app", /.+/);
+  await expect(apps.locator(".item").last()).toContainText("Bot template");
+  await apps.locator("#filter").selectOption("Available");
+  await expect(apps.locator("[data-template]")).toHaveCount(0);
+  await search.clear();
+  await apps.locator("#filter").selectOption("All apps");
+  await expect(apps.locator("#total span")).toHaveText(count);
+});
+
+test("Calendar saves exceptions and keeps a saved preference under a write block", async ({page}) => {
+  const apps = await marketplace(page);
+  const calendar = apps.locator(".item[data-app=calendar]");
+  await calendar.click();
+  const panel = details(page, "Google Calendar");
+  await panel.getByRole("button",{name:"Connect Google Calendar"}).click();
+  const remove = panel.getByLabel("Delete event", {exact:true});
+  await remove.selectOption("deny");
+  await expect(remove).toHaveValue("deny");
+  const all = panel.getByLabel("Set all Reads permissions");
+  await all.selectOption("deny");
+  await page.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(panel.getByLabel("List events",{exact:true})).toHaveValue("default");
+  await all.selectOption("deny");
+  await page.getByRole("button",{name:"Never allow",exact:true}).click();
+  await expect(panel.getByLabel("List events",{exact:true})).toHaveValue("deny");
+  await page.keyboard.press("Escape");
+  await expect(calendar).toBeFocused();
+  await calendar.click();
+  await expect(remove).toHaveValue("deny");
+  await page.keyboard.press("Escape");
+  await page.evaluate(async () => {
+    const path = "/src/components/dialogs/rules-client.ts";
+    const {client} = await import(path);
+    const tools = await client.list();
+    const action = tools.find((tool: {name:string})=>tool.name.endsWith("__delete_event"));
+    const group = action.name.split("__").slice(0,2).join("__") + ":writes";
+    const settings = await client.getPermissions();
+    await client.setPermissions({...settings,groups:{...settings.groups,[group]:"deny"}});
+  });
+  await calendar.click();
+  await expect(remove).toBeDisabled();
+  await expect(remove).toHaveValue("deny");
+  await expect(panel.getByText(/Writes blocked in Settings/)).toBeVisible();
+});
+
+
+test("an empty Skills search can broaden without losing the query", async ({ page }) => {
+  const apps = await marketplace(page);
+  await selectSkills(page);
+  const search = apps.getByRole("combobox", { name: "Search skills" });
+  await search.fill("gmail");
+  await apps.getByRole("button", { name: "Search marketplace", exact: true }).click();
+  await expect(apps.locator("input[type=search]")).toHaveValue("gmail");
+  await expect(apps.locator(".item[data-app=gmail]")).toBeVisible();
+});
+
+test("Settings opens the Skills page in Apps and keeps its place on return", async ({ page }) => {
+  await page.goto("/?demo&theme=dark");
+  await expect(page.locator("#composer-input")).toBeVisible();
+  await page.keyboard.press("Control+,");
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  await settings.locator('[data-page="providers"]').click();
+  await expect(settings.getByRole("textbox", { name: "Search providers" })).toBeVisible();
+  await settings.locator('[data-action="skills"]').click();
+  const apps = page.getByRole("dialog", { name: "Apps", exact: true });
+  await expect(apps.locator('aside [data-nav="Skills"]')).toHaveAttribute("aria-current", "page");
+  await expect(apps.locator('[data-item="own:weekly-report"]')).toBeVisible();
+  await apps.getByRole("button", { name: "Back to Settings" }).click();
+  await expect(apps).toHaveCount(0);
+  await expect(settings.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 });

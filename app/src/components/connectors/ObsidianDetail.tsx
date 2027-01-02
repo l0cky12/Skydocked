@@ -56,7 +56,7 @@ function ObsidianDetail() {
   useEffect(() => void pulledSkills.load(), []);
   const access = own.list?.obsidian ? pulled.list?.groups?.obsidian : undefined;
   return (
-    <AppDetail appId="obsidian" label="Obsidian" note="Skills for notes, Bases and Canvas." lead={<img src={obsidianLogo} width="48" alt="" />} action={<ConnectButton />}>
+    <AppDetail status={own.list?.obsidian ? "Connected" : undefined} appId="obsidian" label="Obsidian" note="Skills for notes, Bases and Canvas." lead={<img src={obsidianLogo} width="48" alt="" />} action={<ConnectButton />}>
       <p className="obsidian-about">
         Connecting turns on seven skills. It does not link a vault or give your Bots new files to read. Four of the skills also need a separate program.
       </p>

@@ -33,15 +33,16 @@ test("orders populated app categories before additional pack categories", async 
 });
 
 test("filters apps and packs together and keeps managed entries available", async () => {
-  const { filterCatalog, RECOMMENDED } = await load("/src/components/connectors/app-search.ts");
+  const { filterCatalog } = await load("/src/components/connectors/app-search.ts");
   const matches = query => !query || query === "notes";
-  const app = { category: "Productivity", recommended: true, matches };
-  const pack = { category: "Productivity", pack: true, managed: true, matches };
+  const app = { id: "calendar", label:"Calendar", description:"Events", category: "Productivity", matches };
+  const pack = { ...app, id:"writing", label:"Writing", pack: true, managed: true };
   const items = [app, pack];
   assert.deepEqual(filterCatalog(items, "Productivity", "notes"), items);
   assert.deepEqual(filterCatalog(items, "Communication", "notes"), []);
   assert.deepEqual(filterCatalog(items, "All", "mail"), []);
+  assert.deepEqual(filterCatalog([...items, {...app, status: "Unavailable"}], "All", "", "Available"), [app]);
   assert.deepEqual(filterCatalog(items, "Skills", ""), [pack]);
   assert.deepEqual(filterCatalog(items, "Connected", ""), [pack]);
-  assert.deepEqual(filterCatalog(items, RECOMMENDED, ""), [app]);
+  assert.deepEqual(filterCatalog(items, "All", "gcal"), [app]);
 });

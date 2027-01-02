@@ -56,7 +56,7 @@ test("an older Home gets one message that says what to do, and no action that it
   const html = await page();
   assert.deepEqual(alerts(html), ["This Home runs an older version of Skydocked. Update it to connect apps."]);
   assert.doesNotMatch(html, /No such Home endpoint|Add a custom app|Loading apps/);
-  assert.match(html, /aria-label="Connect Obsidian"/);
+  assert.match(html, /View <\/i><b>Obsidian<\/b>/);
 });
 
 test("a change that an older Home refuses says the same", async () => {
@@ -66,7 +66,7 @@ test("a change that an older Home refuses says the same", async () => {
 
 test("Home lists every app without the actions that it refuses", async () => {
   const html = await page();
-  for (const label of ["Sign in with GitHub|Connect GitHub", "Connect GitLab", "Connect Vercel", "Connect Tailscale", "Connect Gmail", "Connect Obsidian"]) assert.match(html, new RegExp(`aria-label="(${label})"`));
+  for (const label of ["GitHub", "GitLab", "Vercel", "Tailscale", "Gmail", "Obsidian"]) assert.ok(html.includes(`View </i><b>${label}</b>`));
   assert.match(html, /<b>Slack<\/b>/);
   assert.deepEqual(alerts(html), []);
   assert.doesNotMatch(html, /Add a custom app/);
@@ -82,7 +82,7 @@ test("a service that fails leaves the two that work on the page", async () => {
   answers["GET /v1/google"] = { status: 502, body: { error: "Google did not answer." } };
   const html = await page();
   assert.deepEqual(alerts(html), ["Google did not answer."]);
-  assert.match(html, /aria-label="Connect GitLab"/);
+  assert.match(html, /View <\/i><b>GitLab<\/b>/);
   assert.match(html, /<b>Slack<\/b>/);
 });
 

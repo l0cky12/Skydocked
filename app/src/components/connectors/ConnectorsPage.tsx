@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, Fragment, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { isSimulated } from "../../native/bridge";
 import { HOME_TOO_OLD } from "../../native/home-apps";
-import { openTemplates } from "../../native/templates";
-import { openMenu } from "../../ui/overlay-state";
+import { bundledTemplates } from "../../core/templates";
+import { MarketIcon } from "./MarketArt";
+import { DirectoryRow, Featured, Navigation, Picker, previewTemplate, recommended, type Listing } from "./MarketDirectory";
 import { skills, useSkills } from "../../ui/skills";
 import type { SkillSummary } from "../../core/skills/types";
 import { hasUpdate, isDockerPack, matchesCatalog, matchesPack } from "../../core/skills/packs";
@@ -10,31 +11,26 @@ import { useEscapeSteps } from "../dialogs/setting-parts";
 import { CatalogStatus, useCatalog } from "../skills/Catalog";
 import { SkillsPage, type SkillTarget } from "../skills/SkillsPage";
 import { AppSearch, type Suggestion } from "./AppSearch";
-import { AppDetailPage, AppRow, type OpenAppDetail } from "./AppDetail";
-import { ConnectorDetail, OWN_SERVER, Tile } from "./ConnectorDetail";
+import { AppDetailPage, type OpenAppDetail } from "./AppDetail";
+import { ConnectorDetail, connectorStatus, OWN_SERVER, Tile } from "./ConnectorDetail";
 import { CUSTOM_TITLE, CustomForm } from "./ConnectorForm";
-import { ObsidianButton, openObsidian } from "./ObsidianDetail";
+import { openObsidian } from "./ObsidianDetail";
 import { openPack, PackMark } from "../skills/PackDetail";
-import { Group } from "./AppsGroup";
 import obsidianLogo from "../../assets/obsidian.svg";
 import slackLogo from "../../assets/slack/slack.svg?raw";
 import type { Preset } from "../../core/connectors/types";
 import { Icon } from "../Icon";
-import { Row } from "../dialogs/setting-rows";
-import { openPreset } from "./ConnectorForm";
 import { AI_ACCESS, GoogleAvailability, GoogleServiceRow, GoogleTile, GoogleTrouble, openGoogleDetail } from "./google/GoogleSection";
 import { useGoogle } from "./google/state";
-import { openSlack, SlackRow } from "./slack/SlackSection";
+import { openSlack } from "./slack/SlackSection";
 import { useSlack } from "./slack/state";
+import { workspaceStatus } from "./slack/words";
 import { useOverview, usePolling, useTrouble } from "./state";
 import { LEGACY_WORKSPACE, titleOf } from "./words";
-import { APP_CATEGORIES, catalogCategories, filterCatalog, RECOMMENDED, type CatalogItem } from "./app-search";
+import { catalogCategories, filterCatalog } from "./app-search";
 import "./connectors.css";
 import "./marketplace.css";
-
-interface App extends CatalogItem, Suggestion {
-  row: ReactNode;
-}
+import "./directory.css";
 
 export interface AppsStart {
   readonly initial: "All" | "Skills";
@@ -50,20 +46,7 @@ const presetCategory = (preset?: Preset) => {
   return preset?.id === LEGACY_WORKSPACE ? "Productivity" : preset ? "Developer tools" : "Your apps";
 };
 
-const appMatches = (query: string, ...words: string[]) =>
-  /^apps?$/i.test(query.trim()) || matchesCatalog(query, ...words);
-
-function BotTemplates() {
-  return (
-    <button className="apps-templates" title="Opens in your browser" onClick={openTemplates}>
-      <span className="skydocked-mark" aria-hidden="true" />
-      Bot templates
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" strokeWidth="1.7" />
-      </svg>
-    </button>
-  );
-}
+const appMatches = (query: string, ...words: string[]) => /^apps?$/i.test(query.trim()) || matchesCatalog(query, ...words);
 
 export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsStart) {
   usePolling();
@@ -77,13 +60,17 @@ export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsSta
   const [category, setCategory] = useState<string>(initial);
   const [focus, setFocus] = useState<SkillTarget | undefined>(skill);
   const [detail, setDetail] = useState<{ label: string; body: ReactNode; isForm?: boolean }>();
-  const results = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState("All apps");
+  const [sort, setSort] = useState("Recommended");
+  const [layout, setLayout] = useState("Directory");
   const browse = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLElement | null>(null);
   const nowhere = useRef<HTMLDivElement>(null);
-  useEscapeSteps(detail ? nowhere : results);
+  useEscapeSteps(detail ? nowhere : browse);
   const select = (value: string, target?: SkillTarget) => {
     setCategory(value);
+    setFilter("All apps");
+    setSort("Recommended");
     setFocus(target);
     if (target) setQuery("");
   };
@@ -97,42 +84,82 @@ export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsSta
     setDetail({ label: CUSTOM_TITLE, body: <CustomForm back={back} />, isForm: true });
   };
 
-  useEffect(() => { void skills.load(); }, []);
-  useEffect(() => { results.current?.scrollTo(0, 0); }, [category, query]);
+  useEffect(() => {
+    void skills.load();
+  }, []);
+  useEffect(() => {
+    const dialog = browse.current?.closest("dialog");
+    if (!dialog || detail) return;
+    const focusSearch = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable], #drawer")) return;
+      event.preventDefault();
+      browse.current?.querySelector("input")?.focus();
+    };
+    dialog.addEventListener("keydown", focusSearch);
+    return () => dialog.removeEventListener("keydown", focusSearch);
+  }, [detail]);
+  useEffect(() => {
+    browse.current?.querySelector("main")?.scrollTo(0, 0);
+  }, [category, query, filter, sort]);
   useLayoutEffect(() => {
     if (detail || !origin.current) return;
     const previous = origin.current;
+    const replacement =
+      previous.dataset.app && browse.current?.querySelector<HTMLElement>(`.item[data-app="${CSS.escape(previous.dataset.app)}"]`);
     origin.current = null;
-    (browse.current?.contains(previous) ? previous : browse.current?.querySelector("input"))?.focus({ preventScroll: true });
+    (browse.current?.contains(previous) ? previous : replacement || browse.current?.querySelector("input"))?.focus({
+      preventScroll: true,
+    });
   }, [detail]);
 
   const { presets = [], connectors = [] } = overview ?? {};
   const { services = [], login = null, configured = false } = google.overview ?? {};
   const workspaces = slack.overview?.workspaces ?? [];
-  const items: App[] = [];
+  const items: Listing[] = [];
 
   for (const service of services) {
     const { id, label, description, accounts } = service;
-    const managed = accounts.length > 0 || login?.service === id && login.state === "pending";
+    const managed = accounts.length > 0 || (login?.service === id && login.state === "pending");
     items.push({
-      key: `google:${id}`, label,
+      key: `google:${id}`,
+      label,
       category: id === "gmail" ? "Communication" : "Productivity",
-      recommended: !managed && ["gmail", "calendar", "drive", "docs"].includes(id),
       managed,
       icon: <GoogleTile id={id} />,
       matches: value => appMatches(value, "Google", label, description, ...accounts.map(({ email }) => email)),
       open: () => openGoogleDetail(id, label, openAppDetail),
-      row: <GoogleServiceRow service={service} login={login} configured={service.configured ?? configured} openDetail={openAppDetail} />,
+      id,
+      description,
+      action: "View",
+      status:
+        login?.service === id
+          ? login.state === "pending"
+            ? "Signing in"
+            : "Retry"
+          : accounts.some(account => account.problem)
+            ? "Reconnect"
+            : !(service.configured ?? configured) && !managed
+              ? "Unavailable"
+              : managed
+                ? "Connected"
+                : "Available",
     });
   }
-  if (slack.overview) items.push({
-    key: "slack", label: "Slack", category: "Communication",
-    recommended: !workspaces.length, managed: workspaces.length > 0,
-    icon: <i className="app-tile slack-logo" dangerouslySetInnerHTML={{ __html: slackLogo }} />,
-    matches: value => appMatches(value, "Slack", ...workspaces.flatMap(({ name, host }) => [name, host])),
-    open: () => openSlack(openAppDetail),
-    row: <SlackRow overview={slack.overview} openDetail={openAppDetail} />,
-  });
+  if (slack.overview)
+    items.push({
+      key: "slack",
+      action: "View",
+      label: "Slack",
+      category: "Communication",
+      managed: workspaces.length > 0,
+      icon: <i className="app-tile slack-logo" dangerouslySetInnerHTML={{ __html: slackLogo }} />,
+      matches: value => appMatches(value, "Slack", ...workspaces.flatMap(({ name, host }) => [name, host])),
+      open: () => openSlack(openAppDetail),
+      id: "slack",
+      description: "Read channels, search conversations and post messages",
+      status: workspaceStatus(workspaces),
+    });
   for (const connector of connectors) {
     const { name, preset } = connector;
     const definition = presets.find(({ id }) => id === preset);
@@ -141,16 +168,18 @@ export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsSta
     const icon = <Tile preset={preset} name={name} />;
     const open = () => openAppDetail(label, <ConnectorDetail presetId={preset} name={name} openCustom={openCustom} />);
     items.push({
-      key: `connection:${name}`, label, icon, open, category: presetCategory(definition),
-      managed: true, hint: name,
+      key: `connection:${name}`,
+      label,
+      icon,
+      open,
+      category: presetCategory(definition),
+      managed: true,
+      hint: name,
       matches: value => appMatches(value, name, label, definition?.label ?? "", description),
-      row: (
-        <AppRow open={open} label={label} note={description} lead={icon}>
-          <button className="pill is-quiet" data-connector={name} aria-label={`Manage ${label}`} onClick={open}>
-            Manage
-          </button>
-        </AppRow>
-      ),
+      id: preset ?? "custom",
+      description,
+      action: "Manage",
+      status: connectorStatus(connector),
     });
   }
   for (const preset of presets) {
@@ -159,26 +188,34 @@ export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsSta
     const icon = <Tile preset={id} />;
     const open = () => openAppDetail(label, <ConnectorDetail presetId={id} openCustom={openCustom} />);
     items.push({
-      key: `preset:${id}`, label, icon, open, category: presetCategory(preset), recommended: id === "github",
+      key: `preset:${id}`,
+      label,
+      icon,
+      open,
+      category: presetCategory(preset),
       matches: value => appMatches(value, label, description),
-      row: (
-        <AppRow open={open} label={label} note={description} lead={icon}>
-          <button className="pill is-quiet" data-preset={id} aria-label={preset.githubApp ? "Sign in with GitHub" : `Connect ${label}`} onClick={() => openPreset(preset)}>
-            {preset.githubApp ? "Sign in with GitHub" : "Connect"}
-          </button>
-        </AppRow>
-      ),
+      id,
+      description,
+      action: "View",
     });
   }
-  const obsidian = <i className="app-tile"><img src={obsidianLogo} alt="" width="68%" /></i>;
+  const obsidian = (
+    <i className="app-tile">
+      <img src={obsidianLogo} alt="" width="68%" />
+    </i>
+  );
   const showObsidian = () => openObsidian(openAppDetail);
   items.push({
-    key: "obsidian", label: "Obsidian", category: "Productivity", icon: obsidian, open: showObsidian,
+    key: "obsidian",
+    label: "Obsidian",
+    category: "Productivity",
+    icon: obsidian,
+    open: showObsidian,
     managed: !!library.list?.obsidian,
     matches: value => /^apps?$/i.test(value.trim()) || matchesObsidian(value),
-    row: <AppRow open={showObsidian} label="Obsidian" note="7 skills for notes, Bases and Canvas" lead={obsidian}>
-      <ObsidianButton openDetail={openAppDetail} />
-    </AppRow>,
+    id: "obsidian",
+    description: "Work with notes, Bases and Canvas in a local vault",
+    action: "View",
   });
   for (const entry of catalog.packs) {
     const { pack, download, repository } = entry;
@@ -186,114 +223,240 @@ export function ConnectorsPage({ initial, skill, fromSettings = false }: AppsSta
     const open = () => openPack(entry, openAppDetail, back);
     const action = hasUpdate(entry) ? "Review update" : download ? "Manage" : isDockerPack(entry) ? "View" : "Connect";
     items.push({
-      key: `pack:${repository}/${pack.id}`, label: pack.name, category: pack.category || "Skills", pack: true, icon, open, hint: repository,
-      managed: !!download, matches: value => matchesPack(value, entry),
-      row: <button className="setting-row catalog-row" data-pack={pack.id} aria-label={`${action} ${pack.name}`}
-        title={`${repository} · ${pack.description}`} onClick={open}>
-        {icon}<span><b>{pack.name}</b><small>{pack.description}</small></span><span className="pill is-quiet">{action}</span>
-      </button>,
+      key: `pack:${repository}/${pack.id}`,
+      label: pack.name,
+      category: pack.category || "Skills",
+      pack: true,
+      icon,
+      open,
+      hint: repository,
+      managed: !!download,
+      matches: value => matchesPack(value, entry),
+      id: pack.id,
+      description: pack.description,
+      action,
+      ...(hasUpdate(entry)
+        ? { status: "Review update" }
+        : download && isDockerPack(entry)
+          ? { status: `${download.skills.length} of ${download.pack.skills.length} on` }
+          : {}),
     });
   }
   for (const item of library.list?.skills ?? []) {
     if (item.pack || item.provider === "Obsidian") continue;
-    const icon = <i className="app-tile"><Icon name="page" /></i>;
+    const icon = (
+      <i className="app-tile">
+        <Icon name="page" />
+      </i>
+    );
     const open = () => select("Skills", item);
     items.push({
-      key: `skill:${item.slug}`, label: item.name, category: "Skills", icon, open, hint: item.provider ?? "Skill",
+      key: `skill:${item.slug}`,
+      label: item.name,
+      category: "Skills",
+      icon,
+      open,
+      hint: item.provider ?? "Skill",
       matches: value => matchesCatalog(value, item.name, item.slug, item.description),
-      row: <Row label={item.name} note={item.description} lead={icon}>
-        <button className="pill is-quiet" aria-label={`Open ${item.name}`} onClick={open}>Open</button>
-      </Row>,
+      id: "skill",
+      description: item.description,
+      action: "Open",
+      status: "Skill",
     });
   }
   const custom: Suggestion = {
-    key: "custom", label: "Add a custom app", icon: <Tile preset={null} />,
+    key: "custom",
+    label: "Add a custom app",
+    icon: <Tile preset={null} />,
     open: openCustom,
   };
   const all = category === "All";
   const searched = !!query.trim();
   const connected = category === "Connected";
   const personal = category === "Skills";
-  const visible = filterCatalog(items, category, query);
-  const signingUp = login?.state === "pending" && services.some(service => service.id === login.service && !service.accounts.length);
-  const pending = !personal && signingUp
-    ? items.find(item => item.key === `google:${login.service}` && !visible.includes(item))
-    : undefined;
-  const categories = catalogCategories(items);
-  const hasRecommended = items.some(item => item.recommended);
-  const available = categories.filter(item => item !== "Your apps");
-  const tabs = ["All", ...APP_CATEGORIES.slice(0, 5).filter(item => available.includes(item))];
-  const more = [...(hasRecommended ? [RECOMMENDED] : []), ...available.filter(item => !tabs.includes(item)), "Skills"];
-  const sections = all && !searched ? [
-    ...(hasRecommended ? [RECOMMENDED] : []), ...categories,
-  ] : [category];
+  const templates = category === "Bot templates";
+  const sources = isSimulated ? catalog.templates : [...bundledTemplates, ...catalog.templates];
+  const visible = filterCatalog(items.sort(recommended), category, query, filter);
+  if (templates || (all && searched && filter === "All apps")) {
+    for (const { id, name, category: topic, description, instructions, repository } of sources) {
+      const match = (q: string) => matchesCatalog(q, "Bot templates", topic, name, description, instructions);
+      if (!match(query)) continue;
+      visible.push({
+        key: `template:${repository}/${id}`,
+        id,
+        label: name,
+        category: topic,
+        description,
+        template: true,
+        hint: "Bot template",
+        matches: match,
+        icon: <MarketIcon name={topic === "Developer tools" ? "code-xml" : "book-open"} />,
+        open: () => previewTemplate(name, topic, description, instructions),
+      });
+    }
+  }
+  if (sort !== "Recommended") visible.sort((a, b) => a.label.localeCompare(b.label) * (sort === "Name A–Z" ? 1 : -1));
+  else if (searched) {
+    const score = (item: Listing) =>
+      item.label.toLowerCase() === query.trim().toLowerCase()
+        ? 2
+        : item.label.toLowerCase().includes(query.trim().toLowerCase())
+          ? 1
+          : 0;
+    visible.sort((a, b) => score(b) - score(a));
+  }
+  const pending = !detail && login?.state === "pending" && services.find(s => s.id === login.service && !s.accounts.length);
+  const categories = catalogCategories(items).filter(name => name !== "Your apps");
   const homeTooOld = [trouble, google.trouble, slack.trouble, library.trouble].includes(HOME_TOO_OLD);
-  const showCustom = all && !homeTooOld && !overview?.viaHome && (!searched || appMatches(query, custom.label, OWN_SERVER.label, OWN_SERVER.note));
+  const showCustom =
+    all && !homeTooOld && !overview?.viaHome && (!searched || appMatches(query, custom.label, OWN_SERVER.label, OWN_SERVER.note));
   const showsGoogle = visible.some(item => item.key.startsWith("google:"));
-  const hasResults = visible.length > 0 || showCustom || personal;
+  const hasSkills = personal && (!searched || items.some(item => item.id === "skill" && item.matches(query)) ||
+    library.list?.broken.some(({ folder, problem }) => matchesCatalog(query, folder, problem)));
+  const hasResults = visible.length > 0 || showCustom || hasSkills;
   const hasLoaded = overview && google.overview && slack.overview && !library.loading && !catalog.loading;
   const suggestions = searched ? [...visible, ...(showCustom ? [custom] : [])] : [];
 
+  const name = all ? "Marketplace" : connected ? "Your apps" : category;
+  const reset = () => {
+    select("All");
+    setQuery("");
+  };
   return (
     <div className="apps-market">
-      <div className="apps-browse" ref={browse} inert={!!detail}>
-        <header className="apps-heading">
-          <h2>Apps</h2>
-          <button aria-pressed={connected} onClick={() => select(connected ? "All" : "Connected")}>
-            Your apps <Icon name="chevronRight" size={19} />
-          </button>
-        </header>
-        <div className="apps-tools">
-          <AppSearch query={query} setQuery={value => { setFocus(undefined); setQuery(value); }} items={suggestions} />
-          <BotTemplates />
-        </div>
-        <div className="apps-categories" role="group" aria-label="Categories">
-          {tabs.map((item) => (
-            <button key={item} aria-pressed={category === item} onClick={() => select(item)} data-category={item}>{item}</button>
-          ))}
-          <button aria-pressed={more.includes(category)} aria-haspopup="menu" data-action="app-categories"
-            data-category={more.includes(category) ? category : undefined} onClick={(event) =>
-            openMenu(event.currentTarget, more.map((item) => ({
-              label: item, checked: category === item, run: () => select(item),
-            })))}>
-            {more.includes(category) ? category : "More"} <Icon name="chevronDown" size={16} />
-          </button>
-        </div>
-        {configured && (showsGoogle || pending) && <p className="google-share-note">{AI_ACCESS}</p>}
-        <div className="apps-results scrolls" ref={results}>
-          {!personal && homeTooOld && <p className="connector-trouble" role="alert">{HOME_TOO_OLD}</p>}
-          {!personal && trouble && trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{trouble}</p>}
-          {!personal && google.trouble && google.trouble !== HOME_TOO_OLD && <GoogleTrouble trouble={google.trouble} />}
+      <div id="frame" className={layout === "Cards" ? "apps-browse grid" : "apps-browse"} ref={browse} inert={!!detail}>
+        <Navigation
+          category={category}
+          select={select}
+          categories={categories}
+          items={items}
+          count={sources.length}
+          title={all && !searched ? "Apps" : name}
+          search={
+            <AppSearch
+              placeholder={`Search ${name.toLowerCase()}`}
+              query={query}
+              setQuery={value => {
+                setFocus(undefined);
+                setQuery(value);
+              }}
+              items={suggestions}
+            />
+          }
+        >
+          {all && !searched && filter === "All apps" && sort === "Recommended" && <Featured items={items} />}
+          {!personal && <div id="tools">
+            <div id="total">
+              <h2>{searched ? "Results" : templates ? "Templates" : connected ? "Connected" : filter}</h2>
+              <span aria-live="polite">{visible.length}</span>
+            </div>
+            <div className="controls">
+              {!templates && !connected && (
+                <Picker
+                  name="filter"
+                  label="Connection status"
+                  options={["All apps", "Connected", "Available"]}
+                  value={filter}
+                  change={setFilter}
+                />
+              )}
+              <Picker
+                name="sort"
+                label="Sort results"
+                options={["Recommended", "Name A–Z", "Name Z–A"]}
+                value={sort}
+                change={setSort}
+              />
+              <div className="layout-toggle">
+                {["Directory", "Cards"].map(value => (
+                  <button
+                    key={value}
+                    aria-label={value}
+                    aria-pressed={value === layout}
+                    data-layout={value}
+                    title={value}
+                    onClick={() => setLayout(value)}
+                  >
+                    <MarketIcon name={value === "Cards" ? "layout-grid" : "list"} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>}
+          {homeTooOld && (
+            <p className="connector-trouble" role="alert">
+              {HOME_TOO_OLD}
+            </p>
+          )}
+          {trouble && trouble !== HOME_TOO_OLD && (
+            <p className="connector-trouble" role="alert">
+              {trouble}
+            </p>
+          )}
+          {google.trouble && google.trouble !== HOME_TOO_OLD && <GoogleTrouble trouble={google.trouble} />}
           {google.overview && showsGoogle && <GoogleAvailability overview={google.overview} />}
-          {pending && <Group title="Signing in">{pending.row}</Group>}
-          {!personal && slack.trouble && slack.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{slack.trouble}</p>}
-          {!personal && library.trouble && library.trouble !== HOME_TOO_OLD && <p className="connector-trouble" role="alert">{library.trouble}</p>}
-          {sections.map(section => {
-            const rows = !all || searched ? visible : visible.filter(item =>
-              section === RECOMMENDED ? item.recommended : !item.recommended && item.category === section);
-            if (!rows.length || personal) return null;
-            return (
-              <Group key={section} title={connected ? "Your apps" : all && searched ? "Search results" : section}
-                viewAll={all && !searched && (available.includes(section) || section === RECOMMENDED) ? () => select(section) : undefined}>
-                {rows.map(({ key, row }) => <Fragment key={key}>{row}</Fragment>)}
-              </Group>
-            );
-          })}
-          {all && <CatalogStatus />}
-          {personal && <SkillsPage query={query.trim()} skill={focus} page={results} fromSettings={fromSettings} />}
+          {pending && (
+            <GoogleServiceRow
+              service={pending}
+              login={login}
+              configured={pending.configured ?? configured}
+              openDetail={openAppDetail}
+            />
+          )}
+          {slack.trouble && slack.trouble !== HOME_TOO_OLD && (
+            <p className="connector-trouble" role="alert">
+              {slack.trouble}
+            </p>
+          )}
+          {library.trouble && library.trouble !== HOME_TOO_OLD && (
+            <p className="connector-trouble" role="alert">
+              {library.trouble}
+            </p>
+          )}
+
+          <section id="results" aria-label={templates ? "Bot templates" : searched ? "Search results" : "Apps"}>
+            {visible.filter(item => !personal || !item.pack).map(item => (
+              <DirectoryRow key={item.key} item={item} templates={templates} />
+            ))}
+            {!hasResults && hasLoaded && (
+              <div className="empty" role="status">
+                <MarketIcon name="inbox" />
+                <h2>{templates ? "No matching templates" : connected && !searched ? "No connected apps" : "No matches"}</h2>
+                {searched && (!all || filter !== "All apps") ? (
+                  <button id="broaden" onClick={() => select("All")}>
+                    Search marketplace
+                  </button>
+                ) : (
+                  <button onClick={reset}>Browse all apps</button>
+                )}
+                {templates && searched && <button onClick={() => setQuery("")}>Clear search</button>}
+              </div>
+            )}
+          </section>
+          {!hasResults && !hasLoaded && !trouble && !google.trouble && !slack.trouble && <p role="status">Loading apps…</p>}
+          {configured && showsGoogle && !detail && <p className="google-share-note">{AI_ACCESS}</p>}
+          {(all || templates) && <CatalogStatus />}
+          {personal && <SkillsPage query={query.trim()} skill={focus} page={browse} fromSettings={fromSettings} />}
           {showCustom && (
             <div className="apps-custom">
-              <button className="pill is-quiet" onClick={custom.open}>{custom.label}</button>
+              <button className="pill is-quiet" onClick={custom.open}>
+                {custom.label}
+              </button>
             </div>
           )}
-          {!hasResults && hasLoaded && <p className="apps-none" role="status">
-            {searched ? "No apps match that search." : connected ? "No apps added yet." : "No apps in this category."}
-          </p>}
-          {!hasResults && !hasLoaded && !trouble && !google.trouble && !slack.trouble && <p role="status">Loading apps…</p>}
-        </div>
-        {isSimulated && <small className="apps-demo">Simulated. Nothing connects here, and the keys you type are dropped.</small>}
+          {isSimulated && <small className="apps-demo">Simulated. Nothing connects here, and the keys you type are dropped.</small>}
+        </Navigation>
       </div>
-      {detail && <AppDetailPage {...detail} back={back} />}
+      {detail && (
+        <div
+          className="market-shade"
+          onClick={e => {
+            if (e.target === e.currentTarget) back();
+          }}
+        >
+          <AppDetailPage {...detail} back={back} />
+        </div>
+      )}
     </div>
   );
 }

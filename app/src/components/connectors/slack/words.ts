@@ -54,3 +54,9 @@ const MANIFEST = {
 };
 /** Opens the page of Slack that creates an app, with every permission and event already filled in. */
 export const NEW_APP_URL = `https://api.slack.com/apps?new_app=1&manifest_json=${encodeURIComponent(JSON.stringify(MANIFEST))}`;
+
+export function workspaceStatus(workspaces: readonly SlackWorkspace[]) {
+  if (workspaces.some(w => w.state === "problem")) return "Needs attention";
+  const pending = workspaces.find(w => w.state !== "connected");
+  return pending ? HEALTH[pending.state].label : workspaces.length ? "Connected" : "Available";
+}

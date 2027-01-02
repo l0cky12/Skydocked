@@ -43,6 +43,10 @@ const capabilities = new Map<string, [string, string][]>([
   ]],
 ]);
 
+export const connectorStatus = (connector: Connector) => ({
+  connected: "Connected", connecting: "Connecting", needs_sign_in: "Sign in", error: "Needs attention", disabled: "Disabled",
+})[connector.status];
+
 export function ConnectorDetail({ presetId, name, openCustom }: { presetId: string | null; name?: string; openCustom: () => void }) {
   const overview = useOverview();
   const { presets = [], connectors = [], redirectUrl } = overview ?? {};
@@ -61,7 +65,7 @@ export function ConnectorDetail({ presetId, name, openCustom }: { presetId: stri
       for (const connector of latest.connectors.filter(matchesApp)) await client.remove(connector.name);
     });
     return (
-      <AppDetail preset={preset} label={label} lead={<Tile preset={presetId} name={current.name} />} note={preset?.description ?? "Custom MCP server"}
+      <AppDetail status={connectorStatus(current)} preset={preset} label={label} lead={<Tile preset={presetId} name={current.name} />} note={preset?.description ?? "Custom MCP server"}
         action={presetId === LEGACY_WORKSPACE
           ? null
           : (

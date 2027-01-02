@@ -1,3 +1,5 @@
+import { matchesCatalog } from "../../core/skills/packs";
+
 // The marketplace already filtered by category, account, description and skill.
 // Prefer names over those secondary matches, retaining catalog order for ties.
 export function rankSuggestions<T extends { label: string }>(query: string, items: T[]) {
@@ -18,11 +20,17 @@ export const APP_CATEGORIES = [
   "Research", "Business & operations", "Travel & lifestyle",
 ] as const;
 
-export const RECOMMENDED = "Recommended for you";
+const aliases: Record<string, string> = {
+  gmail: "email inbox", calendar: "gcal calender schedule meetings", slack: "chat messaging send a message",
+  github: "git code pull requests", drive: "storage",
+};
 
 export interface CatalogItem {
   category: string;
-  recommended?: boolean;
+  id: string;
+  label: string;
+  description: string;
+  status?: string;
   managed?: boolean;
   pack?: boolean;
   matches: (query: string) => boolean;
@@ -35,9 +43,13 @@ export function catalogCategories(items: readonly CatalogItem[]) {
   return [...known, ...[...used].sort()];
 }
 
-export function filterCatalog<T extends CatalogItem>(items: readonly T[], category: string, query: string) {
-  return items.filter(item => (
-    category === "All" || (category === "Connected" ? item.managed :
-      category === RECOMMENDED ? item.recommended : category === item.category || category === "Skills" && item.pack)
-  ) && item.matches(query));
+export function filterCatalog<T extends CatalogItem>(items: readonly T[], category: string, query: string, filter = "All apps") {
+  return items.filter(item => {
+    const inCategory = category === "All" || (category === "Connected" ? item.managed :
+      category === "Skills" ? item.pack || item.id === "obsidian" : item.category === category);
+    if (!inCategory) return false;
+    if (filter === "Connected" && !item.managed) return false;
+    if (filter === "Available" && (item.managed || item.status === "Unavailable")) return false;
+    return item.matches(query) || matchesCatalog(query, item.label, item.category, item.description, aliases[item.id] ?? "");
+  });
 }

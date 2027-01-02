@@ -261,8 +261,11 @@ const triggersFlow = {
       await shoot('8-gmail-no-account');
       await press('open-connectors');
       await dialogs(3);
+      await tab.click('.item[data-google-service="gmail"]');
       await tab.click('dialog[open] [data-google-connect="gmail"]');
-      await becomes('document.querySelector("[data-google-service=\\"gmail\\"] [aria-label=\\"Manage Gmail\\"]")');
+      await becomes('document.querySelector(".google-service [data-google-remove]")');
+      await tab.key('Escape');
+      await becomes('!document.querySelector(".apps-detail-page")');
       await tab.key('Escape');
       await dialogs(2);
       await becomes('document.querySelector("dialog[open] select[name=\\"account\\"]")');

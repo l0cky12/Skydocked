@@ -11,7 +11,7 @@ import { clockOf } from "../words";
 import { openDelivery, openTrigger, openWorkspaceForm } from "./SlackForms";
 import "./slack.css";
 import { changeSlack, changeSlackOrTell, useSlack } from "./state";
-import { filterText, HEALTH, lastMatch, MODE_LABELS, SLACK_DESCRIPTION, summaryOf } from "./words";
+import { filterText, HEALTH, lastMatch, MODE_LABELS, workspaceStatus, SLACK_DESCRIPTION, summaryOf } from "./words";
 
 const Logo = () => <i className="app-tile slack-logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo }} />;
 
@@ -120,7 +120,7 @@ export function SlackDetails({ overview, trouble }: { overview: SlackOverview; t
     for (const { id } of latest.workspaces) await client.remove(id);
   });
   return (
-    <AppDetail appId="slack" label="Slack" lead={<Logo />} note={summaryOf(overview)}
+    <AppDetail status={workspaces.length ? workspaceStatus(workspaces) : undefined} appId="slack" label="Slack" lead={<Logo />} note={summaryOf(overview)}
       action={workspaces.length ? (
         <UninstallApp label="Slack" submit={uninstall}>
           Skydocked removes every Slack workspace connection, its saved tokens and its triggers on this computer. Bots here lose access to Slack tools. Your routines stay, and the app stays installed in Slack.

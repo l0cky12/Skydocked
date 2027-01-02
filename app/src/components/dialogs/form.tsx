@@ -82,6 +82,7 @@ export const textIn = (form: FormData, name: string) => {
 };
 
 interface Question {
+  focusClose?: boolean;
   className?: string;
   title: string;
   text?: string;
@@ -92,12 +93,16 @@ interface Question {
   onClose?: () => void;
 }
 
-function QuestionForm({ text, fields, confirm, danger, onSubmit }: Omit<Question, "title" | "onClose">) {
+function QuestionForm({ text, fields, confirm, danger, onSubmit, focusClose }: Omit<Question, "title" | "onClose">) {
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
+    if (focusClose) {
+      form.current?.closest("dialog")?.querySelector<HTMLButtonElement>(".dialog-close")?.focus();
+      return;
+    }
     const first = form.current?.querySelector<HTMLElement>("input, textarea") ?? form.current?.querySelector<HTMLElement>("[type=submit]");
     first?.focus();
-  }, []);
+  }, [focusClose]);
   return (
     <form ref={form} method="dialog" onSubmit={(event) => onSubmit(new FormData(event.currentTarget))}>
       {text && <p>{text}</p>}
