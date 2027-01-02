@@ -1,44 +1,43 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import type { Session } from '../../api/schema';
-import { RoomsCard } from '../../rooms/RoomsCard';
+import { useEffect, useRef, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { BotListRow } from '../../bots/BotListRow';
+import { findRows, type BotRow } from '../../bots/list';
+import { usePalette } from '../../bots/palette';
+import { useSharedBotRows } from '../../bots/use-bot-rows';
 import { connection, useClient } from '../../state/app';
 import { titleFrom } from '../../state/chat';
 import { NEW_CHAT } from '../../state/connection';
-import { useResource } from '../../state/use-resource';
+import { markSeen } from '../../state/keep';
 import { useStore } from '../../state/use-store';
-import { Button, IconButton } from '../../ui/Button';
-import { Card } from '../../ui/Glass';
-import { Label } from '../../ui/Label';
+import { choose } from '../../ui/choose';
+import { haptics } from '../../ui/haptics';
+import { KeyboardRoom } from '../../ui/KeyboardRoom';
 import { OfflineBanner } from '../../ui/OfflineBanner';
-import { Chip, Row } from '../../ui/Row';
-import { Notice, Screen, Trouble } from '../../ui/Screen';
+import { Trouble } from '../../ui/Screen';
+import { TOUCH } from '../../ui/theme';
 
-const REFRESH_MS = 10_000;
-const NOT_SENT = <Chip text="Not sent" tone="danger" />;
-const DRAFT = <Chip text="Draft" tone="warn" />;
-
-function chipFor(status: Session['status'], isUnsent: boolean, hasDraft = false) {
-  if (isUnsent) return NOT_SENT;
-  if (hasDraft) return DRAFT;
-  if (status === 'waiting_approval') return <Chip text="Needs you" tone="warn" />;
-  return status === 'running' ? <Chip text="Working" tone="accent" /> : undefined;
-}
-
-export default function Chats() {
+export default function Chat() {
   const router = useRouter();
   const client = useClient();
-  const resource = useResource(client.sessions, REFRESH_MS);
-  const { data, error, reload } = resource;
-  const agents = useResource(client.agents, REFRESH_MS);
-  const bots = client.account ? agents.data ?? [] : [];
-  const botChats = new Set(bots.map((bot) => bot.sessionId));
+  const colors = usePalette();
+  const { rows, chats, error, reload, isLoaded, canCreateRoom } = useSharedBotRows();
   const { reach } = useStore(connection.store);
-  const { byChat } = useStore(connection.unsent.store);
+  const { byChat: unsent } = useStore(connection.unsent.store);
   const { byChat: drafts } = useStore(connection.drafts.store);
-  const sessions = data?.filter(({ id }) => !botChats.has(id)).sort((one, other) => other.lastSeq - one.lastSeq);
-  const unsentNewChat = byChat[NEW_CHAT] ?? drafts[NEW_CHAT];
-  const open = (id: string) => router.push({ pathname: '/chat/[id]', params: { id } });
+  const [query, setQuery] = useState('');
+  const [isRefreshing, setRefreshing] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const opened = useRef<string | null>(null);
+
+  // The first answer after a visit to a chat covers everything that the visit showed.
+  useEffect(() => {
+    const chat = chats.find(({ id }) => id === opened.current);
+    if (!chat) return;
+    opened.current = null;
+    markSeen({ [chat.id]: chat.lastSeq });
+  }, [chats]);
 
   const wasOffline = useRef(false);
   useEffect(() => {
@@ -46,49 +45,98 @@ export default function Chats() {
     wasOffline.current = reach.status === 'offline';
   }, [reach.status, reload]);
 
+  const openChat = (id: string) => router.push({ pathname: '/chat/[id]', params: { id } });
+  const open = ({ key, kind, id }: BotRow) => {
+    setPicked(key);
+    if (kind === 'room') return router.push({ pathname: '/room/[id]', params: { id } });
+    opened.current = id;
+    openChat(id);
+  };
+  // A computer that the phone reaches directly cannot make Bots from here, so a new chat is the only way to start.
+  const starts = [
+    client.account ? (['New Bot', () => router.push('/bot/new')] as const) : (['New chat', () => openChat('new')] as const),
+    ...(canCreateRoom ? [['New room', () => router.push('/room/new')] as const] : []),
+  ];
+  const create = () => {
+    haptics.tap();
+    if (starts.length === 1) return starts[0]![1]();
+    choose({ options: [...starts.map(([name]) => name), 'Cancel'], onPick: (index) => starts[index]![1]() });
+  };
+  const refresh = async () => {
+    setRefreshing(true);
+    await reload();
+    setRefreshing(false);
+  };
+
+  const unsentNew = unsent[NEW_CHAT] ?? drafts[NEW_CHAT];
+  const waiting: BotRow[] = unsentNew
+    ? [{ key: 'new', kind: 'chat', id: 'new', name: 'New chat', faces: [{ color: 'grey', shape: 'pebble', photo: undefined, spare: 0 }], status: NEW_CHAT in unsent ? 'Not sent' : 'Draft', preview: titleFrom(unsentNew.text), at: null, isUnread: false, isPinned: false, isHidden: false }]
+    : [];
+  const shown = findRows([...waiting, ...rows], query);
+  const isOnline = reach.status === 'online';
+
   return (
-    <Screen title="Chats" resource={resource} action={<IconButton icon="square.and.pencil" label="New chat" onPress={() => open('new')} />}>
-      {reach.status === 'offline' && <OfflineBanner reach={reach} onRetry={connection.reconnect} />}
-      {error && reach.status === 'online' ? <Trouble error={error} onRetry={() => void reload()} /> : null}
-      {client.account && agents.error && !error && reach.status === 'online' ? <Trouble error={agents.error} onRetry={() => void agents.reload()} /> : null}
-      {unsentNewChat && (
-        <Card>
-          <Row icon="bubble.left" title={titleFrom(unsentNewChat.text) || 'New chat'} end={NEW_CHAT in byChat ? NOT_SENT : DRAFT} onPress={() => open('new')} />
-        </Card>
-      )}
-      {bots.length > 0 && (
-        <Card>
-          <Label variant="small" color="textSoft" accessibilityRole="header">Bots</Label>
-          {bots.map(({ id, name, sessionId }) => (
-            <Row
-              key={id}
-              icon="bubble.left"
-              title={name}
-              end={chipFor(data?.find((session) => session.id === sessionId)?.status ?? 'idle', sessionId in byChat, sessionId in drafts)}
-              onPress={() => open(sessionId)}
+    <SafeAreaProvider>
+      <View style={[styles.fill, { backgroundColor: colors.background }]}>
+        <KeyboardRoom>
+          <SafeAreaView edges={['top']} style={styles.fill}>
+            <View style={styles.head}>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Chat</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={starts.length === 1 ? starts[0]![0] : 'New'} onPress={create} style={({ pressed }) => [styles.headButton, pressed && styles.pressed]}>
+                <Text style={[styles.headText, { color: colors.accentText }]}>New</Text>
+              </Pressable>
+            </View>
+            <FlatList
+              data={shown}
+              keyExtractor={({ key }) => key}
+              automaticallyAdjustKeyboardInsets
+              keyboardDismissMode="on-drag"
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.list}
+              refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => void refresh()} tintColor={colors.textSoft} />}
+              ListHeaderComponent={
+                <View style={styles.top}>
+                  <TextInput
+                    accessibilityLabel="Search"
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder="Search"
+                    placeholderTextColor={colors.textFaint}
+                    selectionColor={colors.accent}
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    clearButtonMode="while-editing"
+                    style={[styles.search, { backgroundColor: colors.field, color: colors.text }]}
+                  />
+                  {reach.status === 'offline' && <OfflineBanner reach={reach} onRetry={connection.reconnect} />}
+                  {error && isOnline ? <Trouble error={error} onRetry={() => void reload()} /> : null}
+                </View>
+              }
+              renderItem={({ item }) => <BotListRow row={item} isPicked={item.key === picked} onPress={() => open(item)} />}
+              ListEmptyComponent={
+                isLoaded || query ? (
+                  <Text style={[styles.empty, { color: colors.textSoft }]}>{query ? 'No bots match that search.' : 'No chats yet'}</Text>
+                ) : error || !isOnline ? undefined : (
+                  <Text style={[styles.empty, { color: colors.textSoft }]}>Loading your bots…</Text>
+                )
+              }
             />
-          ))}
-        </Card>
-      )}
-      <RoomsCard canCreate={(agents.data?.length ?? 0) >= 2} />
-      {sessions?.length === 0 && bots.length === 0 && !unsentNewChat && (
-        <Notice icon="bubble.left.and.bubble.right" title="No chats yet" text="Ask Skydocked something and follow along here.">
-          <Button label="New chat" icon="square.and.pencil" onPress={() => open('new')} />
-        </Notice>
-      )}
-      {sessions && sessions.length > 0 && (
-        <Card>
-          {sessions.map(({ id, title, origin, status }) => (
-            <Row
-              key={id}
-              icon={origin.kind === 'chat' ? 'bubble.left' : 'clock'}
-              title={title || 'Untitled chat'}
-              end={chipFor(status, id in byChat, id in drafts)}
-              onPress={() => open(id)}
-            />
-          ))}
-        </Card>
-      )}
-    </Screen>
+          </SafeAreaView>
+        </KeyboardRoom>
+      </View>
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingLeft: 16, paddingRight: 4, gap: 4 },
+  headButton: { minWidth: TOUCH, minHeight: TOUCH, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  headText: { fontSize: 17, fontWeight: '600' },
+  pressed: { opacity: 0.6 },
+  title: { flex: 1, fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
+  list: { paddingBottom: 24, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  top: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 12 },
+  search: { height: TOUCH, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 14, paddingVertical: 0, fontSize: 17 },
+  empty: { textAlign: 'center', marginTop: 40, fontSize: 16 },
+});

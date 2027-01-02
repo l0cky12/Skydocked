@@ -6,6 +6,7 @@ import { findSkills, readInstructions } from '../../lib/skills';
 import { SkillEditor } from '../../skills/SkillEditor';
 import { useClient } from '../../state/app';
 import { useResource } from '../../state/use-resource';
+import { BackButton } from '../../ui/BackButton';
 import { IconButton } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Card } from '../../ui/Glass';
@@ -46,7 +47,7 @@ export default function SkillsTab() {
 
   if (isUnsupported(error)) {
     return (
-      <Screen title="Skills" resource={resource}>
+      <Screen title="Skills" lead={<BackButton fallback="/" />} resource={resource}>
         <Notice icon="arrow.down.circle" title="Update Skydocked on your computer" text="The version on your computer does not have skills yet. Chats still work." />
       </Screen>
     );
@@ -54,7 +55,7 @@ export default function SkillsTab() {
   const shown = data && findSkills(data.skills, query, instructions);
   const isPartial = !isReading && data?.skills.some(({ slug }) => !instructions?.has(slug));
   return (
-    <Screen title="Skills" resource={resource} action={data && <IconButton icon="plus" label="New skill" onPress={() => setAdding(true)} />}>
+    <Screen title="Skills" lead={<BackButton fallback="/" />} resource={resource} action={data && <IconButton icon="plus" label="New skill" onPress={() => setAdding(true)} />}>
       {error ? <Trouble error={error} onRetry={() => void reload()} /> : null}
       {data && (data.skills.length > 0 || isSearching) && (
         <Field testID="skill-search" label="Search" value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" returnKeyType="search" />

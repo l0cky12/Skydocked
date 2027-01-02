@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { runUpdates } from "./components/dialogs/updates";
+import { runRecorder } from "./components/recordings/recorder";
 import { runReminders } from "./components/reminders/client";
 import { followPointer } from "./components/Avatar";
 import { openPointAndChat, PointAndChatWindow } from "./components/point-and-chat/window";
@@ -35,6 +36,7 @@ import { onQuickKeyDown, quickLayout, runQuickChat } from "./native/quick-chat";
 import { keepCallsReady } from "./ui/call-line";
 import { onKeyDown, stopOnEscape } from "./ui/keyboard";
 import { params } from "./ui/params";
+import { watchRunResults } from "./ui/routine-results";
 import { mode, start } from "./ui/session";
 
 const page = document.documentElement;
@@ -60,10 +62,11 @@ else if (mode.kind !== "error") {
   else if (isNative) {
     void runMainWindow(started);
     void started.then(runReminders);
+    void started.then(runRecorder);
     void started.then(watchTemplates);
     void started.then(keepCallsReady);
     void started.then(runUpdates);
-  }
+  } else watchRunResults();
 }
 
 function Root() {

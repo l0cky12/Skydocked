@@ -43,6 +43,7 @@ appId: dev.l0cky12.orbit
 - takeScreenshot: 2-reply
 - tapOn: 'Back'
 
+- tapOn: 'More'
 - tapOn: 'Routines'
 - tapOn: 'Run now'
 - extendedWaitUntil: { visible: 'Allow', timeout: 30000 }
@@ -147,10 +148,12 @@ appId: dev.l0cky12.orbit
 - extendedWaitUntil: { visible: 'Plan the day.*', timeout: 10000 }
 - extendedWaitUntil: { notVisible: 'Friday report.*', timeout: 10000 }
 
+- tapOn: 'More, Routines'
 - tapOn: 'Memory'
 - extendedWaitUntil: { visible: 'Nothing saved yet', timeout: 10000 }
 - takeScreenshot: 5-memory
 
+- tapOn: 'More, Memory'
 - tapOn: 'Skills'
 - extendedWaitUntil: { visible: 'Weekly report.*', timeout: 10000 }
 - assertVisible: 'Meeting notes.*'
@@ -229,9 +232,17 @@ appId: dev.l0cky12.orbit
 - extendedWaitUntil: { notVisible: 'Make coffee.*', timeout: 10000 }
 
 - tapOn: 'Settings'
-- extendedWaitUntil: { visible: 'Connected', timeout: 10000 }
+- extendedWaitUntil: { visible: 'Providers', timeout: 10000 }
+- assertVisible: 'Voice'
+- assertVisible: 'Usage'
+- assertVisible: 'Permissions'
+- assertVisible: 'Vault'
 - takeScreenshot: 12-settings
-
+- tapOn: 'Account'
+- extendedWaitUntil: { visible: 'Connected', timeout: 10000 }
+- tapOn: 'Back'
+- tapOn: 'General'
+- scrollUntilVisible: { element: { text: 'Library.*' } }
 - tapOn: 'Library.*'
 - extendedWaitUntil: { visible: 'plan.md.*', timeout: 10000 }
 - takeScreenshot: 13-library
@@ -318,10 +329,10 @@ appId: dev.l0cky12.orbit
 
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'hello', timeout: 30000 }
+- extendedWaitUntil: { visible: 'hello.*', timeout: 30000 }
 - takeScreenshot: 25-restored
 
-- tapOn: 'hello'
+- tapOn: 'hello.*'
 - extendedWaitUntil: { visible: 'ok', timeout: 30000 }
 - retry:
     maxRetries: 2

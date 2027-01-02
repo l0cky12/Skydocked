@@ -7,6 +7,7 @@ import { nextRunText, scheduleText } from '../../lib/when';
 import { RoutineEditor } from '../../routines/RoutineEditor';
 import { useClient } from '../../state/app';
 import { useResource } from '../../state/use-resource';
+import { BackButton } from '../../ui/BackButton';
 import { Button, IconButton } from '../../ui/Button';
 import { Card } from '../../ui/Glass';
 import { haptics } from '../../ui/haptics';
@@ -68,7 +69,7 @@ export default function Routines() {
   };
 
   return (
-    <Screen title="Routines" resource={resource} action={data && !isTooOld && <IconButton icon="plus" label="New routine" onPress={() => setAdding(true)} />}>
+    <Screen title="Routines" lead={<BackButton fallback="/" />} resource={resource} action={data && !isTooOld && <IconButton icon="plus" label="New routine" onPress={() => setAdding(true)} />}>
       {isTooOld && <Notice icon="arrow.down.circle" title="Update Skydocked to use routines" text="The version on your computer does not have routines yet. Chats still work." />}
       {error && !isTooOld ? <Trouble error={error} onRetry={() => void reload()} /> : null}
       {!!error && data && <Label color="warn">Routine schedules may be stale.</Label>}

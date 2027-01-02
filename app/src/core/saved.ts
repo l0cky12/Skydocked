@@ -7,7 +7,7 @@ import { eventSchedule } from "./triggers/parse";
 import { VOICE_SOURCES } from "./voice/voices";
 import {
   COLORS, OUTCOMES, SHAPES,
-  type App, type Bot, type Computer, type FileRef, type Item, type LibraryItem, type Picture, type NoteItem, QuestionItem, type Routine,
+  type App, type Bot, type Computer, type EventItem, type FileRef, type Item, type LibraryItem, type Picture, type NoteItem, QuestionItem, type Routine,
   type RoutineRun, type Step, type Suggestion, type Task, type TeammateMessage, type Voice,
 } from "./types";
 
@@ -26,6 +26,8 @@ const icon: Parse<IconName> = (input, path = "value") => {
   return name;
 };
 export const suggestions = list(object<Suggestion>({ icon, label: text }, {}));
+/** Older sample Bots saved this one. It opened a form that is gone, and a click would now send it as a message. */
+const savedSuggestions: Parse<readonly Suggestion[]> = (input, path) => suggestions(input, path).filter(({ label }) => label !== "Add to meeting");
 const color = oneOf(COLORS);
 const scene = oneOf(["coast", "berth", "dawn", "chart", "plan"]);
 const sender = oneOf(["bot", "user"]);
@@ -55,7 +57,7 @@ const savedBot = object<SavedBot>(
       event: eventSchedule, prompt: text, updatedAt: text, restrictedRead: flag, changeAlerts: flag, comparisonValue: text, nextRunAt: text,
     })),
     tasks: list(object<Task>({ title: text, step: text, progress: number }, {})),
-    suggestions,
+    suggestions: savedSuggestions,
     voice: savedVoice,
   },
   {
@@ -76,7 +78,7 @@ const teammateMessage = object<TeammateMessage>({ to: text, priority: flag }, {}
 export const item = byKind<Item>({
   time: object({ id, kind: oneOf(["time"]), label: text }, { at: number }),
   note: object<Omit<NoteItem, "failure">>({ id, kind: oneOf(["note"]), label: text }, {}),
-  event: object({ id, kind: oneOf(["event"]), icon, lead: text }, { detail: text, callId: text, working: flag }),
+  event: object<Omit<EventItem, "routine">>({ id, kind: oneOf(["event"]), icon, lead: text }, { detail: text, callId: text, working: flag }),
   text: object({ id, kind: oneOf(["text"]), from: sender, md: text }, { reaction: text, replyTo: text, author: text, turnId: text, replyable: flag, clarification: object({ prompt: text, labels: list(text) }, {}) }),
   question: object<Omit<QuestionItem, "card">>(
     { id, kind: oneOf(["question"]), title: text, options: list(text), state: oneOf(["open", "answered", "skipped"]) },
@@ -108,6 +110,7 @@ export const item = byKind<Item>({
     { id, kind: oneOf(["images"]), from: sender, items: list(object<Picture>({ name: text, scene }, { pending: flag })) },
     {},
   ),
+  meeting: object({ id, kind: oneOf(["meeting"]), meeting: text, text }, { catchUp: number }),
 });
 
 const libraryItem = object<LibraryItem>(

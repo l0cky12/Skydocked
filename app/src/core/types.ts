@@ -171,6 +171,8 @@ export interface EventItem extends ItemBase<"event"> {
   readonly callId?: string;
   /** The Bot still works on something from this call. */
   readonly working?: boolean;
+  /** The routine, and the run of it, that the line opens. */
+  readonly routine?: { readonly id: string; readonly runId?: string };
 }
 
 export interface TextItem extends ItemBase<"text"> {
@@ -270,6 +272,15 @@ export interface ImagesItem extends ItemBase<"images"> {
   readonly items: readonly Picture[];
 }
 
+/** A card about a recorded call. The words of the call stay with the meeting, so that deleting it deletes them all. */
+export interface MeetingItem extends ItemBase<"meeting"> {
+  readonly meeting: string;
+  /** What the chat says where no card can be drawn. It holds nothing from the call. */
+  readonly text: string;
+  /** The catch-up that the card shows. Without it the card shows the report. */
+  readonly catchUp?: number;
+}
+
 export type Item =
   | TimeItem
   | NoteItem
@@ -280,7 +291,8 @@ export type Item =
   | ApprovalItem
   | DraftItem
   | FilesItem
-  | ImagesItem;
+  | ImagesItem
+  | MeetingItem;
 
 type WithoutId<T> = T extends Item ? Omit<T, "id"> : never;
 export type NewItem = WithoutId<Item>;

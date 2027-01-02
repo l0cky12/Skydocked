@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { BoxConnection, BoxHost, BoxNetwork, Detection, NewHost, Placement, ReviewedTarget } from "../core/boxes/types";
 import type { BrowserRequest, BrowserSetup, BrowserView, SiteLogin, SiteLogins } from "../core/browser/types";
-import type { BugReport, IssueState, Submission } from "../core/bug-report";
+import type { BugReport, Progress, ReportDetails, Submission } from "../core/bug-report";
 import type { BoxSpec, Cloud, CloudBoxConnection } from "../core/byo-boxes";
 import type { CloudAction, CloudView } from "../core/cloud/types";
 import type { CliLogin, CliProgram, Connector, ConnectorChange, NewConnector, Overview as ConnectorOverview } from "../core/connectors/types";
@@ -15,7 +15,7 @@ import type { NewSlackWorkspace, SlackOverview, SlackTriggerChange, SlackTrigger
 import type { FilePreview, LibraryFiles } from "../core/library/types";
 import type { PreviewAnswer } from "../core/links";
 import type { ReminderAction, Reminder, ReadSource, Choices } from "../core/reminders";
-import type { MeetingAction } from "../core/meetings";
+import type { RecordingAction, WantedRecording } from "../core/recordings";
 import type { Memory, NewMemory, Trace } from "../core/memories/types";
 import type { PageFile, PageFormat, PageShare, PageView } from "../core/pages";
 import type { LocalAi, LocalAiRun } from "../core/local-ai";
@@ -472,7 +472,9 @@ export const shell = {
 
   bugReportingEnabled: () => invoke<boolean>("bug_reporting_enabled"),
   submitBugReport: (report: BugReport) => invoke<Submission>("submit_bug_report", { report }),
-  bugReportStatus: (number: number) => invoke<IssueState>("bug_report_status", { number }),
+  bugReportStatus: (id: string) => invoke<Progress>("bug_report_status", { id }),
+  reportFacts: () => invoke<ReportDetails>("report_facts"),
+  checkSandbox: () => invoke<boolean>("check_sandbox"),
   collectDiagnostics: () => invoke<string>("collect_diagnostics"),
   problemReport: () => invoke<string>("problem_report"),
   debugLogging: () => invoke<boolean>("debug_logging"),
@@ -590,7 +592,10 @@ export const shell = {
   destroyCloudBox: (cloud: string, name: string) => invoke<void>("destroy_cloud_box", { cloud, name }),
   connectCloudBox: (cloud: string, name: string) => invoke<CloudBoxConnection>("connect_cloud_box", { cloud, name }),
 
-  meeting: <T>(botId: string, action: MeetingAction) => invoke<T>("meeting", { botId, action }),
+  recordings: <T>(action: RecordingAction) => invoke<T>("recordings", { action }),
+  /** agentd holds the answer back until somebody asks for a recording, or for about 25 seconds. */
+  claimRecording: () => invoke<{ readonly start: WantedRecording | null }>("claim_recording"),
+  beginRecording: (recording: WantedRecording & { engine: SpeechEngine | null; microphones: readonly string[] }) => invoke<null>("begin_recording", { ...recording }),
   multiAgent: <T>(action: TeamAction) => invoke<T>("multi_agent", { action }),
 
   googleOverview: () => invoke<GoogleOverview>("google_overview"),

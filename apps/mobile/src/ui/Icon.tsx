@@ -1,8 +1,13 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { useWindowDimensions, type ColorValue } from 'react-native';
+import { IS_ANDROID } from '../lib/phone';
+import { ANDROID_ICONS, type IconName } from './icon-names';
 
-export type IconName = SFSymbol;
+export type { IconName };
 
 export function Icon({ name, size = 18, color, weight = 'medium' }: { name: IconName; size?: number; color: ColorValue; weight?: 'regular' | 'medium' | 'semibold' }) {
-  return <SymbolView name={name} size={size} tintColor={color} weight={weight} style={{ width: size, height: size }} accessibilityElementsHidden />;
+  const android = ANDROID_ICONS[name];
+  // On Android the symbol is text, so a large text size makes it bigger than its box, which cuts it off.
+  const drawn = IS_ANDROID ? size / useWindowDimensions().fontScale : size;
+  return <SymbolView name={{ ios: name, android, web: android }} size={drawn} tintColor={color} {...(!IS_ANDROID && { weight })} style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
 }

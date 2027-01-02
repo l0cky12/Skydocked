@@ -51,6 +51,7 @@ const PAGE_WORDS: Readonly<Record<SettingsPage, string>> = {
   general: "preferences options",
   providers: "api key model account sign in login subscription claude anthropic openai chatgpt codex gemini google grok opencode openrouter ollama local agent",
   voice: "speech dictation talk audio",
+  meetings: "google meet calls recording transcript notes report",
   account: "profile email sign in login",
   usage: "tokens cost spending quota",
   memory: "remember facts knowledge",
@@ -144,7 +145,7 @@ const GROUPS: readonly Group[] = [
     page: "general", path: ["Diagnostics"], when: desktop, words: "troubleshooting support",
     rows: [
       { label: "Debug mode", note: "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.", words: "logging verbose" },
-      { label: "Report a bug", note: "Describe what went wrong and save it in one file with the recent log.", words: "issue feedback problem" },
+      { label: "Report a problem", note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem" },
       { label: "For a bug report", note: "Keys, tokens and messages are left out. Read the text before you share it.", words: "copy redacted diagnostics" },
       { label: "Send crash and health reports", note: "Off until you turn it on. This version saves your choice but sends nothing yet.", words: "telemetry analytics privacy" },
     ],
@@ -204,6 +205,12 @@ const GROUPS: readonly Group[] = [
       { label: "Call privacy", words: "private transcript recording" },
     ],
   },
+
+  {
+    page: "meetings", path: [], words: "google meet calls recording",
+    rows: [{ label: "Keep every call on this computer", note: "You get a transcript and no report. Nothing that is said in a call goes to your Bot’s provider.", words: "local private offline" }],
+  },
+  { page: "meetings", path: ["Past meetings"], words: "history transcripts reports notes delete" },
 
   { page: "account", path: ["Skydocked Cloud"], when: local, words: "plan billing subscription payment upgrade boxes sign in sign out password" },
   {

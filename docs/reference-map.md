@@ -1,11 +1,13 @@
 # Reference map
 
+> **Historical.** This map describes the old Grok Bot captures that once guided the interface.
+> The screenshot checker no longer reads those captures. It compares the current app with Skydocked's own baselines in `design/baselines/`. See `tools/visual/README.md`.
+
 This document says which private reference capture backs each part of the interface.
 
 The reference is private.
 Git ignores `reference/`, `verification/`, and `tools/visual/fixtures/`, and none of them go into `dist/skydocked.html`.
-The comparison tools read the captures from `reference/transfer/reference/media/`.
-Set `SKYDOCKED_REFERENCE` to use another folder.
+The old comparison tools read the captures from `reference/transfer/reference/media/`.
 
 ## Collections
 
@@ -27,11 +29,11 @@ The capture and our render have the same pixel size.
 | Scene | Capture | Theme | Layout | What it checks |
 | --- | --- | --- | --- | --- |
 | `main-dark` | `Y890.png` | Dark | Wide | All three panes in one window |
-| `activity-dark` | `win-activity.png` | Dark | Default | Current pane widths, Activity tab, composer |
-| `activity-light` | `pc14-activity-light.png` | Light | Default | Activity tab |
+| `activity-dark` | `win-activity.png` | Dark | Default | Current pane widths, Bot details, composer |
+| `activity-light` | `pc14-activity-light.png` | Light | Default | Bot details |
 | `compact-dark` | `Y552.png` | Dark | Wide | Compact rail and an open question card |
-| `library-dark` | `pc14-library-dark.png` | Dark | Default | Library tab |
-| `library-light` | `pc14-library-light.png` | Light | Default | Library tab |
+| `library-dark` | `pc14-library-dark.png` | Dark | Default | Library page |
+| `library-light` | `pc14-library-light.png` | Light | Default | Library page |
 | `library-empty` | `pc14-library-empty-dark.png` | Dark | Default | Library with nothing in it |
 | `menu-bot` | `pc14-roster-dark.png` | Dark | Default | Right-click menu on a Bot |
 | `menu-composer` | `pc14-composer-dark.png` | Dark | Default | Attachment menu |
