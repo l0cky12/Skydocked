@@ -195,6 +195,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 
 - The API keys of the **Providers** page and of voice are encrypted on your computer, with the key in its keyring. Skydocked moves the ones it saved as text before when it starts. An older version cannot read them, so add them again if you go back
 - The approval card opens with the whole call in view, and shows invisible characters as codes ([#29])
+- Skydocked recognizes Home sign-in tokens in chats, tool output and logs, and hides them like your other keys
 - The Anthropic client no longer follows redirects, which could send a conversation to another server ([#29])
 - A [security audit](docs/security-audit.md) lists the findings that are still open ([#29])
 

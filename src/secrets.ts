@@ -13,6 +13,17 @@ const FEW_CLUES = 17;
 const MOST_CLUES = 256;
 const LONG_TEXT = 256;
 
+/* agentd does not know the Home tokens that the app, the CLI or a phone holds, so only their shape can hide them. `src/home/account.ts` makes them. */
+// About one token in six billion has no capital and stays visible. In return, long lowercase names such as macos_... stay as they are.
+// The lookahead also finds tokens that overlap.
+const HOME_TOKEN = /(?=o[hs]_[a-z0-9_-]{0,42}[A-Z])(?=o[hs]_[A-Za-z0-9_-]{43})/g;
+const HOME_TOKEN_LENGTH = 46;
+const TOKEN_CHARACTER = /[A-Za-z0-9_-]/;
+/* A stream of overlapping matches never ends, and without a limit each piece would scan all of it again. */
+const MOST_HELD = 1024;
+// The end of an ordinary word such as Hello is shown at once. A token can still follow an escape such as \n or %22.
+const HOME_TOKEN_START = /(?:(?<![A-Za-z]{2})o[hs]?|o[hs]_[A-Za-z0-9_-]{0,42})$/;
+
 type Form = { name: string; text: string; wraps: boolean; borders: number[] };
 type Span = { start: number; end: number; name: string };
 type FormGroup = { forms: Form[]; heads: RegExp };
@@ -110,6 +121,19 @@ function scan(text: string, from: number, { name, text: wanted, wraps, borders }
   return { whole, unfinished: start() };
 }
 
+function homeTokensIn(text: string): Span[] {
+  // Almost no text has one, so most text skips the pattern.
+  if (!text.includes('oh_') && !text.includes('os_')) return [];
+  const spans: Span[] = [];
+  for (const { index } of text.matchAll(HOME_TOKEN)) {
+    const end = index + HOME_TOKEN_LENGTH;
+    // Long random text, such as a JWT, can have this shape inside it. Hiding that would damage a file that a Bot writes.
+    const isInside = index > (spans.at(-1)?.end ?? 0) && TOKEN_CHARACTER.test(text.charAt(index - 1)) && TOKEN_CHARACTER.test(text.charAt(end));
+    if (!isInside) addSpan(spans, { start: index, end, name: 'HOME_TOKEN' });
+  }
+  return spans;
+}
+
 function addSpan(spans: Span[], span: Span): void {
   const last = spans.at(-1);
   if (last && span.start < last.end) last.end = Math.max(last.end, span.end);
@@ -117,6 +141,7 @@ function addSpan(spans: Span[], span: Span): void {
 }
 
 function replaceSpans(text: string, spans: Span[]): string {
+  if (spans.length === 0) return text;
   let clean = '';
   let copied = 0;
   for (const { start, end, name } of spans) {
@@ -198,7 +223,7 @@ export class Secrets {
   }
 
   get longestForm(): number {
-    return 2 * (this.#forms[0]?.text.length ?? 0);
+    return 2 * Math.max(HOME_TOKEN_LENGTH, this.#forms[0]?.text.length ?? 0);
   }
 
   /** Changes whenever the patterns used by redact are rebuilt. */
@@ -230,13 +255,12 @@ export class Secrets {
     return Object.fromEntries(Object.entries(env).map(([key, text]) => [key, resolve(text)]));
   }
 
-  redact = (text: string): string => (this.#groups.length === 0 ? text : replaceSpans(text, this.#spansIn(text)));
+  redact = (text: string): string => replaceSpans(text, this.#spansIn(text));
 
   redactDeep = <T>(value: T): T => mapStrings(value, this.redact);
 
   /** Only for freshly parsed events. Unchanged branches belong to this read. */
   redactStoredEvents<T>(value: T): T {
-    if (this.#groups.length === 0) return value;
     const seen = new Map<string, string>();
     return redactStored(value, (text) => {
       if (text.length > 2048) return this.redact(text);
@@ -249,12 +273,15 @@ export class Secrets {
   }
 
   redactCut(text: string): { clean: string; unfinished: string } {
-    if (this.#groups.length === 0) return { clean: text, unfinished: '' };
     const tail = Math.max(0, text.length - this.longestForm);
-    const unfinished = this.#forms.reduce((first, form) => Math.min(first, scan(text, tail, form).unfinished), text.length);
+    const partialToken = text.slice(-HOME_TOKEN_LENGTH).search(HOME_TOKEN_START);
+    const start = partialToken === -1 ? text.length : Math.max(0, text.length - HOME_TOKEN_LENGTH) + partialToken;
+    const unfinished = this.#forms.reduce((first, form) => Math.min(first, scan(text, tail, form).unfinished), start);
     const spans = this.#spansIn(text);
-    const cut = spans.find(({ start, end }) => start < unfinished && unfinished < end)?.start ?? unfinished;
-    return { clean: replaceSpans(text.slice(0, cut), spans.filter(({ end }) => end <= cut)), unfinished: text.slice(cut) };
+    const covering = spans.find(({ start, end }) => start < unfinished && unfinished < end)?.start ?? unfinished;
+    const cut = unfinished - covering > Math.max(MOST_HELD, this.longestForm) ? unfinished : covering;
+    const before = spans.filter(({ start }) => start < cut).map((span) => ({ ...span, end: Math.min(span.end, cut) }));
+    return { clean: replaceSpans(text.slice(0, cut), before), unfinished: text.slice(cut) };
   }
 
   #canHoldSecret = (text: string): boolean => {
@@ -265,13 +292,15 @@ export class Secrets {
   };
 
   #spansIn(text: string): Span[] {
-    if (!this.#canHoldSecret(text)) return [];
+    const tokens = homeTokensIn(text);
+    if (!this.#canHoldSecret(text)) return tokens;
     const found = this.#groups.flatMap(({ forms, heads }) => {
       const first = text.search(heads);
       return first === -1 ? [] : forms.flatMap((form) => scan(text, first, form).whole);
     });
     const spans: Span[] = [];
-    for (const span of found.sort((a, b) => a.start - b.start || b.end - a.end)) addSpan(spans, span);
+    // The sort is stable, so a saved secret that is exactly a token keeps its own name.
+    for (const span of [...found, ...tokens].sort((a, b) => a.start - b.start || b.end - a.end)) addSpan(spans, span);
     return spans;
   }
 }
