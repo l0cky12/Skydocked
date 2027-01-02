@@ -17,7 +17,11 @@ const routes = (notifications: Notifications): Route[] => [
   ['GET', '/v1/notifications/bots', () => ok({ bots: notifications.bots() })],
   ['GET', '/v1/notifications/bots/:id', (request) => ok(known(notifications.bot(param(request, 'id')), 'Bot'))],
   ['GET', '/v1/notifications/cards/:id', (request) => ok(known(notifications.card(param(request, 'id')), 'approval card'))],
-  ['PUT', '/v1/notifications/devices/:id', async (request) => ok({ device: notifications.register(DeviceId.parse(param(request, 'id')), await request.body(Registration)) })],
+  ['PUT', '/v1/notifications/devices/:id', async (request) => {
+    // Skydocked Cloud signs its devices in itself and sends `managed` for each of them. A private Home sends the id of the sign-in.
+    const session = request.viaHome && request.homeDevice !== 'managed' ? request.homeDevice : null;
+    return ok({ device: notifications.register(DeviceId.parse(param(request, 'id')), await request.body(Registration), session) });
+  }],
   [
     'DELETE',
     '/v1/notifications/devices/:id',

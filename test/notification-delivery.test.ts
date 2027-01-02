@@ -30,7 +30,7 @@ function setup(quietHours: QuietHours | null = null) {
   const notifications = new Notifications({ home, db, log, secrets, apns, logger: { info() {}, error() {} } });
   notifications.register('phone', Registration.parse({ apnsToken: 'ab'.repeat(32), webhook: 'https://ntfy.sh/skydocked-0123456789abcdef', quietHours }));
   const waiting = () => new Devices(home, secrets).get('phone')?.waiting;
-  return { notifications, send, log, waiting };
+  return { home, db, secrets, apns, notifications, send, log, waiting };
 }
 
 it.for([
@@ -75,6 +75,47 @@ it.for(['queued', 'retry'])('drops a settled approval before a %s delivery', asy
   expect(sendToWebhook).not.toHaveBeenCalled();
   expect(waiting()).toEqual([]);
   expect(notifications.collect('phone')).toEqual([]);
+});
+
+it('announces a reply after the clock of the computer went back', async ({ expect }) => {
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(Date.now() + 2 * 60 * 60_000);
+  const { send, log } = setup();
+  vi.useRealTimers();
+  log.append('chat', [
+    { kind: 'session_created', title: 'Test', origin: { kind: 'chat' } },
+    { kind: 'turn_started', turnId: 't', text: 'hi', context: '' },
+    { kind: 'turn_ended', turnId: 't', status: 'completed', reason: '' },
+  ]);
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+});
+
+it('announces after a start what a crash held back, once, and nothing old', async ({ expect }) => {
+  const { home, db, secrets, notifications, send, log, apns } = setup();
+  const startAgain = () => new Notifications({ home, db, log: new EventLog(db, secrets), secrets, apns, logger: { info() {}, error() {} } });
+  const answer = (turnId: string, text: string) => log.append('chat', [
+    { kind: 'turn_started', turnId, text: 'hi', context: '' },
+    { kind: 'assistant_message', turnId, content: [{ type: 'text', text }], stopReason: 'end_turn', usage: { contextTokens: 1, outputTokens: 1 }, model: 'fake' },
+    { kind: 'turn_ended', turnId, status: 'completed', reason: '' },
+  ]);
+  log.append('chat', [{ kind: 'session_created', title: 'Test', origin: { kind: 'chat' } }]);
+  answer('heard', 'one');
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+  notifications.close();
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(Date.now() - 2 * 60 * 60_000);
+  answer('old', 'two');
+  vi.useRealTimers();
+  answer('missed', 'three');
+
+  const afterCrash = startAgain();
+  afterCrash.tick();
+  await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+  afterCrash.close();
+  const later = startAgain();
+  later.tick();
+  // A test push waits for every earlier delivery on this device.
+  await later.test('phone');
+  later.close();
+  expect(send.mock.calls.map(([, message]) => message.kind)).toEqual(['reply', 'reply', 'test']);
 });
 
 it('holds the results of calls during quiet hours, and counts a failed one as unfinished', async ({ expect }) => {
