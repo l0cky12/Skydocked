@@ -25,7 +25,7 @@ export function planTransfer<T>(
 ): TransferFile {
   const { count, noun, maxMb, copies } = limits;
   const maxBytes = maxMb * MB;
-  const capacity = `The copies may exceed the shared ${maxMb} MiB limit even on an empty profile. You may need to remove copies between imports.`;
+  const capacity = `The copies may exceed the shared ${maxMb} MB limit even on an empty profile. You may need to remove copies between imports.`;
   const parts: TransferFile[] = [];
   let total = 1;
   const visit = (group: readonly T[]): TransferFile => {
@@ -34,7 +34,7 @@ export function planTransfer<T>(
     const copyBytes = stored?.length ? bytes(JSON.stringify(stored)) : 0;
     const problems: string[] = [];
     if (group.length > count) problems.push(`Import accepts up to ${count} ${noun} per file.`);
-    if (bytes(file.text) > maxBytes) problems.push(`Import accepts files up to ${maxMb} MiB.`);
+    if (bytes(file.text) > maxBytes) problems.push(`Import accepts files up to ${maxMb} MB.`);
     if (copyBytes > maxBytes) problems.push(capacity);
 
     if (problems.length) {

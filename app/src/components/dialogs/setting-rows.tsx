@@ -97,7 +97,7 @@ interface PickProps<T> {
   disabled?: boolean;
 }
 export function PickButton<T>({ label, name, choices, value, onPick, disabled }: PickProps<T>) {
-  const entries = choices.map((choice) => ({ label: choice.label, checked: choice.value === value, run: () => onPick(choice.value) }));
+  const entries = choices.map((choice) => ({ label: choice.label, note: choice.note, checked: choice.value === value, run: () => onPick(choice.value) }));
   const chosen = choices.find((choice) => choice.value === value)?.label;
   return (
     <button
@@ -107,7 +107,7 @@ export function PickButton<T>({ label, name, choices, value, onPick, disabled }:
       disabled={disabled}
       aria-haspopup="menu"
       aria-label={`${label}: ${chosen}`}
-      onClick={(event) => openMenu(event.currentTarget, entries, { side: "end", width: 170 })}
+      onClick={(event) => openMenu(event.currentTarget, entries, { side: "end", width: choices.some((choice) => choice.note) ? 230 : 170 })}
     >
       {chosen}
       <Icon name="chevronDown" size={13} />

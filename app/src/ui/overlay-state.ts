@@ -14,6 +14,8 @@ export interface MenuAction {
   readonly label: string;
   readonly icon?: IconName;
   readonly value?: string;
+  /** Explains the action on a second line. */
+  readonly note?: string | undefined;
   readonly danger?: boolean;
   readonly checked?: boolean;
   readonly disabled?: boolean;

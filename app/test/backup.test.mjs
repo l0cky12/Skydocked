@@ -355,7 +355,7 @@ test("byte limits include UTF-8 text and copy metadata, and never drop an oversi
 
   const over = exportWorkspace(world(message + "x"), now);
   assert.equal(size(over), 2 * MB + 1);
-  assert.match(over.warning, /2 MiB/);
+  assert.match(over.warning, /2 MB/);
   const restored = [];
   for (const part of over.parts) {
     assert.equal(part.warning, undefined);
@@ -365,8 +365,8 @@ test("byte limits include UTF-8 text and copy metadata, and never drop an oversi
   }
   assert.deepEqual(restored, world(message + "x").conversations.pip.items);
   const archive = exportConversation(world("界".repeat(MB)), "pip", "json", now, 2);
-  assert.match(archive.warning, /shared 2 MiB/);
-  assert.match(archive.parts[0].warning, /2 MiB/);
+  assert.match(archive.warning, /shared 2 MB/);
+  assert.match(archive.parts[0].warning, /2 MB/);
   assert.equal(archive.parts[1].warning, undefined);
   assert.equal((await imported(archive.parts[1].text))[0].items[0].md, "last");
   assert.equal(exportConversation(world("界".repeat(MB)), "pip", "json", now, 50).warning, undefined);
@@ -378,7 +378,7 @@ test("splitting one conversation also budgets the extra copy metadata", () => {
   const file = exportWorkspace(world("x".repeat(room + 50)), now);
   assert.equal(file.parts.length, 2);
   assert.ok(file.parts.every((part) => !part.warning));
-  assert.match(file.warning, /shared 2 MiB limit/);
+  assert.match(file.warning, /shared 2 MB limit/);
 });
 
 test("splitting a workspace preserves the exact message sequence for every UTF-8 width", async () => {

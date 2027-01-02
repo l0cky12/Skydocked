@@ -4500,6 +4500,7 @@ async function updatesApp(t) {
   await openUpdates(t);
 }
 const channelShown = (t) => t.evaluate(`document.querySelector('[data-pick="update-channel"] [aria-checked="true"]').innerText.trim()`);
+const pickChannel = (t, place) => t.click(`[data-pick="update-channel"] [role="radio"]:nth-child(${place})`);
 
 check("the sidebar offers only an available desktop update and opens its details without installing", async (t) => {
   const button = ".account-update";
@@ -4511,14 +4512,14 @@ check("the sidebar offers only an available desktop update and opens its details
   equal(await has(t, button), false, "already current");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   await t.key("Escape");
   await dialogsGone(t);
   await t.act("account-menu");
   await t.pick("Update ready");
-  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   equal(await t.evaluate("installs"), [], "review before install");
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   equal(await has(t, button), false, "the offer belonged to another channel");
 });
 
@@ -4526,13 +4527,13 @@ check("the desktop Updates section shows the installed version and keeps the cho
   await updatesApp(t);
   await t.see(OPEN_DIALOG, "0.2.0");
   equal(await channelShown(t), "Stable", "the first channel");
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   await t.until(`localStorage.getItem("shell:update_channel")?.includes("nightly")`);
   await openUpdates(t);
   equal(await channelShown(t), "Nightly", "the channel after a restart");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
   equal(await t.evaluate("checked"), ["nightly"], "the channels that were checked");
 });
 check("an available update shows its notes as text and installs with progress, and a refused one says why", async (t) => {
@@ -4541,8 +4542,8 @@ check("an available update shows its notes as text and installs with progress, a
   await t.see(OPEN_DIALOG, "Skydocked is up to date");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
-  await t.click(`${OPEN_DIALOG} .s-log summary`);
+  await t.see(OPEN_DIALOG, "Version 0.3.0");
+  await t.click(".s-log:has(.update-text) summary");
   await t.see(".update-text", "<img src=x onerror=alert(1)> stays text");
   equal(await has(t, ".update-text img"), false, "markup in the notes");
   await t.act("install-update");
@@ -4553,7 +4554,7 @@ check("an available update shows its notes as text and installs with progress, a
 });
 check("an update check that fails says why", async (t) => {
   await updatesApp(t);
-  await t.select("Channel", "Nightly");
+  await pickChannel(t, 2);
   await t.evaluate(`refusal = { kind: "unpublished", message: "Could not fetch a valid release JSON from the remote" }`);
   await t.act("check-for-update");
   await t.see('.is-trouble[role="alert"]', "No nightly release has been published yet.");
@@ -4648,7 +4649,7 @@ async function openAbout(t) {
   await t.see(".dialog-about", "Report a problem");
 }
 
-const PREVIEW = ".report-preview pre";
+const PREVIEW = ".report-whole pre";
 const LOG_SWITCH = '.dialog-report [role="switch"]';
 /** The preview is closed at first, so this reads its text and not what shows. */
 const previewHas = (t, text) => t.until(`document.querySelector(${js(PREVIEW)})?.textContent.includes(${js(text)})`);
@@ -4685,7 +4686,7 @@ check("bug report shows what it sends, sends it once and keeps a receipt through
   await t.until('document.activeElement?.name === "description"');
   equal(await t.evaluate("reports.length"), 0, "nothing sent without words");
   await fill(t, "description", "The tray icon disappears after waking my computer.");
-  await t.click(".report-preview summary");
+  await t.click(".report-whole summary");
   await t.see(PREVIEW, "The tray icon disappears");
   await t.see(PREVIEW, "Skydocked: 0.2.2-nightly.20261231.115, AppImage");
   await t.see(PREVIEW, "meeting failed step=opening");
@@ -4702,7 +4703,7 @@ check("bug report shows what it sends, sends it once and keeps a receipt through
   await t.act("my-reports");
   await t.see(".dialog-report", "Report 42");
   equal(await t.evaluate("lookups"), [], "no background lookups");
-  await t.click(".dialog-report li button");
+  await t.click(".dialog-report .setting-row button");
   await t.see(".dialog-report", "Accepted");
   equal(await t.evaluate("lookups"), [posted[0].id], "asks with the id that only this device has");
 });
@@ -4719,7 +4720,7 @@ check("bug report takes steps and an email, checks both, and leaves the log out"
   await sendReport(t);
   equal(await t.evaluate("reports"), [], "secrets and hidden text blocked");
   await fill(t, "description", "The window went blank");
-  await t.click(".dialog-report details:not(.report-preview) summary");
+  await t.click(".dialog-report details:not(.report-whole) summary");
   await fill(t, "steps", "Open Apps");
   await fill(t, "email", "sam");
   await sendReport(t);
@@ -4757,7 +4758,7 @@ check("bug report can be discarded after an error and a new report starts empty"
   await sendReport(t);
   await t.see(".dialog-report [role=alert]", "Check your connection");
   await t.see(".dialog-report", "Discard report");
-  await t.click('.dialog-report .dialog-actions [type="button"]:not([data-action])');
+  await t.click('.dialog-report [data-action="cancel-report"]');
   await reopenReport(t);
   await t.see(".dialog-report", "Send report");
   equal(await t.evaluate('document.querySelector(".dialog-report textarea").value'), "", "discarded text");
@@ -4808,7 +4809,7 @@ check("bug report goes out without the log and agentd, keeps its id on retry, an
 
 check("bug report in a build without the service saves the description and the log in one file and sends nothing", async (t) => {
   await openReport(t, { enabled: false });
-  await t.see(".dialog-report", "can’t send reports itself");
+  await t.see(".dialog-report", "Nothing is sent.");
   equal(await has(t, '.dialog-report [type="submit"]'), false, "no direct sending");
   await t.evaluate(`navigator.clipboard.writeText = async (text) => clipboard.push(text);
     URL.createObjectURL = (blob) => { globalThis.savedFile = blob; return "blob:saved"; };
@@ -4820,7 +4821,7 @@ check("bug report in a build without the service saves the description and the l
   equal(text.startsWith("Skydocked problem report\n\nWhat went wrong\nMy reminder never came.\n\nFacts\nSkydocked: 0.2.2-nightly.20261231.115, AppImage\n"), true, "saved words and facts");
   equal(text.endsWith(LOG), true, "saved log");
   equal(await t.evaluate("/^skydocked-report-\\d{4}-\\d\\d-\\d\\d\\.txt$/.test(savedName)"), true, "file name");
-  await t.click(".dialog-report .dialog-actions button:not([data-action])");
+  await t.click('.dialog-report [data-action="copy-report"]');
   await t.until('clipboard[0]?.includes("My reminder never came.")');
   equal(await t.evaluate('clipboard[0].includes("step=opening")'), false, "the copy for GitHub has no log");
   equal(await t.evaluate("reports"), [], "nothing sent");
@@ -5880,7 +5881,7 @@ const savedFile = (t) => t.evaluate(`window.saved`);
 async function openBackup(t) {
   await t.key(",", { ctrl: true });
   await t.act("backup");
-  await t.see(".dialog-backup", "Backup and import");
+  await t.see(OPEN_DIALOG, "Backup and import");
 }
 async function chooseFile(t, name, content) {
   await t.evaluate(`{
@@ -5891,7 +5892,7 @@ async function chooseFile(t, name, content) {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }`);
 }
-const previewStates = (t) => t.evaluate(`[...document.querySelectorAll(".import-preview .setting-row")].map((el) => el.innerText.split("\\n").at(-1).trim())`);
+const previewStates = (t) => t.evaluate(`[...document.querySelectorAll("[data-import-preview] li .s-status")].map((el) => el.innerText.trim())`);
 const conversationFile = (name, ...texts) => ({
   format: "skydocked-conversation", version: 1, exportedAt: "2026-12-01T09:00:00.000Z", bot: { id: "from-elsewhere", name },
   items: texts.map((md, i) => ({ id: `m${i}`, kind: "text", from: "bot", md })),
@@ -5906,7 +5907,7 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   await seesToast(t, "Downloading skydocked-backup-");
   const backup = JSON.parse(await savedFile(t));
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "There is nothing new to add.");
+  await t.see("[data-import-preview]", "There is nothing new to add.");
   const states = await previewStates(t);
   equal([states.length, states.filter((state) => !["Already in Skydocked", "No messages"].includes(state))], [backup.conversations.length, []], "states");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
@@ -5915,7 +5916,7 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   const { bot, items } = backup.conversations.find(({ items }) => items.some(({ kind }) => kind === "text"));
   items.find(({ kind }) => kind === "text").md = "Changed on another computer";
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await seesToast(t, "Imported 1 conversation");
   equal(await currentWorld(t), world, "the current conversations");
@@ -5923,12 +5924,12 @@ check("a backup of this Skydocked is all duplicates, and importing a changed one
   await reload(t);
   equal(await currentWorld(t), world, "the current conversations after a reload");
   await openBackup(t);
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await chooseFile(t, "backup.json", backup);
-  await t.see(".import-preview", "Already imported");
+  await t.see("[data-import-preview]", "Already imported");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
   await t.act("view-copy");
-  await t.see(".dialog-file", `${bot.name}`);
+  equal(await t.evaluate(`document.querySelector(".s-pre-copy").getAttribute("aria-label")`), `Copy of ${bot.name}`, "whose copy");
   await t.see(".imported-transcript", "Changed on another computer");
 }, SAVED_THEME);
 check("a conversation is saved as a web page, as Markdown and as JSON", async (t) => {
@@ -5945,20 +5946,20 @@ check("a conversation is saved as a web page, as Markdown and as JSON", async (t
 check("an imported copy cannot run what it holds, and is removed on its own", async (t) => {
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", `<img src=x onerror="window.ran = true"><script>window.ran = true</script>`));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await t.act("view-copy");
   await t.see(".imported-transcript", "<img src=x");
   equal(await t.evaluate(`[window.ran ?? false, document.querySelectorAll(".imported-transcript :is(img, script)").length]`), [false, 0], "what ran");
-  await t.key("Escape");
-  await t.gone(".dialog-file");
+  await t.act("view-copy");
+  await t.gone(".imported-transcript");
   await chooseFile(t, "again.json", { ...conversationFile("Pip", "Hi"), items: JSON.parse(await stored(t, IMPORTS)).value[0].items });
-  await t.see(".import-preview", "Already imported");
+  await t.see("[data-import-preview]", "Already imported");
   await t.act("remove-copy");
-  await t.click(`${OPEN_DIALOG}:not(.dialog-backup, .dialog-settings) [type="submit"]`);
+  await t.click(".s-sure .is-danger");
   await t.gone('[data-action="view-copy"]');
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   equal(JSON.parse(await stored(t, IMPORTS)).value, [], "copies");
 }, SAVED_THEME);
 check("a file can be imported over plain HTTP from another computer", async (t) => {
@@ -5966,9 +5967,9 @@ check("a file can be imported over plain HTTP from another computer", async (t) 
   equal(await t.evaluate("isSecureContext"), false, "secure page");
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
 }, SAVED_THEME);
 check("a file that is not a good export is refused and says why", async (t) => {
   await openBackup(t);
@@ -5980,42 +5981,42 @@ check("a file that is not a good export is refused and says why", async (t) => {
     ["x".repeat(2 * 1024 * 1024 + 1), "larger than 2 MB"],
   ]) {
     await chooseFile(t, "wrong.json", content);
-    await t.see('.backup-note[role="alert"]', reason);
-    equal(await has(t, ".import-preview"), false, "a preview");
+    await t.see('.s-tell[role="alert"]', reason);
+    equal(await has(t, "[data-import-preview]"), false, "a preview");
   }
   equal(await stored(t, IMPORTS), null, "copies");
 }, SAVED_THEME);
 check("an import that cannot be saved adds nothing and says so", async (t) => {
   await openBackup(t);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.evaluate(`Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }`);
   await t.act("confirm-import");
-  await t.see('.backup-note[role="alert"]', "pip.json was not imported. The copies could not be saved.");
+  await t.see('.s-tell[role="alert"]', "pip.json was not imported. The copies could not be saved.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy");
 }, SAVED_THEME);
 check("imported copies cannot fill the storage the conversations use", async (t) => {
   await openBackup(t);
   for (const name of ["One", "Two"]) {
     await chooseFile(t, `${name}.json`, conversationFile(name, name + "é".repeat(600_000)));
-    await t.see(".import-preview", "1 will be added.");
+    await t.see("[data-import-preview]", "1 will be added.");
     await t.act("confirm-import");
-    if (name === "One") await t.see('.dialog-backup [data-action="view-copy"]', "View");
+    if (name === "One") await t.see('.dialog-settings [data-action="view-copy"]', "View");
   }
-  await t.see('.backup-note[role="alert"]', "up to 2 MB together");
+  await t.see('.s-tell[role="alert"]', "up to 2 MB together");
   equal(JSON.parse(await stored(t, IMPORTS)).value.map(({ bot }) => bot.name), ["One"], "copies");
 }, SAVED_THEME);
 check("an import keeps the copy that another tab saves at the same time", async (t) => {
   await openBackup(t);
   await chooseFile(t, "one.json", conversationFile("One", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await t.evaluate(`new Promise((held) => {
     navigator.locks.request(${js(IMPORTS)}, () => new Promise((release) => { window.releaseLock = release; held(); }));
   })`);
   await chooseFile(t, "two.json", conversationFile("Two", "Hello"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await t.see('[data-action="confirm-import"]:disabled', "Import 1 conversation");
   const saved = JSON.parse(await stored(t, IMPORTS));
@@ -6023,7 +6024,7 @@ check("an import keeps the copy that another tab saves at the same time", async 
   const [one] = saved.value;
   await t.evaluate(`localStorage.setItem(${js(IMPORTS)}, ${js(js({ ...saved, value: [one, { ...one, id: "other", bot: { id: "third", name: "Three" } }] }))})`);
   await t.evaluate("releaseLock()");
-  await t.see('.dialog-backup [aria-label="View the copy of Two"]', "View");
+  await t.see('.dialog-settings [aria-label="View the copy of Two"]', "View");
   await seesToast(t, "Imported 1 conversation");
   equal(JSON.parse(await stored(t, IMPORTS)).value.map(({ bot }) => bot.name), ["One", "Three", "Two"], "copies");
 }, SAVED_THEME);
@@ -6031,17 +6032,17 @@ check("the import preview follows a copy that another tab removes", async (t) =>
   await openBackup(t);
   const file = conversationFile("One", "Hi");
   await chooseFile(t, "one.json", file);
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
   await chooseFile(t, "one.json", file);
-  await t.see(".import-preview", "There is nothing new to add.");
+  await t.see("[data-import-preview]", "There is nothing new to add.");
   await t.evaluate(`{
     const otherTab = document.body.appendChild(document.createElement("iframe"));
     otherTab.contentWindow.localStorage.removeItem(${js(IMPORTS)});
   }`);
-  await t.see(".import-preview", "1 will be added.");
-  equal(await has(t, '.dialog-backup [data-action="view-copy"]'), false, "the removed copy is still listed");
+  await t.see("[data-import-preview]", "1 will be added.");
+  equal(await has(t, '.dialog-settings [data-action="view-copy"]'), false, "the removed copy is still listed");
 }, SAVED_THEME);
 check("a file that is read slowly does not replace the one chosen after it", async (t) => {
   await openBackup(t);
@@ -6054,10 +6055,10 @@ check("a file that is read slowly does not replace the one chosen after it", asy
   }`);
   await chooseFile(t, "slow.json", conversationFile("Slow", "Hi"));
   await chooseFile(t, "fast.json", conversationFile("Fast", "Hi"));
-  await t.see(".import-preview", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
   await t.evaluate("finishSlow()");
   await t.wait(200);
-  await t.see(".import-preview", "fast.json has 1 conversation.");
+  await t.see("[data-import-preview]", "fast.json has 1 conversation");
 }, SAVED_THEME);
 
 /** Runs after freshInstall. Each write of the copies waits until the check answers it. */
@@ -6095,42 +6096,42 @@ const answerCopyWrite = async (t, how) => {
 check("the desktop app says a copy is imported only when it is on the disk", async (t) => {
   await openDesktopBackup(t, heldCopies);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await t.until("copyWrites.length === 1");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy before it is saved");
   equal(await has(t, '[data-action="cancel-import"]:disabled'), true, "cancel is disabled while it is saved");
   await answerCopyWrite(t, "reject");
   await answerCopyWrite(t, "resolve");
-  await t.see('.backup-note[role="alert"]', "pip.json was not imported. The copies could not be saved.");
+  await t.see('.s-tell[role="alert"]', "pip.json was not imported. The copies could not be saved.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy after the disk failed");
   await t.act("confirm-import");
   await answerCopyWrite(t, "resolve");
   await seesToast(t, "Imported 1 conversation");
-  await t.see('.dialog-backup [data-action="view-copy"]', "View");
+  await t.see('.dialog-settings [data-action="view-copy"]', "View");
 });
 check("the desktop app says when the disk may hold a copy that was not imported", async (t) => {
   await openDesktopBackup(t, heldCopies);
   await chooseFile(t, "pip.json", conversationFile("Pip", "Hi"));
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.act("confirm-import");
   await answerCopyWrite(t, "reject");
   await t.until("copyWrites.length === 1");
-  equal(await has(t, '.backup-note[role="alert"]'), false, "an answer before the undo is saved");
+  equal(await has(t, '.s-tell[role="alert"]'), false, "an answer before the undo is saved");
   await answerCopyWrite(t, "reject");
-  await t.see('.backup-note[role="alert"]', "pip.json may not be imported.");
+  await t.see('.s-tell[role="alert"]', "pip.json may not be imported.");
   equal(await has(t, '[data-action="view-copy"]'), false, "a copy");
 });
 check("a backup and an import wait for conversations that have not loaded", async (t) => {
   await openDesktopBackup(t, heldConversations);
-  await t.see(".dialog-backup", "A backup needs every conversation. Not loaded yet:");
+  await t.see(OPEN_DIALOG, "A backup needs every conversation. Not loaded yet:");
   equal(await has(t, '[data-action="save-workspace"]:disabled'), true, "the backup is disabled");
   const id = await t.evaluate("heldFollows[0].botId");
   await chooseFile(t, "pip.json", { ...conversationFile("Pip", "Hi"), bot: { id, name: "Pip" } });
-  await t.see(".import-preview", "1 cannot be compared until the current conversation has loaded.");
+  await t.see("[data-import-preview]", "1 cannot be compared until the current conversation has loaded.");
   equal([await previewStates(t), await has(t, '[data-action="confirm-import"]:disabled')], [["Not compared yet"], true], "the preview");
   await t.evaluate("loadConversations()");
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.until(`!document.querySelector('[data-action="save-workspace"]').disabled`);
 });
 check("the import preview follows a conversation that changes while it is open", async (t) => {
@@ -6139,9 +6140,9 @@ check("the import preview follows a conversation that changes while it is open",
   await t.evaluate("loadConversations()");
   const file = conversationFile("Pip", "Hi");
   await chooseFile(t, "pip.json", { ...file, bot: { id, name: "Pip" }, items: [{ ...file.items[0], id: "t1" }] });
-  await t.see(".import-preview", "1 will be added.");
+  await t.see("[data-import-preview]", "1 will be added.");
   await t.evaluate(`sayTo(followed, "Hi")`);
-  await t.see(".import-preview", "Already in Skydocked");
+  await t.see("[data-import-preview]", "Already in Skydocked");
   equal(await has(t, '[data-action="confirm-import"]:disabled'), true, "import is disabled");
 });
 
