@@ -90,6 +90,7 @@ import { PageStore } from './pages/store.js';
 import { pageTools } from './pages/tools.js';
 import { ToolPolicy } from './policy.js';
 import { killOwned, sandboxProblem } from './process.js';
+import { pathOutside } from './program-path.js';
 import type { Provider } from './provider.js';
 import { ProviderAccounts } from './provider-accounts.js';
 import { Orchestrator } from './multi-agent/orchestrator.js';
@@ -183,6 +184,9 @@ async function release(releases: Cleanup[]): Promise<void> {
 }
 
 async function start(config: Config, override: Override, releases: Cleanup[]): Promise<Daemon> {
+  // agentd starts bubblewrap, the keyring, a browser and other programs by name. A Bot's command must not be able to replace them.
+  const commandPath = process.env.PATH;
+  if (commandPath !== undefined) process.env.PATH = pathOutside(config.workspace, commandPath);
   let reloadBrowserTrust = () => {};
   releases.push(initializeTrustedCAs(config.home, () => reloadBrowserTrust()));
   const token = loadOrCreateToken(config.home);
@@ -284,7 +288,7 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
     await network.open().catch((error: unknown) => logger.error('Home cannot use hosts on the network of its owner', describeError(error)));
   }
   const builtIn = builtInTools({ config, workspace, secrets, memory, skills, availableSkills });
-  const tools = new ToolRegistry([...builtIn, memorySourceTool({ memory, log }), ...commandTools({ config, workspace, secrets, isLocal: false }), webSearch(secrets, config.outputLimitBytes, homeRoute?.dial), openInBrowser(secrets, process.platform === 'win32' && !homeRoute), weather(secrets, config.outputLimitBytes, homeRoute?.dial), askQuestionTool(), ...pageTools({ ...pages, outputLimitBytes: config.outputLimitBytes })], mcp, policy);
+  const tools = new ToolRegistry([...builtIn, memorySourceTool({ memory, log }), ...commandTools({ config, workspace, secrets, commandPath, isLocal: false }), webSearch(secrets, config.outputLimitBytes, homeRoute?.dial), openInBrowser(secrets, process.platform === 'win32' && !homeRoute), weather(secrets, config.outputLimitBytes, homeRoute?.dial), askQuestionTool(), ...pageTools({ ...pages, outputLimitBytes: config.outputLimitBytes })], mcp, policy);
   const stopping = new AbortController();
   releases.push(() => stopping.abort());
   const checkedCommandTools = async () => {
@@ -300,7 +304,7 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
       const proxy = await startPublicProxy(isBrowsable, homeRoute.dial, commandProxy);
       releases.push(() => proxy.close());
     }
-    return commandTools({ config, workspace, secrets, isLocal: true, ...(commandProxy && { commandProxy }) });
+    return commandTools({ config, workspace, secrets, commandPath, isLocal: true, ...(commandProxy && { commandProxy }) });
   };
   // The check starts processes, which takes a while on Windows. agentd already answers, but no Bot takes a step before the check ends.
   const localCommands = checkedCommandTools().catch((error: unknown) => {

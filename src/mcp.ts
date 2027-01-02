@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { existsSync, mkdirSync, realpathSync } from 'node:fs';
-import { delimiter, dirname, isAbsolute } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { delimiter, isAbsolute } from 'node:path';
 import type { Readable } from 'node:stream';
 import { runInNewContext } from 'node:vm';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -10,11 +10,12 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { ListToolsResultSchema, ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { z } from 'zod';
-import { isInside, mcpFolder, type Config, type McpServerConfig } from './config.js';
+import { mcpFolder, type Config, type McpServerConfig } from './config.js';
 import { errorMessage, type Logger } from './logger.js';
 import { describeError } from './log-fields.js';
 import { renderText } from './output.js';
 import { ownerEnv } from './process.js';
+import { pathOutside } from './program-path.js';
 import type { ToolSpec } from './provider.js';
 import type { Secrets } from './secrets.js';
 import type { Tool, ToolContext, ToolOutput } from './tools.js';
@@ -59,17 +60,9 @@ export type McpServer = {
   toolFailed?(tool: string, message: string): void;
 };
 
-function leadsInto(root: string, path: string): boolean {
-  if (existsSync(path) && isInside(root, realpathSync(path))) return true;
-  const parent = dirname(path);
-  return parent !== path && leadsInto(root, parent);
-}
-
-/** An MCP server runs outside the sandbox, so its PATH must not name a folder that a sandboxed command can write to. */
 export function serverEnv(workspace: string): Record<string, string> {
-  const { PATH = '', ...inherited } = getDefaultEnvironment();
-  const folders = PATH.split(delimiter).filter((folder) => isAbsolute(folder) && !leadsInto(workspace, folder));
-  return { ...inherited, PATH: folders.join(delimiter) || '/usr/bin:/bin' };
+  const { PATH, ...inherited } = getDefaultEnvironment();
+  return { ...inherited, PATH: pathOutside(workspace, PATH) };
 }
 
 export function openStdio(command: string, args: string[], cwd: string, env: Record<string, string>) {
