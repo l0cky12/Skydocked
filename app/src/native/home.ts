@@ -95,23 +95,23 @@ interface SyncStatus {
 
 /** What to tell the person about their bots. It never says a change saved before Skydocked Home confirmed it. */
 export function syncWords({ state, error, unsaved }: SyncStatus): { label: string; note: string } {
-  const kept = "Your bot changes are kept on this device.";
+  const kept = "Your Bot changes are kept on this device.";
   switch (state) {
     case "loading":
       return { label: "Checking Skydocked Home…", note: unsaved ? kept : "" };
     case "pending":
-      return { label: "Saving bot changes…", note: "They are not in Skydocked Home until this finishes." };
+      return { label: "Saving Bot changes…", note: "They are not in Skydocked Home until this finishes" };
     case "saved":
       return { label: "Bots saved to Skydocked Home", note: "" };
     case "unsent":
       return {
-        label: "Bot changes have not saved to Skydocked Home",
-        note: "Skydocked kept them on this device since it last closed. Save them, or reload the saved bots to discard them.",
+        label: "Bot changes are not saved to Home yet",
+        note: "Skydocked keeps them on this device until they are saved",
       };
     case "conflict":
       return {
         label: "Bots changed on another device",
-        note: unsaved ? "Your changes on this device have not saved. Reload the saved bots to discard them." : "",
+        note: unsaved ? "Your changes on this device are not saved. Load Home’s version to throw them away." : "",
       };
     case "offline":
       return unsaved

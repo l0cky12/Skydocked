@@ -35,12 +35,12 @@ test("the words never say a bot change saved before Skydocked Home confirmed it"
     assert.match(`${label} ${note}`, /this device|Saving|Checking/, state);
   }
   assert.equal(syncWords(status("saved")).label, "Bots saved to Skydocked Home");
-  assert.equal(syncWords(status("pending")).label, "Saving bot changes…");
+  assert.equal(syncWords(status("pending")).label, "Saving Bot changes…");
   assert.equal(syncWords(status("offline", { error: "No connection." })).label, "Skydocked Home is offline");
   const offline = syncWords(status("offline", { unsaved: true, error: "No connection." }));
   assert.equal(offline.label, "Bot changes are only on this device");
   assert.match(offline.note, /No connection\. They have not saved to Skydocked Home/);
-  assert.match(syncWords(status("unsent", { unsaved: true })).label, /have not saved/);
+  assert.match(syncWords(status("unsent", { unsaved: true })).label, /are not saved to Home yet/);
   assert.equal(syncWords(status("conflict")).note, "");
 });
 
@@ -122,7 +122,7 @@ test("a device copy from an older revision is a conflict that keeps the copy unt
   await sync.refresh();
   assert.deepEqual([sync.status.get().state, sync.status.get().unsaved], ["conflict", true]);
   assert.equal(shown[0].name, "Ada here");
-  assert.match(syncWords(sync.status.get()).note, /have not saved/);
+  assert.match(syncWords(sync.status.get()).note, /are not saved/);
   await sync.refresh(true);
   assert.deepEqual(sync.status.get(), { state: "saved", error: "", unsaved: false });
   assert.equal(shown[0].name, "Ada elsewhere");

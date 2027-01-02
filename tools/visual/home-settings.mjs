@@ -26,6 +26,9 @@ check("opening an empty account leaves the move available until the first explic
 
 const openSettings = (t, page) => t.key(",", { ctrl: true }).then(() => t.click(`[data-page="${page}"]`));
 const openHomeSignIn = (t) => openSettings(t, "account").then(() => t.click('[data-action="open-home"]'));
+const WAYS = ["sync", "open", "move"];
+const pickWay = (t, way) => t.click(`[data-pick="home-way"] > :nth-child(${WAYS.indexOf(way) + 1})`);
+const picked = (t) => t.evaluate("document.querySelector('[data-pick=\"home-way\"] [aria-checked=true] b').innerText");
 
 check("Home Vault keeps a draft on transient failure and dismisses it on revocation", async (t) => {
   await launch(t, true, { capabilities: { deployment: "private", vault: true } });
@@ -156,24 +159,22 @@ check("default Home sign-in keeps the device workspace open, including after res
     await t.click(`[name=${name}]`);
     await t.type(value);
   }
-  await t.click('.home-settings [type="submit"]');
-  await t.see(".home-settings", "Upload settings");
-  const shown = await t.evaluate(`[...document.querySelectorAll(".home-settings .setting-row")]
-    .filter(row => row.querySelector("small")?.textContent.startsWith("This device · "))
-    .map(row => row.querySelector("b").textContent)`);
-  assert.deepEqual(shown, ["Theme", "Accent", "Density", "Spell check", "Line wrapping"]);
+  await t.click('.settings-sheet [type="submit"]');
+  await t.see(".settings-sheet", "Upload settings");
+  const shown = await t.evaluate(`[...document.querySelectorAll(".settings-sheet .s-split tbody th")].map(name => name.textContent)`);
+  assert.deepEqual(shown, ["Theme", "Accent", "Density", "Spell check", "Word wrap"]);
   await t.click("[data-action=use-local]");
-  await t.see(".home-settings", "Up to date");
+  await t.see(".settings-sheet", "Up to date");
   assert.equal(await t.evaluate("calls.some(c => c.command === 'home_switch')"), false);
   assert.equal(await t.evaluate("calls.find(c => c.command === 'home_login').args.bots.length"), 0);
   await t.open(t.url);
   await t.until('document.querySelector("#sidebar [data-bot]")');
   await openSettings(t, "account");
-  await t.until('document.querySelector("[data-action=open-home]") || document.querySelector(".settings-back")');
+  await t.until('document.querySelector("[data-action=open-home]") || document.querySelector("[data-action=settings-back]")');
   if (await t.evaluate('Boolean(document.querySelector("[data-action=open-home]"))')) await t.click('[data-action="open-home"]');
-  await t.see(".home-settings", "Up to date");
+  await t.see(".settings-sheet", "Up to date");
   await t.click("[data-action=disconnect-sync]");
-  await t.see(".home-settings", "Sign in");
+  await t.see(".settings-sheet", "Sign in");
   assert.equal(await t.evaluate("calls.some(c => c.command === 'home_switch')"), false);
 }, { query: "", width: 420, height: 820 });
 
@@ -183,23 +184,23 @@ for (const move of [false, true]) {
     await t.key(",", { ctrl: true });
     await t.click('[data-page="account"]');
     await t.click('[data-action="open-home"]');
-    await t.see(".home-settings", "Sign in");
-    assert.equal(await t.evaluate("document.querySelector('[name=move]').checked"), false);
-    if (!move) await t.click("[name=remote]");
+    await t.see(".settings-sheet", "Sign in");
+    assert.equal(await picked(t), "Sync settings only");
+    if (!move) await pickWay(t, "open");
     if (move) {
-      await t.click("[name=move]");
-      await t.see(".home-settings", "provider secrets stay here");
-      await t.see(".home-settings", "Event routines arrive paused");
+      await pickWay(t, "move");
+      await t.see(".settings-sheet", "permissions, keys and sign-ins stay here");
+      await t.see(".settings-sheet", "Event routines arrive paused");
     }
     assert.ok(await t.evaluate("document.querySelector('.settings-page').scrollWidth <= document.querySelector('.settings-page').clientWidth"));
     for (const [name, value] of [["server", "https://skydocked.test"], ["email", "owner@skydocked.test"], ["password", "test-password"]]) {
       await t.click(`[name=${name}]`);
       await t.type(value);
     }
-    await t.click('.home-settings [type="submit"]');
+    await t.click('.settings-sheet [type="submit"]');
     await t.until("calls.some(c => c.command === 'home_switch')");
     const calls = await t.evaluate("calls.filter(c => ['save_document','home_login','home_switch'].includes(c.command))");
-    assert.equal(await t.evaluate("document.querySelector('.home-progress').innerText"), "Opening your bots…");
+    assert.equal(await t.evaluate("document.querySelector('.home-progress').innerText"), "Opening your Bots…");
     assert.deepEqual([...new Set(await t.evaluate("calls.filter(c => c.account !== undefined).map(c => c.account)"))], ["0"]);
     assert.deepEqual(calls.slice(-3).map(({ command }) => command), ["save_document", "home_login", "home_switch"]);
     const { bots, ...login } = calls.at(-2).args;
@@ -218,42 +219,42 @@ check("move reviews, refreshes and cancels queued messages without automatically
     { sessionId: "new-chat", id: "same", position: "2", revision: "new", text: "Reachable message" },
   ];
   const storeQueue = (items) => t.evaluate(`sessionStorage.setItem("queue", ${JSON.stringify(JSON.stringify(items))})`);
-  const button = (name) => t.mark(`[...document.querySelectorAll(".home-settings button:not(:disabled)")].find((el) => el.innerText === ${JSON.stringify(name)})`);
+  const button = (name) => t.mark(`[...document.querySelectorAll(".settings-sheet button:not(:disabled)")].find((el) => el.innerText === ${JSON.stringify(name)})`);
   const enter = async (name, value) => {
     await t.click(`[name=${name}]`);
     await t.type(value);
   };
   await storeQueue(queue);
-  await t.click("[name=move]");
+  await pickWay(t, "move");
   await button("Review queued messages");
-  await t.see(".home-move-review", "Hidden message");
-  await button("Cancel queued message");
+  await t.see("[data-queue]", "Hidden message");
+  await button("Cancel message");
   await button("Keep message");
-  await button("Back to move");
+  await button("Hide list");
   assert.equal(await t.evaluate("calls.some(c => c.args?.cancel)"), false);
 
   await enter("email", "owner@skydocked.test");
   await enter("password", "test-password");
-  await t.click('.home-settings [type="submit"]');
-  await t.see(".home-move-review", "Hidden message");
+  await t.click('.settings-sheet [type="submit"]');
+  await t.see("[data-queue]", "Hidden message");
   assert.equal(await t.evaluate("calls.some(c => c.command === 'home_login')"), false);
   assert.equal(await t.evaluate("document.querySelector('[name=password]').value"), "");
   assert.ok(await t.evaluate(notScrolling));
-  await button("Cancel queued message");
+  await button("Cancel message");
   await storeQueue([{ ...queue[0], revision: "edited", text: "Edited hidden message" }, queue[1]]);
-  await button("Confirm cancellation");
-  await t.see(".home-move-review [role=alert]", "This queued message changed");
+  await button("Cancel it");
+  await t.see("[data-queue] [role=alert]", "This queued message changed");
   await button("Refresh list");
-  await t.see(".home-move-review", "Edited hidden message");
+  await t.see("[data-queue]", "Edited hidden message");
 
-  await button("Cancel queued message");
-  await button("Confirm cancellation");
-  await t.see(".home-move-review", "Reachable message");
-  await t.until("!document.querySelector('.home-move-review').innerText.includes('Edited hidden message')");
-  await button("Cancel queued message");
-  await button("Confirm cancellation");
-  await t.see(".home-move-review", "No queued messages");
-  await button("Back to move");
+  await button("Cancel message");
+  await button("Cancel it");
+  await t.see("[data-queue]", "Reachable message");
+  await t.until("!document.querySelector('[data-queue]').innerText.includes('Edited hidden message')");
+  await button("Cancel message");
+  await button("Cancel it");
+  await t.see("[data-queue]", "No queued messages");
+  await button("Hide list");
   assert.deepEqual(await t.evaluate("calls.filter(c => c.args?.cancel).map(c => c.args.cancel)"), [
     { position: "1", revision: "obsolete" },
     { position: "1", revision: "edited" },
@@ -262,7 +263,7 @@ check("move reviews, refreshes and cancels queued messages without automatically
   assert.equal(await t.evaluate("calls.filter(c => c.command === 'home_login').length"), 0);
   assert.equal(await t.evaluate("calls.some(c => c.command === 'home_switch')"), false);
   await enter("password", "test-password");
-  await t.click('.home-settings [type="submit"]');
+  await t.click('.settings-sheet [type="submit"]');
   await t.until("calls.some(c => c.command === 'home_switch')");
   assert.equal(await t.evaluate("calls.filter(c => c.command === 'home_login').length"), 1);
 }, { query: "theme=dark", width: 420, height: 820 });
@@ -273,13 +274,13 @@ check("a rejected edit offers the saved home and supports signing out", async (t
   await t.pick("Pin");
   await t.see(".home-notice", "Bots changed on another device");
   await t.click(".home-notice button");
-  await t.see(".home-settings", "owner@skydocked.test");
-  await t.mark("[...document.querySelectorAll('.home-settings button')].find(el => el.innerText === 'Reload saved bots')");
-  await t.click(".dialog-small[open] [type=submit]");
-  await t.see(".home-settings", "Bots saved to Skydocked Home");
+  await t.see(".settings-sheet", "owner@skydocked.test");
+  await t.act("load-home-bots");
+  await t.click(".s-sure .is-danger");
+  await t.see(".settings-sheet", "Bots saved to Skydocked Home");
   await t.gone(".home-notice");
-  await t.click(".home-settings button");
-  await t.click(".dialog-small[open] [type=submit]");
+  await t.act("home-sign-out");
+  await t.click(".s-sure .is-danger");
   await t.until("calls.some(c => c.command === 'home_switch')");
   assert.deepEqual(await t.evaluate("calls.filter(c => ['home_logout','home_switch'].includes(c.command)).map(c => c.command)"), ["home_logout", "home_switch"]);
 }, { query: "theme=dark" });
@@ -293,21 +294,21 @@ check("a managed Skydocked Cloud asks for the email and password only", async (t
   assert.deepEqual(await t.evaluate("[...document.querySelectorAll('.settings-nav [data-page]')].map((el) => el.dataset.page).filter((id) => ['account', 'cloud', 'home', 'boxes', 'byo-cloud'].includes(id))"), ["account", "boxes"]);
   await t.click('[data-page="account"]');
   await t.click('[data-action="open-home"]');
-  await t.see(".home-settings", "cloud.skydocked.test");
-  await t.see(".home-settings", "Sync theme");
+  await t.see(".settings-sheet", "cloud.skydocked.test");
+  await t.see(".settings-sheet", "Theme, accent, density, spell check and word wrap");
   assert.equal(await t.evaluate("document.querySelector('[name=server]')"), null);
   assert.ok(await t.evaluate(notScrolling));
-  await t.click("[name=move]");
+  await pickWay(t, "move");
   for (const [name, value] of [["email", "owner@skydocked.test"], ["password", "test-password"]]) {
     await t.click(`[name=${name}]`);
     await t.type(value);
   }
-  await t.click('.home-settings [type="submit"]');
-  await t.see(".home-settings", "Skydocked Home needs a Skydocked Cloud plan.");
+  await t.click('.settings-sheet [type="submit"]');
+  await t.see(".settings-sheet", "Skydocked Home needs a Skydocked Cloud plan.");
   const login = await t.evaluate("calls.find((c) => c.command === 'home_login').args");
   assert.deepEqual({ ...login, bots: undefined }, { server: "https://cloud.skydocked.test", email: "owner@skydocked.test", password: "test-password", move: true, bots: undefined });
   // The native message stands alone. Nothing is added to tell the person how to try again.
-  assert.equal(await t.evaluate("document.querySelector('.home-settings > [role=alert]').innerText"), "Skydocked Home needs a Skydocked Cloud plan.");
+  assert.equal(await t.evaluate("document.querySelector('.settings-sheet [role=alert]').innerText"), "Skydocked Home needs a Skydocked Cloud plan.");
   assert.equal(await t.evaluate("calls.some((c) => c.command === 'home_switch')"), false);
 }, { query: "theme=dark", width: 420, height: 820 });
 
@@ -376,9 +377,9 @@ check("while agentd does not answer, Boxes still shows BYO Cloud and Account sti
   assert.equal(await t.evaluate("document.querySelector('.boxes-page [aria-label=\"BYO Cloud\"] h3').innerText"), "BYO Cloud");
   await t.click('[data-page="account"]');
   await t.see(".settings-page", "agentd does not answer.");
-  assert.ok(await t.evaluate("parseFloat(getComputedStyle(document.querySelector('.home-link')).marginTop)") > 16);
+  assert.ok(await t.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-part=\"Sync settings\"]')).marginTop)") > 16);
   await t.click('[data-action="open-home"]');
-  await t.see(".home-settings", "Sign in");
+  await t.see(".settings-sheet", "Sign in");
 }, { query: "theme=dark" });
 
 check("with Skydocked Home, the sidebar and the share dialog show the Home account", async (t) => {
@@ -391,9 +392,9 @@ check("with Skydocked Home, the sidebar and the share dialog show the Home accou
 check("without a managed address, an operator enters the service address", async (t) => {
   await launch(t, false);
   await openHomeSignIn(t);
-  await t.see(".home-settings", "Skydocked Cloud service address");
+  await t.see(".settings-sheet", "Skydocked Cloud service address");
   assert.equal(await t.evaluate("document.querySelector('[name=server]').placeholder"), "https://");
-  assert.doesNotMatch(await t.evaluate("document.querySelector('.home-settings').innerText"), /\.com|\.org|\.net/);
+  assert.doesNotMatch(await t.evaluate("document.querySelector('.settings-sheet').innerText"), /\.com|\.org|\.net/);
 }, { query: "theme=dark" });
 
 check("Account keeps the Skydocked Cloud plan, reserves the Home box and leads to the sign-in", async (t) => {
@@ -407,35 +408,35 @@ check("Account keeps the Skydocked Cloud plan, reserves the Home box and leads t
   };
   await launch(t, false, { cloud: { state: "signed_in", account } });
   await openSettings(t, "account");
-  await t.see(".cloud", "Manage billing");
-  await t.see(".cloud", "Skydocked Home runs on this box");
+  await t.see('[data-part="Skydocked Cloud"]', "Manage billing");
+  await t.see('[data-part="Skydocked Cloud"]', "Skydocked Home runs on this box");
   assert.doesNotMatch(await t.evaluate("document.querySelector('.settings-page').innerText"), /Sam Okafor|fictional/);
   assert.deepEqual(await t.evaluate("[...document.querySelectorAll('[data-open-box]')].map((el) => el.dataset.openBox)"), ["work"]);
   await t.click('[aria-label="More for Home box"]');
   assert.deepEqual(await t.evaluate("[...document.querySelectorAll('.menu [role^=menuitem]')].map((el) => el.innerText.trim())"), ["Restart"]);
   await t.key("Escape");
   await t.click('[data-action="open-home"]');
-  await t.see(".home-settings", "Sign in");
+  await t.see(".settings-sheet", "Sign in");
   assert.equal(await t.evaluate("document.querySelectorAll('.dialog-settings').length"), 1);
-  await t.click(".settings-back");
-  await t.see(".cloud", "Manage billing");
+  await t.click("[data-action=settings-back]");
+  await t.see('[data-part="Skydocked Cloud"]', "Manage billing");
   assert.equal(await t.evaluate("document.activeElement.dataset.action"), "open-home");
   await t.click('[data-action="open-home"]');
-  await t.see(".home-settings", "Sign in");
+  await t.see(".settings-sheet", "Sign in");
   await t.click('[data-page="account"]');
-  await t.see(".cloud", "Manage billing");
+  await t.see('[data-part="Skydocked Cloud"]', "Manage billing");
 }, { query: "theme=dark" });
 
 check("signed in to Skydocked Home, Account has its status and sign-out, and no billing or box controls", async (t) => {
   await launch(t, true);
   await openSettings(t, "account");
-  await t.see(".home-settings", "owner@skydocked.test");
-  await t.see(".home-settings", "Skydocked Cloud, skydocked.test");
-  await t.see(".home-settings", "Bots saved to Skydocked Home");
-  await t.see(".home-settings", "No message drafts");
-  await t.see(".home-settings", "Sign out");
-  await t.see(".home-settings", "Plan and billing cannot be changed while you are signed in to Skydocked Home.");
-  assert.equal(await t.evaluate("document.querySelectorAll('.cloud, [data-action^=cloud-], [data-open-box]').length"), 0);
+  await t.see(".settings-sheet", "owner@skydocked.test");
+  await t.see(".settings-sheet", "Skydocked Cloud, skydocked.test");
+  await t.see(".settings-sheet", "Bots saved to Skydocked Home");
+  await t.see(".settings-sheet", "No message drafts");
+  await t.see(".settings-sheet", "Sign out");
+  await t.see(".settings-sheet", "To change your plan or billing, sign out of Skydocked Home first.");
+  assert.equal(await t.evaluate("document.querySelectorAll('.cloud-sign-in, [data-action^=cloud-], [data-open-box]').length"), 0);
   assert.doesNotMatch(await t.evaluate("document.querySelector('.settings-page').innerText"), /Start over/);
   assert.equal(await t.evaluate("calls.some((c) => ['cloud_view', 'act_on_cloud'].includes(c.command))"), false);
 }, { query: "theme=dark" });
@@ -486,7 +487,7 @@ check("onboarding leads to the Skydocked Home sign-in", async (t) => {
   await launch(t, false, { cloudUrl: "https://cloud.skydocked.test" });
   await t.see(".onboarding", "Already have a Skydocked Cloud plan?");
   await t.click('.onboarding [data-action="open-home"]');
-  await t.see(".home-settings", "cloud.skydocked.test");
+  await t.see(".settings-sheet", "cloud.skydocked.test");
 }, { query: "theme=dark&onboarding" });
 
 check("setup in Skydocked Home says where a key is stored, and offers no install", async (t) => {
@@ -512,11 +513,11 @@ check("discarding a bot edit after starting offline leaves message drafts on the
   await t.open(t.url);
   await t.see(".home-empty", "Message drafts are kept on this device");
   await t.click(".home-notice button");
-  await t.see(".home-settings", "1 message draft");
+  await t.see(".settings-sheet", "1 message draft");
   await t.evaluate("sessionStorage.setItem('revision', '9'); sessionStorage.removeItem('fail')");
-  await t.mark("[...document.querySelectorAll('.home-settings button')].find(el => el.innerText === 'Reload saved bots')");
-  await t.click(".dialog-small[open] [type=submit]");
-  await t.see(".home-settings", "Bots saved to Skydocked Home");
+  await t.act("load-home-bots");
+  await t.click(".s-sure .is-danger");
+  await t.see(".settings-sheet", "Bots saved to Skydocked Home");
   assert.equal(await t.evaluate("calls.some(c => c.command === 'save_home_profile')"), false);
   await t.open(t.url);
   await t.until(`document.querySelector('#sidebar [data-bot="ada"]')?.title.endsWith("\\nDraft on this device: Keep this message")`);
@@ -537,14 +538,15 @@ check("bot changes and drafts stay visible while pending, offline and after a re
   await t.see(".home-notice", "Bot changes are only on this device");
   await t.see(".home-notice", "Try again");
   await openSettings(t, "account");
-  await t.see(".home-settings", "Bot changes are only on this device");
-  await t.see(".home-settings", "Skydocked Home is offline. They have not saved to Skydocked Home.");
-  await t.see(".home-settings", "1 message draft");
-  await t.see(".home-settings", "Kept on this device only");
-  await t.click(".home-settings button");
-  await t.see(".dialog-small[open]", "Bot changes that have not saved to Skydocked Home will not appear in local mode");
-  await t.see(".dialog-small[open]", "come back when you sign in to it again");
-  await t.click('.dialog-small[open] [data-action="close-dialog"]');
+  await t.see(".settings-sheet", "Bot changes are only on this device");
+  await t.see(".settings-sheet", "Skydocked Home is offline. They have not saved to Skydocked Home.");
+  await t.see(".settings-sheet", "1 message draft");
+  await t.see(".settings-sheet", "They stay on this device until you send them");
+  await t.act("home-sign-out");
+  await t.see(".s-sure", "The Bot changes that are not saved to Home yet do not show on this computer until then.");
+  await t.see(".s-sure", "drafts and unsaved Bot changes come back when you sign in again");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
 
   // The app closes while Skydocked Home cannot be reached.
   const device = "sessionStorage.getItem('doc:skydocked')";
@@ -561,7 +563,7 @@ check("bot changes and drafts stay visible while pending, offline and after a re
   await t.evaluate("sessionStorage.removeItem('fail')");
   await t.click(".home-empty .is-solid");
   await t.until('document.querySelector("#sidebar [data-bot]")');
-  await t.see(".home-notice", "Bot changes have not saved to Skydocked Home");
+  await t.see(".home-notice", "Bot changes are not saved to Home yet");
   await t.see(".home-notice", "Save now");
   assert.equal(await t.evaluate("document.querySelector('#composer-input').value"), "words only this device has");
   assert.equal(await t.evaluate("calls.some((c) => c.command === 'save_home_profile')"), false);
@@ -582,8 +584,8 @@ check("bot changes and drafts stay visible while pending, offline and after a re
   await t.until(`JSON.parse(${device}).value.draftRevision === undefined`);
   assert.equal(JSON.parse(await t.evaluate(device)).value.view.drafts.ada, "words only this device has edited");
   await openSettings(t, "account");
-  await t.see(".home-settings", "Bots saved to Skydocked Home");
-  await t.see(".home-settings", "1 message draft");
+  await t.see(".settings-sheet", "Bots saved to Skydocked Home");
+  await t.see(".settings-sheet", "1 message draft");
   await t.open(t.url);
   await t.until(`document.querySelector('#sidebar [data-bot="ada"]')?.title.endsWith("\\nDraft on this device: words only this device has edited")`);
 }, { query: "theme=dark" });

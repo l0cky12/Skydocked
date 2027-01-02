@@ -1,19 +1,15 @@
 import { Page } from "./setting-parts";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
 import { fileTime } from "../../core/export";
-import { isSimulated, troubleOf, type HistoryFormat, type PermissionSettings } from "../../native/bridge";
+import { troubleOf, type HistoryFormat, type PermissionSettings } from "../../native/bridge";
 import { saveFile } from "../../ui/actions";
 import { toast } from "../../ui/overlay-state";
-import { Switch } from "../Switch";
-import { client as marketplace } from "../connectors/client";
 import { Icon } from "../Icon";
 import { brandOf, enabledOf, keyOf, modelsOf, shortNameOf } from "../../core/providers/catalog";
 import { providers, useDisabledModels, useProviders } from "../../ui/models";
 import { PickRow, Row, Section, type Choice } from "./setting-rows";
 import { client } from "./rules-client";
-
-const PermissionCertificates = lazy(() => import("./permission-certificates"));
 
 export const readPermissions = () => client.getPermissions();
 
@@ -136,7 +132,7 @@ function usePermissions() {
   };
   const pending = error ? <p role="alert">{error} <button className="pill" onClick={() => void load()}>Retry</button></p>
     : <p role="status">Loading permissions…</p>;
-  return { settings, busy, save, pending, setSettings };
+  return { settings, busy, save, pending };
 }
 
 function PermissionsBody() {
@@ -206,43 +202,6 @@ function PermissionsBody() {
       <button className="pill is-quiet" onClick={() => void exportHistory("csv")}>CSV</button>
       <button className="pill is-quiet" onClick={() => void exportHistory("json")}>JSON</button>
     </Row></Section>
-  </div>;
-}
-
-export function CloudNetwork() {
-  const { settings, busy, save, pending, setSettings } = usePermissions();
-  const [tailscale, setTailscale] = useState(false);
-  useEffect(() => {
-    void marketplace.overview().then(({ connectors }) => setTailscale(connectors.some(({ enabled, server }) =>
-      enabled && server.type === "tailnet" && server.accounts.some(({ status }) => status === "connected"),
-    )), () => {});
-  }, []);
-  useEffect(() => {
-    if (!settings?.cloud || !settings.routeThroughComputer || isSimulated || busy) return;
-    let current = true;
-    const timer = setInterval(() => {
-      void client.getPermissions().then(({ routeActive }) => {
-        if (current) setSettings(previous => previous && { ...previous, routeActive });
-      }, () => {});
-    }, 5000);
-    return () => { current = false; clearInterval(timer); };
-  }, [settings?.cloud, settings?.routeThroughComputer, busy, setSettings]);
-  if (!settings) return pending;
-  if (!settings.cloud && !tailscale) return null;
-  return <div className="permissions">
-    <Section title="Network">
-      {settings.cloud && <>
-        <Row label="Route through this computer" note="When connected, cloud browsers and commands use this computer’s network.">
-          <Switch large disabled={busy} label="Route through this computer" on={settings.routeThroughComputer}
-            onToggle={() => void save({ routeThroughComputer: !settings.routeThroughComputer })} />
-        </Row>
-        <Row label="Active route" note={settings.routeActive ? "Through this computer" : "Direct cloud internet"} />
-      </>}
-      {tailscale && <Row label="Tailscale" note="Connected in Marketplace" />}
-    </Section>
-    {settings.cloud && <Suspense fallback={<p role="status">Loading certificates…</p>}>
-      <PermissionCertificates certs={settings.certs} busy={busy} save={certs => save({ certs })} />
-    </Suspense>}
   </div>;
 }
 

@@ -1,33 +1,51 @@
+import { useState } from "react";
+import { startOver } from "../../ui/actions";
 import { build } from "../../ui/build";
 import { mode } from "../../ui/session";
 import { CloudPage } from "../cloud-subscription/CloudPage";
-import { confirmReset } from "./bot-dialogs";
-import { HomePage, HomeSettings, SharedWorkspaceLink } from "./home-settings";
-import { CloudNetwork } from "./permissions";
-import { Page } from "./setting-parts";
+import { CloudNetwork } from "./cloud-network";
+import { HomeAccount, HomePage, SyncWay } from "./home-settings";
+import { Page, Sure, useDeep } from "./setting-parts";
 import { Row, Section } from "./setting-rows";
 import type { PageProps } from "./settings";
 
 /** What `find` calls the Skydocked Home sign-in inside Account. */
 export const HOME = "home";
 
-const LocalAccount = ({ go }: PageProps) => (
-  <Page title="Account">
-    <CloudPage />
-    <CloudNetwork />
-    {build.desktopSettings && <SharedWorkspaceLink open={() => go("account", HOME)} />}
-    <Section>
-      <Row label={build.reset.label} note={build.reset.note}>
-        <button className="pill is-quiet" onClick={confirmReset}>
-          Reset
-        </button>
+function StartOver() {
+  const [asks, setAsks] = useState(false);
+  return (
+    <Section title="Start over">
+      <Row label="Delete everything" note={build.reset.note}>
+        <button type="button" className="pill" data-action="start-over" onClick={() => setAsks(true)}>Start over</button>
       </Row>
+      {asks && (
+        <Sure
+          confirm="Delete and start over" onCancel={() => setAsks(false)}
+          onConfirm={() => {
+            setAsks(false);
+            void startOver();
+          }}
+        >
+          {build.reset.text}
+        </Sure>
+      )}
     </Section>
-  </Page>
-);
-
-export function Account({ go, find }: PageProps) {
-  if (mode.kind === "home") return <Page title="Account"><HomeSettings /><CloudNetwork /></Page>;
-  return build.desktopSettings && find === HOME ? <HomePage back={() => go("account")} /> : <LocalAccount go={go} />;
+  );
 }
 
+function LocalAccount({ find }: PageProps) {
+  const { deep, open, leave } = useDeep<typeof HOME>(build.desktopSettings && find === HOME ? HOME : undefined);
+  if (deep) return <HomePage back={leave} />;
+  return (
+    <Page title="Account">
+      <CloudPage />
+      <CloudNetwork />
+      {build.desktopSettings && <SyncWay to={HOME} open={() => open(HOME)} />}
+      <StartOver />
+    </Page>
+  );
+}
+
+export const Account = (props: PageProps) =>
+  mode.kind === "home" ? <Page title="Account"><HomeAccount /><CloudNetwork /></Page> : <LocalAccount {...props} />;

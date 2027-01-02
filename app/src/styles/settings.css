@@ -117,7 +117,7 @@
 
 /* The sidebar of Settings. Its list is 24px wider, so that the notch can open into the page. */
 .settings-side { position: relative; z-index: 1; display: flex; flex: none; flex-direction: column; width: 260px; min-height: 0; background: var(--stone); user-select: none; }
-.settings-side::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1.5px; background: var(--line); pointer-events: none; }
+.settings-side::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 2px; background: linear-gradient(90deg, #0000 25%, var(--line) 25%); pointer-events: none; }
 .settings-top { display: flex; flex: none; align-items: center; gap: 8px; height: 62px; padding: 0 20px; }
 .settings-top b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .s-ib { position: relative; display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--dim); transition: background 140ms, color 140ms, transform 120ms; }
@@ -127,7 +127,7 @@
 .s-ib.is-small .icon { width: 16px; height: 16px; }
 .s-ib:disabled { opacity: 0.35; }
 .settings-look .settings-search, .s-find { display: flex; flex: none; align-items: center; gap: 8px; height: 38px; padding: 0 5px 0 12px; border: 0; border-radius: 13px; color: var(--dim); }
-.settings-look .settings-search { margin: 0 20px 8px; background: var(--paper); }
+.settings-look .settings-search { margin: 0 20px 8px; gap: 11px; background: var(--paper); }
 .s-find { flex: 1; min-width: 150px; background: var(--stone); }
 :is(.settings-look .settings-search, .s-find) input { flex: 1; min-width: 0; font-size: 14.5px; color: var(--text); outline: 0; }
 :is(.settings-look .settings-search, .s-find) .icon { color: var(--dim); }
@@ -141,7 +141,7 @@
 .settings-look .settings-nav[data-more] { mask: linear-gradient(#000 calc(100% - 36px), #0002); }
 .settings-pages { display: contents; }
 .settings-group-of-pages + .settings-group-of-pages { margin-top: 10px; }
-.settings-look .settings-row { position: relative; display: flex; align-items: center; gap: 12px; width: calc(100% - 28px); height: 40px; margin-left: 15px; padding: 0 12px 0 15px; border: 0; border-radius: 21px 13px 13px 21px; background: none; color: var(--text); font-size: 15px; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap; }
+.settings-look .settings-row { position: relative; display: flex; align-items: center; gap: 11px; width: calc(100% - 28px); height: 40px; margin-left: 15px; padding: 0 12px 0 14px; border: 0; border-radius: 21px 13px 13px 21px; background: none; color: var(--text); font-size: 15px; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap; }
 .settings-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .settings-row > .icon { color: var(--dim); }
 .settings-row > small { padding-right: 10px; color: var(--dim); font-size: 12.5px; font-weight: 400; }
@@ -149,8 +149,9 @@
 .settings-row[aria-current="page"] { isolation: auto; font-weight: 600; }
 .settings-row[aria-current="page"] > .icon { color: var(--text); }
 .settings-row:focus-visible { outline-offset: -3px; }
-.settings-row .notch { left: -2px; right: -14.5px; top: calc(50% - 33.2px); height: 66.4px; }
+.settings-row .notch { left: -3px; right: -14.1px; top: calc(50% - 33.2px); height: 66.4px; }
 .settings-row .notch-line { stroke: var(--line); }
+.settings-row .notch-cap { overflow: visible; }
 .settings-parts { padding: 5px 0 5px 60px; }
 .settings-parts button { display: block; width: calc(100% - 20px); margin-left: -8px; padding: 4px 8px; border-radius: 9px; color: var(--dim); font-size: 13.5px; line-height: 1.4; }
 .settings-parts button:hover { background: var(--stone-hover); color: var(--text); }
@@ -225,6 +226,7 @@
 .s-mono { font-family: var(--font-mono); }
 .settings-look .setting-text b.s-mono { font-size: 13.5px; }
 .s-status { color: var(--dim); font-size: 13.5px; white-space: nowrap; }
+.setting-side > .s-status { margin-right: 8px; }
 .s-status.is-on { color: var(--text); font-weight: 600; }
 .s-status.is-ask { color: var(--ask); font-weight: 600; }
 .s-status.is-bad { color: var(--bad); }

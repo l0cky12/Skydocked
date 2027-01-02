@@ -6,7 +6,6 @@ import { useDesktopStatus } from "../../native/desktop";
 import { build } from "../../ui/build";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
 import { closeDialog } from "../../ui/overlay-state";
-import { showsSample } from "../../ui/params";
 import { mode, preferences, routineSuggestions, useView } from "../../ui/session";
 import { Icon } from "../Icon";
 import { vault } from "../vault/state";
@@ -47,7 +46,6 @@ export function usePlaces(pages: SearchPages, searching: boolean) {
     const facts: Facts = {
       desktop: build.desktopSettings,
       home: mode.kind === "home",
-      sample: showsSample && !build.desktopSettings,
       homeClouds, hyprland, suggestions, staged, cleanup, synced, vaultLocked, ...permissions,
     };
     return placesIn(pages, facts);

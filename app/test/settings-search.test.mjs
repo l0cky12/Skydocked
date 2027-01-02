@@ -9,7 +9,7 @@ globalThis.requestAnimationFrame = () => 0;
 const { settingsPages } = await load("/src/components/dialogs/settings.tsx");
 const { findSettings, markedParts, placesIn, reasonFor } = await load("/src/components/dialogs/settings-search.ts");
 
-const local = { home: false, homeClouds: false, sample: false, hyprland: false, suggestions: true, staged: false, cleanup: false, reviewer: true, cloudNetwork: false, synced: false, vaultLocked: false };
+const local = { home: false, homeClouds: false, hyprland: false, suggestions: true, staged: false, cleanup: false, reviewer: true, cloudNetwork: false, synced: false, vaultLocked: false };
 const BUILDS = {
   web: { ...local, desktop: false, suggestions: false },
   desktop: { ...local, desktop: true },

@@ -936,7 +936,7 @@ async function writeDraft(t, text) {
   await t.click("#composer-input");
   await t.type(text);
 }
-async function askForReset(t, row = "Sample data", title = "Go back to the sample data?") {
+async function askForReset(t) {
   // Account asks which apps are connected, to show the network of Skydocked Cloud.
   await t.evaluate(`{
     const shell = globalThis.__TAURI_INTERNALS__;
@@ -945,8 +945,15 @@ async function askForReset(t, row = "Sample data", title = "Go back to the sampl
   }`);
   await t.key(",", { ctrl: true });
   await t.click('.settings-nav [data-page="account"]');
-  await t.mark(`[...document.querySelectorAll("dialog[open] .setting-row")].find((el) => el.innerText.includes(${js(row)}))?.querySelector("button")`);
-  await t.see(".dialog-small", title);
+  await t.click('[data-action="start-over"]');
+  await t.see(".s-sure", "Start over?");
+  // The question scrolls into view, and a click on a moving button misses it.
+  await t.until(`(async () => {
+    const top = () => document.querySelector(".s-sure").getBoundingClientRect().top;
+    const before = top();
+    await new Promise((done) => setTimeout(done, 100));
+    return top() === before;
+  })()`);
 }
 const ACTIONS = {
   "sending a message": (t) => t.key("Enter"),
@@ -958,8 +965,8 @@ const ACTIONS = {
   },
   "going back to the sample": async (t) => {
     await askForReset(t);
-    await t.click('.dialog-small [type="submit"]');
-    await t.gone(".dialog-small");
+    await t.click(".s-sure .is-danger");
+    await t.gone(".s-sure");
   },
 };
 for (const [name, act] of Object.entries(ACTIONS)) {
@@ -1298,14 +1305,14 @@ check("Settings can put the sample back, and Cancel changes nothing", async (t) 
   await t.send("Hello there");
   await t.key("b", { ctrl: true });
   await askForReset(t);
-  await t.click('.dialog-small [data-action="close-dialog"]');
-  await t.gone(".dialog-small");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
   equal(await t.evaluate(`Skydocked.bot("marlow").name`), "Marla", "name after Cancel");
   await t.key("Escape");
   await t.gone("dialog[open]");
   await askForReset(t);
-  await t.click('.dialog-small [type="submit"]');
-  await t.gone(".dialog-small");
+  await t.click(".s-sure .is-danger");
+  await t.gone(".s-sure");
   const isSample = async () => {
     await t.see(".hero-name", "Marlow");
     equal(await t.evaluate(`[...document.querySelectorAll(".msg")].some((el) => el.innerText.includes("Hello there"))`), false, "old message");
@@ -4100,9 +4107,9 @@ check("Start over in a Skydocked from before the Chief of Staff lets the Chief u
   await firstLaunch(t);
   await settledWithoutWizard(t, "wizard for a known user");
   await sendsWith(t, "Hello", null);
-  await askForReset(t, "Start over", "Start over?");
-  await t.click('.dialog-small [type="submit"]');
-  await t.gone(".dialog-small");
+  await askForReset(t);
+  await t.click(".s-sure .is-danger");
+  await t.gone(".s-sure");
   await t.key("Escape");
   await t.gone("dialog[open]");
   equal(await listedBots(t), ["chief-of-staff"], "the Bots");
@@ -6448,8 +6455,10 @@ check("Reset drops the waiting files, and a file that is still being added", asy
   await holdReading(t);
   await drop(t, ["report.pdf", "main.rs"]);
   await askForReset(t);
-  await t.click('.dialog-small [type="submit"]');
+  await t.click(".s-sure .is-danger");
   await waitsFor(t, 0);
+  await t.key("Escape");
+  await dialogsGone(t);
   await t.send("After the reset");
   await t.until(`[...document.querySelectorAll(".msg.from-user")].some((el) => el.innerText.includes("After the reset"))`);
   await t.evaluate("letRead()");
@@ -6983,7 +6992,10 @@ check("closing the desktop window leaves the room", async (t) => {
 check("closing the desktop window closes Settings, the dialog over it and menus", async (t) => {
   await openUsedDesktop(t, junoWorks);
   await openJuno(t);
-  await askForReset(t, "Start over", "Start over?");
+  await t.key(",", { ctrl: true });
+  await t.see(".dialog-settings", "General");
+  await t.click('.settings-nav [data-action="share"], .settings-side [data-action="share"]');
+  await t.until(`document.querySelectorAll("dialog[open]").length === 2`);
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
   await opensOn(t, "juno");

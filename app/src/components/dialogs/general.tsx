@@ -131,8 +131,8 @@ export function General({ find }: PageProps) {
         {routineSuggestions && <RoutineSuggestionSettings suggestions={routineSuggestions} />}
         {hasLocalAccount && (
           <Way
-            to="reset" label="Delete everything" note={`${build.reset.label} is in Account`}
-            onOpen={() => visit({ page: "account", seek: [{ text: build.reset.label }] })}
+            to="reset" label="Delete everything" note="Start over is in Account"
+            onOpen={() => visit({ page: "account", seek: [{ text: "Start over" }] })}
           />
         )}
       </Section>

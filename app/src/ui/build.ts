@@ -1,12 +1,4 @@
 import { isNative } from "../native/bridge";
-import { showsSample } from "./params";
-
-const SAMPLE_RESET = {
-  label: "Sample data",
-  note: "Replace everything saved on this computer",
-  title: "Go back to the sample data?",
-  text: "Your Bots, messages and settings on this computer are replaced. Imported copies stay. You can't undo this.",
-};
 
 const browser = {
   name: "Interactive build, milestone 2",
@@ -22,11 +14,9 @@ const browser = {
   routines: {
     note: "Nothing runs on a schedule in this demo. Run now plays a simulated run.",
   },
-  reset: showsSample ? SAMPLE_RESET : {
-    label: "Start over",
-    note: "Replace everything saved on this computer",
-    title: "Start over?",
-    text: "Your Bots, messages and settings on this computer are replaced, and only the Chief of Staff and imported copies stay. You can't undo this.",
+  reset: {
+    note: "Replaces everything that Skydocked saved in this browser",
+    text: "Start over? Your Bots, messages and settings in this browser are replaced with the first ones. Imported copies stay. You cannot undo this.",
   },
   conversationId: (botId: string) => `skydocked-demo-${botId}`,
   requestId: (itemId: string) => `demo-${itemId}`,
@@ -47,10 +37,8 @@ const desktop: typeof browser = {
     note: "agentd runs routines on their schedule while it is running.",
   },
   reset: {
-    label: "Start over",
-    note: "Empty every conversation and keep only the Chief of Staff",
-    title: "Start over?",
-    text: "Every conversation is emptied, every routine you made here is deleted, recorded calls and saved Google profiles are removed, only the Chief of Staff and imported copies stay, and your settings go back to how they first were. You can't undo this.",
+    note: "Empties every conversation and keeps only the Chief of Staff",
+    text: "Start over? Every conversation is emptied. Routines you made here, meeting notes and Google Meet sign-ins are deleted. Only the Chief of Staff and imported copies stay, and your settings go back to how they first were. You cannot undo this.",
   },
   conversationId: (botId) => botId,
   requestId: (itemId) => itemId,

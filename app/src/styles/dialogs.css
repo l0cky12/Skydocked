@@ -270,25 +270,6 @@ button.memory-source:hover { text-decoration: underline; }
   .permissions .setting-row:has(.rule-choice) { flex-wrap: wrap; }
 }
 
-.home-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; overflow-wrap: anywhere; }
-.home-settings p { color: var(--text-soft); margin-inline: 14px; }
-.home-settings form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.home-settings form .pill { justify-self: end; }
-.home-settings .setting-row { flex-wrap: wrap; }
-.home-settings .setting-row > span:first-of-type { flex-basis: min(200px, 100%); }
-.home-settings [role="alert"] { color: var(--danger); }
-.home-move { display: flex; align-items: center; gap: 9px; padding: 12px 14px 6px; }
-.home-move input { appearance: auto; margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--accent); }
-.home-review-button { margin: 0 14px 12px; }
-.home-move-review { padding: 12px 14px; }
-.home-move-review p { margin-inline: 0; }
-.home-move-review ul { padding: 0; margin: 0; list-style: none; }
-.home-move-review li { border-top: 1px solid var(--dialog-border); padding: 12px 0; }
-.home-move-review .pill { margin: 0 8px 6px 0; }
-.home-queued-text { white-space: pre-wrap; }
-.home-settings .setting-card p { margin-bottom: 12px; font-size: var(--label-size); }
-.home-progress { padding: 24px; text-align: center; }
-.home-progress[open] { display: grid; justify-items: center; gap: 12px; }
 .home-window { display: flex; flex-direction: column; height: 100%; }
 .home-window > .app { min-height: 0; }
 .home-empty { height: 100%; padding: 16px; text-align: center; overflow-wrap: anywhere; }
@@ -318,9 +299,8 @@ button.memory-source:hover { text-decoration: underline; }
 }
 .permission-mark[data-ask="true"] { background: var(--bot-amber); }
 .permission-rule + .setting-row, .setting-row + .permission-rule > .setting-row,
-.permission-rule + .permission-rule > .setting-row, .setting-row + .permission-certificate > .setting-row,
-.permission-certificate + .permission-certificate > .setting-row { border-top: 1px solid var(--hairline); }
-.permission-rule b, .permission-certificate b { overflow-wrap: anywhere; }
+.permission-rule + .permission-rule > .setting-row { border-top: 1px solid var(--hairline); }
+.permission-rule b { overflow-wrap: anywhere; }
 .permission-rule .pill, .permission-rule .round { flex: none; }
 .permission-editor .field { flex: 1; min-width: 0; width: auto; }
 .permission-link {
@@ -342,10 +322,6 @@ button.memory-source:hover { text-decoration: underline; }
 .permission-group-heading .permission-link span { color: var(--text-faint); }
 .permission-group .setting-row { min-height: 44px; margin: 0 0 0 20px; }
 .permission-group .permission-group-heading { min-height: 54px; margin-left: 0; }
-.permission-cert-editor { display: grid; gap: 10px; margin: 0 14px; padding: 14px 0; border-top: 1px solid var(--hairline); }
-.permission-cert-editor textarea { width: 100%; min-height: 100px; resize: vertical; }
-.permission-cert-editor > div { display: flex; justify-content: flex-end; gap: 8px; }
-.permission-pem { margin: 0 14px; padding-bottom: 12px; overflow: auto; }
 
 @media (max-width: 600px) {
   .permissions .setting-row:has(.select, .pill) { flex-wrap: wrap; }
