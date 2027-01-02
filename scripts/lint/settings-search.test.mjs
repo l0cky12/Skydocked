@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const components = fileURLToPath(new URL('../../app/src/components/', import.meta.url));
-const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'PickRow', 'SwatchRow']);
+const ROWS = new Set(['Row', 'Fact', 'ToggleRow', 'SwitchRow', 'PickRow', 'LevelRow', 'SwatchRow', 'Way']);
 
 /** What a Settings page imports for a dialog, a form, a saved item or another page. Search leads to the place that opens them. */
 const ELSEWHERE = [
@@ -17,16 +17,15 @@ const ELSEWHERE = [
 
 /** Text that is not a setting, or that only some accounts and moments show. Search finds the section or the page around it. */
 const NOT_SETTINGS = new Set([
-  'cloud-subscription/CloudPage.tsx: New box',
+  'cloud-subscription/CloudPage.tsx: New box', 'dialogs/general.tsx: Delete everything',
   'dialogs/home-settings.tsx: Queued messages', 'dialogs/home-settings.tsx: Cannot read the sync sign-in',
   'dialogs/history-transfer.tsx: Copy on Home',
   "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
   'dialogs/cloud-network.tsx: Tailscale',
-  'dialogs/settings.tsx: Updates',
   'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
-  'dialogs/updates.tsx: Check for updates', 'dialogs/updates.tsx: Checking for updates…', 'dialogs/updates.tsx: Skydocked is up to date',
-  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…', 'dialogs/updates.tsx: Revision',
+  'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
+  'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
   'dialogs/usage-limits.tsx: Loading limits…', 'dialogs/usage-limits.tsx: Couldn’t load limits',
   'dialogs/voice-microphones.tsx: No microphone was found',
   'dialogs/voice-models.tsx: Spoken language', 'dialogs/voice-models.tsx: No model matches',
@@ -36,12 +35,13 @@ const NOT_SETTINGS = new Set([
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
+  'dialogs/updates.tsx: guide.complete ? "What changed since your last update" : "Recent changes"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);
 
 /** Notes that say nothing about the setting. */
-const EMPTY_NOTES = new Set(['Takes effect in the desktop build', 'Not available yet']);
+const EMPTY_NOTES = new Set(['Takes effect in the desktop build', 'Not available yet', 'Checking for updates…']);
 
 const sourceOf = (path) => ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
 
@@ -82,7 +82,10 @@ function choice(expression) {
 /** The title of the section around a row, when the same component has it. */
 function sectionAround(row) {
   for (let node = row.parent; node; node = node.parent) {
-    if (!ts.isJsxElement(node) || node.openingElement.tagName.getText() !== 'Section') continue;
+    if (!ts.isJsxElement(node)) continue;
+    const heading = node.openingElement.getText().includes('"s-sub"') && node.children.find((each) => ts.isJsxElement(each) && each.openingElement.tagName.getText() === 'h3');
+    if (heading) return heading.children.map((each) => each.getText()).join('');
+    if (node.openingElement.tagName.getText() !== 'Section') continue;
     const title = node.openingElement.attributes.properties.find((each) => each.name?.getText() === 'title');
     return title ? textOf(title) ?? undefined : undefined;
   }

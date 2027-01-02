@@ -4499,7 +4499,7 @@ async function updatesApp(t) {
   await beforeLoad(t, `localStorage.setItem("shell:onboarding_completed", '{"version":1,"value":true}'); (${standInShell})(); (${freshInstall})(); (${updaterShell})();`);
   await openUpdates(t);
 }
-const channelShown = (t) => t.evaluate(`document.querySelector('[data-pick="update-channel"]').innerText.trim()`);
+const channelShown = (t) => t.evaluate(`document.querySelector('[data-pick="update-channel"] [aria-checked="true"]').innerText.trim()`);
 
 check("the sidebar offers only an available desktop update and opens its details without installing", async (t) => {
   const button = ".account-update";
@@ -4511,12 +4511,12 @@ check("the sidebar offers only an available desktop update and opens its details
   equal(await has(t, button), false, "already current");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
   await t.key("Escape");
   await dialogsGone(t);
   await t.act("account-menu");
   await t.pick("Update ready");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
   equal(await t.evaluate("installs"), [], "review before install");
   await t.select("Channel", "Nightly");
   equal(await has(t, button), false, "the offer belonged to another channel");
@@ -4532,7 +4532,7 @@ check("the desktop Updates section shows the installed version and keeps the cho
   equal(await channelShown(t), "Nightly", "the channel after a restart");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
+  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
   equal(await t.evaluate("checked"), ["nightly"], "the channels that were checked");
 });
 check("an available update shows its notes as text and installs with progress, and a refused one says why", async (t) => {
@@ -4541,27 +4541,28 @@ check("an available update shows its notes as text and installs with progress, a
   await t.see(OPEN_DIALOG, "Skydocked is up to date");
   await t.evaluate(`release = ${js(RELEASE)}`);
   await t.act("check-for-update");
-  await t.see(OPEN_DIALOG, "Skydocked 0.3.0 is available");
-  await t.see(".update-notes", "<img src=x onerror=alert(1)> stays text");
-  equal(await has(t, ".update-notes img"), false, "markup in the notes");
+  await t.see(OPEN_DIALOG, "Version 0.3.0, released 2026-12-20");
+  await t.click(`${OPEN_DIALOG} .s-log summary`);
+  await t.see(".update-text", "<img src=x onerror=alert(1)> stays text");
+  equal(await has(t, ".update-text img"), false, "markup in the notes");
   await t.act("install-update");
   await t.see(OPEN_DIALOG, "Downloaded 50%");
   equal(await t.evaluate("installs"), [["stable", "0.3.0"]], "the installs");
   await t.evaluate(`installTrouble = { kind: "signature", message: "InvalidSignature" }; finishInstall()`);
-  await t.see('.update-trouble[role="alert"]', "signature did not verify. Nothing was installed.");
+  await t.see('.is-trouble[role="alert"]', "signature did not verify. Nothing was installed.");
 });
 check("an update check that fails says why", async (t) => {
   await updatesApp(t);
   await t.select("Channel", "Nightly");
   await t.evaluate(`refusal = { kind: "unpublished", message: "Could not fetch a valid release JSON from the remote" }`);
   await t.act("check-for-update");
-  await t.see('.update-trouble[role="alert"]', "No nightly release has been published yet.");
+  await t.see('.is-trouble[role="alert"]', "No nightly release has been published yet.");
   await t.evaluate(`refusal = { kind: "offline", message: "error sending request" }`);
   await t.act("check-for-update");
-  await t.see(".update-trouble", "Skydocked cannot reach the release server.");
+  await t.see(".is-trouble", "Skydocked cannot reach the release server.");
   await t.evaluate(`refusal = { kind: "unconfigured", message: "this build has no public key for update signatures" }`);
   await t.act("check-for-update");
-  await t.see(".update-trouble", "without the key that verifies them");
+  await t.see(".is-trouble", "without the key that verifies them");
   equal(await has(t, ".account-update"), false, "a failed check has no offer");
 });
 check("the browser build says that updates apply only to the desktop app", async (t) => {
@@ -6981,7 +6982,10 @@ check("closing the desktop window leaves the room", async (t) => {
 check("closing the desktop window closes Settings, the dialog over it and menus", async (t) => {
   await openUsedDesktop(t, junoWorks);
   await openJuno(t);
-  await askForReset(t);
+  await t.key(",", { ctrl: true });
+  await t.see(".dialog-settings", "General");
+  await t.click('.settings-nav [data-action="share"], .settings-side [data-action="share"]');
+  await t.until(`document.querySelectorAll("dialog[open]").length === 2`);
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
   await opensOn(t, "juno");
