@@ -4,7 +4,7 @@ export const V = {
   theme: "light", accent: "bot", density: "cozy",
   spell: true, wrap: true, send: "Enter",
   suggest: true, dismissed: true,
-  layout: "Palette", shortcut: "Ctrl Shift Space", shortcutState: "set", tray: true, login: false, startVoice: false, keyset: "Super Space",
+  layout: "Palette", shortcut: "Ctrl Shift Space", shortcutState: "set", shortcutErr: "", tray: true, login: false, startVoice: false, keyset: "Super Space",
   control: true, controlColor: "blue", customColor: "#3367d6",
   notify: true, sound: true,
   debug: false, reports: false, channel: "Stable", autoUpdate: true, update: "ready", updatePart: 40, diagOn: true, bugText: "", reportSent: false, postFail: false,

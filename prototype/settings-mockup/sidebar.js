@@ -42,7 +42,7 @@ shell.paint = () => {
   if (host && parts.length > 1) host.innerHTML = parts.map((el) => `<button type="button" data-a="part" data-v="${esc(`${V.page}/${el.dataset.part}`)}" data-f="part:${esc(el.dataset.part)}">${esc(el.dataset.part)}</button>`).join("");
   spy();
 };
-shell.after = () => cut();
+shell.after = () => cut(true);
 shell.moved = () => { settings.classList.add("in-page"); cut(true); $("#set-list .row[aria-current]")?.scrollIntoView({ block: "nearest" }); };
 /** Marks the section you are reading. */
 function spy() {

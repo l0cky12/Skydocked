@@ -11,7 +11,7 @@ const SHARING = [
 // Limits on a fact, as the app names them (app/src/core/memories/trace.ts).
 const make = () => [
   { id: "m8", text: "The caterer answers only before noon", kind: "work", from: "Marlow, from your chat", date: "29 Dec 2026", bot: "Marlow", note: "Until 31 January 2027 · A Bot’s guess", open: true },
-  { id: "m9", text: "The door code of the hall changes each month", kind: "world", from: "a deleted Bot", date: "3 Nov 2026", only: "a deleted Bot", note: "Only for planning · Used until 1 February 2027, then it needs a new look" },
+  { id: "m9", text: "The door code of the hall changes each month", kind: "world", from: "From a deleted Bot", date: "3 Nov 2026", only: "a deleted Bot", note: "Only for planning · Used until 1 February 2027, then it needs a new look" },
   { id: "m1", text: "You start work at nine and keep Friday afternoons free", kind: "you", from: "Pip, from your chat", date: "12 Dec 2026", bot: "Pip", open: true },
   { id: "m2", text: "The launch is on Thursday 21 January at Harbor Hall", kind: "work", from: "Marlow, from a room", date: "18 Dec 2026", bot: "Marlow", about: "Launch evening", open: true },
   { id: "m3", text: "Harbor Hall holds 80 people upstairs", kind: "world", from: "Marlow, from venues.example.com", date: "18 Dec 2026", bot: "Marlow", about: "Harbor Hall", note: "From a web page" },

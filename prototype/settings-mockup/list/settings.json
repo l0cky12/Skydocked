@@ -8790,7 +8790,7 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "permissions",
-   "text": "The rule was not saved. It does not protect you yet."
+   "text": "The rule was not saved."
   }
  },
  {
@@ -9557,7 +9557,7 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "vault",
-   "text": "Update your Home server to use the Vault here"
+   "text": "Update your Home server to see the Vault here"
   }
  },
  {

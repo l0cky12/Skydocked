@@ -1,6 +1,6 @@
 import { V, facts, worst } from "../state.js";
 import { acts, btn, changed, esc, field, finder, ib, icon, item, row, say2, section, sheet, status, sure, tick, toast, two, wait } from "../kit.js";
-import { copy, menu } from "../../chat-mockup/app.js";
+import { copy, menu, say } from "../../chat-mockup/app.js";
 
 export const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
 const SHOWN = { all: "All", login: "Logins", card: "Payments", contact: "Contact info", key: "Keys" };
@@ -73,8 +73,7 @@ export function tools() {
 export function webLogins() {
   const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password." + (!desktop() ? "" : facts.vault === "plain" ? " This computer has no keychain, so the logins are encrypted in the folder of the service, with the key in the same folder. Anyone who can read that folder can read them." : " They are encrypted with the keychain of this computer.");
   if (!desktop()) return section("Website logins", say2("info", "Website logins need the desktop app"), { note });
-  return section("Website logins", (sites.map((s) => row(s.site, `Signs in as ${esc(s.user)}`, V.sure === `site:${s.id}` ? "" : btn("Delete", "sure", `site:${s.id}`, { name: `Delete the login for ${s.site}` }), { k: s.id, lead: `<span class="ic">${icon("globe")}</span>` }) + (V.sure === `site:${s.id}` ? sure(`Delete the login for ${s.site}? A page that is already open stays signed in.`, "Delete", "dropSite", s.id) : "")).join("") || '<p class="none2">No logins saved</p>')
-    + (V.sub === "site" ? sheet("Add a website login", two(field("Website", "fSite", { hint: "https://example.com", need: true, err: V.fErr, note: "example.com and www.example.com are two sites" }), field("User name", "fUser", { need: true })) + secret("Password", "fPass", true, "8 characters or more"), "saveSite", "Save login", { cancel: "back" }) : ""),
+  return section("Website logins", (V.sub === "site" ? sheet("Add a website login", two(field("Website", "fSite", { hint: "https://example.com", need: true, err: V.fErr, note: "example.com and www.example.com are two sites" }), field("User name", "fUser", { need: true })) + secret("Password", "fPass", true, "8 characters or more"), "saveSite", "Save login", { cancel: "back" }) : "") + (sites.map((s) => row(s.site, `Signs in as ${esc(s.user)}`, V.sure === `site:${s.id}` ? "" : btn("Delete", "sure", `site:${s.id}`, { name: `Delete the login for ${s.site}` }), { k: s.id, lead: `<span class="ic">${icon("globe")}</span>` }) + (V.sure === `site:${s.id}` ? sure(`Delete the login for ${s.site}? A page that is already open stays signed in.`, "Delete", "dropSite", s.id) : "")).join("") || '<p class="none2">No logins saved</p>'),
   { note, side: btn("Add website login", "newSite", undefined, { ic: "plus" }) });
 }
 const stops = (title, list) => `<div><h3>${title}</h3><ul>${list.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
@@ -95,14 +94,14 @@ function inside() {
   const saved = section("Saved items", `<div class="bar">${finder("Search Vault", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
     ${items.length ? `<div class="tabs" role="group" aria-label="Show">${Object.entries(SHOWN).filter(([k]) => count(k)).map(([k, t]) => `<button type="button" class="tab" aria-pressed="${V.vaultShow === k}" data-a="put" data-v="vaultShow=${k}" data-f="put:vaultShow=${k}">${t} <small>${count(k)}</small></button>`).join("")}</div>` : ""}
     ${hits.length ? Object.keys(GETS).map(group).join("") : items.length ? '<p class="none2">Nothing matches.</p>' : say2("info", "Nothing is saved yet. Add a login, a card or a key, or import what you have.", btn("Import", "sub", "import"))}`);
-  return fake + section(home() ? "Home Vault" : "Vault", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. It stays unlocked until you lock it.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
+  return fake + section(home() ? "Home Vault" : "Lock", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. It stays unlocked until you lock it.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
     + (home() ? "" : webLogins()) + saved + tools();
 }
 export const vault = () => wait("the Vault", () => (facts.vault === "locked" || (facts.vault === "fresh" && home()) ? locked() : inside()));
 V.vaultShow = "all"; V.fSame = true; V.imp0 = V.imp1 = V.impAll = true;
 const clear = () => { for (const k of Object.keys(V)) if (/^f[A-Z]/.test(k)) V[k] = k === "fSame" ? true : ""; V.fErr = V.showing = ""; };
 Object.assign(acts, {
-  lock: () => { facts.vault = "locked"; V.item = V.sub = null; acts.bar(); acts.draw(home() ? "in:homePass" : "unlock::Unlock Vault"); toast("The Vault is locked"); },
+  lock: () => { facts.vault = "locked"; V.item = V.sub = null; acts.bar(); acts.draw(home() ? "in:homePass" : "unlock::Unlock Vault"); say("The Vault is locked"); },
   unlock: () => {
     if (home() && facts.vault === "fresh" && V.homePass !== V.homePass2) { V.fErr = "The passphrases are not the same."; return acts.draw("in:homePass"); }
     if (home() && V.homePass.length < 8) { V.fErr = "The passphrase has at least 8 characters."; return acts.draw("in:homePass"); }

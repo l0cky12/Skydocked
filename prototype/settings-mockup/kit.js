@@ -83,7 +83,7 @@ export const shut = () => { hidePop(true); };
 /** What a page shows while its data is on the way, or when it did not come. */
 export function wait(what, body) {
   if (facts.data === "loading") return `<div class="loading" role="status"><p>Loading ${what}…</p><i></i><i></i><i></i><i></i></div>`;
-  if (facts.data === "old") return say2("warn", `Update your Home server to use ${what.replace("your ", "")} here. Nothing was changed.`);
+  if (facts.data === "old") return say2("warn", `Update your Home server to see ${what} here. Nothing was changed.`);
   if (facts.data === "error") return say2("bad", `Skydocked could not load ${what}. Your settings are safe. Check your connection${facts.where === "home" ? " and that your Home server is up to date" : ""}, then try again.`, btn("Try again", "reload"));
   return body();
 }

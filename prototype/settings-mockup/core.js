@@ -12,13 +12,18 @@ const paper = () => $("#paper", settings);
 
 const keyOf = (el) => el?.closest?.("[data-f]")?.dataset.f;
 acts.draw = (focus) => {
-  const at = document.activeElement, mine = settings.contains(at), key = focus ?? (mine ? keyOf(at) : null), caret = !focus && mine && at.selectionStart != null && at.type !== "color" ? [at.selectionStart, at.selectionEnd] : null;
+  const at = document.activeElement, mine = settings.contains(at), was = mine && at.matches(".sw") ? at.ariaChecked : null, key = focus ?? (mine ? keyOf(at) : null), caret = !focus && mine && at.selectionStart != null && at.type !== "color" ? [at.selectionStart, at.selectionEnd] : null;
   const top = paper()?.scrollTop ?? 0;
   apply(); shell.paint();
   if (paper()) paper().scrollTop = top;
-  if (key) { const el = $(`[data-f="${CSS.escape(key)}"]`, settings) ?? (mine ? nearby(key) : null); el?.focus({ preventScroll: !focus }); if (caret && el?.setSelectionRange) try { el.setSelectionRange(...caret); } catch {} }
+  if (key) { const el = $(`[data-f="${CSS.escape(key)}"]`, settings) ?? (mine ? nearby(key) : null); el?.focus({ preventScroll: !focus }); slide(el, was); if (caret && el?.setSelectionRange) try { el.setSelectionRange(...caret); } catch {} }
   shell.after();
 };
+// The page is drawn again after each press. The switch starts from its old side, so that it still slides.
+function slide(el, was) {
+  if (!was || !el?.matches(".sw") || el.ariaChecked === was) return;
+  const now = el.ariaChecked; el.ariaChecked = was; el.lastElementChild.getBoundingClientRect(); getComputedStyle(el.lastElementChild, "::after").transform; el.ariaChecked = now;
+}
 // A button that the press removed hands the focus to what replaced it, so that the keyboard keeps its place.
 const nearby = (key) => $(`[data-v="${CSS.escape(key.split(":").slice(1, -1).join(":"))}"]`, settings) ?? $("#paper h1", settings);
 acts.put = (name, v, focus) => {

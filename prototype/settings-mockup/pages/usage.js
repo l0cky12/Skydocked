@@ -14,7 +14,7 @@ const MODELS = { "Claude Code": ["Opus 5.6", "Sonnet 5.6"], "Codex CLI": ["GPT 6
 const GROUPS = [["source", "By source"], ["bot", "By Bot"], ["routine", "By routine"], ["provider", "By provider"], ["model", "By model"]];
 const makeLimits = () => [{ id: "tally", name: "Tally", used: 400, max: 500 }, { id: "routine", name: "Morning summary", routine: true, used: 360, max: 360 }];
 let limits = makeLimits();
-export const resetUsage = () => { limits = facts.usage === "none" ? [] : makeLimits(); };
+export const resetUsage = () => { limits = facts.usage === "none" ? [] : makeLimits(); if (worst() && limits.length) limits.push({ id: "invoice", name: "Interdepartmental procurement and reimbursement invoice check for every office", routine: true, used: 999000, max: 1000000 }); };
 const short = (k) => (k >= 1000 ? `${(k / 1000).toFixed(k >= 10000 ? 0 : 1).replace(/\.0$/, "")}M` : `${k}k`), full = (k) => `${(k * 1000).toLocaleString("en-US")}`;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const rows = () => {
@@ -51,5 +51,5 @@ const wasFill = changed.fill;
 changed.fill = (s) => { wasFill?.(s); if (!s?.startsWith("limit:")) return; const l = limits.find((x) => x.id === s.slice(6)); V.fErr = ""; V.fMax = l ? (l.max % 1000 ? `${l.max}k` : `${l.max / 1000}M`) : ""; };
 Object.assign(acts, {
   pickDay: (i) => { V.day = i === "" || V.day === i ? null : i; acts.draw(i === "" ? "pick:group" : `pickDay:${i}`); },
-  saveLimit: () => { const id = V.sub.slice(6), old = limits.find((l) => l.id === id); if (old && !V.fMax.trim()) { limits = limits.filter((l) => l !== old); acts.back("pick:newLimit"); return toast(`Limit for ${old.name} removed`); } const max = parse(V.fMax); if (!max) { V.fErr = "Enter a number of tokens, such as 3M or 500k."; return acts.draw("in:fMax"); } if (old) old.max = max; else limits.push({ id, name: { routine: "Morning summary", invoice: "Invoice check" }[id] ?? botOf(id).name, routine: /^(routine|invoice)$/.test(id), used: 210, max }); V.fMax = ""; acts.back(`sub:limit:${id}:Change`); toast("Weekly limit saved"); },
+  saveLimit: () => { const id = V.sub.slice(6), old = limits.find((l) => l.id === id); if (old && !V.fMax.trim()) { limits = limits.filter((l) => l !== old); acts.back("pick:newLimit"); return toast(`Limit for ${old.name} removed`); } const max = parse(V.fMax); if (!max || max > 1e6) { V.fErr = max ? "Enter 1000M tokens or less." : "Enter a number of tokens, such as 3M or 500k."; return acts.draw("in:fMax"); } if (old) old.max = max; else limits.push({ id, name: { routine: "Morning summary", invoice: "Invoice check" }[id] ?? botOf(id).name, routine: /^(routine|invoice)$/.test(id), used: 210, max }); V.fMax = ""; acts.back(`sub:limit:${id}:Change`); toast("Weekly limit saved"); },
 });

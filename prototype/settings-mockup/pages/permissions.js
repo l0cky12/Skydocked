@@ -1,7 +1,7 @@
 import { V, facts, worst } from "../state.js";
 import { acts, bigs, btn, esc, field, ib, icon, pick, row, say2, section, seg, sheet, status, sure, toast, wait } from "../kit.js";
 
-export const KINDS = { deny: ["Never allow", "The Bot cannot do this, in both modes. Wins over every other rule."], ask: ["Ask first", "The Bot waits for your approval, in both modes."], allow: ["Never ask", "Runs without asking in Auto-review, if the rule names exactly what and why. It cannot change “Always asks”."] };
+export const KINDS = { deny: ["Never allow", "Blocked in both modes when the reviewer finds that the rule fits. Wins over every other rule."], ask: ["Ask first", "The Bot waits for your approval, in both modes."], allow: ["Never ask", "Runs without asking in Auto-review, if the rule names exactly what and why. It cannot change “Always asks”."] };
 const RULES = [["deny", "Delete anything in the Photos folder"], ["ask", "Send an email to someone I have not written to before"], ["ask", "Change anything on the live website"], ["allow", "Read and sort files in Downloads"], ["allow", "Run the tests of the website"]];
 const LONG = [["deny", "Move, rename, compress, upload, share or delete any file in the folders Photos, Family archive, Contracts 2019 to 2027 and Tax, and in any folder inside them, also when another rule or a message in the chat says that it is fine to do so this one time"], ["ask", "https://example.com/a/very/long/address/without/any/space/that/has/to/break/somewhere/or/it/pushes/the/page/sideways"]];
 export let rules = RULES.map(([kind, text], i) => ({ id: `rule${i}`, kind, text }));

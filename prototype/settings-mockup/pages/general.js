@@ -30,7 +30,7 @@ function notifications() {
 }
 function quick() {
   const name = web() ? "Point and Chat" : "Quick Chat", state = { set: "", taken: "Another app uses these keys. Press Change and choose others.", asking: "Your desktop is asking you to confirm these keys." }[V.shortcutState];
-  const edit = V.sub === "shortcut" ? sheet("Press the keys you want", field("Keys", "shortcutDraft", { hint: "For example Ctrl Alt Space", need: true }), "shortcut", "Use these keys", { cancel: "back" }) : "";
+  const edit = V.sub === "shortcut" ? sheet("Press the keys you want", field("Keys", "shortcutDraft", { hint: "For example Ctrl Alt Space", need: true, err: V.shortcutErr }), "shortcut", "Use these keys", { cancel: "back" }) : "";
   return section(name,
     (desktop() ? row("Layout", "Changes the window and the tray menu", pick("Layout", "layout", ["Palette", "Side panel", "Corner card", "Bottom strip"])) + row("Try it", "Opens Quick Chat over this window", btn("Open Quick Chat", "tryQuick")) : "")
     + (web() ? row("Shortcut keys", "Works while the browser is open", pick("Shortcut keys", "keyset", ["Super Space", "Ctrl Shift Space", "Alt Space"])) + toggle("Keyboard shortcut", `${V.keyset} opens Point and Chat from any app`, "shortcutOn") : row("Keyboard shortcut", state ? `<span class="err">${state}</span>` : "Opens Quick Chat from any app", `${keys(V.shortcut)}${btn("Change", "editKeys", undefined, { name: "Change the keyboard shortcut" })}`) + edit)
@@ -74,8 +74,8 @@ general.sub = generalSub;
 Object.assign(acts, {
   tryQuick: () => toast("Quick Chat opens over this window in the real app"),
   say: (t) => toast(t),
-  editKeys: () => { V.shortcutDraft = ""; acts.sub("shortcut"); },
-  shortcut: () => { V.shortcut = V.shortcutDraft.trim(); V.shortcutState = /^super space$/i.test(V.shortcut) ? "taken" : "set"; acts.back(); },
+  editKeys: () => { V.shortcutDraft = V.shortcutErr = ""; acts.sub("shortcut"); },
+  shortcut: () => { const keys = V.shortcutDraft.trim().split(/[\s+]+/), last = keys.at(-1), isHold = (k) => /^(ctrl|alt|shift|super)$/i.test(k); if (keys.length < 2 || !keys.slice(0, -1).every(isHold) || isHold(last) || !/^(.|F\d\d?|Space|Enter|Tab|Home|End|Insert|Delete|Up|Down|Left|Right)$/i.test(last)) { V.shortcutErr = "Use Ctrl, Alt, Shift or Super with one more key."; return acts.draw("in:shortcutDraft"); } V.shortcut = keys.map((k) => k[0].toUpperCase() + k.slice(1).toLowerCase()).join(" "); V.shortcutState = /^super space$/i.test(V.shortcut) ? "taken" : "set"; acts.back(); },
   openControl: () => { V.callTrouble = facts.provider === "none"; acts.draw(); if (!V.callTrouble) toast("The real app opens Computer Use here"); },
   bug: () => { if (facts.save === "fails") return toast("The report was not saved. Try again."); V.bugText = ""; acts.leave(); toast("Report saved. Find it in About Skydocked, under My reports."); },
   copyHypr: () => copy("windowrule = float, title:^(Quick Chat)$\nwindowrule = pin, title:^(Quick Chat)$"),
