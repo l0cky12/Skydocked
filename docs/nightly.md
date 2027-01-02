@@ -14,7 +14,7 @@ Use [Stable](https://github.com/l0cky12/Skydocked/releases/latest) for regular w
 
 Nightly builds after both checks pass on `main`. Linux and Windows share one version number. Back up your regular profile first. Choose **Download for Linux x86_64** on the [Nightly release](https://github.com/l0cky12/Skydocked/releases/tag/nightly), allow it to run as a program in your file manager and open it.
 
-In **Settings → General → Updates**, choose **Nightly** and enable **Download updates automatically**. When you're ready to test, finish any active work and choose **Restart to update**. Reopen **Updates** for the changes and suggested tests. See [Linux Nightly](install.md#linux-appimage-updates) for backup and recovery details.
+In **Settings → General → Updates and help**, choose **Nightly** and enable **Download updates automatically**. When you're ready to test, finish any active work and choose **Restart to update**. Reopen **Updates** for the changes and suggested tests. See [Linux Nightly](install.md#linux-appimage-updates) for backup and recovery details.
 
 ## Test a branch on Arch Linux
 

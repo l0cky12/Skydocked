@@ -189,7 +189,7 @@ To stop the service, run `systemctl --user stop agentd`. To stop it from startin
 
 ## Update Skydocked
 
-Open **Settings → General → Updates** to see the installed version and choose a channel. Standard builds default to **Stable**, which tracks the latest full release. **Nightly** tracks the rolling `nightly` tag. On either channel, click **Check** to look for updates. On Windows, each installer follows its own channel.
+Open **Settings → General → Updates and help** to see the installed version and choose a channel. Standard builds default to **Stable**, which tracks the latest full release. **Nightly** tracks the rolling `nightly` tag. On either channel, click **Check for updates** to look for updates. On Windows, each installer follows its own channel.
 
 - **Skydocked is up to date** means the selected channel has no newer version. For a Stable or Nightly update, review the notes, choose **Download** if needed, then **Restart to update**.
 - **This build cannot check for updates** means the build lacks a verification key. [Install an update manually](#install-an-update-manually).

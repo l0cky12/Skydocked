@@ -853,7 +853,7 @@ A run asks for approval like any other session. To stop a run, send its `id` as 
 
 #### Routine suggestions
 
-In the main desktop window, go to Settings > General > Routines and turn on Suggest routines. Try asking “Show my open tasks” or “What's on my calendar today?” after connecting Google. When the Bot completes a single matching read, Skydocked can offer a Friday task review or a weekday agenda. Review the schedule, upcoming runs, instructions, Google account, permitted read and scheduled model before saving. A suggestion expires after ten minutes.
+In the main desktop window, go to **Settings > General > Conversations** and turn on **Suggest routines**. Try asking “Show my open tasks” or “What's on my calendar today?” after connecting Google. When the Bot completes a single matching read, Skydocked can offer a Friday task review or a weekday agenda. Review the schedule, upcoming runs, instructions, Google account, permitted read and scheduled model before saving. A suggestion expires after ten minutes.
 
 Skydocked can also suggest the time you usually check. It looks for three checks within a 90-minute band on consecutive days, consecutive weekdays or the same weekday in three consecutive weeks. The checks must use the same Bot, account, source and time zone. Skydocked offers at most one draft per Google account per local day. It skips matching saved and paused routines.
 

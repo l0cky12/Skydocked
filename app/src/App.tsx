@@ -75,7 +75,7 @@ function EmptyHome({ sync }: { sync: NonNullable<typeof home> }) {
           <span className="skydocked-mark" aria-hidden="true" />
           <p>{sync.loaded() ? "No bots in this home" : "Skydocked could not load your bots."}</p>
           {sync.empty() && (
-            <p>To bring existing work here, leave this Home empty. On the original computer, sign in and choose “Move this installation”.</p>
+            <p>To bring existing work here, leave this Home empty. On the original computer, open Settings, Account, sign in and choose “Move this Skydocked to Home”.</p>
           )}
           {!sync.loaded() && (unsaved || writing) && (
             <p role="status">

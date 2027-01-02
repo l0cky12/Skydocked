@@ -18,7 +18,7 @@ This works with a subscription, such as Claude Code when you are signed in. It n
 
 Notepad, Calculator and Paint work the same way. With several windows open, Skydocked uses the one you used last. A task for another app, such as “Open Spotify”, uses the whole desktop instead. The model then sees all monitors and up to 20 window titles, also without a confirmation. For a GUI-only request, open the app first. If Skydocked cannot identify the new tab, it stops. The optional leading `$cua-driver` shows that this build has no driver adapter and offers the native controller separately. See [the verification limits](computer-use/README.md#send-a-task-in-windows-chat).
 
-For per-input review of the whole desktop, type a task and use **Settings → Computer Use → Open Computer Use** with the draft in place. A colored border, a pointer and a pill show while Skydocked works. Moving your mouse does not interrupt it. After you click or type, it waits until you are quiet for a second and looks again. **Esc** on your keyboard ends every session, also when another app is in front. The app in front receives that Esc too. Ctrl+Alt+Escape works as well.
+For per-input review of the whole desktop, type a task and use **Settings → General → Computer Use → Open Computer Use** with the draft in place. A colored border, a pointer and a pill show while Skydocked works. Moving your mouse does not interrupt it. After you click or type, it waits until you are quiet for a second and looks again. **Esc** on your keyboard ends every session, also when another app is in front. The app in front receives that Esc too. Ctrl+Alt+Escape works as well.
 
 [Watch the Win32 test under Wine](computer-use/desktop/windows.mp4). The test used Windows Python, Notepad and WordPad on Linux. Native Windows 11, the installer and modern Windows app frameworks still need validation. See [controls and limitations](computer-use/README.md#work-across-apps).
 
@@ -56,7 +56,7 @@ To measure whole launches, unpack two Skydocked Nightly builds into folders of t
 
 ## Voice conversations
 
-1. Open **Settings > Voice > Models** and choose **Moonshine Tiny** for local English recognition. The app uses it automatically when it is already installed and no recognition model was chosen.
+1. Open **Settings > Voice > Speech model** and choose **Moonshine Tiny** for local English recognition. The app uses it automatically when it is already installed and no recognition model was chosen.
 2. Under **Microphone**, move your preferred device to the top and choose **Test**. The recording plays locally and is discarded. If audio is missing, check **Windows Settings > Privacy & security > Microphone > Let desktop apps access your microphone**.
 3. In **Read aloud**, download a voice pack. In the Bot’s side panel, choose **Voice** and preview a speaker.
 4. Choose **Start voice chat** beside the composer. A chat provider must be configured. For a fully local call, choose an installed Ollama chat model and enable **Offline calls only**.

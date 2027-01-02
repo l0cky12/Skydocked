@@ -14,7 +14,7 @@ async function launch(t, connected, options = {}) {
 
 check("opening an empty account leaves the move available until the first explicit save", async (t) => {
   await launch(t, true, { empty: true, saves: true });
-  await t.see(".home-empty", "Move this installation");
+  await t.see(".home-empty", "Move this Skydocked to Home");
   assert.equal(await t.evaluate("calls.some(c => c.command === 'save_home_profile')"), false);
   await t.click(".home-empty .is-solid");
   await t.click(".dialog-create [name=name]");
