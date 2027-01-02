@@ -120,7 +120,7 @@ it("recovers a bot reply after connection loss before headers and mid-stream", a
   const server = await startServer(
     response => response.destroy(),
     response => {
-      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.writeHead(200, { "content-type": "text/event-stream", connection: "close" });
       response.write(frame(delta({ content: "partial" })), () => response.destroy());
     },
     sse(delta({ content: "complete" }, "stop")),

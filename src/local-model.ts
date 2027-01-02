@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ApiKey } from './provider.js';
-import { cutShort, estimateTokens, getJson, isToolUse, newCallId, objectInput, parseJson, postJson, RequestRejected, streamLines, type AssistantBlock, type Message, type ModelListener, type ModelReply, type ModelRequest, type Provider, type ToolSpec } from './provider.js';
+import { connectionLost, cutShort, estimateTokens, getJson, isToolUse, newCallId, objectInput, parseJson, postJson, ProviderConnectionLost, RequestRejected, streamLines, type AssistantBlock, type Message, type ModelListener, type ModelReply, type ModelRequest, type Provider, type ToolSpec } from './provider.js';
 import { errorMessage } from './logger.js';
 import { ModelName } from './selection.js';
 import { OfflineRouteRefused } from './voice/call-mode.js';
@@ -65,7 +65,9 @@ export async function readLocalModel({ baseURL, key }: LocalServer, name: string
     signal.throwIfAborted();
     if (error instanceof OfflineRouteRefused) throw error;
     const reason = deadline.aborted ? 'Ollama did not answer in time' : errorMessage(error);
-    throw new Error(`Could not verify the local Ollama model. Start Ollama and check that the selected model is installed. ${reason}`);
+    const message = `Could not verify the local Ollama model. Start Ollama and check that the selected model is installed. ${reason}`;
+    if (connectionLost(error)) throw new ProviderConnectionLost(message, { cause: error });
+    throw new Error(message);
   });
   const info = ModelInfo.safeParse(parseJson(bytes.toString('utf8'))).data;
   if (info?.remote_host || info?.remote_model) throw new OfflineRouteRefused('This Ollama model runs in the cloud. Choose an installed local chat model.');

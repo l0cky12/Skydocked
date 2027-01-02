@@ -795,10 +795,12 @@ export class Engine {
     } catch (error) {
       if (signal.aborted) log.stopped();
       else log.failed(error, error instanceof RateLimited ? { outcome: 'limited', retryMs: error.retryAfterMs } : {});
-      const retryAfterMs = error instanceof RateLimited ? error.retryAfterMs : error instanceof ProviderConnectionLost ? 0 : undefined;
-      if (events && retryAfterMs !== undefined && retryAfterMs <= 300_000) {
+      if (events && (error instanceof ProviderConnectionLost || (error instanceof RateLimited && error.retryAfterMs <= 300_000))) {
         const attempts = events.filter(event => event.kind === 'model_deferred' && event.turnId === turnId).length;
-        if (attempts < 2) return [{ kind: 'model_deferred', turnId, retryAt: Date.now() + Math.max(retryAfterMs, 500 * 2 ** attempts) }];
+        if (attempts < 2) {
+          const wait = error instanceof RateLimited ? Math.max(error.retryAfterMs, 500 * 2 ** attempts) : attempts === 0 ? 2_000 : 10_000;
+          return [{ kind: 'model_deferred', turnId, retryAt: Date.now() + wait }];
+        }
       }
       return [
         ...(error instanceof RequestRejected ? [{ kind: 'request_rejected' as const, turnId }] : []),

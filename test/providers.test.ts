@@ -8,9 +8,15 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.js';
 import { GeminiProvider } from '../src/gemini.js';
 import { OpenAICompatibleProvider } from '../src/openai-compat.js';
-import { RequestRejected, type Message, type ModelRequest, type Provider, type UserBlock } from '../src/provider.js';
+import { readLocalModel } from '../src/local-model.js';
+import { ProviderConnectionLost, RequestRejected, type Message, type ModelRequest, type Provider, type UserBlock } from '../src/provider.js';
 import { makeHome, Session, spawnDaemon, until } from './helpers.js';
 import { callPart, candidate, delta, failing, sse, startServer, type Responder } from './model-server.js';
+
+it('recognizes a dropped local Ollama model check', async () => {
+  const server = await startServer(response => response.destroy());
+  await expect(readLocalModel({ baseURL: server.url, key: undefined }, 'local', never)).rejects.toBeInstanceOf(ProviderConnectionLost);
+});
 
 const KEY = { name: 'TEST_API_KEY', value: 'dummy-provider-key-0123456789' };
 const TOOL = { name: 'read_file', description: 'Reads a file', inputSchema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } };
