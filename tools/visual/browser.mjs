@@ -18,6 +18,22 @@ const animationsDone = (selector) => `(async () => {
   await Promise.allSettled(running.map((a) => a.finished));
 })()`;
 
+/** The middle of an element, once it is in view and no scroll moves it. A click on a moving button misses it. */
+const restingPoint = (selector) => `(async () => {
+  const find = () => document.querySelector(${JSON.stringify(selector)});
+  find()?.scrollIntoView({ block: "nearest" });
+  const middle = () => { const b = find()?.getBoundingClientRect(); return b ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
+  let point = middle();
+  const deadline = performance.now() + 2000;
+  for (let still = 0; point && still < 3 && performance.now() < deadline;) {
+    await new Promise(requestAnimationFrame);
+    const now = middle();
+    still = String(now) === String(point) ? still + 1 : 0;
+    point = now;
+  }
+  return point;
+})()`;
+
 // Over the session bus, Chromium moves itself out of the CPU group of its caller and competes with the desktop.
 const OFF_THE_BUS = { ...process.env, DBUS_SESSION_BUS_ADDRESS: "disabled:" };
 
@@ -177,7 +193,7 @@ export function connect(child, cleanup) {
       },
       async click(selector, button = "left") {
         await evaluate(animationsDone(selector));
-        const point = await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; el.scrollIntoView({ block: "nearest" }); const b = el.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+        const point = await evaluate(restingPoint(selector));
         if (!point) throw new Error(`Nothing matches ${selector}`);
         await this.mouse("mouseMoved", ...point);
         await this.mouse("mousePressed", ...point, button);

@@ -16,8 +16,9 @@ function protocol(respond) {
   child.kill = () => child.emit("close");
   const emit = (message) => output.write(JSON.stringify(message) + "\0");
   input.on("data", (data) => {
-    const { id, method } = JSON.parse(data.toString().slice(0, -1));
-    const reply = respond(method, child, emit);
+    const { id, method, params } = JSON.parse(data.toString().slice(0, -1));
+    const reply = respond(method, child, emit, params);
+    if (reply instanceof Promise) return void reply.then((result) => emit({ id, result }));
     if (method === "Browser.close") child.emit("close");
     else emit({ id, result: { browserContextId: "context", targetId: "target", sessionId: "session" }, ...reply });
   });
@@ -86,6 +87,22 @@ test("polling awaits stored values, propagates errors and bounds pending reads",
   }
   await assert.rejects(poll("Promise.reject(Error('read failed'))"), /read failed/);
   await assert.rejects(poll("new Promise(() => {})"), /Never true/);
+});
+
+test("a click waits until a button that scrolls into view stands still", async () => {
+  let y = 878;
+  const button = { getAnimations: () => [], scrollIntoView() {}, getBoundingClientRect: () => ({ x: 1100, y, width: 124, height: 34 }) };
+  const requestAnimationFrame = (done) => setImmediate(() => { y = Math.max(836, y - 7); done(); });
+  const window = { document: { querySelector: () => button }, performance, requestAnimationFrame };
+  const presses = [];
+  const { browser } = protocol((method, _child, _emit, params) => {
+    if (method === "Runtime.evaluate") return Promise.resolve(runInNewContext(params.expression, window)).then((value) => ({ result: { value } }));
+    if (method === "Input.dispatchMouseEvent" && params.type === "mousePressed") presses.push(params.y);
+  });
+  const tab = await browser.page({});
+  await tab.click("button");
+  assert.deepEqual(presses, [853]);
+  await browser.close();
 });
 
 test("check runs share browser slots, and a killed run gives its slot back", { skip: process.platform !== "linux", timeout: 20_000 }, async () => {
