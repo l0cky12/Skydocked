@@ -717,7 +717,7 @@ const NEVER_ALLOW = '.s-permissions [data-rules="neverAllow"]';
 check("Permissions keeps a connected app block after reopening Settings", async (t) => {
   const open = async () => {
     await t.key(",", { ctrl: true });
-    await t.click('.settings-nav [data-page="permissions"]');
+    await t.click('dialog[open] .settings-nav [data-page="permissions"]');
     await t.until('document.querySelector(".s-permissions")');
     for (const key of ["reads", "writes"]) equal(await has(t, `.s-permissions [data-toggle="${key}"]`), false, key);
     await t.see(NEVER_ALLOW, "Never allow");

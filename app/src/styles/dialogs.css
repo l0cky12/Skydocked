@@ -119,7 +119,7 @@
 .setting-row b, .setting-row small { display: block; }
 .setting-row b { font-weight: var(--weight-regular); }
 .setting-row small { color: var(--text-faint); font-size: var(--label-size); line-height: 17px; }
-.setting-row .select, .memory-search .select { gap: 4.5px; height: 32px; margin: 0; padding: 0 9.5px; border: 1px solid var(--panel-border); border-radius: 9px; font-size: var(--ui-size); }
+.setting-row .select { gap: 4.5px; height: 32px; margin: 0; padding: 0 9.5px; border: 1px solid var(--panel-border); border-radius: 9px; font-size: var(--ui-size); }
 .fact { color: var(--text-soft); }
 .fact[data-state="missing"] { color: var(--danger); }
 .setting-row b .provider-chip { margin-left: 8px; }
@@ -127,9 +127,6 @@
 .setting-row .meter { flex: 0 0 100%; order: 1; margin: 0; }
 .setting-card > .key-steps { margin: 0 14px; padding: 10px 0 12px; border-top: 1px solid var(--hairline); }
 .setting-row .round:disabled { opacity: 0.4; }
-.memory-search { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.memory-search .library-search { flex: 1; }
-.permissions .rules-trouble { padding: 0 15px 8px; color: var(--danger); font-size: var(--label-size); }
 .permissions .setting-row .pill { height: 30px; }
 .setting-row code { color: var(--text-faint); font: 12px/17px var(--font-mono); overflow-wrap: anywhere; }
 .picker-menu.skill-menu { width: min(460px, calc(100vw - 16px)); }

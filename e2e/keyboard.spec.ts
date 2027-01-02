@@ -118,9 +118,9 @@ test.describe("Skydocked keyboard navigation", () => {
     await settings.locator('.settings-nav [data-page="memory"]').focus();
     await page.keyboard.press("?");
     await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
-    await settings.getByRole("searchbox", { name: "Search memory" }).focus();
+    await settings.getByRole("textbox", { name: "Search memory" }).focus();
     await page.keyboard.press("?");
-    await expect(settings.getByRole("searchbox", { name: "Search memory" })).toHaveValue("?");
+    await expect(settings.getByRole("textbox", { name: "Search memory" })).toHaveValue("?");
   });
 
   test("? does nothing inside the model picker", async ({ page }) => {

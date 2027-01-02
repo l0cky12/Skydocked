@@ -110,7 +110,7 @@ async function useTab(tab, { agent, step, folder, other }) {
     await client.call('PUT', '/v1/permissions', permissions);
   });
   await step('locking after reopening Settings hides the entries and unlocking restores them', async () => {
-    await click(`${settings} > .dialog-close`);
+    await click(`${settings} [data-action="close-dialog"]:not(.dialog-close)`);
     await becomes(`!document.querySelector('${settings}')`);
     await tab.evaluate('Skydocked.openSettings("vault")');
     await toggleLock();

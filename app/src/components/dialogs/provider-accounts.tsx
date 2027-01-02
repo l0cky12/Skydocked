@@ -116,6 +116,7 @@ function AccountDetails({ entry, account, overview, home, onRemoved }: { entry: 
     }, true);
   };
   const remove = () => void send("remove", () => providers.account(provider, { action: "remove", id }), () => {
+    close();
     toast(`${label} removed`);
     onRemoved();
   });
@@ -195,10 +196,7 @@ function Accounts({ group, overview, home }: { group: ProviderGroup; overview: O
   useLayoutEffect(() => {
     if (first.current) setItem(first.current);
   }, [setItem]);
-  const onRemoved = () => {
-    setItem(null);
-    setTimeout(focusTitle);
-  };
+  const onRemoved = () => void setTimeout(focusTitle);
   const ways = entries.filter((entry) => countOf(entry) > 0).length;
   if (!all.length) return null;
   return (

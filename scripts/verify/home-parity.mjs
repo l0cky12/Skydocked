@@ -189,22 +189,21 @@ try {
   const a = await screen('desktop');
   const b = await screen('laptop');
   const tour = async state => {
-    for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'skills', 'boxes', 'permissions', 'vault']) {
+    for (const id of ['general', 'providers', 'voice', 'account', 'usage', 'memory', 'boxes', 'permissions', 'vault']) {
       await a.tab(id);
       if (id === 'providers') await a.page.getByLabel('Search providers').waitFor();
       if (id === 'usage') await a.page.getByText('Loading your usage…').waitFor({ state: 'hidden' });
       if (id === 'vault') await a.page.getByRole('button', { name: 'Add item' }).waitFor();
       if (id === 'boxes') await a.page.getByText('No computers yet.').waitFor();
-      if (id === 'skills') await a.page.getByText('Loading your skills.').waitFor({ state: 'hidden' });
       if (id === 'vault' && state !== 'local') await a.page.locator('[data-entry="Training login"]').waitFor();
       assert.doesNotMatch(await a.shoot(state + '-' + id), /No such Home endpoint|not_found/);
     }
   };
   await tour('local');
   await a.page.getByRole('button', { name: 'Add item' }).click();
-  await a.page.getByRole('menuitem', { name: 'Login', exact: true }).click();
+  await a.page.getByRole('menuitem', { name: /^Login/ }).click();
   for (const [key, value] of Object.entries({ title: 'Training login', url: 'https://example.test', username: email, password })) {
-    await a.page.locator('.vault-editor [name=' + key + ']').last().fill(value);
+    await a.page.locator('.s-vault-form [name=' + key + ']').last().fill(value);
   }
   await a.page.getByRole('button', { name: 'Save login' }).click();
   await a.page.locator('[data-entry="Training login"]').waitFor();

@@ -362,11 +362,6 @@
 .s-tab:hover { background: var(--soft); }
 .s-tab[aria-pressed="true"] { background: var(--stone); color: var(--text); font-weight: 600; }
 .s-tab small { font-size: 12.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.s-always { margin-top: 22px; padding: 14px 18px; border: 1.5px dashed var(--line); border-radius: 20px; font-size: 14.5px; }
-.settings-look .s-always p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
-.s-always ul { columns: 2; column-gap: 28px; margin: 8px 0 0; padding: 0 0 0 26px; color: var(--dim); font-size: 14px; }
-.s-always li { break-inside: avoid; padding: 1px 0; }
-.s-always li::marker { color: var(--line); }
 .s-does { margin: 6px 0 10px; }
 .s-does li { display: flex; align-items: center; gap: 16px; min-height: 42px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 15px; line-height: 1.4; }
 .s-does li:last-child { border-bottom: 0; }
@@ -430,7 +425,6 @@
   .settings-look .setting-row:not(.s-way):has(> .setting-side):has(> :is(.s-ic, .avatar, .s-faces):first-child) { padding-left: 52px; }
   .settings-look .setting-row:not(.s-way):has(> .setting-side) > :is(.s-ic, .avatar, .s-faces):first-child { position: absolute; top: calc(var(--setting-gap) + 2px); left: 0; }
   .s-two, .s-stops { grid-template-columns: 1fr; }
-  .s-always ul { columns: 1; }
   .s-inside { padding-left: 0; }
   .s-say .s-buttons .s-levels { width: 100%; }
   .s-say .s-levels button { flex: 1; padding-inline: 6px; }

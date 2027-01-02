@@ -88,6 +88,8 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
   };
   const enterKey = async (scope, key) => {
     const field = `${scope} input[type="password"][name="key"]`;
+    // A notice can cover the field for a few seconds.
+    await becomes(`!document.querySelector('.toast')`);
     await press(field);
     assert.equal(await tab.evaluate(`document.activeElement.matches(${JSON.stringify(field)})`), true, 'the key field has focus before typing');
     await tab.type(key);
@@ -110,10 +112,10 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     await becomes(`!document.querySelector('dialog[open]')`);
     await press('[data-action="skip-interview"]');
   };
-  const PAGE = '.settings-page';
+  const PAGE = 'dialog[open] .settings-page';
   const openProvider = async (brand) => {
     await tab.key(',', { ctrl: true });
-    await press('[data-page="providers"]');
+    await press('dialog[open] [data-page="providers"]');
     await sees(`${PAGE} .s-top h2`, 'Providers');
     if (brand) await press(`${PAGE} [data-provider="${brand}"]`);
   };
