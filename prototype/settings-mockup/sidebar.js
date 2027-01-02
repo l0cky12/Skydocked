@@ -29,7 +29,7 @@ shell.frame = () => `<aside id="set-side" aria-label="Settings"><svg id="set-cut
   <div class="set-top">${ib("chevronLeft", "Back to the chat", "close", undefined, { tip: "Back to the chat  Esc" })}<b id="set-title">Settings</b></div>
   <div class="set-find">${icon("search")}<input type="text" id="set-q" data-f="set-q" placeholder="Search settings" aria-label="Search settings" autocomplete="off"><button type="button" class="ib sm" data-a="clearQ" aria-label="Clear search" hidden>${icon("close")}</button></div>
   <nav id="set-list" aria-label="Settings pages"></nav>
-  <div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills" data-f="page:skills">${icon("star")}<span class="name">Skills</span><small>in Apps</small></button><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
+  <div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills" data-f="page:skills">${icon("star")}<span class="name">Skills</span><small>In Apps</small></button><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
   <main id="paper" tabindex="-1"></main>`;
 // In a low window the rows stand closer and the links at the bottom scroll with the pages, so that the pages keep their room.
 let foot = null;
@@ -41,7 +41,7 @@ function place() {
 shell.paint = () => {
   const list = $("#set-list"), top = list.scrollTop, q = V.q.trim();
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
-  const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; const back = $(".set-top .ib", settings), to = V.backTo && apart ? "Back to Settings" : "Back to the chat"; back.ariaLabel = to; back.dataset.tip = `${to}  Esc`; back.dataset.a = apart ? "away" : "close"; foot.hidden = $(".set-find", settings).hidden = apart;
+  const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; const back = $(".set-top .ib", settings), to = V.backTo && apart ? "Back to Settings" : "Back to the chat"; back.ariaLabel = to; back.dataset.tip = `${to}  Esc`; back.dataset.a = apart ? "away" : "close"; $(".set-find", settings).hidden = apart; foot.hidden = apart || !!q;
   const p = pageOf(V.page), inner = p.render.sub?.();
   $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? (V.backTo ? "Back to Settings" : "Back to the chat") : "All settings", p.apart ? "away" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);
@@ -59,6 +59,7 @@ function spy() {
   for (const b of $$("#set-parts button")) b.toggleAttribute("aria-current", b.dataset.f === `part:${on}`), b.hasAttribute("aria-current") && b.setAttribute("aria-current", "location");
 }
 let held = 0;
+acts.toOld = () => openPage("permissions", { part: "Rules", k: "old-rules", hit: true });
 const jump = acts.part; acts.part = (v) => { jump(v); V.part = v.slice(v.indexOf("/") + 1); held = Date.now(); spy(); };
 acts.leave = () => { const from = V.deep; V.deep = V.sub = V.sure = V.item = null; acts.draw(); ($(`#paper [data-v="${CSS.escape(from)}"]`) ?? $("#paper h1")).focus(); };
 acts.list = () => { settings.classList.remove("in-page"); cut(); $("#set-list .row[aria-current]")?.focus(); };
@@ -79,6 +80,8 @@ export function open(id = V.page, more) {
       e.preventDefault(); const i = rows.indexOf(e.target); (e.key === "ArrowUp" && i <= 0 ? $("#set-q") : rows[Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))])?.focus();
     });
     $("#paper").addEventListener("scroll", () => { if (Date.now() - held > 400) V.part = null; spy(); }, { passive: true });
+    // The section with the focus is the one you work in, also when a different one is at the top.
+    $("#paper").addEventListener("focusin", (e) => { const part = e.target.closest("[data-part]")?.dataset.part; if (part) { V.part = part; held = Date.now(); spy(); } });
     $("#set-list").addEventListener("scroll", () => { place(); cut(); });
     new ResizeObserver(() => { place(); cut(); }).observe($("#set-side"));
   }

@@ -29,10 +29,12 @@ function cloud() {
     + (hold ? "" : row("New box", due ? "Update your card first." : full ? "Your plan is full. Delete a box, or upgrade to Team for 10 boxes." : "A Debian 13 computer, ready in a few minutes", btn("Create box", "newCloudBox", undefined, { off: due || full })))
     + `<p class="about fine">Simulated. Nothing is sent or charged here, so do not type a real password.</p>`);
 }
+const TAIL = () => fact("Tailscale", "Connected in Apps");
 function network() {
+  if (!["in", "due", "leaving"].includes(facts.cloud)) return section("Network", TAIL());
   return section("Network",
     toggle("Route through this computer", "Browsers and commands in the cloud use this computer’s network", "route") + fact("Active route", V.route ? "Through this computer" : "Direct cloud internet")
-    + fact("Tailscale", "Connected in Apps"), { note: "For cloud boxes" })
+    + TAIL(), { note: "For cloud boxes" })
     + section("Trusted cloud certificates",
       row("CA certificates", "For a company network with its own certificate authority. A change closes the browser tabs that are open in the cloud.", btn("Add certificate", "sub", "cert", { off: V.sub === "cert" }))
       + (V.sub === "cert" ? sheet("Add certificate", field("PEM certificate", "fPem", { area: true, need: true, rows: 5, hint: "-----BEGIN CERTIFICATE-----", err: V.fErr }), "addCert", "Save certificate", { cancel: "back" }) : "")
@@ -53,11 +55,13 @@ function signIn() {
     + sheet("Sign in to Skydocked Home", field("Skydocked Cloud service address", "homeAt", { note: "Skydocked Cloud runs your Home and checks this sign-in.", hint: "https://", need: true, type: "url" }) + two(field("Email", "signUser", { type: "email", need: true, auto: "email" }), field("Password", "signPass", { type: "password", need: true, auto: "current-password" })), "homeIn", move ? "Sign in and move" : "Sign in", { off: V.busy === "home" })
     + (V.busy === "home" ? say2("info", move ? "Moving to Skydocked Home. This can take a few minutes." : "Signing in…") : ""), { k: "home-ways" });
 }
+// The version on Home differs from this device in both settings.
+const other = () => ({ theme: V.theme === "dark" ? "light" : "dark", density: V.density === "compact" ? "cozy" : "compact" });
 function manage() {
   const s = facts.sync, [text, kind] = SYNC[s];
-  const diff = [["Theme", "Dark", "Light"], ["Density", "Cozy", "Compact"]];
+  const word = (v) => v[0].toUpperCase() + v.slice(1), diff = [["Theme", word(V.theme), word(other().theme)], ["Density", word(V.density), word(other().density)]];
   return section("Sync", row(text, s === "expired" ? "Disconnect, then sign in again." : SYNCED, btn("Sync now", "syncNow", undefined, { off: s !== "on" && s !== "waiting" && s !== "offline" }), { k: "sync-status", state: kind })
-      + (s === "conflict" ? `<table class="diff"><caption class="sr">Settings that differ</caption><thead><tr><th scope="col">Setting</th><th scope="col">This device</th><th scope="col">Home</th></tr></thead><tbody>${diff.map((d) => `<tr><th scope="row">${d[0]}</th><td>${d[1]}</td><td>${d[2]}</td></tr>`).join("")}</tbody></table>` + row("Which version should win when both changed?", "Changes to different settings are combined by themselves.", btn("Use Home", "setSync", "on") + btn("Use this device", "setSync", "on")) : ""))
+      + (s === "conflict" ? `<table class="diff"><caption class="sr">Settings that differ</caption><thead><tr><th scope="col">Setting</th><th scope="col">This device</th><th scope="col">Home</th></tr></thead><tbody>${diff.map((d) => `<tr><th scope="row">${d[0]}</th><td>${d[1]}</td><td>${d[2]}</td></tr>`).join("")}</tbody></table>` + row("Which version should win when both changed?", "Changes to different settings are combined by themselves.", btn("Use Home", "useHome") + btn("Use this device", "setSync", "on")) : ""))
     + section("Connected account", row(mail(), "home.example.com. Disconnecting stops sync and keeps your settings on this device.", btn("Disconnect", "setSync", "off")) + fact("Sync device ID", '<span class="mono">d-41f7-sample</span>'))
     + section("Transfer chat history", row("One encrypted copy", "Sends a read-only copy of the open chat through Home. The original stays here. The other device runs no commands from it.", btn("Check for a copy", "put", "copyAt=none", { off: !!V.copyAt }))
       + (V.copyAt === "none" ? sheet(`Send the chat with ${botOf("marlow").name}`, `<p class="about">Home has no copy. Read the chat for anything private before you send it to ${mail()}.</p>` + two(field("Copy passphrase", "fPass1", { type: "password", need: true, note: "At least 16 characters. Home cannot recover it.", err: V.fErr, auto: "new-password" }), field("Repeat passphrase", "fPass2", { type: "password", need: true, auto: "new-password" })), "sendCopy", "Encrypt and send", { cancel: "noCopy" }) : "")
@@ -73,7 +77,7 @@ function atHome() {
 const RESET = { desktop: "Start over? Every conversation is emptied. Routines you made here, meeting notes and Google Meet sign-ins are deleted. Only the Chief of Staff and imported copies stay, and your settings go back to how they first were. You cannot undo this.", web: "Start over? Your Bots, messages and settings in this browser are replaced with the first ones. You cannot undo this." };
 const over = () => section("Start over", row("Delete everything", facts.where === "web" ? "Replaces everything that Skydocked saved in this browser" : "Empties every conversation and keeps only the Chief of Staff", btn("Start over", "sure", "reset"), { k: "reset" }) + (V.sure === "reset" ? sure(RESET[facts.where] ?? RESET.desktop, "Delete and start over", "reset") : ""));
 
-export const account = () => wait("your account", () => (facts.where === "home" ? atHome() : cloud() + (["in", "leaving"].includes(facts.cloud) ? network() : "") + (facts.where === "desktop" ? sync() : "") + over()));
+export const account = () => wait("your account", () => (facts.where === "home" ? atHome() : cloud() + network() + (facts.where === "desktop" ? sync() : "") + over()));
 account.sub = () => (V.deep === "home" ? { title: "Skydocked Home", html: ["off", "damaged"].includes(facts.sync) ? signIn() : manage() } : null);
 
 const wipe = () => { V.signUser = V.signPass = V.homeAt = V.fPass1 = V.fPass2 = ""; V.fErr = ""; };
@@ -91,6 +95,7 @@ Object.assign(acts, {
   syncNow: () => { const was = facts.sync; set("sync", "busy"); later(900, () => { set("sync", was === "waiting" ? "on" : was); toast("Settings are in sync"); }); },
   queueCheck: () => { V.queueBusy = true; acts.draw(); later(700, () => { V.queueBusy = false; acts.draw("queueCheck::Refresh list"); }); },
   saveBots: () => { V.saved = "busy"; acts.draw(); later(900, () => acts.put("saved", "1")); },
+  useHome: () => { Object.entries(other()).forEach(([k, v]) => acts.put(k, v)); acts.setSync("on"); },
   homeIn: () => { V.busy = "home"; acts.draw(); later(1100, () => { V.busy = ""; wipe(); if (V.homeWay === "sync") return acts.setSync("on"); V.deep = null; set("where", "home"); toast("You work in Skydocked Home now"); }); },
   dropQueued: (id) => { queue = queue.filter((q) => q.id !== id); V.sure = null; acts.draw(); toast("Queued message canceled"); },
   sendCopy: () => { V.fErr = V.fPass1.length < 16 ? "Use at least 16 characters." : V.fPass1 !== V.fPass2 ? "The two passphrases are different." : ""; if (V.fErr) return acts.draw("in:fPass1"); wipe(); acts.put("copyAt", "there"); toast("Copy sent. Use the same passphrase on your other device."); },

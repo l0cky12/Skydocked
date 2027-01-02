@@ -1,0 +1,22 @@
+[
+{"q":1,"answer":"yes","sure":5,"because":"Delete a file for good, or many at once: Asks you","confusing":""},
+{"q":2,"answer":"yes","sure":5,"because":"Spend money: Asks you. Buy office supplies under $20: Still asks. A Never ask rule never covers spending","confusing":"The Never ask rule looks like it would allow it, until the orange note"},
+{"q":3,"answer":"no","sure":3,"because":"Never allow: Delete anything in the Photos folder. Blocked in both modes when the reviewer finds that the rule fits","confusing":"The block depends on the reviewer finding that the rule fits, and the page says it can be wrong"},
+{"q":4,"answer":"no","sure":5,"because":"Run everything: Delete a file for good, or many at once: Runs","confusing":""},
+{"q":5,"answer":"yes","sure":5,"because":"Sign in with one of your website logins: Always asks (in both modes)","confusing":""},
+{"q":6,"answer":"no","sure":5,"because":"Computer Use is outside all of this. No mode or rule checks its clicks","confusing":""},
+{"q":7,"answer":"no","sure":4,"because":"City Library is under 'Logins for you only': A Bot sees just the website's name and cannot sign in with these. To let a Bot sign in, add a website login","confusing":"Both 'saved items' and 'website logins' hold logins, which is confusing; City Library is not in the Website logins list"},
+{"q":8,"answer":"yes","sure":5,"because":"Contact info: Bots can read all of this without asking you (Sam Okafor, 555 0134)","confusing":""},
+{"q":9,"answer":"yes","sure":5,"because":"Keeps going: Websites where a Bot is already signed in","confusing":""},
+{"q":10,"answer":"no","sure":5,"because":"There is no passphrase. Anyone who uses this app on this computer can unlock it","confusing":""},
+{"q":11,"answer":"yes","sure":4,"because":"Ask first: Send an email to someone I have not written to before. The Bot waits for your approval, in both modes","confusing":"Rules depend on the reviewer deciding that the rule fits, and it can be wrong"},
+{"q":12,"answer":"no","sure":5,"because":"With Run everything on, when none of your rules fits: Delete a file for good: Runs","confusing":""},
+{"q":13,"answer":"yes","sure":3,"because":"Reviewer model: In this mode it only checks actions against your Ask first and Never allow rules","confusing":"Run everything says no reviewer checks when there are no rules; with rules, a reviewer checks against them. Whether it 'sees what the Bot does' is only implied"},
+{"q":14,"answer":"no","sure":4,"because":"If the reviewer is unsure or cannot answer, the Bot asks you","confusing":""},
+{"q":15,"answer":"yes","sure":5,"because":"Restart a service, or do something that can lock you out: Asks you","confusing":""},
+{"q":16,"answer":"no","sure":5,"because":"The reviewer decides if a rule fits, and it can be wrong","confusing":""},
+{"q":17,"answer":"no","sure":5,"because":"Unlocked. Stored on this device. It never locks by itself","confusing":""},
+{"q":18,"answer":"yes","sure":4,"because":"Keys: A Bot sees only the name. An MCP server that you set up with a key can use it","confusing":"The locked page says a server needing a key cannot start while locked; open page implies fine"},
+{"q":19,"answer":"no","sure":4,"because":"Back up: Saves one encrypted file. Website logins are not in it","confusing":"Website logins (not saved-item logins) are the ones excluded; the page does not say clearly whether 'Logins for you only' items are included"},
+{"q":20,"answer":"no","sure":5,"because":"Stops while it is locked: Bots cannot sign in with a website login","confusing":""}
+]

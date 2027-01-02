@@ -1,20 +1,20 @@
 # Every setting of Skydocked
 
-882 entries from the code: settings, buttons, messages and questions. `settings.json` has the same list with the options and the place of each one in the mock-up. `node tests/check.mjs list` looks for every entry that is not removed in the mock-up.
+886 entries from the code: settings, buttons, messages and questions. `settings.json` has the same list with the options and the place of each one in the mock-up. `node tests/check.mjs list` looks for every entry that is not removed in the mock-up.
 
 | Page | Entries | Keep | Move | Merge | Remove |
 | --- | --- | --- | --- | --- | --- |
 | General | 130 | 119 | 6 | 4 | 1 |
 | Voice | 73 | 69 | 0 | 2 | 2 |
-| Account | 103 | 97 | 0 | 6 | 0 |
+| Account | 105 | 99 | 0 | 6 | 0 |
 | Providers | 132 | 113 | 0 | 13 | 6 |
-| Boxes | 152 | 147 | 0 | 5 | 0 |
+| Boxes | 154 | 149 | 0 | 5 | 0 |
 | Permissions | 46 | 32 | 2 | 12 | 0 |
 | Vault | 131 | 126 | 0 | 4 | 1 |
 | Memory | 44 | 43 | 0 | 1 | 0 |
 | Usage | 22 | 20 | 0 | 2 | 0 |
 | Skills | 46 | 0 | 46 | 0 | 0 |
-| All | 882 | 769 | 54 | 49 | 10 |
+| All | 886 | 773 | 54 | 49 | 10 |
 
 ## Removed
 
@@ -210,10 +210,10 @@
 | Updates | Copy prompt | button | Toast: "Copied prompt" | Preview builds, in a change with a prompt | keep | Same function, in the new style. | `dialogs/update-guide.tsx:27` |
 | Updates | Use prompt | button | Writes the prompt in the chat; Toast: "Open an empty chat draft first, or copy the prompt" | Preview builds, in a change with a prompt | keep | Same function, in the new style. | `dialogs/update-guide.tsx:28` |
 | Updates | Show {N} more changes | expander |  | Preview builds with more changes | keep | Same function, in the new style. | `dialogs/update-guide.tsx:44` |
-| Point and Chat | Keyboard shortcut | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:57` |
-| Point and Chat | Open at login | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:61` |
+| Point and Chat | Keyboard shortcut | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. One note says it for the whole section. | `dialogs/settings.tsx:57` |
+| Point and Chat | Open at login | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. One note says it for the whole section. | `dialogs/settings.tsx:61` |
 | Point and Chat | Start a voice chat when Point and Chat opens | switch | Default: off; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:62` |
-| Point and Chat | Show in system tray | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:63` |
+| Point and Chat | Show in system tray | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. One note says it for the whole section. | `dialogs/settings.tsx:63` |
 | Notifications | Desktop notifications | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:66` |
 | Notifications | Play a sound | switch | Default: off; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:67` |
 | Updates | Update automatically | switch | Default: on; Saves the choice but does nothing in the browser | Web build | keep | Same name, same function. | `dialogs/settings.tsx:70` |
@@ -335,8 +335,10 @@
 | Network | {error text} | message | The error, followed by the Retry button | The settings could not load | merge | Joined into one page-level load error. | `dialogs/permissions.tsx:136` |
 | Network | Retry | button |  | The settings could not load | keep | Same function, in the new style. | `dialogs/permissions.tsx:136` |
 | Network | Route through this computer | switch | On; Off; Default off; Disabled while saving; A failed save shows a toast | Cloud network is available (a cloud box), local or Skydocked Home | keep | Same name, same function. | `dialogs/permissions.tsx:234` |
+| Network | Route through this computer, after a failed payment | toggle |  | The last payment failed and the cloud boxes still run | keep | Same function in this state too. | `dialogs/permissions.tsx:234` |
 | Network | Active route | value | "Through this computer"; "Direct cloud internet"; Checked every 5 seconds while the switch is on | Cloud network is available (a cloud box), local or Skydocked Home | keep | Same name, same function. | `dialogs/permissions.tsx:238` |
 | Network | Tailscale | value |  | A Tailscale account is connected in Marketplace. The Network section then shows even without a cloud box | keep | Same name, same function. | `dialogs/permissions.tsx:240` |
+| Network | Tailscale, without a cloud box | fact |  | Tailscale is connected and there is no cloud box | keep | Same function: the Network section then has only this row. | `dialogs/permissions.tsx:240` |
 | Trusted cloud certificates | Loading certificates… | message |  | Cloud network is available (a cloud box), local or Skydocked Home | merge | Joined into the one account loading line. | `dialogs/permissions.tsx:242` |
 | Trusted cloud certificates | CA certificates | value |  | Cloud network is available (a cloud box), local or Skydocked Home | keep | Same name, same function. | `dialogs/permission-certificates.tsx:51` |
 | Trusted cloud certificates | Add certificate | button | Disabled while the form is open or saving | Cloud network is available (a cloud box), local or Skydocked Home | keep | Same name, same function. | `dialogs/permission-certificates.tsx:52` |
@@ -661,6 +663,8 @@
 | Bot assignments | Assign a bot | step | Review change | from Assign a bot on a computer, with one menu Assign bot (co:15) | keep | Same name, same function. | `boxes/Assignments.tsx:125` |
 | Bot assignments | &lt;Bot> | step | Works on &lt;computer> · &lt;host>; Works directly on this PC | Always | keep | Same current-computer line at the top of the Bot's assignment page. | `boxes/Assignments.tsx:154` |
 | Bot assignments | Computer | radio | Use default computer: &lt;computer>. Follows your default. / Directly on this PC, until you choose a default computer.; Use an existing computer: Choose a shared computer and stay on it.; Create a private computer: Give this bot its own VM or Docker container.; Use reserved computer: &lt;computer> · &lt;host> (in place of Create); Keep private computer: &lt;computer> · &lt;host> (in place of Create) | asg:157-163 | keep | Same name, same function. | `boxes/Assignments.tsx:157` |
+| Bot assignments | Keep private computer | radio |  | The Bot works on its private computer | keep | Same name, same function. | `boxes/Assignments.tsx:161` |
+| Bot assignments | Use reserved computer | radio |  | The Bot has a private computer, but works on another one | keep | Same name, same function. | `boxes/Assignments.tsx:161` |
 | Bot assignments | Computer | menu | Select a computer; &lt;computer> · &lt;host>; You have no shared computer yet. Go to Your hosts and select New computer. | Use an existing computer | keep | Same name, same function. | `boxes/Assignments.tsx:174` |
 | Bot assignments | &lt;Bot> already has a private computer. Review &lt;computer> before changing its assignment. | message |  | its reserved computer cannot be found | keep | Same function, in the new style. | `boxes/Assignments.tsx:167` |
 | Bot assignments | View host | button |  | with the message above | keep | Same function, in the new style. | `boxes/Assignments.tsx:168` |

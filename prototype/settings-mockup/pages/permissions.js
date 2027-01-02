@@ -34,11 +34,11 @@ export function how() {
 }
 export function happens() {
   const at = V.mode === "auto" ? 1 : 2, more = V.mode === "auto" ? " An app action that you set to Always allow in Apps runs without a check." : "";
-  return section("What happens now", `<ul class="does" aria-label="What happens when a Bot wants to do this">${DOES.map((d, i) => `<li data-k="does-${i}"><span class="l">${d[0]}${d[3] && V.mode === "auto" ? `<small>${d[3]}</small>` : ""}</span>${status(...(shut(d) ? ["Blocked", "bad"] : SAYS[d[at]]))}</li>`).join("")}</ul>
-    ${facts.rules === "old" && V.oldRules.length ? say2("warn", "Some actions are blocked in your previous settings. See the end of Rules.") : ""}
+  const blocked = facts.rules === "old" && V.oldRules.length;
+  return section("What happens now", `${blocked ? say2("warn", "Your previous settings block some actions for every Bot, in both modes.", btn("View the blocks", "toOld")) : ""}<ul class="does" aria-label="What happens when a Bot wants to do this">${DOES.map((d, i) => `<li data-k="does-${i}"><span class="l">${d[0]}${d[3] && V.mode === "auto" ? `<small>${d[3]}</small>` : ""}</span>${status(...(shut(d) ? ["Blocked", "bad"] : SAYS[d[at]]))}</li>`).join("")}</ul>
     <p class="about">“Always asks” means in both modes, also when a Never ask rule fits.${more}${strict() ? " If the reviewer is unsure or cannot answer, the Bot asks you." : ""}</p>
     <div class="tell info" role="note">${icon("warn")}<p><b>Computer Use is outside all of this.</b> When you let a Bot use your mouse and keyboard, no mode or rule checks its clicks. To approve each one, choose Start with review in its window.</p></div>`,
-  { note: rules.length ? `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on, when none of your rules fits` : `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on` });
+  { note: rules.length ? `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on, when none of your rules fits${blocked ? " and no previous setting blocks it" : ""}` : `With ${V.mode === "auto" ? "Auto-review" : "Run everything"} on` });
 }
 // The words that the app itself checks (src/permissions.ts:131-133). No Never ask rule gets past them.
 const STILL = /\b(pay|buy|purchase|refund|checkout|subscribe|upgrade|reboot|shutdown|restart|(place|submit|confirm) an order|spend)\b/i;

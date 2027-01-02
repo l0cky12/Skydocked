@@ -519,7 +519,7 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
-   "text": "1 is already here",
+   "text": "Already in Skydocked",
    "facts": {},
    "steps": "acts.deep(\"backup\");acts.chooseBackup()"
   }
@@ -2589,10 +2589,14 @@
   "when": "Web build",
   "source": "app/src/components/dialogs/settings.tsx:57",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same name, same function. One note says it for the whole section.",
   "now": {
    "page": "general",
-   "text": "Keyboard shortcut"
+   "text": "In the browser, Skydocked only saves your choice",
+   "facts": {
+    "where": "web"
+   },
+   "steps": ""
   }
  },
  {
@@ -2609,10 +2613,14 @@
   "when": "Web build",
   "source": "app/src/components/dialogs/settings.tsx:61",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same name, same function. One note says it for the whole section.",
   "now": {
    "page": "general",
-   "text": "Open at login"
+   "text": "In the browser, Skydocked only saves your choice",
+   "facts": {
+    "where": "web"
+   },
+   "steps": ""
   }
  },
  {
@@ -2649,10 +2657,14 @@
   "when": "Web build",
   "source": "app/src/components/dialogs/settings.tsx:63",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same name, same function. One note says it for the whole section.",
   "now": {
    "page": "general",
-   "text": "Show in system tray"
+   "text": "In the browser, Skydocked only saves your choice",
+   "facts": {
+    "where": "web"
+   },
+   "steps": ""
   }
  },
  {
@@ -2730,7 +2742,11 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "general",
-   "text": "Shortcut keys"
+   "text": "Shortcut keysSuperSpace",
+   "facts": {
+    "where": "web"
+   },
+   "steps": ""
   }
  },
  {
@@ -4874,6 +4890,25 @@
   }
  },
  {
+  "id": "account.network.route.due",
+  "page": "account",
+  "section": "Network",
+  "label": "Route through this computer, after a failed payment",
+  "control": "toggle",
+  "when": "The last payment failed and the cloud boxes still run",
+  "source": "app/src/components/dialogs/permissions.tsx:234",
+  "verdict": "keep",
+  "reason": "Same function in this state too.",
+  "now": {
+   "page": "account",
+   "text": "Route through this computer",
+   "facts": {
+    "cloud": "due"
+   },
+   "steps": ""
+  }
+ },
+ {
   "id": "account.network.active",
   "page": "account",
   "section": "Network",
@@ -4907,6 +4942,25 @@
   "now": {
    "page": "account",
    "text": "Tailscale"
+  }
+ },
+ {
+  "id": "account.network.tailscale.alone",
+  "page": "account",
+  "section": "Network",
+  "label": "Tailscale, without a cloud box",
+  "control": "fact",
+  "when": "Tailscale is connected and there is no cloud box",
+  "source": "app/src/components/dialogs/permissions.tsx:240",
+  "verdict": "keep",
+  "reason": "Same function: the Network section then has only this row.",
+  "now": {
+   "page": "account",
+   "text": "Tailscale",
+   "facts": {
+    "cloud": "out"
+   },
+   "steps": ""
   }
  },
  {
@@ -15250,6 +15304,40 @@
   "now": {
    "page": "boxes",
    "text": "Computer"
+  }
+ },
+ {
+  "id": "boxes.bot.use.keep",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Keep private computer",
+  "control": "radio",
+  "when": "The Bot works on its private computer",
+  "source": "app/src/components/boxes/Assignments.tsx:161",
+  "verdict": "keep",
+  "reason": "Same name, same function.",
+  "now": {
+   "page": "boxes",
+   "text": "Keep private computer",
+   "facts": {},
+   "steps": "acts.deep(\"b:tally\")"
+  }
+ },
+ {
+  "id": "boxes.bot.use.reserved",
+  "page": "boxes",
+  "section": "Bot assignments",
+  "label": "Use reserved computer",
+  "control": "radio",
+  "when": "The Bot has a private computer, but works on another one",
+  "source": "app/src/components/boxes/Assignments.tsx:161",
+  "verdict": "keep",
+  "reason": "Same name, same function.",
+  "now": {
+   "page": "boxes",
+   "text": "Use reserved computer",
+   "facts": {},
+   "steps": "acts.deep(\"b:tally\");V.use=\"main\";acts.assign(\"tally\");acts.deep(\"b:tally\")"
   }
  },
  {

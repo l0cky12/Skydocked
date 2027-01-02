@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","17",null,"Memory"],["pick","Add a fact button under Memory > Saved facts (shared with all Bots)",null,"Memory"]]
+[["open",null,null,""],["click","15",null,"Permissions"],["click","14",null,"Memory"],["pick","Memory > Saved facts > 'Add a fact' button (fact shared with all Bots)",null,"Memory"]]

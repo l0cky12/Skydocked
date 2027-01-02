@@ -15,6 +15,7 @@ Current app pictures use the web build on sample data, with the texts of the des
 | 3, after council round 2 | Finished design (`elm`) | 20/20, 20/20 | 4.8, 4.8 |
 | 4, after council round 3 | Finished design (`elm`) | 20/20, 20/20 | 4.8, 4.8 |
 | 5, after council round 4 | Finished design (`elm`) | 20/20, 20/20 | 4.8, 4.8 |
+| 6, after council round 5 | Finished design (`elm`) | 20/20, 20/20 | 4.5, 4.7 |
 
 No wrong answer on the new pages. All misses on the current app are "cannot tell". Between the rounds, two doubts were fixed: a Never ask rule about spending now says that it still asks, and saved logins are called "Logins for you only".
 

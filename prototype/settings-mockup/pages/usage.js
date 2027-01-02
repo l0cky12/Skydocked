@@ -29,12 +29,15 @@ const usedBy = (name) => (facts.usage === "none" ? 0 : sum([...DATA.bot, ...DATA
 // The chart needs colors that stay apart for everyone, and two Bots may share a color. So the face stands beside the color.
 const face = (name) => { const b = shownBots().find((x) => x.name === name); return b ? avatar(b, "idle", 22) : ""; };
 const hue = (n) => (n ? `var(--s${n})` : "var(--s0)");
+// Rounded shares that add up to 100: the biggest remainders go up.
+const shares = (list, all) => { const p = list.map((n) => (n / (all || 1)) * 100), out = p.map(Math.floor), left = Math.round(sum(p)) - sum(out); p.map((n, i) => [n - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => out[i]++); return out; };
 function week() {
   if (facts.usage === "none") return section("This week", '<p class="none2">No tokens recorded this week.</p>', { note: "28 December to 3 January, in your local time" });
   const d = rows(), total = sum(d.map((r) => sum(r[2]))), days = DAYS.map((_, i) => sum(d.map((r) => r[2][i] ?? 0))), top = Math.max(...days), day = V.day === null ? null : +V.day, list = V.usageAll ? d : d.slice(0, 9), rest = d.slice(9);
   const value = (r) => (day === null ? sum(r[2]) : r[2][day] ?? 0), base = day === null ? total : days[day];
   const reached = () => { const full = limits.filter((l) => l.used >= l.max); return full.length ? `<button type="button" class="link err" data-a="part" data-v="usage/Weekly limits" data-f="part:reached">${esc(full.length === 1 ? `${full[0].name} reached its limit` : `${full.length} limits reached`)}</button>` : ""; };
-  const share = (n) => { const p = (n / (base || 1)) * 100; return p > 0 && p < 1 ? "<1%" : `${Math.round(p)}%`; };
+  const shown = [...list, ...(rest.length && !V.usageAll ? [["", 0, DAYS.map((_, i) => sum(rest.map((r) => r[2][i] ?? 0)))]] : [])].map(value), parts = shares(shown, base);
+  const share = (n) => { const p = (n / (base || 1)) * 100; return p > 0 && p < 1 ? "<1%" : `${parts[shown.indexOf(n)]}%`; };
   const line = ([name, color, v], open) => `<tr><th scope="row"><i class="sw-c" style="background:${hue(color)}"></i>${V.group === "bot" && !V.usageProvider ? face(name) : ""}${open ? `<button type="button" class="link" data-a="put" data-v="usageProvider=${esc(name)}" data-f="open:${esc(name)}" aria-label="Show the models of ${esc(name)}">${esc(name)}</button>` : esc(name)}</th><td>${full(value([0, 0, v]))}</td><td>${share(value([0, 0, v]))}</td></tr>`;
   return section("This week", `<p class="total" role="status"><b>${full(base)}</b> tokens${day === null ? "" : ` on ${DAYS[day]}`}</p>
     <div class="bar">${pick("Group by", "group", GROUPS, { set: (v) => { V.usageProvider = null; acts.put("group", v); } })}${V.usageProvider ? btn(`Clear: ${V.usageProvider}`, "put", "usageProvider=", { ic: "close", name: `Clear the provider filter ${V.usageProvider}` }) : ""}<span class="grow"></span>${day === null ? reached() : btn("Show the whole week", "pickDay", "")}</div>

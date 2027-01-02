@@ -7,6 +7,7 @@ export const ACCENTS = { bot: "Bot color", red: "Red", orange: "Orange", amber: 
 const swatches = (label, name, extra = "") => `<div class="sw-row" role="radiogroup" aria-label="${label}">${Object.entries(ACCENTS).filter(([k]) => name === "accent" || k !== "bot").map(([k, t]) => `<button type="button" class="swatch" role="radio" aria-checked="${V[name] === k}" tabindex="${V[name] === k || (V[name] === "custom" && k === "red") ? 0 : -1}" aria-label="${t}" data-tip="${t}" data-a="seg" data-v="${name}=${k}" data-f="seg:${name}=${k}" data-color="${k}"></button>`).join("")}${extra}</div>`;
 
 const desktop = () => facts.where === "desktop", web = () => facts.where === "web";
+const SAVED = "These work in the desktop app. In the browser, Skydocked only saves your choice.";
 const keys = (list) => list.split(" ").map((k) => `<kbd>${k}</kbd>`).join("");
 
 function appearance() {
@@ -21,22 +22,22 @@ function typing() {
     toggle("Check spelling while typing", "", "spell")
     + toggle("Word wrap", "Wrap long lines while typing a message", "wrap")
     + row("Send message with", V.send === "Enter" ? "Shift Enter starts a new line" : "Enter starts a new line", seg("Send message with", "send", ["Enter", "Ctrl Enter"]))
-    + row("Exit computer viewer", "Press twice to give control back", keys("Alt Alt")));
+    + row("Exit computer viewer", "Press twice to give control back", keys("Alt")));
 }
 function notifications() {
   return section("Notifications",
     toggle("Desktop notifications", "When a Bot finishes or needs you", "notify")
-    + toggle("Play a sound", V.notify ? "" : "Turn on Desktop notifications first", "sound", { off: !V.notify }));
+    + toggle("Play a sound", V.notify ? "" : "Turn on Desktop notifications first", "sound", { off: !V.notify }), { note: web() ? SAVED : "" });
 }
 function quick() {
   const name = web() ? "Point and Chat" : "Quick Chat", state = { set: "", taken: "Another app uses these keys. Press Change and choose others.", asking: "Your desktop is asking you to confirm these keys." }[V.shortcutState];
   const edit = V.sub === "shortcut" ? sheet("Press the keys you want", field("Keys", "shortcutDraft", { hint: "For example Ctrl Alt Space", need: true, err: V.shortcutErr }), "shortcut", "Use these keys", { cancel: "back" }) : "";
   return section(name,
     (desktop() ? row("Layout", "Changes the window and the tray menu", pick("Layout", "layout", ["Palette", "Side panel", "Corner card", "Bottom strip"])) + row("Try it", "Opens Quick Chat over this window", btn("Open Quick Chat", "tryQuick")) : "")
-    + (web() ? row("Shortcut keys", "Works while the browser is open", pick("Shortcut keys", "keyset", ["Super Space", "Ctrl Shift Space", "Alt Space"])) + toggle("Keyboard shortcut", `${V.keyset} opens Point and Chat from any app`, "shortcutOn") : row("Keyboard shortcut", state ? `<span class="err">${state}</span>` : "Opens Quick Chat from any app", `${keys(V.shortcut)}${btn("Change", "editKeys", undefined, { name: "Change the keyboard shortcut" })}`) + edit)
+    + (web() ? toggle("Keyboard shortcut", "Opens Point and Chat from any app", "shortcutOn") + row("Shortcut keys", "", keys("Super Space")) : row("Keyboard shortcut", state ? `<span class="err">${state}</span>` : "Opens Quick Chat from any app", `${keys(V.shortcut)}${btn("Change", "editKeys", undefined, { name: "Change the keyboard shortcut" })}`) + edit)
     + toggle("Show in system tray", "", "tray") + toggle("Open at login", "Starts in the background when you sign in to this computer", "login") + toggle(`Start a voice chat when ${name} opens`, "", "startVoice")
     + (facts.hypr && desktop() ? `<div class="sub" data-k="hyprland" data-part-of="Quick Chat"><h3>Hyprland</h3>${fact("Version", "0.52.1", "hyprland-version")}${fact("Monitor scale", "1.25", "monitor-scale")}${row("Example", "Skydocked never changes your Hyprland configuration. Quick Chat works best as a floating, pinned window.", btn("Copy", "copyHypr", undefined, { name: "Copy the Hyprland example" }), { k: "hyprland-example" })}<pre class="code">windowrule = float, title:^(Quick Chat)$
-windowrule = pin, title:^(Quick Chat)$</pre></div>` : ""), { k: "quick-chat" });
+windowrule = pin, title:^(Quick Chat)$</pre></div>` : ""), { k: "quick-chat", note: web() ? SAVED : "" });
 }
 function computer() {
   return section("Computer Use",
@@ -66,7 +67,7 @@ function help() {
   return section("Updates and help",
     row(u[0], u[1], u[2], { k: "updates" }) + (V.update === "download" ? bar : "") + has
     + (desktop() ? fact("Installed version", "0.41.2 (7929f8d)") + row("Channel", "Nightly includes early changes. Switching to Stable waits for a newer stable version.", seg("Channel", "channel", ["Stable", "Nightly"])) + toggle("Download updates automatically", "Checks every 15 minutes while open. You choose when to restart.", "autoUpdate")
-      : toggle("Update automatically", "This page loads the newest version when you open it", "autoUpdate")) + way("What changed since your last update", "4 changes in version 0.41.2", "news") + diag, { k: "updates-and-help" });
+      : toggle("Update automatically", "Updates apply only to the desktop app. In the browser, this only saves your choice.", "autoUpdate")) + way("What changed since your last update", "4 changes in version 0.41.2", "news") + diag, { k: "updates-and-help" });
 }
 export const general = () => appearance() + typing() + notifications() + (facts.where === "home" ? "" : quick()) + (desktop() ? computer() : "") + conversations() + help();
 general.sub = generalSub;
