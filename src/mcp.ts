@@ -205,7 +205,9 @@ export class McpServers {
         const work = async (connection: Connection): Promise<ToolOutput> => {
           permit.connection = connection;
           if (wasApproved && connection.client.transport?.sessionId !== undefined) connection.listing = null;
-          const { outputSchemas } = await beforeDeadline(entry.server.connectTimeoutMs, entry.closing.signal, (ready) => this.#currentListing(entry, connection, ready));
+          const { outputSchemas, listed } = await beforeDeadline(entry.server.connectTimeoutMs, entry.closing.signal, (ready) => this.#currentListing(entry, connection, ready));
+          // The rules go by the exact name, and a server can accept another spelling of an action that the user blocked.
+          if (!listed.some(({ name: known }) => known === toolName)) throw new Error(`the MCP server ${serverName} has no tool named ${toolName}`);
           const check = () => {
             context.beforeSend?.();
             if (wasApproved) return;
