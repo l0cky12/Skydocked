@@ -1632,7 +1632,7 @@ const programSkill = (slug) => `[data-item="program:${slug}"]`;
 const openItem = (t, item) => press(t, `${item} .s-item-head`);
 const skillNames = (t) => t.evaluate(`[...document.querySelectorAll('.skills-look [data-item^="own:"]')].map((el) => el.dataset.item.slice(4))`);
 async function openSkills(t) {
-  await t.open_apps();
+  await t.key("M", { ctrl: true, shift: true });
   await press(t, '[data-action="app-categories"]');
   await t.pick("Skills");
   await t.until(`document.querySelector('.skills-look [data-item^="own:"]') && document.querySelector('.skills-look [data-item^="program:"]')`);
