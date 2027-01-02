@@ -5,7 +5,7 @@ import { ApiClient } from '../client.js';
 import { isHomeEgress } from '../home-route.js';
 import { KEY_PROVIDERS } from '../hosted-providers.js';
 import { listen, VIA_HOME } from '../http.js';
-import type { loadAccount } from './account.js';
+import { Credentials, type loadAccount } from './account.js';
 import type { Logger } from '../logger.js';
 import { describeError } from '../log-fields.js';
 import { CLI_KINDS } from '../selection.js';
@@ -193,14 +193,16 @@ export async function startHomeGateway(owner: ReturnType<typeof loadAccount>, da
     const { method = '', url = '' } = request;
     const syncLogin = url === '/v1/home/sync/login';
     if (method === 'POST' && (syncLogin || url === '/v1/home/login')) {
-      const input = await credentials(request);
+      const input = Credentials.safeParse(await credentials(request));
+      // Only a real guess counts, so empty requests cannot use up the owner's attempts.
+      if (!input.success) return answer(response, 401, { error: 'Incorrect email or password.' });
       const now = Date.now();
       while (attempts[0] !== undefined && attempts[0] <= now - 60_000) attempts.shift();
       if (signingIn || attempts.length >= 6) return answer(response, 429, { error: 'Try signing in again later.' });
       attempts.push(now);
       signingIn = true;
       try {
-        const login = await owner.login(input, stopped.signal, syncLogin);
+        const login = await owner.login(input.data, stopped.signal, syncLogin);
         if (!login) return answer(response, 401, { error: 'Incorrect email or password.' });
         attempts.length = 0;
         return answer(response, 200, login);

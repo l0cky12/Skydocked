@@ -95,7 +95,7 @@ export async function initHome(home: string, email: string, password: string, po
   return { account, port };
 }
 
-const Credentials = z.object({ email: z.string().max(254), password: z.string().max(1024) });
+export const Credentials = z.object({ email: z.string().max(254), password: z.string().max(1024) });
 const SESSION_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function loadAccount(home: string) {
@@ -121,10 +121,7 @@ export function loadAccount(home: string) {
   return {
     account,
     port,
-    async login(input: unknown, signal: AbortSignal, syncOnly = false) {
-      const credentials = Credentials.safeParse(input);
-      if (!credentials.success) return null;
-      const { email, password } = credentials.data;
+    async login({ email, password }: z.infer<typeof Credentials>, signal: AbortSignal, syncOnly = false) {
       const matches = timingSafeEqual(await derive(password, salt), Buffer.from(passwordHash, 'hex'));
       if (signal.aborted || !matches || email.trim().toLowerCase() !== account.email) return null;
       const token = (syncOnly ? 'os_' : 'oh_') + randomBytes(32).toString('base64url');
