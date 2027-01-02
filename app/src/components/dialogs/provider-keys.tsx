@@ -1,61 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { brands, type Brand, type BrandId } from "../../core/providers/catalog";
-import type { ApiProvider, KeyStatus } from "../../core/providers/types";
+import type { KeyStatus } from "../../core/providers/types";
 import { troubleOf } from "../../native/bridge";
-import { copyText } from "../../ui/actions";
 import { aimAt, providers } from "../../ui/models";
 import { toast } from "../../ui/overlay-state";
 import { textIn } from "./form";
 
-interface KeySetup {
-  readonly variable?: string;
-  readonly inSecretsFile?: boolean;
-  readonly command?: string;
-  readonly hasDefaultModel?: boolean;
-}
-
 type KeyBrandId = Exclude<BrandId, "opencode" | "github-copilot" | "pi">;
 export type KeyBrand = Brand & { readonly id: KeyBrandId };
 
-const SETUPS: Readonly<Record<KeyBrandId, KeySetup>> = {
-  openai: { variable: "OPENAI_API_KEY", inSecretsFile: true },
-  anthropic: { variable: "ANTHROPIC_API_KEY", command: "ant auth login", hasDefaultModel: true },
-  ollama: {},
-  gemini: { variable: "GEMINI_API_KEY", inSecretsFile: true },
-  openrouter: { variable: "OPENROUTER_API_KEY", inSecretsFile: true },
-  xai: { variable: "XAI_API_KEY", inSecretsFile: true },
-};
+const KEY_BRANDS: ReadonlySet<string> = new Set<KeyBrandId>(["openai", "anthropic", "ollama", "gemini", "openrouter", "xai"]);
 
-/** The ones that setup and an older agentd offer. Settings lists every provider. */
-export const keyBrands = brands.filter((brand): brand is (typeof brands)[number] & KeyBrand => Object.hasOwn(SETUPS, brand.id));
-
-export function SetupSteps({ brand: { id, name }, api }: { brand: KeyBrand; api: ApiProvider | undefined }) {
-  const { variable, inSecretsFile, command, hasDefaultModel } = SETUPS[id];
-  if (api && !variable) {
-    return <p className="key-steps" id={`setup-${id}`}>Start {name} on the computer that runs agentd. It needs no key, and its models then show up in the model menu.</p>;
-  }
-  return (
-    <div className="key-steps" id={`setup-${id}`}>
-      <p>{!api && "Skydocked can't save keys yet. "}On the computer that runs agentd:</p>
-      <ol>
-        {variable ? (
-          <li>
-            Set <code>{variable}</code> in the environment of agentd
-            {inSecretsFile && <>, or add it to <code>secrets.json</code> in the agentd home and give the file mode 600</>}
-            {command && <>, or run <code>{command}</code></>}.
-          </li>
-        ) : (
-          <li>Start {name}. It needs no key.</li>
-        )}
-        <li>Set <code>provider.kind</code> to <code>{id}</code> in <code>config.json</code>{!hasDefaultModel && <>, with a <code>model</code></>}.</li>
-        <li>Restart agentd.</li>
-      </ol>
-      {variable && (
-        <button className="link-button" onClick={() => void copyText(variable, `Copied ${variable}`)}>Copy variable name</button>
-      )}
-    </div>
-  );
-}
+/** The ones that setup offers. Settings lists every provider. */
+export const keyBrands = brands.filter((brand): brand is (typeof brands)[number] & KeyBrand => KEY_BRANDS.has(brand.id));
 
 export function sourceOf({ configured, source, shadowedBy }: KeyStatus) {
   if (shadowedBy) return `${shadowedBy} in the environment of agentd wins over the key you saved. Remove the variable to use the saved key.`;

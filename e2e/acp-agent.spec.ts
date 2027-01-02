@@ -5,21 +5,18 @@ test("reviews a registry entry, preserves spaced arguments and manages a custom 
   await openApp(page);
   const settings = await openSettingsPage(page, "providers");
   await settings.getByRole("button", { name: "Add your own agent" }).click();
-  await settings.getByText("Search the ACP registry").press("Enter");
   const agents = Array.from({ length: 1000 }, (_, i) => ({
     name: `Research Agent ${i}`,
     distribution: { npx: { package: `@example/research-assistant-${i}@1.2.3`, args: ["--profile", "Personal research"] } },
   }));
-  await settings.getByLabel(/^Add registry source/).setInputFiles({
+  await settings.getByLabel("List of agents").setInputFiles({
     name: "registry.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ agents })),
   });
-  await settings.getByRole("searchbox", { name: "Search agents" }).fill("Agent 924");
-  await settings.getByRole("button", { name: /Research Agent 924/ }).press("Enter");
+  await settings.getByLabel("Search agents").fill("Agent 924");
+  await settings.getByRole("button", { name: "Use Research Agent 924" }).press("Enter");
   await expect(settings.getByLabel("Name", { exact: true })).toBeFocused();
-  await expect(settings.getByLabel("Argument 2", { exact: true })).toHaveValue("Personal research");
-  await settings.getByRole("button", { name: "Add argument" }).press("Enter");
-  await expect(settings.getByLabel("Argument 3", { exact: true })).toBeFocused();
-  await settings.getByRole("button", { name: "Remove argument 3" }).press("Enter");
+  const args = settings.getByLabel("Arguments", { exact: true });
+  await expect(args).toHaveValue("--profile\nPersonal research");
   await settings.getByText("Advanced settings", { exact: true }).click();
   await settings.getByLabel("Working folder inside the sandbox").fill("Daily research");
   await settings.getByLabel("Accent color").fill("#659fea");
@@ -28,11 +25,11 @@ test("reviews a registry entry, preserves spaced arguments and manages a custom 
   await settings.getByRole("button", { name: "Add agent", exact: true }).click();
   await expect(settings.getByRole("heading", { name: "Research Agent 924" })).toBeVisible();
   await settings.getByRole("button", { name: "Edit agent" }).click();
-  await expect(settings.getByLabel("Argument 2", { exact: true })).toHaveValue("Personal research");
+  await expect(args).toHaveValue("--profile\nPersonal research");
   await settings.getByText("Advanced settings", { exact: true }).click();
   await expect(settings.getByLabel("Working folder inside the sandbox")).toHaveValue("Daily research");
-  await trust.check();
-  await settings.getByRole("button", { name: "Save changes" }).click();
+  await expect(trust).toBeChecked();
+  await settings.getByRole("button", { name: "Save agent" }).click();
   await settings.getByRole("button", { name: "Disable agent" }).click();
   await expect(settings.getByRole("button", { name: "Enable agent" })).toBeVisible();
 });
@@ -68,10 +65,10 @@ test("private Home only offers ACP installs with a usable authentication path", 
   await page.goto("/");
   await expect(page.locator("#sidebar [data-bot]")).toBeVisible();
   const settings = await openSettingsPage(page, "providers");
-  await settings.locator('.provider[data-provider="github-copilot"] button').click();
+  await settings.locator('[data-provider="github-copilot"]').click();
   await expect(settings.getByRole("button", { name: /^Install/ })).toHaveCount(0);
-  await expect(settings.getByText(/requires sign-in on the server/)).toBeVisible();
-  await settings.getByRole("button", { name: "All providers" }).click();
-  await settings.locator('.provider[data-provider="gemini"] button').click();
+  await expect(settings.getByText(/needs a sign-in on the server/)).toBeVisible();
+  await settings.getByRole("button", { name: "Back to Providers" }).click();
+  await settings.locator('[data-provider="gemini"]').click();
   await expect(settings.getByRole("button", { name: /^Install/ })).toBeVisible();
 });

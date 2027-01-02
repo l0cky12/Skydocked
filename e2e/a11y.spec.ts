@@ -110,7 +110,7 @@ test.describe("Skydocked accessibility", () => {
     await page.keyboard.press("Control+,");
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
     await page.locator('.settings-nav [data-page="providers"]').click();
-    await expect(page.getByRole("searchbox", { name: "Search providers" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
     const providers = await runAxe(page, "settings-providers");
     expect(providers.filter((violation) => violation.impact === "critical")).toEqual([]);
     await page.getByRole("button", { name: /^Anthropic/ }).click();
@@ -118,7 +118,7 @@ test.describe("Skydocked accessibility", () => {
     const accounts = await runAxe(page, "settings-provider-add-account");
     expect(accounts.filter((violation) => violation.impact === "critical")).toEqual([]);
 
-    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Settings" }).getByLabel("Back to the chat").click();
     await page.keyboard.press("Control+Shift+M");
     await expect(page.getByRole("dialog", { name: "Apps" })).toBeVisible();
     await page.getByRole("dialog", { name: "Apps", exact: true }).getByRole("button", { name: "More", exact: true }).click();

@@ -6,13 +6,13 @@ Sync enrollment now keeps the desktop connected to its own daemon. The daemon ow
 
 ## Set up an agent
 
-Open **Settings → Providers → Add your own agent**. Search the bundled list, open a JSON registry from disk, or enter a full program path or a versioned npm package. Imported sources last for the current visit. A supported registry record looks like this.
+Open **Settings → Providers → Add your own agent**. Search the bundled list, choose **Add a list from a JSON file**, or enter a full program path or a versioned npm package. Imported sources last for the current visit. A supported registry record looks like this.
 
 ```json
 {"agents":[{"name":"Example","distribution":{"npx":{"package":"@example/demo@1.0.0","args":["--acp","two words"]}}}]}
 ```
 
-The example is synthetic. Files are limited to 2 MB and 5,000 entries. The importer ignores unsupported entries, including binaries, floating versions and environment overrides. Importing only fills out the form after **Review**. Check the source, package and each argument. The package manager runs with lifecycle scripts disabled. Installation requires the separate install action. A pinned version provides no guarantee of publisher identity or package safety.
+The example is synthetic. Files are limited to 2 MB and 5,000 entries. The importer ignores unsupported entries, including binaries, floating versions and environment overrides. Choosing an agent from the file only fills out the form. Check the source, package and each argument. The package manager runs with lifecycle scripts disabled. Installation requires the separate install action. A pinned version provides no guarantee of publisher identity or package safety.
 
 Local programs, edits and imported commands require a trust confirmation. A trusted program may start during provider discovery. **Test connection** opens an ACP v1 session and reports the number of model choices and image support. A successful handshake does not establish paid access. Disable an idle agent to stop discovery and new runs. To change a command that already has an account, add a separate agent or explicitly remove the old account first. A package change gets its own installation directory so the old package's dependencies cannot satisfy a new installation. Existing installations keep their original directory until changed. The daemon reads the previous catalog’s `folder` field as `directory` and retains its environment preferences, account identifier and disabled state.
 

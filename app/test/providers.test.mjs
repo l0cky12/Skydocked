@@ -486,16 +486,53 @@ test("discovering a named API account only queries that account and leaves the d
   assert.equal(providers.get().overview, before);
 });
 
+const pageOf = async (find, overview, more = {}) => {
+  const { ProvidersView } = await load("/src/components/dialogs/providers.tsx");
+  return renderToStaticMarkup(createElement(ProvidersView, { find, overview, home: false, checking: false, trouble: null, ...more }));
+};
+
 test("a configured compatible server still accepts API keys locally and in an authorized remote workspace", async () => {
-  const { AccountDirectory } = await load("/src/components/dialogs/provider-accounts.tsx");
   const first = "openai-compatible";
   const api = sampleOverview.api.find(({ provider }) => provider === first);
   const key = { name: "CUSTOM_KEY", configured: false, source: null, shadowedBy: null };
   const overview = { ...sampleOverview, accounts: [], api: [{ ...api, key }] };
   for (const home of [false, true]) {
-    const html = renderToStaticMarkup(createElement(AccountDirectory, { first, overview, home, checking: false }));
+    const html = await pageOf(first, overview, { home });
     assert.ok(html.includes("Add API key"), home ? "remote workspace" : "local");
-    assert.equal(html.includes("Add named account"), !home);
     assert.ok(!html.includes("Server address"));
   }
+});
+
+test("only a local workspace can add a server of its own", async () => {
+  const first = "openai-compatible";
+  const api = { ...sampleOverview.api.find(({ provider }) => provider === first), key: null };
+  const overview = { ...sampleOverview, accounts: [], api: [api] };
+  assert.ok((await pageOf(first, overview)).includes("Server address"));
+  const home = await pageOf(first, overview, { home: true });
+  assert.ok(!home.includes("Server address") && !home.includes("Add API key"));
+});
+
+test("the Providers page says when it has nothing to show", async () => {
+  assert.match(await pageOf(undefined, null), /Loading your providers/);
+  assert.match(await pageOf(undefined, null, { trouble: "No answer" }), /could not load your providers[^]*data-action="check-providers"/);
+  const { accounts: _, ...old } = sampleOverview;
+  const html = await pageOf(undefined, old, { home: true });
+  assert.match(html, /Update your Home server to see your providers here/);
+  assert.ok(!html.includes("data-provider"));
+});
+
+test("a Home that only its owner manages shows its providers without a way to change them", async () => {
+  const html = await pageOf(undefined, { ...sampleOverview, accounts: [], privateHomeCli: false }, { home: true });
+  assert.match(html, /read-only[^]*SKYDOCKED_PRIVATE_HOME_CLI=1/);
+  assert.match(html, /Providers on your Home server/);
+  const page = await pageOf("anthropic", { ...sampleOverview, accounts: [], privateHomeCli: false }, { home: true });
+  assert.match(page, /data-model-switch/);
+  for (const text of ["Add API key", "Sign in<", "Remove", "Rename"]) assert.ok(!page.includes(text), text);
+});
+
+test("a failing key shows why, and where it is", async () => {
+  const key = { name: "GEMINI_API_KEY", configured: true, source: "secrets.json", shadowedBy: null };
+  const api = { ...sampleOverview.api.find(({ provider }) => provider === "gemini"), key, modelsProblem: "Gemini did not accept the API key." };
+  const overview = { ...sampleOverview, api: [api], accounts: [{ id: "primary", provider: "gemini", label: "Work", isDefault: true, isNew: false, login: null, key }] };
+  assert.match(await pageOf(undefined, overview), /data-provider="gemini"[^]*?Needs attention/);
 });

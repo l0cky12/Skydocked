@@ -94,7 +94,7 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     assert.equal(await tab.evaluate(`document.querySelector(${JSON.stringify(field)}).value.length`), key.length, 'the key field received the whole input');
   };
   const pressButton = async (scope, label) => {
-    const found = `[...document.querySelectorAll(${JSON.stringify(`${scope} button`)})].find((el) => el.innerText.trim() === ${JSON.stringify(label)} && !el.disabled)`;
+    const found = `[...document.querySelectorAll(${JSON.stringify(`${scope} button`)})].find((el) => [el.ariaLabel, el.innerText.trim()].includes(${JSON.stringify(label)}) && !el.disabled)`;
     await becomes(found);
     await tab.evaluate(`${found}.click()`);
   };
@@ -110,13 +110,12 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     await becomes(`!document.querySelector('dialog[open]')`);
     await press('[data-action="skip-interview"]');
   };
-  const card = (provider) => `.account-detail[data-provider="${provider}"]`;
-  const claude = card('claude-cli');
+  const PAGE = '.settings-page';
   const openProvider = async (brand) => {
     await tab.key(',', { ctrl: true });
     await press('[data-page="providers"]');
-    await sees('.account-directory h2', 'Providers');
-    if (brand) await press(`.provider[data-provider="${brand}"] .account-summary`);
+    await sees(`${PAGE} .s-top h2`, 'Providers');
+    if (brand) await press(`${PAGE} [data-provider="${brand}"]`);
   };
   const close = async () => {
     await press('dialog[open] [data-action="close-dialog"]');
@@ -128,8 +127,26 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     await tab.key('Enter');
   };
   const finishSignIn = async (scope) => {
-    await press(`${scope} .login-code input`);
+    await press(`${scope} :is(.login-code, .sign-in-steps) input[type="text"]`);
     await tab.type('good-code');
+    await tab.key('Enter');
+  };
+  const openAccount = async (label) => {
+    const head = `[...document.querySelectorAll('.s-item-head')].find((el) => el.querySelector('b').firstChild.data === ${JSON.stringify(label)})`;
+    await becomes(head);
+    await tab.evaluate(`${head}.ariaExpanded === 'true' || ${head}.click()`);
+  };
+  const isDefault = (label) => becomes(`[...document.querySelectorAll('.s-item-head')].some((el) => el.querySelector('b').firstChild.data === ${JSON.stringify(label)} && el.querySelector('.s-chip')?.innerText === 'Default')`);
+  /** Signs in to one more account of Claude Code and names it. */
+  const addClaude = async (label, others) => {
+    await pressButton(PAGE, 'Sign in: Claude Code');
+    await finishSignIn(PAGE);
+    const added = await until('the new account', async () => (await overview()).accounts.find((each) => each.provider === 'claude-cli' && !each.isNew && !others.includes(each.label)));
+    await openAccount(added.label);
+    await pressButton(PAGE, 'Rename');
+    await press(`${PAGE} .s-sheet [name="label"]`);
+    await tab.evaluate('document.activeElement.select()');
+    await tab.type(label);
     await tab.key('Enter');
   };
   const overview = () => agent.http('GET', '/v1/providers');
@@ -148,34 +165,30 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     await shoot('1-picker-empty');
     await tab.key('Escape');
     await openProvider();
-    await sees('.account-toolbar', '0 accounts');
-    await sees('.provider[data-provider="anthropic"]', 'Sign in or API key');
+    await sees(PAGE, 'No provider is connected.');
+    await sees(`${PAGE} [data-provider="anthropic"]`, 'or an API key');
     await shoot('2-providers');
-    await press('.provider[data-provider="anthropic"] .account-summary');
-    await sees(`${claude} .account-heading`, 'Sign in');
-    await sees(`${card('anthropic')} .account-heading`, 'Add API key');
-    assert.equal(await tab.evaluate(`document.querySelectorAll('[data-account]').length`), 0);
+    await press(`${PAGE} [data-provider="anthropic"]`);
+    await sees(`${PAGE} button`, 'Sign in');
+    await sees(`${PAGE} button`, 'Add API key');
+    assert.equal(await tab.evaluate(`document.querySelectorAll('[data-item]').length`), 0);
     await shoot('3-claude-empty');
   });
   await step('name two accounts, switch the default and select a model', async () => {
-    await press(`${claude} [name="signInName"]`);
-    await tab.type('Work');
-    await pressButton(claude, 'Sign in');
+    await pressButton(PAGE, 'Sign in: Claude Code');
     await becomes('globalThis.openedPages.length > 0');
-    assert.deepEqual(await tab.evaluate('globalThis.openedPages'), [await tab.evaluate(`document.querySelector('.login-panel a').href`)]);
-    await finishSignIn('.account-options');
+    assert.deepEqual(await tab.evaluate('globalThis.openedPages'), [await tab.evaluate(`document.querySelector('.sign-in-steps a').href`)]);
+    await pressButton('.sign-in-steps', 'Cancel');
+    await addClaude('Work', []);
     await until('the account', async () => (await names('claude-cli')).join() === 'Work*');
-    await sees('.account-detail', 'Configured model');
-    assert.equal(await tab.evaluate(`document.querySelectorAll('.account-default').length`), 0);
+    await sees(PAGE, 'Set in config.json');
+    assert.equal(await tab.evaluate(`document.querySelectorAll('[aria-label^="Set default"]').length`), 0);
     await shoot('4-claude-one');
-    await press(`${claude} [name="signInName"]`);
-    await tab.type('Personal');
-    await pressButton(claude, 'Add account');
-    await finishSignIn('.account-options');
+    await addClaude('Personal', ['Work']);
     await until('the second account', async () => (await names('claude-cli')).join() === 'Work*,Personal');
-    await press('[aria-label="Set Personal as default"]');
+    await press('[aria-label="Set default: Personal"]');
     await until('Personal to be the default', async () => (await names('claude-cli')).join() === 'Work,Personal*');
-    await sees('.account-default', 'Default');
+    await isDefault('Personal');
     await shoot('5-claude-two');
     await close();
     await press('.composer .picker-trigger');
@@ -213,22 +226,22 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
     await tab.open(`${page.url}/?theme=dark`);
     await becomes("document.querySelector('.composer .picker-trigger')");
     await openProvider('anthropic');
-    await sees('.account-list', 'Work');
-    await sees('.account-line:has(.account-default)', 'Personal');
+    await sees('.s-item-head', 'Work');
+    await isDefault('Personal');
     await shoot('10-restarted');
     await close();
   });
   await step('removing the default moves it, and removing the last account leaves none', async () => {
     await openProvider('anthropic');
     for (const [label, left] of [['Personal', 'Work*'], ['Work', '']]) {
-      await pressButton('.account-list', label);
-      await press('.remove-account');
+      await openAccount(label);
+      await pressButton(PAGE, `Remove ${label}`);
       if (!left) await shoot('11-remove');
-      await press('.account-form [type=submit]');
+      await pressButton('.s-sure', 'Remove');
       await until(`${label} to go`, async () => (await names('claude-cli')).join() === left);
-      await becomes(`![...document.querySelectorAll('.account-name')].some((el) => el.innerText.trim() === ${JSON.stringify(label)})`);
+      await becomes(`![...document.querySelectorAll('.s-item-head b')].some((el) => el.firstChild.data === ${JSON.stringify(label)})`);
     }
-    await sees(`${claude} .account-heading`, 'Sign in');
+    await sees(`${PAGE} button`, 'Sign in');
     await close();
     await send('Are you still there?');
     await sees('.access', 'Sign in to Claude Code');
@@ -236,9 +249,9 @@ async function useTab(tab, { agent, step, folder, page, session, api }) {
   });
   await step('a refused API key asks for a new one in the chat, and never records it', async () => {
     await openProvider('openai');
-    await pressButton(card('openai'), 'Add API key');
-    await enterKey('.account-form', OLD_KEY);
-    await press('.account-form [type=submit]');
+    await pressButton(PAGE, 'Add API key');
+    await enterKey(`${PAGE} .s-sheet`, OLD_KEY);
+    await press(`${PAGE} .s-sheet [type="submit"]`);
     await until('the account', async () => (await names('openai')).join() === 'API key*');
     await close();
     await press('.composer .picker-trigger');

@@ -23,6 +23,9 @@ const NOT_SETTINGS = new Set([
   'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: Include the recent log', 'dialogs/bug-report.tsx: A security problem',
   'dialogs/cloud-network.tsx: Tailscale',
   'recordings/MeetingsPage.tsx: Saved Google profiles',
+  'dialogs/provider-accounts.tsx: Accounts', 'dialogs/provider-accounts.tsx: Server address', 'dialogs/provider-accounts.tsx: On this computer',
+  'dialogs/provider-agent.tsx: Find an agent', 'dialogs/provider-agent.tsx: This agent', 'dialogs/provider-agent.tsx: Test connection', 'dialogs/provider-agent.tsx: Remove',
+  'dialogs/provider-models.tsx: Models', 'dialogs/provider-models.tsx: Set in config.json', 'dialogs/providers.tsx: Providers on your Home server',
   'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
   'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
   'dialogs/voice-cleanup.tsx: Manage providers', 'dialogs/voice-models.tsx: Spoken language',
@@ -35,6 +38,7 @@ const CHOSEN = new Set([
   'dialogs/update-guide.tsx: version ? `Version ${version}` : "This version"',
   'vault/VaultPage.tsx: isHome ? "Home Vault" : "Lock"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
+  'dialogs/provider-accounts.tsx: count ? "Add an account" : "Connect"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);
 

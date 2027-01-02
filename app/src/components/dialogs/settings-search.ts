@@ -165,6 +165,12 @@ const GROUPS: readonly Group[] = [
     ],
   },
 
+  { page: "providers", path: ["Your providers"], words: "connected accounts models reconnect sign out" },
+  { page: "providers", path: ["Add a provider"], words: "connect new install command line program cli plan" },
+  {
+    page: "providers", path: ["Your own agents"], words: "acp custom",
+    rows: [{ label: "Add your own agent", when: local, note: "Any program that speaks the Agent Client Protocol (ACP)", words: "custom command npm registry" }],
+  },
   {
     page: "voice", path: ["Microphone"], words: "input device recording",
     rows: [
