@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import { z } from 'zod';
-import { addRoutes, HttpError, MANAGED_HOME, ok, param, type Route } from '../http.js';
+import { addRoutes, HttpError, ok, param, type Route } from '../http.js';
 import type { Notifications } from './notifications.js';
 import { Registration } from './registration.js';
 
@@ -18,7 +18,8 @@ const routes = (notifications: Notifications): Route[] => [
   ['GET', '/v1/notifications/bots/:id', (request) => ok(known(notifications.bot(param(request, 'id')), 'Bot'))],
   ['GET', '/v1/notifications/cards/:id', (request) => ok(known(notifications.card(param(request, 'id')), 'approval card'))],
   ['PUT', '/v1/notifications/devices/:id', async (request) => {
-    const session = request.viaHome && request.homeDevice !== MANAGED_HOME ? request.homeDevice : null;
+    // Skydocked Cloud signs its devices in itself and sends `managed` for each of them. A private Home sends the id of the sign-in.
+    const session = request.viaHome && request.homeDevice !== 'managed' ? request.homeDevice : null;
     return ok({ device: notifications.register(DeviceId.parse(param(request, 'id')), await request.body(Registration), session) });
   }],
   [
