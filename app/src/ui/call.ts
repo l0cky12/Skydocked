@@ -16,6 +16,7 @@ import { refusalInCall, stopSample, troubleOfBot, voiceOfBot } from "./bot-voice
 import { followVoice, heard } from "./call-sound";
 import { currentChoice, providers } from "./models";
 import { toast } from "./overlay-state";
+import { params } from "./params";
 import { core, native, view } from "./session";
 import { NO_CALL } from "./state";
 import { voiceOf } from "./voice";
@@ -173,8 +174,8 @@ export function startCall(bot: Bot) {
     // The microphone has given its first sound.
     ready = true;
     if (muted) tellMicrophone(true);
-    // Who calls once calls again. Before that, no microphone opens unasked.
-    if (view.get().prefs.readyCalls === undefined) view.set({ prefs: { ...view.get().prefs, readyCalls: true } });
+    // Who calls once calls again. Before that, no microphone opens unasked. Quick Chat cannot save a setting.
+    if (!params.quick && view.get().prefs.readyCalls === undefined) view.set({ prefs: { ...view.get().prefs, readyCalls: true } });
     view.set({ callSince: Date.now() });
     status("Listening");
     if (!echoCancelled) toast("Echo cancellation is unavailable. Use headphones for this call.");

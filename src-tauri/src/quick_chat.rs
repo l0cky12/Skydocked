@@ -1,12 +1,68 @@
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Runtime, WebviewWindow};
 
 use crate::{
+    Shell,
     accounts::Accounts,
     desktop::Layout,
+    voice::Voice,
     windows::{self, QUICK_CHAT},
 };
 
 const GAP: f64 = 16.0;
+
+/// The page never learns from the web view that its window is hidden, so the shell keeps track and ends its call.
+#[derive(Default)]
+pub struct Calls(Mutex<Shown>);
+
+#[derive(Default)]
+struct Shown {
+    is_open: bool,
+    /// The last call of the window. It can have ended.
+    call: Option<u32>,
+}
+
+impl Calls {
+    fn lock(&self) -> MutexGuard<'_, Shown> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub fn opened(&self) {
+        self.lock().is_open = true;
+    }
+
+    pub fn closed(&self, voice: &Voice) {
+        let mut shown = self.lock();
+        shown.is_open = false;
+        if let Some(call) = shown.call {
+            voice.end_call(call);
+        }
+    }
+
+    /// Whether a call can start by itself. An earlier call of the window first gets the time to let the microphone go.
+    pub async fn can_start(&self, voice: &Voice) -> bool {
+        let last = self.lock().call.take();
+        if let Some(call) = last {
+            voice.stop_call(call).await;
+        }
+        self.lock().is_open && !voice.is_busy()
+    }
+
+    pub fn has(&self, call: u32) -> bool {
+        let shown = self.lock();
+        shown.is_open && shown.call == Some(call)
+    }
+
+    /// Says whether the window is still open to have this call.
+    pub fn starts(&self, call: u32) -> bool {
+        let mut shown = self.lock();
+        if shown.is_open {
+            shown.call = Some(call);
+        }
+        shown.is_open
+    }
+}
 
 impl Layout {
     fn name(self) -> &'static str {
@@ -50,12 +106,23 @@ pub fn should_notify(focused: bool, reading: Option<&str>, thread: &str) -> bool
 
 pub fn toggle<R: Runtime>(app: &AppHandle<R>, layout: Layout) -> tauri::Result<()> {
     match app.get_webview_window(QUICK_CHAT) {
-        Some(window) if window.is_visible()? => window.hide(),
+        Some(window) if window.is_visible()? => hide(&window),
         _ => open(app, layout, None),
     }
 }
 
+pub fn hide<R: Runtime>(window: &WebviewWindow<R>) -> tauri::Result<()> {
+    closed(window.app_handle());
+    window.emit_to(QUICK_CHAT, "quick-chat-hidden", ())?;
+    window.hide()
+}
+
+pub fn closed<R: Runtime>(app: &AppHandle<R>) {
+    app.state::<Shell>().quick_calls.closed(&app.state::<Accounts>().current().voice);
+}
+
 pub fn open<R: Runtime>(app: &AppHandle<R>, layout: Layout, bot: Option<&str>) -> tauri::Result<()> {
+    app.state::<Shell>().quick_calls.opened();
     let window = match app.get_webview_window(QUICK_CHAT) {
         Some(window) => {
             window.emit_to(QUICK_CHAT, "quick-chat-opened", bot)?;

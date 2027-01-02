@@ -120,6 +120,6 @@ test("a Bot is read when its conversation is on the screen, not before", async (
   answers.load_documents = usual;
 });
 
-test("Quick Chat does not read aloud, because its page is not told when its window hides", () => {
+test("Quick Chat does not read answers aloud", () => {
   assert.equal(canReadAloud(), false);
 });

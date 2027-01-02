@@ -87,6 +87,7 @@ pub fn handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static {
         byo_clouds,
         calendar_review,
         cancel_connector_login,
+        can_start_quick_call,
         cancel_dictation,
         cancel_download,
         cancel_google_login,
@@ -391,6 +392,10 @@ async fn home_logout(current: Current) -> Result<(), String> {
 #[tauri::command]
 async fn home_switch(window: WebviewWindow, shell: State<'_, Shell>, accounts: State<'_, Accounts>) -> Result<(), String> {
     crate::computer_use::stop();
+    // Its call has the microphone of the account that closes.
+    if let Some(quick) = window.get_webview_window(QUICK_CHAT) {
+        let _ = crate::quick_chat::hide(&quick);
+    }
     let number = accounts.switch().await.map_err(|error| error.to_string())?;
     shell.desktop.send_modify(|desktop| desktop.bots.clear());
     for label in [QUICK_CHAT, windows::POINT_AND_CHAT] {
@@ -976,8 +981,13 @@ async fn show_quick_chat(shell: State<'_, Shell>, bot_id: String) -> Answer {
 
 #[tauri::command]
 async fn hide_quick_chat(window: WebviewWindow) -> Answer {
-    let _ = window.hide();
+    let _ = crate::quick_chat::hide(&window);
     Ok(())
+}
+
+#[tauri::command]
+async fn can_start_quick_call(current: Current, shell: State<'_, Shell>) -> Answer<bool> {
+    Ok(shell.quick_calls.can_start(&current.voice).await)
 }
 
 #[tauri::command]
@@ -1047,14 +1057,14 @@ async fn dismiss_point_and_chat(window: WebviewWindow) -> Answer {
 
 #[tauri::command]
 async fn open_main(window: WebviewWindow, shell: State<'_, Shell>, bot_id: String) -> Answer {
-    let _ = window.hide();
+    let _ = crate::quick_chat::hide(&window);
     let _ = shell.actions.send(Action::Main(Some(bot_id)));
     Ok(())
 }
 
 #[tauri::command]
 async fn open_provider_settings(window: WebviewWindow, shell: State<'_, Shell>) -> Answer {
-    let _ = window.hide();
+    let _ = crate::quick_chat::hide(&window);
     let _ = shell.actions.send(Action::ProviderSettings);
     Ok(())
 }
@@ -1331,7 +1341,10 @@ async fn release_voice_call(current: Current) -> Answer {
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn start_voice_call(
+    window: WebviewWindow,
+    shell: State<'_, Shell>,
     current: Current,
     id: u32,
     engine: Engine,
@@ -1339,11 +1352,19 @@ async fn start_voice_call(
     events: Channel<CallEvent>,
     levels: Channel<f32>,
 ) -> Answer<bool> {
+    if window.label() == QUICK_CHAT && !shell.quick_calls.starts(id) {
+        return Err(ApiError::Refused("Quick Chat closed before the call started".into()));
+    }
     let send = move |event| events.send(event).is_ok();
     let show = move |level| {
         let _ = levels.send(level);
     };
-    current.voice.start_call(id, engine, &microphones, send, show).await.map_err(ApiError::Refused)
+    let started = current.voice.start_call(id, engine, &microphones, send, show).await.map_err(ApiError::Refused);
+    // The window can have closed before the call had the microphone, when there was no call to end.
+    if window.label() == QUICK_CHAT && !shell.quick_calls.has(id) {
+        current.voice.stop_call(id).await;
+    }
+    started
 }
 
 /// Recording a call works on Linux only.

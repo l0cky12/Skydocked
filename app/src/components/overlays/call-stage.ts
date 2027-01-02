@@ -2,6 +2,7 @@ import { useLayoutEffect, type RefObject } from "react";
 import { useStore } from "../../lib/store";
 import { selectBot } from "../../ui/actions";
 import { closeOverlays, overlays } from "../../ui/overlay-state";
+import { params } from "../../ui/params";
 import { useLayout, useView, view } from "../../ui/session";
 import { team, useTeam } from "../multi-agent/state";
 import { closePage, useViewer } from "../pages/state";
@@ -15,13 +16,13 @@ function useInView(botId: string | undefined) {
   return selected === botId && !inRoom && page === null && !(narrow && detailsOpen) && !sidebarOpen;
 }
 
-/** The call of a Bot fills its chat while the call is open. Anywhere else, and under a dialog, it is the pill. */
+/** The call of a Bot fills its chat while the call is open. Anywhere else, in Quick Chat and under a dialog, it is the pill. */
 export function useCallPlace() {
   const botId = useView((v) => v.voiceChat?.botId);
   const isOpen = useView((v) => v.callOpen && v.find === null);
   const covered = useStore(overlays, ({ dialogs }) => dialogs.length > 0);
   const inView = useInView(botId);
-  return { inView, isStage: botId !== undefined && isOpen && inView && !covered };
+  return { inView, isStage: !params.quick && botId !== undefined && isOpen && inView && !covered };
 }
 
 export function openCall(botId: string) {

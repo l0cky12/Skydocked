@@ -53,7 +53,7 @@ function silence() {
   highlight("reading", []);
 }
 
-/** Quick Chat has no right to ask for hosted speech, and its window hides without an event for the page. */
+/** Quick Chat speaks only in a call. */
 export const canReadAloud = ({ prefs, voiceChat } = view.get()) => !params.quick && !voiceChat && (prefs.readAloud ?? prefs.speech !== "off");
 
 export function stopReading() {

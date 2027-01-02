@@ -5,6 +5,7 @@ import { cx } from "../../lib/cx";
 import { useBodyAttr } from "../../lib/body-attr";
 import { isNative } from "../../native/bridge";
 import { endVoiceChat, toggleMute } from "../../ui/actions";
+import { params } from "../../ui/params";
 import { useItems, useView, useWorld } from "../../ui/session";
 import { Avatar, cssVars } from "../Avatar";
 import { outline } from "../avatar-shapes";
@@ -56,7 +57,7 @@ function Pill({ bot, state, muted, words, inView }: CallProps & { inView: boolea
       <Words>{words}</Words>
       {state === "waiting" && !inView ? (
         <button type="button" id="call-open" className="pill is-solid call-review" data-action="call-open" onClick={() => openCall(bot.id)}>Review</button>
-      ) : (
+      ) : !params.quick && (
         <button type="button" id="call-open" className="composer-button" data-action="call-open" aria-label={`Open the call with ${bot.name}`} title="Open the call" onClick={() => openCall(bot.id)}>
           <Icon name="expand" size={16} />
         </button>
@@ -144,7 +145,7 @@ function Island({ bot, inDialog }: { bot: Bot; inDialog: boolean }) {
 
   const props = { bot, state, muted, words };
   return (
-    <div className={cx("call-layer", inDialog && "is-in-dialog")} ref={layer}>
+    <div className={cx("call-layer", inDialog && "is-in-dialog", params.quick && `in-quick-chat is-${params.quick}`)} ref={layer}>
       <div
         ref={island}
         className={cx("call-island on-black", isNew && "is-new", isStage && "is-stage", isStage && question && "has-question", inView && "is-home")}
