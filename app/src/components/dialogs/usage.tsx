@@ -1,3 +1,4 @@
+import { Page } from "./setting-parts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sampleUsage } from "../../core/sample-usage";
 import { breakdown, providerName, summarizeGroups, usageWeek, type Grouping, type UsageCall, type UsageGroup, type Week } from "../../core/usage";
@@ -186,7 +187,7 @@ const loadUsage = selectClient<(week: Week) => Promise<Snapshot>>(
   },
 );
 
-export function Usage() {
+function UsageBody() {
   const [data, setData] = useState<(Snapshot & { week: Week }) | "error">();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -221,3 +222,5 @@ export function Usage() {
     </>
   );
 }
+
+export const Usage = () => <Page title="Usage"><UsageBody /></Page>;

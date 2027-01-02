@@ -1,3 +1,4 @@
+import { Page } from "./setting-parts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DUPLICATE_RULE, duplicateGroups } from "../../core/memories/duplicates";
 import { doneIn, factCount, troubleIn, type Outcome } from "../../core/memories/store";
@@ -240,7 +241,7 @@ function ImportPreview({ name, entries, busy, onImport, onCancel }: PreviewProps
   );
 }
 
-export function Memory() {
+function MemoryBody() {
   const { found, query, trace, trouble } = useMemories();
   const bots = useWorld((world) => world.bots);
   const scopeOf = useScopeName();
@@ -419,3 +420,5 @@ export function Memory() {
     </div>
   );
 }
+
+export const Memory = () => <Page title="Memory"><MemoryBody /></Page>;

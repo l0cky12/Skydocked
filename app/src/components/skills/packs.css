@@ -1,6 +1,6 @@
 .apps-market .apps-templates[aria-pressed="true"] { border-color: var(--text); }
 .apps-market .catalog-row { width: 100%; text-align: start; border-radius: 12px; }
-.apps-market .apps-grid .setting-row.catalog-row > .pill { flex: none; }
+.apps-market .apps-grid .setting-row.catalog-row .pill { flex: none; }
 .apps-grid .catalog-row:is(:hover, :focus-visible) .pill { background: var(--menu-hover); }
 .apps-market .apps-grid .setting-row.catalog-row b { white-space: normal; overflow-wrap: anywhere; }
 .apps-grid .catalog-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -50,7 +50,7 @@
 .pack-error { color: var(--danger); }
 .pack-update { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pack-skill + .pack-skill, .pack-more { border-top: 1px solid var(--hairline); }
-.pack-skill .setting-row > .icon { flex: none; color: var(--text-soft); }
+.pack-skill .setting-row .icon { flex: none; color: var(--text-soft); }
 .pack-skill .pill { flex: none; }
 .pack-skill pre, .pack-skill > p { margin: 0 12px 12px; }
 .pack-skill pre { max-height: 260px; background: var(--surface); padding: 14px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--font-mono); user-select: text; }

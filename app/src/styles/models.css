@@ -95,7 +95,7 @@
 .provider { margin: 0 14px; }
 .provider + .provider { border-top: 1px solid var(--hairline); }
 .provider .setting-row { margin: 0; }
-.provider .setting-row > .brand-logo, .provider .setting-row > .provider-chip { flex: none; }
+.provider .setting-row .brand-logo, .provider .setting-row .provider-chip { flex: none; }
 .provider-row .pill { min-width: 84px; }
 .provider-row small { overflow-wrap: anywhere; }
 .provider-row small + small { margin-top: 3px; }

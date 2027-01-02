@@ -1,3 +1,4 @@
+import { Page } from "./setting-parts";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { firstVoice } from "../../core/voice/config";
 import { isNative } from "../../native/bridge";
@@ -58,7 +59,7 @@ const Advanced = () => (
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
-export function Voice({ find }: { find?: string | undefined }) {
+function VoiceBody({ find }: { find?: string | undefined }) {
   const voice = useView((v) => v.prefs.voice ?? firstVoice);
   const calling = useView((v) => isNative && v.voiceChat !== null);
   const [tab, setTab] = useState<Tab>(() => TABS.find(([id]) => id === find)?.[0] ?? "models");
@@ -97,3 +98,5 @@ export function Voice({ find }: { find?: string | undefined }) {
     </div>
   );
 }
+
+export const Voice = ({ find }: { find?: string | undefined }) => <Page title="Voice"><VoiceBody find={find} /></Page>;

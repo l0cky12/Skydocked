@@ -329,7 +329,7 @@ export async function refreshSaved() {
   view.set({ theme, prefs });
 }
 
-function watchMedia(query: string) {
+export function watchMedia(query: string) {
   const list = matchMedia(query);
   return {
     get: () => list.matches,
@@ -348,7 +348,7 @@ const sizes = {
 };
 const prefersDark = watchMedia("(prefers-color-scheme: dark)");
 
-const useMedia = ({ get, subscribe }: Media) => useSyncExternalStore(subscribe, get);
+export const useMedia = ({ get, subscribe }: Media) => useSyncExternalStore(subscribe, get);
 
 const isDetailsOpen = ({ details, drawer }: Pick<View, "details" | "drawer">, narrow: boolean) =>
   narrow ? drawer === "details" : details;

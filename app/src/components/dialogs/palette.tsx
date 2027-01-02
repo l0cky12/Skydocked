@@ -63,9 +63,8 @@ const COMMANDS: readonly Result[] = [
 const GROUP_LIMIT = 5;
 
 function openSkill(skill: SkillSummary) {
-  if (skill.pack || !skill.provider) openSkills(skill);
-  else if (skill.provider === "Obsidian") openObsidian();
-  else openSettings("skills", skill.slug);
+  if (!skill.pack && skill.provider === "Obsidian") openObsidian();
+  else openSkills(skill);
 }
 
 const skillResult = (skill: SkillSummary): Result => ({

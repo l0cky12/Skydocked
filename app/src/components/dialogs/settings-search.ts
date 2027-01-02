@@ -55,7 +55,6 @@ const PAGE_WORDS: Readonly<Record<SettingsPage, string>> = {
   account: "profile email sign in login",
   usage: "tokens cost spending quota",
   memory: "remember facts knowledge",
-  skills: "abilities packs categories",
   boxes: "computers servers hosts docker proxmox virtual machine container",
   permissions: "security approve approvals allow deny rules",
   vault: "passwords logins cards payments secrets credentials 2fa contact",
@@ -68,62 +67,16 @@ const GROUPS: readonly Group[] = [
       { label: "Theme", words: "dark mode light mode night system color scheme" },
       { label: "Accent", words: "color highlight swatch" },
       { label: "Density", note: "Space between messages and list rows", words: "compact cozy spacing size" },
+      { label: "Use this look on your other devices", when: local, note: "Sync settings is in Account" },
     ],
   },
   {
-    page: "general", path: ["Input"], words: "typing keyboard composer",
+    page: "general", path: ["Typing"], words: "input keyboard composer",
     rows: [
       { label: "Check spelling while typing", words: "spellcheck spell checker grammar" },
       { label: "Word wrap", note: "Wrap long lines while typing a message" },
       { label: "Send message with", words: "enter ctrl enter return key newline shortcut" },
       { label: "Exit computer viewer", note: "Press twice to give control back", words: "alt key shortcut" },
-    ],
-  },
-  {
-    page: "general", path: ["Conversations"], words: "chats history",
-    rows: [{ label: "Backup and import", note: "Save conversations as files, or read a file back in", words: "export restore download json" }],
-  },
-  {
-    page: "general", path: ["Setup"],
-    rows: [{ label: "Set up Skydocked", note: "Connect an AI account and check that your Bots can answer", words: "onboarding first run wizard welcome" }],
-  },
-  {
-    page: "general", path: ["Routines"], when: (facts) => facts.suggestions, words: "schedule automation",
-    rows: [
-      {
-        label: "Suggest routines", words: "suggestions",
-        note: "Suggest schedules for repeated private reminders, open Google Tasks and today’s Google Calendar. Skydocked keeps times, source and a fingerprint of matching reminders for up to 21 days where your Bots run. This setting doesn’t copy messages or send anything to Google.",
-      },
-      { label: "Dismissed routine suggestions", note: "Clear your dismissal history.", words: "reset" },
-    ],
-  },
-  {
-    page: "general", path: ["Quick Chat"], when: desktop, words: "popup launcher window",
-    rows: [
-      { label: "Layout", note: "Changes the window and the tray menu", words: "palette side panel corner card bottom strip" },
-      { label: "Try it", words: "open quick chat" },
-      { label: "Keyboard shortcut", words: "hotkey global keys" },
-      { label: "Show in system tray", words: "icon bar" },
-      { label: "Open at login", words: "autostart startup boot launch minimized" },
-      { label: "Start a voice chat when Quick Chat opens" },
-    ],
-  },
-  {
-    page: "general", path: ["Point and Chat"], when: web, words: "popup launcher window",
-    rows: [
-      { label: "Keyboard shortcut", words: "hotkey global keys" },
-      { label: "Shortcut keys", words: "hotkey super space" },
-      { label: "Open at login", words: "autostart startup boot launch" },
-      { label: "Start a voice chat when Point and Chat opens" },
-      { label: "Show in system tray", words: "icon bar" },
-    ],
-  },
-  {
-    page: "general", path: ["Computer Use"], when: desktop, words: "screen pointer desktop control",
-    rows: [
-      { label: "Control this computer", words: "browser tab window mouse screenshots" },
-      { label: "Color", words: "border pointer pill cursor" },
-      { label: "Any color", note: "Choose your own shade for the border, the pointer and the pill", words: "custom picker cursor" },
     ],
   },
   {
@@ -134,7 +87,28 @@ const GROUPS: readonly Group[] = [
     ],
   },
   {
-    page: "general", path: ["Hyprland"], when: (facts) => facts.hyprland,
+    page: "general", path: ["Quick Chat"], when: desktop, words: "popup launcher window",
+    rows: [
+      { label: "Layout", note: "Changes the window and the tray menu", words: "palette side panel corner card bottom strip" },
+      { label: "Try it", note: "Opens Quick Chat over this window", words: "open quick chat" },
+      { label: "Keyboard shortcut", words: "hotkey global keys" },
+      { label: "Show in system tray", words: "icon bar" },
+      { label: "Open at login", words: "autostart startup boot launch minimized" },
+      { label: "Start a voice chat when Quick Chat opens" },
+    ],
+  },
+  {
+    page: "general", path: ["Point and Chat"], when: (facts) => !facts.desktop && !facts.home, words: "popup launcher window",
+    rows: [
+      { label: "Keyboard shortcut", words: "hotkey global keys" },
+      { label: "Shortcut keys", words: "hotkey super space" },
+      { label: "Show in system tray", words: "icon bar" },
+      { label: "Open at login", words: "autostart startup boot launch" },
+      { label: "Start a voice chat when Point and Chat opens" },
+    ],
+  },
+  {
+    page: "general", path: ["Quick Chat", "Hyprland"], when: (facts) => facts.hyprland,
     rows: [
       { label: "Version" },
       { label: "Monitor scale", words: "display" },
@@ -142,25 +116,38 @@ const GROUPS: readonly Group[] = [
     ],
   },
   {
-    page: "general", path: ["Diagnostics"], when: desktop, words: "troubleshooting support",
+    page: "general", path: ["Computer Use"], when: desktop, words: "screen pointer desktop control",
     rows: [
-      { label: "Debug mode", note: "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.", words: "logging verbose" },
-      { label: "Report a problem", note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem" },
-      { label: "For a bug report", note: "Keys, tokens and messages are left out. Read the text before you share it.", words: "copy redacted diagnostics" },
-      { label: "Send crash and health reports", note: "Off until you turn it on. This version saves your choice but sends nothing yet.", words: "telemetry analytics privacy" },
+      { label: "Control this computer", words: "browser tab window mouse screenshots" },
+      { label: "Color", words: "border pointer pill cursor any custom picker shade" },
     ],
   },
   {
-    page: "general", path: ["About this build"], when: desktop,
-    rows: [{ label: "agentd", words: "daemon connection status address" }],
+    page: "general", path: ["Conversations"], words: "chats history",
+    rows: [
+      { label: "Backup and import", note: "Save conversations as files, or read a file back in", words: "export restore download json" },
+      { label: "Set up Skydocked", note: "Connect an AI account and check that your Bots can answer", words: "onboarding first run wizard welcome setup" },
+      {
+        label: "Suggest routines", when: (facts) => facts.suggestions, words: "suggestions schedule automation",
+        note: "Skydocked can suggest a schedule for repeated private reminders, open Google Tasks and today’s Google Calendar. It keeps times, source and a fingerprint of matching reminders for up to 21 days where your Bots run. This setting doesn’t copy messages or send anything to Google.",
+      },
+      { label: "Dismissed routine suggestions", when: (facts) => facts.suggestions, note: "Clear your dismissal history", words: "reset" },
+      { label: "Delete everything", when: local, words: "reset start over erase wipe" },
+    ],
   },
   {
-    page: "general", path: ["Updates"], words: "upgrade version release",
+    page: "general", path: ["Updates and help"], words: "upgrade version release troubleshooting support about this build diagnostics",
     rows: [
+      { label: "Updates", when: desktop, words: "check for updates upgrade new version" },
       { label: "Installed version", when: desktop, words: "about release number revision" },
       { label: "Channel", when: desktop, note: "Nightly includes early changes. Switching to Stable waits for a newer stable version.", words: "beta release" },
       { label: "Download updates automatically", when: (facts) => facts.staged, note: "Checks every 15 minutes while open. You choose when to restart.", words: "auto update" },
       { label: "Update automatically", when: web, words: "auto update" },
+      { label: "Debug mode", when: desktop, note: "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.", words: "logging verbose" },
+      { label: "Report a problem", when: desktop, note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem bug" },
+      { label: "For a bug report", when: desktop, note: "Keys, tokens and messages are left out. Read the text before you share it.", words: "copy redacted diagnostics details" },
+      { label: "Send crash and health reports", when: desktop, note: "Off until you turn it on. This version saves your choice but sends nothing yet.", words: "telemetry analytics privacy" },
+      { label: "agentd", when: desktop, words: "daemon connection status address" },
     ],
   },
 

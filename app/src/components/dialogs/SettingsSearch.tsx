@@ -62,14 +62,17 @@ const countOf = (count: number) => (count === 1 ? "1 result" : `${count} results
 interface SearchProps {
   readonly pages: readonly { readonly id: SettingsPage; readonly label: string; readonly icon: IconName }[];
   readonly onPick: (target: Target) => void;
+  /** Stands above the search field. */
+  readonly top: ReactNode;
   /** What shows while nothing is typed. */
   readonly children: ReactNode;
 }
 
-export function SettingsSearch({ pages, onPick, children }: SearchProps) {
+export function SettingsSearch({ pages, onPick, top, children }: SearchProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState("");
   const searching = query.trim() !== "";
@@ -106,12 +109,21 @@ export function SettingsSearch({ pages, onPick, children }: SearchProps) {
     } else if (found.length && event.key === "Enter" && !event.repeat) {
       event.preventDefault();
       pick(found[index]!);
+    } else if (!query && event.key === "ArrowDown") {
+      event.preventDefault();
+      side.current?.querySelector<HTMLElement>(".settings-row")?.focus();
     }
   };
+  const backToField = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowUp" || event.target !== side.current?.querySelector(".settings-row")) return;
+    event.preventDefault();
+    input.current?.focus();
+  };
   return (
-    <div className="settings-side" data-searching={searching || undefined} onKeyDown={onEscape}>
-      <label className="library-search settings-search">
-        <Icon name="search" size={15} />
+    <div className="settings-side" data-searching={searching || undefined} ref={side} onKeyDown={onEscape}>
+      {top}
+      <label className="settings-search">
+        <Icon name="search" size={17} />
         <input
           ref={input} type="search" role="combobox" placeholder="Search settings" aria-label="Search settings" autoComplete="off" spellCheck={false}
           aria-autocomplete="list" aria-expanded={found.length > 0} aria-controls={found.length ? id : undefined}
@@ -123,7 +135,7 @@ export function SettingsSearch({ pages, onPick, children }: SearchProps) {
         )}
       </label>
       <p className="settings-count" role="status">{searching && (found.length ? countOf(found.length) : "No settings found")}</p>
-      {!searching ? children : found.length ? (
+      {!searching ? <div className="settings-pages" onKeyDown={backToField}>{children}</div> : found.length ? (
         <div ref={list} className="settings-results scrolls" id={id} role="listbox" tabIndex={-1} aria-label="Settings found" onMouseDown={(event) => event.preventDefault()}>
           {found.map((each, at) => {
             const reason = reasonFor(each, query);
@@ -153,7 +165,7 @@ const HOLD_MS = 2000;
 const SETTLE_MS = 500;
 const CHECK_MS = 50;
 const HEADINGS = "h2, h3, summary";
-const ROW_LABELS = ".setting-row b";
+const ROW_LABELS = ":is(.setting-row, .s-item-head) b";
 const CONTROLS = "summary, button, input, select, textarea, a[href], [tabindex='0']";
 
 const textOf = (element: Element) => element.textContent.trim();
@@ -168,7 +180,7 @@ function lookFor(page: HTMLElement, { text, at, under }: Target["seek"][number])
 
 function goTo(element: HTMLElement): HTMLElement {
   for (let details = element.closest("details"); details; details = details.parentElement?.closest("details") ?? null) details.open = true;
-  const row = element.closest<HTMLElement>(".setting-row");
+  const row = element.closest<HTMLElement>(".setting-row, .s-item-line");
   const box = row ?? (element.matches(":disabled") ? element.parentElement! : element);
   const control = box.matches(CONTROLS) ? box : row?.querySelector<HTMLElement>(`:is(${CONTROLS}):not(:disabled, [tabindex="-1"])`);
   if (!control) box.tabIndex = -1;

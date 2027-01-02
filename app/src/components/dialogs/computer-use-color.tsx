@@ -2,7 +2,7 @@ import { isWindows } from "../../native/bridge";
 import { useView } from "../../ui/session";
 import { COMPUTER_USE_COLOR } from "../../ui/state";
 import { cssVars } from "../Avatar";
-import { Row, setPref, SwatchRow, type Swatch } from "./setting-rows";
+import { setPref, SwatchRow, type Swatch } from "./setting-rows";
 import "./computer-use-color.css";
 
 const COLORS: readonly Swatch<string>[] = [
@@ -39,12 +39,18 @@ const Preview = ({ color }: { color: string }) => (
 
 export function ComputerUseColor() {
   const color = useView((v) => v.prefs.computerUseColor ?? COMPUTER_USE_COLOR);
+  const isOwn = COLORS.every(({ value }) => value !== color);
   return (
     <>
-      <SwatchRow label="Color" name="computerUseColor" choices={COLORS} value={color} onPick={pick} />
-      <Row label="Any color" note="Choose your own shade for the border, the pointer and the pill">
-        <input className="computer-use-any" type="color" aria-label="Any color" value={color} onChange={(event) => pick(event.target.value)} />
-      </Row>
+      <SwatchRow
+        label="Color" name="computerUseColor" choices={COLORS} value={color} onPick={pick}
+        note={isOwn ? "Your own color for the border, the pointer and the pill" : "For the border, the pointer and the pill"}
+      >
+        <label className="s-any" title="Any color" data-on={isOwn || undefined} style={isOwn ? cssVars({ "--tone": color }) : undefined}>
+          <span className="sr">Any color</span>
+          <input type="color" value={color} onChange={(event) => pick(event.target.value)} />
+        </label>
+      </SwatchRow>
       <Preview color={color} />
     </>
   );

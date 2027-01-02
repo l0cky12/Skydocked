@@ -127,7 +127,7 @@ function findProblem({ description, steps, email }: Answers): { field: Field; me
   return email && !isEmail(email) ? { field: "email", message: "Enter an email address such as name@example.com, or leave this empty." } : null;
 }
 
-function ReportForm() {
+export function ReportForm({ onDone = closeDialog }: { onDone?: () => void }) {
   const attempt = useStore(reports, (state) => state.attempt);
   const [previous, setPrevious] = useState(attempt && attempt.status !== "sent" ? attempt.report : null);
   const [draft, setDraft] = useState<Answers>(previous ? answersOf(previous) : { description: "", steps: "", email: "", withLog: true });
@@ -147,7 +147,7 @@ function ReportForm() {
       <div className="report-content">
         <p role="status">Report {attempt.number} was received. Thank you.</p>
         <p>{attempt.saved ? "To see how far it is, open About Skydocked, My reports." : "Skydocked could not save this number on this device, so write it down."}</p>
-        <div className="dialog-actions"><button className="pill is-solid" autoFocus onClick={closeDialog}>Done</button></div>
+        <div className="dialog-actions"><button className="pill is-solid" autoFocus onClick={onDone}>Done</button></div>
       </div>
     );
   }

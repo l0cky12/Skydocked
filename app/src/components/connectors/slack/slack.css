@@ -1,7 +1,7 @@
 .slack-logo svg { display: block; width: 20px; height: 20px; }
 .slack-page .setting-row .pill, .slack-actions .pill { height: 30px; padding: 0 13px; font-size: var(--label-size); }
-.slack-page .setting-row > .connector-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); white-space: nowrap; }
-.slack-page .setting-row > .connector-badge[data-health="error"] { color: var(--danger); }
+.slack-page .setting-row .connector-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); white-space: nowrap; }
+.slack-page .setting-row .connector-badge[data-health="error"] { color: var(--danger); }
 .slack-page .connector-note { padding: 0 15px; }
 .slack-workspace + .slack-workspace { margin-top: 10px; }
 .slack-problem { margin: 0; padding: 4px 14px 10px; }

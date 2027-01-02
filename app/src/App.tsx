@@ -5,7 +5,8 @@ import { Chat } from "./components/chat/Chat";
 import { Details } from "./components/details/Details";
 import { openCreateBot } from "./components/dialogs/bot-dialogs";
 import { HomeNotice } from "./components/dialogs/home-settings";
-import { HOME, openSettings } from "./components/dialogs/settings";
+import { HOME } from "./components/dialogs/account";
+import { openSettings } from "./components/dialogs/settings";
 import { Loading } from "./components/Loading";
 import { Onboarding } from "./components/onboarding/Onboarding";
 import { Overlays } from "./components/overlays/Overlays";
@@ -23,11 +24,12 @@ import { home, mode, useCurrentBot, useLayout, useTheme, useView, useWorld } fro
 export function App({ Content = Panes }: { Content?: ComponentType<{ bot: Bot }> }) {
   const theme = useTheme();
   const density = useView((v) => v.prefs.density);
+  const accent = useView((v) => v.prefs.accent);
   const phase = useWorld((world) => world.phase);
   const bot = useCurrentBot();
   useLayoutEffect(() => {
-    Object.assign(document.documentElement.dataset, { theme, density });
-  }, [theme, density]);
+    Object.assign(document.documentElement.dataset, { theme, density, accent });
+  }, [theme, density, accent]);
 
   const panes = phase === "ready" && bot ? <><Content bot={bot} /><Opened /></> : <Empty />;
   return (

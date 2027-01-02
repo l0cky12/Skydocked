@@ -1,3 +1,4 @@
+import { Page } from "./setting-parts";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
 import { fileTime } from "../../core/export";
@@ -138,7 +139,7 @@ function usePermissions() {
   return { settings, busy, save, pending, setSettings };
 }
 
-export function Permissions() {
+function PermissionsBody() {
   const access = useHomeCapabilities();
   const { settings, busy: saving, save, pending } = usePermissions();
   const locked = access.kind === "home" && !access.editPermissions;
@@ -244,3 +245,5 @@ export function CloudNetwork() {
     </Suspense>}
   </div>;
 }
+
+export const Permissions = () => <Page title="Permissions"><PermissionsBody /></Page>;

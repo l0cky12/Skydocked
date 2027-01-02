@@ -13,7 +13,7 @@
 .cloud-quota { display: grid; gap: 7px; margin: 0 14px; padding: 2px 0 14px; color: var(--text-soft); font-size: var(--label-size); font-variant-numeric: tabular-nums; }
 .cloud-meter { height: 6px; overflow: hidden; border-radius: 3px; background: var(--composer-button-fill); }
 .cloud-meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 240ms var(--ease-out); }
-.cloud .setting-row > .cloud-status { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); }
+.cloud .setting-row .cloud-status { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); }
 .cloud-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
 .cloud-status[data-status="running"]::before { background: var(--accent); }
 .cloud-status[data-status="provisioning"]::before, .cloud-status[data-status="restarting"]::before { background: none; box-shadow: inset 0 0 0 2px var(--accent); }

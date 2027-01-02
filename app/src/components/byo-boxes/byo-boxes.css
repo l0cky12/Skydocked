@@ -12,7 +12,7 @@
 .byo-box { padding-bottom: 12px; border-top: 1px solid var(--field-border); }
 .byo-cost { padding: 0 15px; color: var(--text-soft); font-size: var(--label-size); }
 .byo-buttons { display: flex; gap: 8px; margin-top: 10px; padding: 0 15px; }
-.settings-page .setting-row > .byo-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); white-space: nowrap; }
+.settings-page .setting-row .byo-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: var(--label-size); white-space: nowrap; }
 .byo-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
 .byo-badge[data-state="running"]::before { background: var(--accent); }
 .byo-badge:is([data-state="starting"], [data-state="stopping"])::before { background: none; box-shadow: inset 0 0 0 2px var(--accent); }

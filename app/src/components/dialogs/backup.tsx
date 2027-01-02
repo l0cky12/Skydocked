@@ -240,16 +240,10 @@ function Copies() {
   );
 }
 
-export function openBackup() {
-  openDialog({
-    className: "dialog-backup",
-    title: "Backup and import",
-    body: (
-      <div className="backup-page scrolls">
-        <SaveSection />
-        <ImportSection />
-        <Copies />
-      </div>
-    ),
-  });
-}
+export const Backup = () => (
+  <>
+    <SaveSection />
+    <ImportSection />
+    <Copies />
+  </>
+);

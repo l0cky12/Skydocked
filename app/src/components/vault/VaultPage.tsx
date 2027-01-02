@@ -1,3 +1,4 @@
+import { Page } from "../dialogs/setting-parts";
 import { useRef, useState } from "react";
 import { useHomeCapabilities } from "../../ui/home-capabilities";
 import { useStore } from "../../lib/store";
@@ -52,7 +53,7 @@ const Presets = ({ presets, entries }: { presets: readonly KeyPreset[]; entries:
   </div>
 );
 
-export function VaultPage() {
+function VaultPageBody() {
   const support = useHomeCapabilities();
   const session = useStore(access, (state) => state.session);
   if (support.kind === "loading") return <p role="status">Checking Home Vault…</p>;
@@ -169,3 +170,5 @@ function VaultItems({ overview, home }: { overview: VaultOverview; home: boolean
     </>
   );
 }
+
+export const VaultPage = () => <Page title="Vault"><VaultPageBody /></Page>;

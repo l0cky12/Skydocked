@@ -1,3 +1,4 @@
+import { Page } from "../dialogs/setting-parts";
 import { lengthOf, nameOf, stageOf } from "../../core/meeting-report";
 import type { Meeting } from "../../core/recordings";
 import { closeOverlays } from "../../ui/overlay-state";
@@ -9,7 +10,7 @@ import { openMeeting } from "../pages/state";
 import { askToDelete, change, overview } from "./state";
 import "./recordings.css";
 
-export function MeetingsPage() {
+function MeetingsPageBody() {
   overview.usePolling();
   const data = overview.useValue((value) => value);
   const trouble = overview.useTrouble();
@@ -69,3 +70,5 @@ function Profile({ id, bot }: { id: string; bot: string | null }) {
     </Row>
   );
 }
+
+export const MeetingsPage = () => <Page title="Meetings"><MeetingsPageBody /></Page>;
