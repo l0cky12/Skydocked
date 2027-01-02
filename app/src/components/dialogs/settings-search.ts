@@ -154,6 +154,12 @@ const GROUPS: readonly Group[] = [
 
   { page: "voice", find: "models", path: ["Models"], at: "#voice-tab-models", words: "speech recognition dictation transcription whisper language online key" },
   { page: "voice", find: "microphone", path: ["Microphone"], at: "#voice-tab-microphone", words: "input device recording" },
+  { page: "providers", path: ["Your providers"], words: "connected accounts models reconnect sign out" },
+  { page: "providers", path: ["Add a provider"], words: "connect new install command line program cli plan" },
+  {
+    page: "providers", path: ["Your own agents"], words: "acp custom",
+    rows: [{ label: "Add your own agent", when: local, note: "Any program that speaks the Agent Client Protocol (ACP)", words: "custom command npm registry" }],
+  },
   {
     page: "voice", find: "microphone", path: ["Microphone", "Microphones"], when: desktop,
     rows: [

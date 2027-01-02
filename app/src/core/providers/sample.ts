@@ -205,7 +205,7 @@ export function createSampleProviders(first = sampleOverview): SampleProviders {
       ...(source.api && { api: source.api.map((api) => {
         const active = defaultOf(api.provider);
         const own = primaryKeys.get(api.provider);
-        return { ...api, key: active && active.id !== PRIMARY ? key(api.provider, true) : own && { ...own, configured: Boolean(active) } };
+        return { ...api, key: active && active.id !== PRIMARY ? key(api.provider, true) : own ? { ...own, configured: Boolean(active) } : null };
       }) }),
     } as Overview;
   };

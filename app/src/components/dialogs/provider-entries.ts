@@ -64,7 +64,7 @@ function defaultStanding({ cli, api }: Entry, { endpoint }: ProviderAccount): St
     if (!path) return [undefined, "Not installed"];
     if (problem) return ["bad", "Not usable"];
     if (signedIn === null) return [undefined, "Not checked"];
-    if (signedIn) return ["on", usesApiKey || !methods.length ? "Key saved" : "Signed in"];
+    if (signedIn) return ["on", usesApiKey || (agent?.keyName && !methods.length) ? "Key saved" : agent && !methods.length ? "Connected" : "Signed in"];
     return [worksSignedOut ? undefined : "bad", "Signed out"];
   }
   if (api?.key && !api.key.configured) return ["bad", "No key"];

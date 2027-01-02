@@ -134,7 +134,7 @@ function AccountDetails({ entry, account, overview, home, onRemoved }: { entry: 
   const canReplace = isPrimary ? key?.configured && key.source !== "environment" : api || (cli?.agent && !signsIn(entry));
   const isSignedIn = accountStanding(entry, account)[0] === "on";
   const canSetDefault = !isDefault && !isNew && accounts.filter((each) => !each.isNew).length > 1;
-  const source = isPrimary && key ? keySource(key) : api?.key || (cli && !signsIn(entry)) ? keySource({ name: "", configured: true, source: "provider-keys.enc", shadowedBy: null }) : null;
+  const source = isPrimary && key ? keySource(key) : api?.key || (cli?.agent?.keyName && !signsIn(entry)) ? keySource({ name: "", configured: true, source: "provider-keys.enc", shadowedBy: null }) : null;
   return (
     <div ref={root} data-account={id} data-account-of={provider}>
       {problem && (
@@ -179,6 +179,8 @@ function AccountDetails({ entry, account, overview, home, onRemoved }: { entry: 
   );
 }
 
+const focusTitle = () => document.querySelector<HTMLElement>(".settings-look .s-top h2")?.focus({ preventScroll: true });
+
 const itemOf = ({ provider, id }: ProviderAccount) => `${provider}:${id}`;
 
 function Accounts({ group, overview, home }: { group: ProviderGroup; overview: Overview; home: boolean }) {
@@ -187,7 +189,6 @@ function Accounts({ group, overview, home }: { group: ProviderGroup; overview: O
   const [query, setQuery] = useState("");
   const all = entries.flatMap((entry) => entry.accounts.filter((each) => !(each.isNew && each.login?.state === "pending")).map((account) => ({ entry, account })));
   const shown = all.filter(({ account }) => account.label.toLowerCase().includes(query.trim().toLowerCase()));
-  const heading = useRef<HTMLDivElement>(null);
   const only = all.length === 1 ? all[0]?.account : undefined;
   const first = useRef(only && itemOf(only));
   // One account has nothing to choose from, so it starts open.
@@ -196,32 +197,29 @@ function Accounts({ group, overview, home }: { group: ProviderGroup; overview: O
   }, [setItem]);
   const onRemoved = () => {
     setItem(null);
-    setTimeout(() => heading.current?.closest(".settings-sheet")?.querySelector<HTMLElement>("h2")?.focus());
+    setTimeout(focusTitle);
   };
   const ways = entries.filter((entry) => countOf(entry) > 0).length;
+  if (!all.length) return null;
   return (
-    <div ref={heading}>
-      {all.length > 0 && (
-        <Section title="Accounts" about={`Bots use the default account unless you choose another one in their settings.${ways > 1 ? " Each way to sign in has its own default." : ""}`}>
-          {all.length >= SEARCH_FROM && <div className="s-bar"><Finder label="Find an account" value={query} onType={setQuery} /></div>}
-          <div className="s-items">
-            {shown.map(({ entry, account }) => {
-              const [kind, text] = accountStanding(entry, account);
-              const { plan } = entry.cli ?? {};
-              return (
-                <Item
-                  key={itemOf(account)} id={itemOf(account)} label={<>{account.label}{account.isDefault && <> <Chip>Default</Chip></>}</>}
-                  note={`${wayOf(entry, account)}${account.isDefault && plan ? `, reported plan ${plan}` : ""}`} right={<Status kind={kind}>{text}</Status>}
-                >
-                  <AccountDetails entry={entry} account={account} overview={overview} home={home} onRemoved={onRemoved} />
-                </Item>
-              );
-            })}
-            {!shown.length && <None>No matching accounts</None>}
-          </div>
-        </Section>
-      )}
-    </div>
+    <Section title="Accounts" about={`Bots use the default account unless you choose another one in their settings.${ways > 1 ? " Each way to sign in has its own default." : ""}`}>
+      {all.length >= SEARCH_FROM && <div className="s-bar"><Finder label="Find an account" value={query} onType={setQuery} /></div>}
+      <div className="s-items">
+        {shown.map(({ entry, account }) => {
+          const [kind, text] = accountStanding(entry, account);
+          const { plan } = entry.cli ?? {};
+          return (
+            <Item
+              key={itemOf(account)} id={itemOf(account)} label={<>{account.label}{account.isDefault && <> <Chip>Default</Chip></>}</>}
+              note={`${wayOf(entry, account)}${account.isDefault && plan ? `, reported plan ${plan}` : ""}`} right={<Status kind={kind}>{text}</Status>}
+            >
+              <AccountDetails entry={entry} account={account} overview={overview} home={home} onRemoved={onRemoved} />
+            </Item>
+          );
+        })}
+        {!shown.length && <None>No matching accounts</None>}
+      </div>
+    </Section>
   );
 }
 
@@ -338,9 +336,9 @@ function AddKey({ entry, home, onDone }: { entry: Entry; home: boolean; onDone: 
   );
 }
 
-function KeyRow({ entry, home, startsOpen }: { entry: Entry; home: boolean; startsOpen: boolean }) {
+function KeyRow({ entry, home, startsOpen, isOnly }: { entry: Entry; home: boolean; startsOpen: boolean; isOnly: boolean }) {
   const [open, setOpen] = useState(startsOpen);
-  const label = entry.cli?.agent?.keyName ?? "API key";
+  const label = entry.cli?.agent?.keyName ?? (isOnly ? "API key" : keyNameOf(entry));
   return (
     <>
       <Row label={label} note="You pay for what your Bots use">
@@ -367,6 +365,8 @@ function AddAccount({ group: { brand, entries }, overview, home, flow }: { group
   const { checking } = useProviders();
   const count = entries.reduce((sum, entry) => sum + countOf(entry), 0);
   const keys = entries.filter((entry) => canAddKey(entry, entries, home));
+  // "This agent" already tells all about an agent that needs no account.
+  if (!flow && !keys.length && entries.every(({ cli }) => cli?.agent?.isCustom && isUsable(cli) && !cli.methods.length)) return null;
   return (
     <Section title={count ? "Add an account" : "Connect"}>
       {flow ? <Steps flow={flow} /> : <>
@@ -380,7 +380,7 @@ function AddAccount({ group: { brand, entries }, overview, home, flow }: { group
             <button type="button" className="pill" disabled={checking} onClick={() => void providers.load()}>{checking ? "Checking…" : "Check again"}</button>
           </Row>
         )}
-        {keys.map((entry) => <KeyRow key={entry.provider} entry={entry} home={home} startsOpen={entry.provider === CUSTOM && !home && !count && !entry.api?.key} />)}
+        {keys.map((entry) => <KeyRow key={entry.provider} entry={entry} home={home} isOnly={keys.length === 1} startsOpen={entry.provider === CUSTOM && !home && !count && !entry.api?.key} />)}
       </>}
     </Section>
   );
@@ -399,7 +399,7 @@ function useEnding(flow: Flow | undefined, name: string) {
       ? overview?.accounts?.find((each) => each.provider === provider && each.id === ended.account)?.login
       : overview?.cli.find((each) => each.provider === provider)?.login;
     if (login?.state === "completed") toast(`Signed in to ${name}`);
-    if (document.activeElement === document.body) document.querySelector<HTMLElement>(".settings-look .s-top h2")?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) focusTitle();
   }, [flow, name]);
 }
 
@@ -418,7 +418,7 @@ export function ProviderPage({ group, overview, home, onLeave }: { group: Provid
       {agent}
       <Accounts group={group} overview={overview} home={home} />
       <AddAccount group={group} overview={overview} home={home} flow={flow} />
-      {count > 0 || worksWithoutAccount(group, overview) ? <Models group={group} overview={overview} /> : <p className="s-about is-after">Its models show up in the model picker once you connect.</p>}
+      {count > 0 || worksWithoutAccount(group, overview) ? <Models group={group} overview={overview} /> : <p className="s-about">Its models show up in the model picker once you connect.</p>}
     </>
   );
 }

@@ -88,7 +88,7 @@ function CommandForm({ initial, editing = false, onSave, onCancel }: CommandForm
     <form noValidate className="s-sheet agent-form" aria-label="Agent" onSubmit={(event) => void onSubmit(event)}>
       <p className="s-about">Only add an agent that you trust. It runs in a Linux sandbox with internet access, and can read its program folder and its own account.</p>
       <div className="s-two">
-        <SettingField label="Name">{(ids) => <input {...ids} name="name" defaultValue={initial?.name} maxLength={60} autoComplete="off" />}</SettingField>
+        <SettingField label="Name">{(ids) => <input {...ids} name="name" defaultValue={initial?.name} autoFocus={editing} maxLength={60} autoComplete="off" />}</SettingField>
         <SettingField label="Command" note="An npm package with its version, or the full path of a program">
           {(ids) => <input {...ids} name="command" defaultValue={initial?.command} placeholder="package@1.2.3" maxLength={500} autoComplete="off" spellCheck={false} onChange={distrust} />}
         </SettingField>

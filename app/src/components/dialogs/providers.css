@@ -10,3 +10,6 @@
 .settings-look .agent-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
 .settings-look .setting-card .s-mono { overflow-wrap: anywhere; }
 .settings-look :is(.s-log, .s-about, .s-tell, .s-sure) + .setting-row { border-top-color: transparent; }
+@media (max-width: 480px) {
+  .settings-look .s-way > .s-status:not(.is-on, .is-ask, .is-bad) { display: none; }
+}

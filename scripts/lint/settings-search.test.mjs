@@ -23,6 +23,9 @@ const NOT_SETTINGS = new Set([
   'dialogs/home-settings.tsx: Cannot read sync sign-in',
   "dialogs/memory.tsx: Don't save passwords, keys or card numbers", 'dialogs/memory.tsx: Keep the chosen fact',
   'dialogs/permissions.tsx: Tailscale',
+  'dialogs/provider-accounts.tsx: Accounts', 'dialogs/provider-accounts.tsx: Server address', 'dialogs/provider-accounts.tsx: On this computer',
+  'dialogs/provider-agent.tsx: Find an agent', 'dialogs/provider-agent.tsx: This agent', 'dialogs/provider-agent.tsx: Test connection', 'dialogs/provider-agent.tsx: Remove',
+  'dialogs/provider-models.tsx: Models', 'dialogs/provider-models.tsx: Set in config.json', 'dialogs/providers.tsx: Providers on your Home server',
   'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
   'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
@@ -41,6 +44,7 @@ const CHOSEN = new Set([
   'cloud-subscription/CloudPage.tsx: planOf(account)?.name ?? "Your plan"',
   'dialogs/home-settings.tsx: account ? syncLabels[phase] : "Sync settings"',
   'dialogs/home-settings.tsx: remote ? "Which version should win when both changed?" : "Upload settings from this device?"',
+  'dialogs/provider-accounts.tsx: count ? "Add an account" : "Connect"',
   'dialogs/voice-models.tsx: name ?? "No model chosen"',
 ]);
 
