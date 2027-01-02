@@ -249,3 +249,22 @@ test("editing before two picks keeps both IDs, editing a name removes its bindin
   await input.press("Enter");
   expect((await sent).postDataJSON().text).toBe("Hello @June and @bot-1");
 });
+
+test("approvals in a room and for a worker show the whole call before Allow", async ({ page }) => {
+  const members = ["Weather", "Research"].map((name) => ({ id: name, name, sessionId: name, status: "idle" }));
+  const call = (callId: string, to: string) => ({ sessionId: callId, callId, tool: "mcp__mail__send", reason: "This sends a message as you.", input: { to, body: "Line of text. ".repeat(200) } });
+  const worker = { id: "w1", title: "Mail the plan", status: "running", sessionId: "w1", result: "", createdAt: "2026-12-01T00:00:00.000Z", finishedAt: null, activity: "", approvals: [call("worker", "worker@example.com")] };
+  const room = { id: "calls", title: "Calls", members, replyMode: "auto", speakerId: null, lastMessage: null, approvals: [call("Weather", "a\u202eb@example.com")], subagents: [worker] };
+  await page.route("**/v1/rooms", (route) => route.fulfill({ json: { rooms: [room] } }));
+  await page.route("**/v1/rooms/calls", (route) => route.fulfill({ json: { room: { ...room, messages: [] } } }));
+  await openApp(page, "/?demo&agentd");
+  await page.locator('[data-room="calls"]').click();
+  const inRoom = page.locator(".room-approval").getByRole("region", { name: "What will run" });
+  await expect(inRoom).toBeVisible();
+  await expect(inRoom).toContainText("a\\u202eb@example.com");
+  await page.getByRole("button", { name: /Mail the plan/ }).click();
+  const detail = page.locator(".worker-approval").getByRole("region", { name: "What will run" });
+  await expect(detail).toBeInViewport();
+  await expect(detail).toContainText("worker@example.com");
+  await expect(page.locator('[data-action="worker-allow"]')).toBeInViewport();
+});

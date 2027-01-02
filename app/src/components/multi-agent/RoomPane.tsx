@@ -21,6 +21,7 @@ import { openRoomMenu } from "../sidebar/menus";
 import { client, type Approval, type RoomGather, type RoomMember, type RoomView } from "./client";
 import { dismissPost, postMessage, findMembers, itemOf, memberLabel, mentionAt, refreshRoom, setSpeaker, tell, useTeam, usePolling, withMention, workingLine, writeRoomDraft, joined, type Mention } from "./state";
 import { VaultApproval, vaultFormOf, WaitingCardView } from "./WaitingCards";
+import { CallDetail } from "./CallDetail";
 import { WorkerPills } from "./Workers";
 
 const POLL_MS = 1_500;
@@ -151,10 +152,7 @@ function RoomApproval({ approval, name }: { approval: Approval; name: string }) 
         <section className="card approval room-approval" aria-label={`Approval request from ${name}`}>
           <h3 className="card-title">{`${name} wants to ${title.charAt(0).toLowerCase()}${title.slice(1)}`}</h3>
           {approval.reason && <p className="card-subtitle">{approval.reason}</p>}
-          <details>
-            <summary className="link-button">Details</summary>
-            <pre className="approval-detail">{JSON.stringify(approval.input, null, 2)}</pre>
-          </details>
+          <CallDetail input={approval.input} />
           <footer className="card-actions">
             <button className="pill is-quiet" data-action="approval-deny" aria-disabled={busy} onClick={() => decide(false)}>Deny</button>
             <button className="pill is-solid" data-action="approval-allow" aria-disabled={busy} onClick={() => decide(true)}>Allow</button>

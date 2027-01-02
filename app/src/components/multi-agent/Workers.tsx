@@ -3,6 +3,7 @@ import { describeTool } from "../../native/events";
 import { openMenu } from "../../ui/overlay-state";
 import { Icon } from "../Icon";
 import { fitComposer } from "../chat/fit-composer";
+import { CallDetail } from "./CallDetail";
 import { client, type Approval, type Subagent } from "./client";
 import { refreshWorkers, shownWorkers, tell, usePolling, useTeam } from "./state";
 import { VaultApproval, vaultFormOf, WaitingCardView } from "./WaitingCards";
@@ -38,6 +39,7 @@ function Approvals({ approvals, onChange }: { approvals: readonly Approval[]; on
       <div className="worker-approval" key={approval.callId}>
         <p>{describeTool(approval.tool, approval.input).title}</p>
         {approval.reason && <small>{approval.reason}</small>}
+        <CallDetail input={approval.input} />
         <div className="worker-actions">
           <button type="button" className="pill is-quiet" data-action="worker-deny" aria-disabled={deciding !== null} onClick={() => decide(approval, false)}>
             Deny
