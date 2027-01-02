@@ -31,17 +31,17 @@ shell.frame = () => `<aside id="set-side" aria-label="Settings"><svg id="set-cut
   <nav id="set-list" aria-label="Settings pages"></nav>
   <div class="set-foot"><button type="button" class="row" data-a="page" data-v="skills" data-f="page:skills">${icon("star")}<span class="name">Skills</span><small>in Apps</small></button><button type="button" class="row" data-a="invite" data-f="invite">${icon("people")}<span class="name">Invite teammates</span></button></div></aside>
   <main id="paper" tabindex="-1"></main>`;
-// In a low window the links at the bottom scroll with the pages, so that the pages keep their room.
+// In a low window the rows stand closer and the links at the bottom scroll with the pages, so that the pages keep their room.
 let foot = null;
 function place() {
   const list = $("#set-list"), side = $("#set-side"); foot ??= $(".set-foot", settings);
-  const to = side.clientHeight < 520 ? list : side; if (foot.parentNode !== to) to.append(foot);
+  const low = side.clientHeight < 740, to = low ? list : side; side.classList.toggle("low", low); if (foot.parentNode !== to) to.append(foot);
   list.classList.toggle("more", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
 }
 shell.paint = () => {
   const list = $("#set-list"), top = list.scrollTop, q = V.q.trim();
   list.innerHTML = q ? results(q) : nav(); list.scrollTop = top; $("[data-a=clearQ]", settings).hidden = !V.q; if (!V.q && $("#set-q").value) $("#set-q").value = "";
-  const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; foot.hidden = $(".set-find", settings).hidden = apart;
+  const apart = !!pageOf(V.page).apart; foot ??= $(".set-foot", settings); $("#set-title").textContent = apart ? "Apps" : "Settings"; const back = $(".set-top .ib", settings), to = V.backTo && apart ? "Back to Settings" : "Back to the chat"; back.ariaLabel = to; back.dataset.tip = `${to}  Esc`; back.dataset.a = apart ? "away" : "close"; foot.hidden = $(".set-find", settings).hidden = apart;
   const p = pageOf(V.page), inner = p.render.sub?.();
   $("#paper").innerHTML = `<div class="sheet-of"><div class="top">${inner ? ib("chevronLeft", `Back to ${p.label}`, "leave", undefined) : ib("chevronLeft", p.apart ? (V.backTo ? "Back to Settings" : "Back to the chat") : "All settings", p.apart ? "away" : "list")}<h1 tabindex="-1">${esc(inner?.title ?? p.label)}</h1></div>${V.saveErr ? say2("bad not-saved", esc2(V.saveErr)) : ""}<div class="body">${inner?.html ?? p.render()}</div></div>`;
   $("#paper .top").classList.toggle("deep", !!inner);

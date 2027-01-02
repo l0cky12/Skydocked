@@ -10,7 +10,7 @@ const WAY = {
   13: /^(Providers|Manage OpenRouter|OpenRouter|O OpenRouter|Personal Default|AI accounts|Which AI)/, 14: /^(Providers|Models|Choose|Claude Code|(O )?OpenAI|(A )?Anthropic|Which AI)/, 15: /^(Boxes|Computers|Your hosts|Hosts|Add host|Where do)/, 16: /^(Memory|Activity|Saved facts|What do they|What your Bots|Add a fact)/,
   17: /^(Usage|Activity|Weekly limits|Add a limit|How much)/, 18: /^(Skills|Apps|Work|Who can|Which skills)/,
 };
-// first: the finished design. second: tasks 11-18 again, after a fault in the sample data. third: after the fixes of the second run. fourth: after council round 1. fifth: after council round 2. final: with the only account of a provider open.
+// first: the finished design. second: tasks 11-18 again, after a fault in the sample data. third: after the fixes of the second run. fourth: after council round 1. fifth: after council round 2. sixth: with the only account of a provider open. final: after council round 3.
 // Judged by hand against the answer key. Everything else named the right control.
 const MISS = { "second-t15p": "picked New computer", "second-t15q": "picked New computer", "now-t07p": "gave up", "now-t12s": "gave up", "now-t07q": "named a list that holds the voices, not the control" };
 const want = process.argv.slice(2), out = {};

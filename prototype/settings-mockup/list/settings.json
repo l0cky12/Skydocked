@@ -1576,7 +1576,7 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "general",
-   "text": "This setting was not saved",
+   "text": "was not saved. The service that keeps your settings did not answer",
    "facts": {
     "save": "fails"
    },
@@ -9916,10 +9916,10 @@
   "when": "Unlocked",
   "source": "app/src/components/vault/VaultPage.tsx:123",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. The new name keeps these apart from the website logins that a Bot can use.",
   "now": {
    "page": "vault",
-   "text": "Logins"
+   "text": "For you only"
   }
  },
  {
@@ -9953,10 +9953,10 @@
   "when": "Unlocked",
   "source": "app/src/components/vault/VaultPage.tsx:128",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. The new name says what it searches, because website logins stand in a list of their own.",
   "now": {
    "page": "vault",
-   "text": "Search Vault"
+   "text": "Search saved items"
   }
  },
  {
@@ -9972,10 +9972,10 @@
   "when": "After the search button. Escape closes it",
   "source": "app/src/components/vault/VaultPage.tsx:138",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. The new name says what it searches, because website logins stand in a list of their own.",
   "now": {
    "page": "vault",
-   "text": "Search Vault"
+   "text": "Search saved items"
   }
  },
  {

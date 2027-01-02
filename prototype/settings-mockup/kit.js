@@ -67,7 +67,7 @@ export const code = (text, name) => `<div class="code-line"><pre class="code">${
 export const tick = (label, name) => `<label class="tick"><input type="checkbox" data-in="${name}" data-f="in:${name}"${V[name] ? " checked" : ""}><span>${label}</span></label>`;
 
 /** A question before something that cannot be undone. */
-export const sure = (text, yes, a, v, no) => `<div class="sure" role="alertdialog" aria-label="${esc(text)}"><p>${esc(text)}</p><div class="btns">${btn("Cancel", no ?? "sure")}${btn(yes, a, v, { bad: true })}</div></div>`;
+export const sure = (text, yes, a, v, no, bad = true) => `<div class="sure" role="alertdialog" aria-label="${esc(text)}"><p>${esc(text)}</p><div class="btns">${btn("Cancel", no ?? "sure")}${btn(yes, a, v, bad ? { bad } : { main: true })}</div></div>`;
 acts.copyText = (text) => copy(text, "Copied");
 // The question scrolls into view and takes the focus. Cancel and Escape give it back to the button that asked.
 let asked = null;

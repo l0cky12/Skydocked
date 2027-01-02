@@ -3,7 +3,7 @@ import { acts, btn, changed, esc, field, finder, ib, icon, item, row, say2, sect
 import { copy, menu, say } from "../../chat-mockup/app.js";
 
 export const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
-const SHOWN = { all: "All", login: "Logins", card: "Payments", contact: "Contact info", key: "Keys" };
+const SHOWN = { all: "All", login: "For you only", card: "Payments", contact: "Contact info", key: "Keys" };
 // What a Bot gets from each kind. Taken from the code (list/parts/safety-truth.md, part 6).
 export const GETS = {
   contact: ["Contact info", "Bots can read all of this without asking you."],
@@ -93,7 +93,7 @@ function inside() {
   const hits = items.filter((i) => (V.vaultShow === "all" || i.kind === V.vaultShow) && `${i.name} ${detail(i)}`.toLowerCase().includes(q));
   const add = V.sub?.startsWith("new:") && !V.fService ? form(V.sub.slice(4)) : /^import2?$/.test(V.sub ?? "") ? importer() : "";
   const group = (k) => { const own = hits.filter((i) => i.kind === k); return own.length ? `<h3 class="group">${GETS[k][0]}<small>${home() ? "For you only. Bots cannot read or use these." : GETS[k][1]}</small></h3><div class="items">${own.map((i) => item(i.id, i.name, esc(detail(i)), () => open(i), { ic: ICON[k], mono: k === "key", right: i.weak ? status("Weak password", "ask") : "" })).join("")}</div>` : ""; };
-  const saved = section("Saved items", `<div class="bar">${finder("Search Vault", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
+  const saved = section("Saved items", `<div class="bar">${finder("Search saved items", "vaultQ")}<button type="button" class="pill main" aria-haspopup="menu" aria-expanded="false" data-a="addItem" data-f="addItem:">${icon("plus")}<span>Add item</span></button></div>${add}
     ${items.length ? `<div class="tabs" role="group" aria-label="Show">${Object.entries(SHOWN).filter(([k]) => count(k)).map(([k, t]) => `<button type="button" class="tab" aria-pressed="${V.vaultShow === k}" data-a="put" data-v="vaultShow=${k}" data-f="put:vaultShow=${k}">${t} <small>${count(k)}</small></button>`).join("")}</div>` : ""}
     ${hits.length ? Object.keys(GETS).map(group).join("") : items.length ? '<p class="none2">Nothing matches.</p>' : say2("info", "Nothing is saved yet. Add a login, a card or a key, or import what you have.", btn("Import", "sub", "import"))}`);
   return fake + section(home() ? "Home Vault" : "Lock", row("Unlocked", home() ? "It locks by itself 15 minutes after you unlock it. Bots have no access." : "Stored on this device. Lock it to hide your saved items, here and from Bots. It never locks by itself.", btn("Lock Vault", "lock", undefined, { ic: "lock" }), { k: "lock-vault", lead: `<span class="ic">${icon("vault")}</span>` }))
@@ -107,9 +107,9 @@ Object.assign(acts, {
   unlock: () => {
     if (home() && facts.vault === "fresh" && V.homePass !== V.homePass2) { V.fErr = "The passphrases are not the same."; return acts.draw("in:homePass"); }
     if (home() && V.homePass.length < 8) { V.fErr = "The passphrase has at least 8 characters."; return acts.draw("in:homePass"); }
-    V.homePass = V.homePass2 = V.fErr = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); toast("The Vault is open");
+    V.homePass = V.homePass2 = V.fErr = ""; facts.vault = "open"; acts.bar(); acts.draw("lock::Lock Vault"); say("The Vault is open"); acts.resume();
   },
-  addItem: (_, el) => menu(el, [["login", "Login"], ["card", "Card"], ["contact", "Contact info"], ["key", "Environment secret"]].map(([k, label]) => ({ icon: ICON[k], label, run: () => { clear(); acts.sub(`new:${k}`); } })).concat([null, { icon: "download", label: "Import", run: () => acts.sub("import") }]), "down-end"),
+  addItem: (_, el) => menu(el, [["login", "Login", "For you only. Bots cannot sign in with it"], ["card", "Card"], ["contact", "Contact info"], ["key", "Environment secret"]].map(([k, label, note]) => ({ icon: ICON[k], label, note, run: () => { clear(); acts.sub(`new:${k}`); } })).concat([null, { icon: "download", label: "Import", run: () => acts.sub("import") }]), "down-end"),
   copyCode: () => copy("402 917", "2FA code copied"),
   dropItem: (id) => { const n = items.find((i) => i.id === id).name; items = items.filter((i) => i.id !== id); V.item = V.sure = null; acts.draw("addItem:"); toast(`${n} deleted`); },
   newSite: () => { clear(); acts.sub("site"); },

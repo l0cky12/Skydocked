@@ -44,4 +44,4 @@ acts.open = () => open();
 apply(); acts.bar();
 if (location.hash.length > 1) open(location.hash.slice(1));
 // For the checks in tests/: shows a page in a state, without the clicks that lead there.
-window.mock = { V, facts, acts, refusals, show: (id, theme = V.theme, to = {}) => { Object.assign(facts, to); for (const run of Object.values(RESET)) run(); forget(); V.sub = V.deep = V.sure = V.item = null; V.theme = theme; V.q = ""; if (settings.hidden) acts.open(); openPage(id); acts.bar(); } };
+window.mock = { V, facts, acts, refusals, show: (id, theme = V.theme, to = {}) => { Object.assign(facts, to); if (to.vault === "fresh") facts.where = "home"; for (const run of Object.values(RESET)) run(); forget(); V.sub = V.deep = V.sure = V.item = null; V.theme = theme; V.q = ""; if (settings.hidden) acts.open(); openPage(id); acts.bar(); } };

@@ -16,7 +16,7 @@ acts.draw = (focus) => {
   const top = paper()?.scrollTop ?? 0;
   apply(); shell.paint();
   if (paper()) paper().scrollTop = top;
-  if (key) { const el = $(`[data-f="${CSS.escape(key)}"]`, settings) ?? (mine ? nearby(key) : null); el?.focus({ preventScroll: !focus }); slide(el, was); if (caret && el?.setSelectionRange) try { el.setSelectionRange(...caret); } catch {} }
+  if (key) { const el = $(`[data-f="${CSS.escape(key)}"]`, settings) ?? (mine ? nearby(key) : null); el?.focus({ preventScroll: !focus }); if (el?.disabled) heading(el); slide(el, was); if (caret && el?.setSelectionRange) try { el.setSelectionRange(...caret); } catch {} }
   shell.after();
 };
 // The page is drawn again after each press. The switch starts from its old side, so that it still slides.
@@ -24,6 +24,8 @@ function slide(el, was) {
   if (!was || !el?.matches(".sw") || el.ariaChecked === was) return;
   const now = el.ariaChecked; el.ariaChecked = was; el.lastElementChild.getBoundingClientRect(); getComputedStyle(el.lastElementChild, "::after").transform; el.ariaChecked = now;
 }
+// A button that the press turned off cannot keep the focus. The heading above it takes it, so that Tab goes on from there.
+const heading = (el) => { const h = $("h2", el.closest("[data-part]") ?? undefined) ?? $("#paper h1", settings); h.tabIndex = -1; h.focus({ preventScroll: true }); };
 // A button that the press removed hands the focus to what replaced it, so that the keyboard keeps its place.
 const nearby = (key) => $(`[data-v="${CSS.escape(key.split(":").slice(1, -1).join(":"))}"]`, settings) ?? $("#paper h1", settings);
 acts.put = (name, v, focus) => {
@@ -55,7 +57,7 @@ export function apply() {
 export const hush = () => $("#toast").classList.remove("on");
 export function openPage(id, { part, k, keep, hit } = {}) {
   if (pageOf(id)?.apart && V.page !== id) V.backTo = V.page;
-  if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.saveErr = ""; hidePop(); hush();
+  if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.want = V.saveErr = ""; hidePop(); hush();
   acts.draw(); if (paper()) paper().scrollTop = 0; shell.moved(part);
   const target = (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
@@ -88,13 +90,18 @@ export function index() {
   [V.sub, V.deep] = own; return (places = found);
 }
 // "Speech to text" and "text to speech" have the same words, so the first one gets a word of its own.
-export const find = (q) => findSettings(q.replace(/(?:speech|voice)[\s-]*to[\s-]*text/gi, "stt"), places ?? index());
+// "API keys" also finds "API key", and "colour" finds "color". What fits the exact word comes first.
+const asked = (q) => q.replace(/(?:speech|voice)[\s-]*to[\s-]*text/gi, "stt").replace(/colour/gi, "color"), single = (q) => asked(q).replace(/(\p{L}{2,}[^s\s])s\b/giu, "$1");
+export const find = (q) => { const all = places ?? index(); return [...new Set([...findSettings(asked(q), all), ...findSettings(single(q), all)])]; };
 export const forget = () => (places = null);
 export function results(q) {
-  const hits = find(q).slice(0, 12), mark = (t) => markedParts(t, q).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
-  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(h.target.icon ?? pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || (h.target.act ? "Below the pages" : pageOf(h.target.page)?.apart ? "In Apps" : "Page"))}</small>${reasonFor(h, q) ? `<small class="why">${mark(reasonFor(h, q))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
+  const hits = find(q).slice(0, 12), key = single(q), mark = (t) => markedParts(t, key).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
+  return hits.length ? `<div class="hits" role="list">${hits.map((h, i) => `<div role="listitem"><button type="button" class="hit-row" data-a="go" data-v="${i}" data-f="go:${i}">${icon(h.target.icon ?? pageOf(h.target.page)?.icon ?? "star")}<span class="l"><b>${mark(h.label)}</b><small>${mark(h.path.join(", ") || (h.target.act ? "Below the pages" : pageOf(h.target.page)?.apart ? "In Apps" : "Page"))}</small>${reasonFor(h, key) ? `<small class="why">${mark(reasonFor(h, key))}</small>` : ""}</span></button></div>`).join("")}</div>` : `<p class="none2">No setting matches “${esc(q)}”. Try another word, such as “sound” or “password”.</p>`;
 }
-acts.go = (i) => { const h = find(V.q)[i]; V.q = ""; if (!h.target.act) return openPage(h.target.page, { ...h.target, hit: true }); acts.clearQ(); acts[h.target.act](); };
+acts.go = (i) => { const q = V.q, h = find(q)[i]; V.q = ""; if (!h.target.act) { openPage(h.target.page, { ...h.target, hit: true }); V.want = h.target.page === "vault" ? q : ""; return; } acts.clearQ(); acts[h.target.act](); };
+
+/** The search found something behind the lock. Once the Vault is open, the page goes there. */
+acts.resume = () => { const q = V.want; V.want = ""; forget(); const h = q && find(q).find((x) => x.target.page === "vault" && x.target.part && x.target.k !== "lock-vault"); if (h) openPage("vault", { ...h.target, hit: true }); };
 
 // What is missing shows under its field, in the same place and look as every other error.
 function missing(form) {
