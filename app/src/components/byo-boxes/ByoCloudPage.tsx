@@ -5,7 +5,8 @@ import { mode } from "../../ui/session";
 import { isSimulated, troubleOf } from "../../native/bridge";
 import { toast } from "../../ui/overlay-state";
 import { ask, textIn } from "../dialogs/form";
-import { Fact, Row, Section } from "../dialogs/setting-rows";
+import { useVisit } from "../dialogs/setting-parts";
+import { Row, Section } from "../dialogs/setting-rows";
 import { openConnection, openCreateBox, readable } from "./box-dialogs";
 import "./byo-boxes.css";
 import { client } from "./client";
@@ -127,15 +128,23 @@ export function ByoCloudPage() {
   );
 }
 
+const BYO_CLOUD = { page: "boxes", find: "BYO Cloud", seek: [{ text: "BYO Cloud", at: '[data-action="byo-cloud"], section[aria-label="BYO Cloud"]' }] } as const;
+
+/** Shown in the Vault, because the tokens are secrets too. */
 export function StoredCloudTokens() {
+  const visit = useVisit();
   const access = useHomeCapabilities();
   const allowed = access.kind === "local" || (access.kind === "home" && access.byoBoxes);
   const stored = useClouds()?.filter(hasToken) ?? [];
   useEffect(() => { if (allowed) void refresh(); }, [allowed]);
   if (!allowed || stored.length === 0) return null;
   return (
-    <Section title="Used by Skydocked itself">
-      {stored.map(({ id, label }) => <Fact key={id} label={`${label} API token`} value="Stored" note="Remove it in Boxes, under BYO Cloud." />)}
+    <Section title="Used by Skydocked itself" about="Bots cannot see or use this">
+      {stored.map(({ id, label }) => (
+        <Row key={id} label={`${label} API token`} note="Stored. Remove it in Boxes, under BYO Cloud.">
+          <button type="button" className="pill" aria-label={`Open Boxes for ${label}`} onClick={() => visit(BYO_CLOUD)}>Open Boxes</button>
+        </Row>
+      ))}
     </Section>
   );
 }

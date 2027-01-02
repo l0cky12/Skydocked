@@ -282,16 +282,24 @@ const GROUPS: readonly Group[] = [
     rows: [{ label: "Save a copy", note: "Every action that was approved, blocked or sent to you", words: "csv json download" }],
   },
 
+  { page: "vault", path: ["Lock"], when: openVault, rows: [{ label: "Lock Vault", at: '[data-action="toggle-vault-lock"]', words: "secure passwords" }] },
   {
     page: "vault", path: [], when: local,
     rows: [
-      { label: "Lock Vault", when: openVault, at: '[data-action="toggle-vault-lock"]', words: "secure passwords" },
       { label: "Unlock Vault", when: (facts) => facts.vaultLocked === true, at: '[data-action="toggle-vault-lock"]', words: "open passwords service keys website logins tools back up" },
     ],
   },
-  { page: "vault", path: ["Vault tools"], when: openVault, words: "back up backup restore" },
-  { page: "vault", path: ["Service keys"], when: openVault, words: "tools tokens environment" },
   { page: "vault", path: ["Website logins"], when: openVault, words: "browser sign in password" },
+  { page: "vault", path: ["Saved items"], when: openVault, words: "passwords logins cards payments contact info keys add find" },
+  {
+    page: "vault", path: ["Vault tools"], when: openVault,
+    rows: [
+      { label: "Import", note: "From a .env file, 1Password, Bitwarden or Chrome", words: "csv passwords" },
+      { label: "Back up", words: "backup export save encrypted file" },
+      { label: "Restore", note: "Adds what is missing and keeps the newer version of each item. Deletes nothing.", words: "backup" },
+    ],
+  },
+  { page: "vault", path: ["Service keys"], when: openVault, words: "tools tokens environment" },
 ];
 
 export interface Target {

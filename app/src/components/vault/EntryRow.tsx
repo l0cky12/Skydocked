@@ -1,22 +1,13 @@
-import { mode } from "../../ui/session";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { addressLine, hostOf, usageOf, type KeyEntry, type KeyPreset, type KeyTest, type LoginCode, type LoginEntry, type VaultEntry } from "../../core/vault";
+import { agoOf, addressLine, hostOf, type Address, type CardEntry, type ContactEntry, type KeyEntry, type KeyPreset, type KeyTest, type LoginCode, type LoginEntry, type VaultEntry } from "../../core/vault";
 import { copyText } from "../../ui/actions";
-import { closeDialog, openDialog, toast } from "../../ui/overlay-state";
-import { ask } from "../dialogs/form";
-import { Icon } from "../Icon";
-import { openEdit } from "./entry-dialogs";
-import { change, readable, vault } from "./state";
+import { toast } from "../../ui/overlay-state";
+import { Buttons, IconButton, Item, Status, Sure, Tell } from "../dialogs/setting-parts";
+import { Fact, Row } from "../dialogs/setting-rows";
+import { countryName, EditForm, hasSameAddress } from "./entry-forms";
+import { change, isHome, readable, vault } from "./state";
 
-const confirmDelete = ({ id, title }: VaultEntry) =>
-  ask({
-    className: "dialog-small vault-delete",
-    title: `Delete ${title}?`,
-    text: mode.kind === "home" ? "This removes the item from Home on every device. You’ll need a backup to restore it." : "You can recover this item only if you have a backup.",
-    confirm: "Delete",
-    danger: true,
-    onSubmit: () => void change(vault.remove(id)).then(() => toast(`Deleted ${title}`), (error: unknown) => toast(readable(error))),
-  });
+export const entryIcons = { login: "globe", card: "card", api_key: "key", contact: "contact" } as const;
 
 function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
   const [isOnScreen, setOnScreen] = useState(false);
@@ -31,8 +22,8 @@ function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
 
 /** Asks for a new code when the old one runs out, and only while the row is on the screen. */
 function CodeRow({ entry }: { entry: LoginEntry }) {
-  const row = useRef<HTMLDivElement>(null);
-  const isOnScreen = useOnScreen(row);
+  const place = useRef<HTMLSpanElement>(null);
+  const isOnScreen = useOnScreen(place);
   const [shown, setShown] = useState<(LoginCode & { endsAt: number }) | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now);
@@ -62,147 +53,171 @@ function CodeRow({ entry }: { entry: LoginEntry }) {
   }, [needsCode, entry.id, entry.updatedAt]);
 
   const half = Math.ceil((shown?.code.length ?? 0) / 2);
+  const left = `Changes in ${secondsLeft} ${secondsLeft === 1 ? "second" : "seconds"}`;
   return (
-    <div className="vault-code" ref={row}>
-      <span>2FA code</span>
-      {trouble ? (
-        <span className="vault-trouble" role="alert">{trouble}</span>
-      ) : (
-        <>
-          <code data-code>{shown && secondsLeft > 0 ? `${shown.code.slice(0, half)} ${shown.code.slice(half)}` : "··· ···"}</code>
-          <span className="vault-seconds">{secondsLeft > 0 && `${secondsLeft} s`}</span>
-          <button className="pill is-quiet" disabled={secondsLeft === 0} aria-label={`Copy the 2FA code of ${entry.title}`} onClick={() => shown && void copyText(shown.code, "Copied the code")}>
-            Copy
-          </button>
-        </>
-      )}
-    </div>
+    <Row label="2FA code" note={trouble ? <span role="alert">{trouble}</span> : secondsLeft > 0 ? left : "Getting a new code"}>
+      <span className="fact" ref={place}>
+        <code data-code>{shown && secondsLeft > 0 ? `${shown.code.slice(0, half)} ${shown.code.slice(half)}` : "··· ···"}</code>
+      </span>
+      <IconButton icon="copy" label="Copy 2FA code" disabled={secondsLeft === 0} onClick={() => shown && void copyText(shown.code, "2FA code copied")} />
+    </Row>
   );
 }
 
-function TestResult({ test }: { test: KeyTest }) {
-  return <p className="vault-test" data-result={test.result} role="status">{test.message}</p>;
-}
+const TESTED = {
+  works: { kind: "on", text: "Works" },
+  refused: { kind: "bad", text: "Refused" },
+  unknown: { kind: "ask", text: "Not sure" },
+} as const satisfies Record<KeyTest["result"], object>;
 
-function useKeyTest(entry: KeyEntry) {
+function KeyCheck({ entry, service }: { entry: KeyEntry; service: string }) {
   const [state, setState] = useState<"idle" | "busy" | KeyTest>("idle");
   useEffect(() => setState("idle"), [entry.updatedAt]);
   const run = () => {
     setState("busy");
     vault.test(entry.id).then(setState, (error: unknown) => setState({ result: "unknown", message: readable(error) }));
   };
-  return { state, run };
-}
-
-export const entryIcons = { login: "key", card: "card", api_key: "environment", contact: "contact" } as const;
-
-function KeyCheck({ entry }: { entry: KeyEntry }) {
-  const { state, run } = useKeyTest(entry);
+  const test = typeof state === "object" ? state : null;
   return (
-    <div className="vault-key-check">
-      <button className="pill is-quiet" data-action="test-key" disabled={state === "busy"} onClick={run}>
-        {state === "busy" ? "Testing" : "Test key"}
+    <Row label="Test key" note={<span role="status" data-result={test?.result}>{test?.message ?? `Asks ${service} if it accepts this key`}</span>}>
+      {test && <Status kind={TESTED[test.result].kind}>{TESTED[test.result].text}</Status>}
+      <button type="button" className="pill" data-action="test-key" aria-label="Test this key" disabled={state === "busy"} onClick={run}>
+        {state === "busy" ? "Testing" : test ? "Test again" : "Test"}
       </button>
-      {typeof state === "object" && <TestResult test={state} />}
-    </div>
+    </Row>
   );
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return children ? <div><dt>{label}</dt><dd>{children}</dd></div> : null;
+const Plain = ({ label, value }: { label: string; value: string }) => (value ? <Fact label={label} value={value} /> : null);
+const Hidden = ({ label }: { label: string }) => (
+  <Row label={label} note="Saved. Skydocked does not show it again."><span className="fact" data-hidden="" aria-hidden="true">••••••••</span></Row>
+);
+
+function LoginFacts({ entry }: { entry: LoginEntry }) {
+  return (
+    <>
+      <Plain label="Website" value={entry.url} />
+      <Plain label="User name or email" value={entry.username} />
+      <Hidden label="Password" />
+      {entry.hasTotp && <CodeRow entry={entry} />}
+    </>
+  );
 }
 
-const mask = <span className="vault-mask" aria-label="Hidden">••••••••••••••</span>;
+const CardFacts = ({ entry }: { entry: CardEntry }) => (
+  <>
+    <Plain label="Name on the card" value={entry.cardholder} />
+    <Hidden label="Card number" />
+    <Plain label="Expires" value={entry.expiry} />
+    <Plain label="Billing ZIP" value={entry.billingZip} />
+  </>
+);
 
-function Fields({ entry }: { entry: VaultEntry }) {
-  switch (entry.category) {
-    case "api_key":
-      return (
-        <>
-          <Fact label="Variable"><code>{entry.title}</code></Fact>
-          <Fact label="Value">{mask}</Fact>
-        </>
-      );
-    case "login":
-      return (
-        <>
-          <Fact label="Website">{entry.url}</Fact>
-          <Fact label="Username">{entry.username}</Fact>
-          <Fact label="Password">{mask}</Fact>
-        </>
-      );
-    case "card":
-      return (
-        <>
-          <Fact label="Name on card">{entry.cardholder}</Fact>
-          <Fact label="Card number">•••• {entry.last4}</Fact>
-          <Fact label="Expires">{entry.expiry}</Fact>
-          <Fact label="Billing ZIP">{entry.billingZip}</Fact>
-        </>
-      );
-    case "contact":
-      return (
-        <>
-          <Fact label="Full name">{entry.title}</Fact>
-          <Fact label="Address">{entry.shipping && addressLine(entry.shipping)}</Fact>
-          {entry.billing && (!entry.shipping || addressLine(entry.billing) !== addressLine(entry.shipping)) && (
-            <Fact label="Billing address">{addressLine(entry.billing)}</Fact>
-          )}
-          <Fact label="Phone">{entry.phone}</Fact>
-          <Fact label="Email">{entry.email}</Fact>
-        </>
-      );
-  }
-}
+const AddressFacts = ({ address: { street, street2, city, region, postalCode, country } }: { address: Address }) => (
+  <>
+    <Plain label="Address" value={[street, street2].filter(Boolean).join(", ")} />
+    <Plain label="City" value={[city, region, postalCode].filter(Boolean).join(", ")} />
+    <Plain label="Country" value={countryName(country)} />
+  </>
+);
+
+const ContactFacts = ({ entry }: { entry: ContactEntry }) => (
+  <>
+    <Plain label="Full name" value={entry.title} />
+    <Plain label="Email" value={entry.email} />
+    <Plain label="Phone" value={entry.phone} />
+    {entry.shipping && <AddressFacts address={entry.shipping} />}
+    {entry.billing && <Plain label="Billing address" value={hasSameAddress(entry) ? "The same" : addressLine({ ...entry.billing, country: countryName(entry.billing.country) })} />}
+  </>
+);
 
 interface EntryProps {
   entry: VaultEntry;
   presets: readonly KeyPreset[];
 }
+const serviceOf = ({ entry, presets }: EntryProps) => (entry.category === "api_key" ? presets.find(({ id }) => id === entry.provider) : undefined);
 
-function EntryDetails({ entry, presets }: EntryProps) {
-  return (
-    <div className="vault-details">
-      <dl><Fields entry={entry} /></dl>
-      {entry.category === "login" && entry.hasTotp && <CodeRow entry={entry} />}
-      {entry.category === "api_key" && entry.provider && <KeyCheck entry={entry} />}
-      {entry.lastUsed && <p className="vault-used">{usageOf(entry)}</p>}
-      {mode.kind !== "home" && entry.isWeak && <p className="vault-weak">Too short or too common for Skydocked to hide if a tool prints it</p>}
-      <footer>
-        <button data-action="delete-entry" onClick={() => { closeDialog(); confirmDelete(entry); }}>Remove</button>
-        <button className="pill is-quiet" data-action="edit-entry" onClick={() => { closeDialog(); openEdit(entry, presets); }}>Edit</button>
-        <button autoFocus className="pill is-solid" onClick={closeDialog}>Done</button>
-      </footer>
-    </div>
-  );
-}
-
-function subtitle(entry: VaultEntry) {
+function Facts({ entry, presets }: EntryProps): ReactNode {
   switch (entry.category) {
-    case "login": return entry.username || hostOf(entry.url);
-    case "card": return entry.cardholder;
-    case "contact": return entry.email || entry.phone;
-    case "api_key": return "";
+    case "login": return <LoginFacts entry={entry} />;
+    case "card": return <CardFacts entry={entry} />;
+    case "contact": return <ContactFacts entry={entry} />;
+    case "api_key": return (
+      <>
+        <Hidden label="Value" />
+        {entry.provider && <KeyCheck entry={entry} service={serviceOf({ entry, presets })?.label ?? "the service"} />}
+      </>
+    );
   }
 }
 
-export function EntryRow({ entry, presets }: EntryProps) {
-  const icon = entryIcons[entry.category];
-  const service = entry.category === "api_key" && presets.find(({ id }) => id === entry.provider);
-  const name = service ? `${service.label} API key` : entry.title;
-  const detail = service ? entry.title : subtitle(entry);
-  const show = () => openDialog({
-    title: entry.title, icon, className: "vault-view", body: <EntryDetails entry={entry} presets={presets} />,
-  });
+const detailOf = ({ entry, presets }: EntryProps) => {
+  switch (entry.category) {
+    case "login": return [hostOf(entry.url), entry.username].filter(Boolean).join(", ");
+    case "card": return [entry.cardholder, entry.expiry && `expires ${entry.expiry}`].filter(Boolean).join(", ");
+    case "contact": return [entry.email, entry.phone].filter(Boolean).join(", ");
+    case "api_key": return serviceOf({ entry, presets })?.label ?? "Environment secret";
+  }
+};
+
+const isRisky = (entry: VaultEntry) => !isHome && entry.isWeak;
+const WEAK = { login: "password", api_key: "key", card: "card number", contact: "entry" } as const;
+const weakText = ({ category }: VaultEntry) =>
+  `This ${WEAK[category]} is too short or too common. Skydocked cannot hide it if a tool prints it.${category === "login" ? " Change it on the website, then edit it here." : ""}`;
+
+interface EntryRowProps extends EntryProps {
+  /** Puts the focus on the row after the form or its question closes. */
+  onClosed: (id: string) => void;
+  onDeleted: () => void;
+}
+function Inside({ entry, presets, onClosed, onDeleted }: EntryRowProps) {
+  const [step, setStep] = useState<"facts" | "edit" | "delete">("facts");
+  const [busy, setBusy] = useState(false);
+  const { id, title, category, lastUsed } = entry;
+  const close = () => {
+    setStep("facts");
+    onClosed(id);
+  };
+  if (step === "edit") return <EditForm entry={entry} presets={presets} onDone={close} onCancel={close} />;
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await change(vault.remove(id));
+      toast(`${title} deleted`);
+      onDeleted();
+    } catch (error) {
+      toast(readable(error));
+      setBusy(false);
+    }
+  };
   return (
-    <button className="vault-entry" data-entry={entry.title} onClick={show} aria-haspopup="dialog">
-      <span className="vault-icon"><Icon name={icon} size={16} /></span>
-      <span className="vault-name">
-        <span>{name}</span>
-        {detail && <small>{service ? <code>{detail}</code> : detail}</small>}
-        {mode.kind !== "home" && entry.isWeak && <small className="vault-weak">Weak secret</small>}
-      </span>
-      <Icon name="chevronRight" size={14} />
-    </button>
+    <>
+      {isRisky(entry) && <Tell kind="warn">{weakText(entry)}</Tell>}
+      <Facts entry={entry} presets={presets} />
+      {lastUsed && <Fact label="Last used by" value={`${lastUsed.by}, ${agoOf(lastUsed.at)}`} />}
+      {step === "delete" ? (
+        <Sure confirm="Delete" busy={busy} onConfirm={() => void remove()} onCancel={close}>
+          Delete {title}?{isHome && " It goes from Home on every device."} Only a backup can bring it back.
+          {!isHome && category === "api_key" && " An MCP server that runs now keeps the key until it restarts."}
+        </Sure>
+      ) : (
+        <Buttons end>
+          <button type="button" className="pill" data-action="delete-entry" aria-label={`Delete ${title}`} onClick={() => setStep("delete")}>Delete</button>
+          <button type="button" className="pill" data-action="edit-entry" aria-label={`Edit ${title}`} onClick={() => setStep("edit")}>Edit</button>
+        </Buttons>
+      )}
+    </>
+  );
+}
+
+export function EntryRow(props: EntryRowProps) {
+  const { entry } = props;
+  return (
+    <Item
+      id={entry.id} icon={entryIcons[entry.category]} mono={entry.category === "api_key"} label={<span data-entry={entry.title}>{entry.title}</span>} note={detailOf(props)}
+      right={isRisky(entry) && <Status kind="ask">Weak {WEAK[entry.category]}</Status>}
+    >
+      <Inside {...props} />
+    </Item>
   );
 }

@@ -110,7 +110,7 @@ for (const scheme of ["light", "dark"] as const) {
 /** Rows that stand for saved things and states, not for settings. */
 const DATA = [
   /^Website logins need the desktop app$/, /^Needs the desktop app$/, /^No logins saved$/, /^Updates$/, /^Check for updates$/, /^Skydocked is up to date$/,
-  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^Unlock Home Vault$/, /^Check saved settings on this device/,
+  /^Don't save passwords/, /^Earlier facts/, /^Advanced/, /^No message drafts$/, /^(Bots|All Bots|Bot changes|Saved)/, /@/, /^No microphone was found$/, /^No model chosen$/, /^The Home Vault is locked$/, /^Create your Home Vault$/, /^Unlocked$/, /^The Vault is locked$/, /^Check saved settings on this device/,
 ];
 
 for (const build of Object.keys(BUILDS) as Build[]) {
@@ -147,7 +147,7 @@ for (const build of Object.keys(BUILDS) as Build[]) {
       }
       const rows = await settings.locator(".settings-page").evaluate((root) => {
         const names = [...root.querySelectorAll("h3, summary, .setting-row b")]
-          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .memory-rules div, .box-details, .vault-list, .account-directory"))
+          .filter((node) => !node.closest("[data-memory], [data-old-memory], .voice-models, .memory-rules div, .box-details, .s-item, .account-directory"))
           .filter((node) => !node.closest('[aria-label="Speech recognition models"]') && !node.querySelector("*"));
         const inList = (node: Element, title: string) => [...(node.closest("section")?.querySelectorAll("h3") ?? [])].some((each) => each.textContent === title);
         return names.filter((node) => node.matches("h3, summary") || !["Roster", "Voice models"].some((title) => inList(node, title))).map((node) => node.textContent!.trim());
@@ -200,8 +200,8 @@ test("a search follows the settings that the page shows now", async ({ page }) =
   await expect(options.first()).toContainText("Reviewer model");
   await search.press("Enter");
   await expect(settings.getByRole("button", { name: /^Reviewer model/ })).toBeFocused();
-  await settings.getByRole("button", { name: /^Review mode/ }).click();
-  await page.getByRole("menuitemradio", { name: "Run everything" }).or(page.getByRole("menuitem", { name: "Run everything" })).click();
+  await settings.getByRole("radio", { name: /^Run everything/ }).click();
+  await settings.getByRole("button", { name: "Turn on Run everything" }).click();
   await expect(settings.getByRole("button", { name: /^Reviewer model/ })).toHaveCount(0);
   await search.fill("reviewer model");
   await expect(settings.getByText("No settings found")).toBeVisible();

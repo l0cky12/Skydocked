@@ -37,21 +37,21 @@ check("Home Vault keeps a draft on transient failure and dismisses it on revocat
     };
   }`);
   await openSettings(t, "vault");
-  await t.see(".home-unlock", "Unlock Home Vault");
+  await t.see(".home-unlock", "The Home Vault is locked");
   await t.click(".home-unlock [name=passphrase]");
   await t.type("disposable only");
   await t.click(".home-unlock [type=submit]");
   await t.until('document.querySelector("[data-action=add-entry]:enabled")');
   await t.click("[data-action=add-entry]:enabled");
   await t.click(".vault-menu [role=menuitem]");
-  await t.click(".vault-form [name=password]");
+  await t.click(".s-vault-form [name=password]");
   await t.type("synthetic");
   await t.evaluate('sessionStorage.setItem("fail", "Temporary outage"); refreshVault()');
-  await t.until('document.querySelector(".vault-trouble")');
-  assert.equal(await t.evaluate('document.querySelector(".vault-form [name=password]").value'), "synthetic");
+  await t.see(".s-tell.is-bad", "Temporary outage");
+  assert.equal(await t.evaluate('document.querySelector(".s-vault-form [name=password]").value'), "synthetic");
   await t.evaluate('sessionStorage.setItem("fail", "Home Vault is locked."); refreshVault()');
-  await t.see(".home-unlock", "Unlock Home Vault");
-  await t.until('!document.querySelector(".vault-form")');
+  await t.see(".home-unlock", "The Home Vault is locked");
+  await t.until('!document.querySelector(".s-vault-form [name=password]")');
 }, { query: "theme=dark" });
 
 check("a local schedule warns about sleep and offers a paused test before creation", async (t) => {

@@ -25,7 +25,7 @@ const NOT_SETTINGS = new Set([
   'dialogs/permissions.tsx: Tailscale',
   'dialogs/settings.tsx: Updates',
   'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
-  'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
+  'vault/VaultPage.tsx: Unlocked',
   'dialogs/updates.tsx: Check for updates', 'dialogs/updates.tsx: Checking for updates…', 'dialogs/updates.tsx: Skydocked is up to date',
   'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…', 'dialogs/updates.tsx: Revision',
   'dialogs/usage-limits.tsx: Loading limits…', 'dialogs/usage-limits.tsx: Couldn’t load limits',
@@ -37,6 +37,7 @@ const NOT_SETTINGS = new Set([
 
 /** Names that the code chooses between. The catalog has those that are settings. */
 const CHOSEN = new Set([
+  'vault/VaultPage.tsx: isHome ? "Home Vault" : "Lock"',
   'cloud-subscription/CloudPage.tsx: account.standing === "ended" ? "Your plan has ended" : "Choose a plan"',
   'cloud-subscription/CloudPage.tsx: planOf(account)?.name ?? "Your plan"',
   'dialogs/home-settings.tsx: account ? syncLabels[phase] : "Sync settings"',

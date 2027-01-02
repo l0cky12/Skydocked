@@ -6822,21 +6822,27 @@ check("the Vault saves and deletes a website login and never shows its password"
   await openUsedDesktop(t, heldBrowser);
   await t.key(",", { ctrl: true });
   await t.click('.settings-nav [data-page="vault"]');
-  await t.until(`document.querySelector(".vault-tools summary") !== null`);
-  await t.click('.vault-tools summary');
-  await t.see(".site-logins", "No logins saved");
+  await t.act("add-site-login");
+  const section = '[data-part="Website logins"]';
+  await t.see(section, "No logins saved");
   await fill(t, "site", "example");
   await fill(t, "username", "ada");
   await fill(t, "password", "fake-password-1");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins-trouble", "is not a website");
+  await t.click(".s-vault-form [type=submit]");
+  await t.see(".s-vault-form .s-tell.is-bad", "is not a website");
   await fill(t, "site", "example.com");
-  await t.click(".site-logins form button");
-  await t.see(".site-logins", "example.com");
-  await t.until(`document.querySelector('.site-logins [name="password"]').value === ""`);
+  await t.click(".s-vault-form [type=submit]");
+  await t.gone(".s-vault-form");
+  await t.see(section, "example.com");
   equal([await t.evaluate("savedPassword"), await t.evaluate(`document.body.innerText.includes("fake-password-1")`)], ["fake-password-1", false], "the password");
   await t.click('[data-delete-login="example.com"]');
-  await t.see(".site-logins", "No logins saved");
+  await t.see(".s-sure", "Delete the login for example.com?");
+  await t.click(".s-sure [data-escape]");
+  await t.gone(".s-sure");
+  await t.see(section, "example.com");
+  await t.click('[data-delete-login="example.com"]');
+  await t.click(".s-sure .is-danger");
+  await t.see(section, "No logins saved");
 });
 /** Keeps draft cards like agentd, and counts the messages that a connector would send. */
 function draftCards() {
