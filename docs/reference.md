@@ -25,6 +25,7 @@ The daemon keeps everything in one home directory. The default is `~/.agentd`. S
 | `lock.sqlite` | A lock that stops a second daemon from using the same home. |
 | `workspace/` | The default workspace. |
 | `notifications.json` | The iPhones that get [notifications](#notifications), with their push tokens and ntfy topics. The daemon writes it. |
+| `notification-sessions.json` | The Home sign-in of each of these iPhones. Its notifications stop when that sign-in ends. The daemon writes it. |
 | `apns.json` | The credentials for push over APNs. Optional. Must have mode `0600`. |
 | `skills/` | Your [skills](#skills), one folder each. The daemon creates it. |
 

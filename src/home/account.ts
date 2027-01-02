@@ -142,6 +142,8 @@ export function loadAccount(home: string) {
       const expires = (syncOnly ? syncDevices : settings.devices)[id];
       return expires && expires > Date.now() ? { id, expires, syncOnly } : null;
     },
+    /** Whether the sign-in with this id, from `authenticate`, still gives access to the workspace. */
+    isSignedIn: (id: string) => (settings.devices[id] ?? 0) > Date.now(),
     syncGrants() {
       return Object.entries(syncDevices).filter(([, expires]) => expires > Date.now());
     },

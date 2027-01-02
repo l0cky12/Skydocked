@@ -6,6 +6,7 @@ import type { Secrets } from '../secrets.js';
 import { alertFor, lastReply, messageOf, summaryOf, TEST_ALERT, withoutPrefix, type Alert, type Message } from './alerts.js';
 import { DeadToken, type Apns } from './apns.js';
 import { Devices, type Device, type RoutineResult } from './devices.js';
+import { HomeSessions } from './home-sessions.js';
 import { isQuiet, nextQuietStart, type Registration } from './registration.js';
 import { sendToWebhook } from './webhook.js';
 
@@ -51,6 +52,7 @@ export class Notifications {
   readonly #logger: Logger;
   readonly #apns: Apns | null;
   readonly #devices: Devices;
+  readonly #homeSessions: HomeSessions;
   readonly #closing = new AbortController();
   readonly #unsubscribe: () => void;
   /** The entries that a push channel may still take, so the phone must not collect them yet. */
@@ -59,13 +61,14 @@ export class Notifications {
   #kept: KeptBots | null = null;
   #cursor: number;
 
-  constructor(deps: { home: string; db: Db; log: EventLog; secrets: Secrets; logger: Logger; apns: Apns | null }) {
+  constructor(deps: { home: string; db: Db; log: EventLog; secrets: Secrets; logger: Logger; apns: Apns | null; isSignedIn?: (homeSession: string) => boolean }) {
     this.#db = deps.db;
     this.#log = deps.log;
     this.#secrets = deps.secrets;
     this.#logger = deps.logger;
     this.#apns = deps.apns;
     this.#devices = new Devices(deps.home, deps.secrets);
+    this.#homeSessions = new HomeSessions(deps.home, deps.isSignedIn ?? (() => true));
     this.#cursor = this.#lastSeq();
     this.#unsubscribe = deps.log.subscribe(() => this.#readNew());
   }
@@ -81,9 +84,17 @@ export class Notifications {
 
   devices = (): DeviceView[] => this.#devices.all().map(this.#view);
 
-  register = (id: string, registration: Registration): DeviceView => this.#view(this.#devices.register(id, registration));
+  /** `homeSession` is the Home sign-in that the phone used. Its alerts stop when that sign-in ends, and start again when the phone registers with a new one. */
+  register(id: string, registration: Registration, homeSession: string | null = null): DeviceView {
+    this.#homeSessions.set(id, homeSession);
+    return this.#view(this.#devices.register(id, registration));
+  }
 
-  remove = (id: string): boolean => this.#devices.remove(id);
+  remove(id: string): boolean {
+    const isKnown = this.#devices.remove(id);
+    if (isKnown) this.#homeSessions.set(id, null);
+    return isKnown;
+  }
 
   /** Ignores mutes and quiet hours, because the user asked for this message now. */
   async test(id: string): Promise<Channel | null> {
@@ -106,7 +117,7 @@ export class Notifications {
 
   /** Gives each phone what its quiet hours held back, as one message. Approvals that were decided meanwhile are left out. */
   tick(): void {
-    for (const device of this.#devices.all()) {
+    for (const device of this.#receivers()) {
       const held = device.waiting.filter((waiting) => waiting.held);
       if (!held.length || (device.quietHours && isQuiet(device.quietHours, new Date()))) continue;
       const alerts = held.map(({ alert }) => alert).filter((alert) => !isMuted(device, alert) && !this.#isSettled(alert));
@@ -163,6 +174,8 @@ export class Notifications {
     }
   }
 
+  #receivers = (): Device[] => this.#devices.all().filter(({ id }) => this.#homeSessions.allows(id));
+
   #announce(event: AgentEvent): void {
     let events: AgentEvent[] | undefined;
     const read = () => {
@@ -172,7 +185,7 @@ export class Notifications {
       return [];
     };
     const comparison = event.kind === 'turn_ended' ? this.#recordResult(event, read) : undefined;
-    const devices = this.#devices.all();
+    const devices = this.#receivers();
     if (!devices.length) return;
     const alert = alertFor(event, read);
     if (!alert || (event.kind === 'turn_ended' && event.status === 'failed' && this.#failedBefore(event))) return;
@@ -236,7 +249,7 @@ export class Notifications {
     for (const channel of PUSH_CHANNELS) {
       const device = this.#devices.get(id);
       const alert = device?.waiting.find((other) => other.entry === entry)?.alert;
-      if (!device || !alert || this.#closing.signal.aborted) break;
+      if (!device || !alert || this.#closing.signal.aborted || !this.#homeSessions.allows(id)) break;
       if (this.#isSettled(alert)) {
         this.#devices.dropWaiting(id, (other) => other.entry === entry);
         break;

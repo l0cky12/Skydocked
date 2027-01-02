@@ -426,7 +426,7 @@ async function start(config: Config, override: Override, releases: Cleanup[]): P
   addChatFollowUpRoutes(server, { engine, queue: followUps, selection: providers.selection, kick: dispatch.kick });
   if (!accountId) addLocalQueueRoutes(server, followUps);
   if (appSettings && moved) addAppSettingsRoutes(server, appSettings, moved);
-  const notifications = new Notifications({ home: config.home, db, log, secrets, logger, apns: loadApns(config.home, secrets, logger) });
+  const notifications = new Notifications({ home: config.home, db, log, secrets, logger, apns: loadApns(config.home, secrets, logger), ...(owner && { isSignedIn: owner.isSignedIn }) });
   releases.push(() => notifications.close());
   addReminderRoutes(server, reminders);
   addSuggestionRoutes(server, suggestions, routines);

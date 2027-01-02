@@ -4,7 +4,7 @@ import { createGzip } from 'node:zlib';
 import { ApiClient } from '../client.js';
 import { isHomeEgress } from '../home-route.js';
 import { KEY_PROVIDERS } from '../hosted-providers.js';
-import { listen, VIA_HOME } from '../http.js';
+import { listen, MANAGED_HOME, VIA_HOME } from '../http.js';
 import type { loadAccount } from './account.js';
 import type { Logger } from '../logger.js';
 import { describeError } from '../log-fields.js';
@@ -152,7 +152,7 @@ export async function forwardHome(api: ApiClient, request: IncomingMessage, resp
   if (!accounts && !agent && !(managed && isHomeEgress(method, target)) && !allowed(method, target, access)) return answer(response, 404, { error: 'No such Home endpoint.' });
   const closed = new AbortController();
   response.once('close', () => closed.abort());
-  const headers: Record<string, string> = { 'content-type': 'application/json', [VIA_HOME]: policy.managed ? 'managed' : policy.device };
+  const headers: Record<string, string> = { 'content-type': 'application/json', [VIA_HOME]: policy.managed ? MANAGED_HOME : policy.device };
   const cursor = request.headers['last-event-id'];
   if (typeof cursor === 'string' && /^\d+$/.test(cursor)) headers['last-event-id'] = cursor;
   const upstream = await api.request(target, { method, headers, signal: closed.signal, ...(method !== 'GET' && { body: request }) });

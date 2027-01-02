@@ -78,6 +78,8 @@ import { hasSignature } from './triggers/webhook.js';
 
 /** The Home gateway puts this on every request that it forwards. It only ever takes rights away. */
 export const VIA_HOME = 'x-skydocked-home';
+/** The value of that header in Skydocked Cloud, which signs its devices in itself. A private Home sends the id of the sign-in. */
+export const MANAGED_HOME = 'managed';
 const MAX_BODY_BYTES = 1_048_576;
 const MAX_ATTACHMENT_BYTES = 100_000_000;
 const MAX_LEGACY_BYTES = 10_000_000;

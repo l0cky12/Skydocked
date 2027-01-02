@@ -8,12 +8,14 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { json } from 'node:stream/consumers';
 import { describe, it, vi } from 'vitest';
-import type { ApiClient } from '../src/client.js';
+import { ApiClient } from '../src/client.js';
 import { openDatabase } from '../src/db.js';
 import { EventLog, type EventBody } from '../src/events.js';
 import { FakeProvider } from '../src/fake.js';
+import { initHome, loadAccount } from '../src/home/account.js';
 import { alertFor, messageOf } from '../src/notifications/alerts.js';
 import { Apns } from '../src/notifications/apns.js';
+import { HomeSessions } from '../src/notifications/home-sessions.js';
 import { Notifications, type BotView, type DeviceView } from '../src/notifications/notifications.js';
 import { isQuiet, Registration } from '../src/notifications/registration.js';
 import { Secrets } from '../src/secrets.js';
@@ -143,6 +145,35 @@ describe.concurrent('device registration', () => {
     expect(notifications.devices()).toMatchObject([{ id, showPreview: true }]);
     const reinstalled = register({ webhook });
     expect(notifications.devices().map((device) => device.id)).toEqual([reinstalled.id]);
+  });
+
+  it('gets no alerts after its Home sign-in ends, and gets them again after a new sign-in', async ({ expect }) => {
+    const home = makeHome();
+    const credentials = { email: 'owner@example.net', password: 'a test password for home' };
+    await initHome(home.path, credentials.email, credentials.password, 0);
+    const { daemon, api } = await startInProcess(home);
+    const signIn = async () => {
+      const { token } = await ApiClient.at(daemon.homeUrl!, '').call<{ token: string }>('POST', '/v1/home/login', credentials);
+      return ApiClient.at(daemon.homeUrl!, token);
+    };
+    const [lost, kept] = [{ id: randomUUID(), ntfy: await fakeNtfy() }, { id: randomUUID(), ntfy: await fakeNtfy() }];
+    const phone = await signIn();
+    await put(phone, lost.id, { webhook: lost.ntfy.topic });
+    await put(await signIn(), kept.id, { webhook: kept.ntfy.topic });
+    await (await Session.create(api)).send('one');
+    await until('both phones to hear of the first reply', () => lost.ntfy.published.length === 1 && kept.ntfy.published.length === 1);
+
+    await phone.call('DELETE', '/v1/home/session');
+    await (await Session.create(api)).send('two');
+    await until('the other phone to hear of the second reply', () => kept.ntfy.published.length === 2);
+    expect(lost.ntfy.published).toHaveLength(1);
+    expectPrivateFile(join(home.path, 'notification-sessions.json'));
+    const afterRestart = new HomeSessions(home.path, (session) => loadAccount(home.path)?.isSignedIn(session) ?? false);
+    expect([lost.id, kept.id].map((id) => afterRestart.allows(id))).toEqual([false, true]);
+
+    await put(await signIn(), lost.id, { webhook: lost.ntfy.topic });
+    await (await Session.create(api)).send('three');
+    await until('the phone that signed in again to hear of the third reply', () => lost.ntfy.published.length === 2);
   });
 
   it('forgets a device', async ({ expect }) => {
