@@ -1004,7 +1004,7 @@ export class Engine {
       if (tool.access === 'safe') return [{ ...call, access: 'safe' }];
       const policyReason = sharing?.outcome === 'share' ? 'Your sharing rules allow this fact'
         : this.#tools.permissions?.mode === 'run' ? 'Run everything is on'
-        : review ? 'Auto-review approved this action'
+        : verdict && verdict !== 'unclear' ? 'Auto-review approved this action'
         : 'Allowed by your permissions';
       return [
         { ...call, access: 'needs_approval', policyReason },

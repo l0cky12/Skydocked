@@ -137,6 +137,9 @@ it('opens a page without a review or a card, and still obeys rules, secrets and 
   expect(await open()).toEqual(['review_started']);
   answer = 'not JSON';
   expect(await open()).toEqual(['review_started', 'tool_started']);
+  // A check that failed approved nothing, so the history must not say so.
+  const { entries } = await api.call<{ entries: { note: string }[] }>('GET', '/v1/approvals/history');
+  expect(entries.map(({ note }) => note)).not.toContain('Auto-review approved this action');
 });
 
 it('treats an address with a secret like any other action with a secret', async ({ expect }) => {
