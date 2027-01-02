@@ -13,6 +13,10 @@ import { sendToWebhook } from './webhook.js';
 const PAGE = 200;
 const LISTED_BOTS = 200;
 const DAY_MINUTES = 1_440;
+/** After a start, an alert that a crash held back is still news for this long. */
+const MISSED_MS = 60 * 60_000;
+/** What `alertFor` can turn into an alert. */
+const ANNOUNCED: ReadonlySet<AgentEvent['kind']> = new Set(['waiting_approval', 'turn_ended', 'call_result']);
 /** The most text, in characters, that the Bot list keeps between requests. A longer list is read again each time. */
 const KEPT_BOT_TEXT = 64 * 1_024;
 
@@ -60,6 +64,7 @@ export class Notifications {
   readonly #lastSend = new Map<string, Promise<unknown>>();
   #kept: KeptBots | null = null;
   #cursor: number;
+  readonly #oldest = Date.now() - MISSED_MS;
 
   constructor(deps: { home: string; db: Db; log: EventLog; secrets: Secrets; logger: Logger; apns: Apns | null; isSignedIn?: (homeSession: string) => boolean }) {
     this.#db = deps.db;
@@ -69,12 +74,15 @@ export class Notifications {
     this.#apns = deps.apns;
     this.#devices = new Devices(deps.home, deps.secrets);
     this.#homeSessions = new HomeSessions(deps.home, deps.isSignedIn ?? (() => true));
-    this.#cursor = this.#lastSeq();
+    deps.db.exec('CREATE TABLE IF NOT EXISTS notification_cursor (singleton INTEGER PRIMARY KEY CHECK (singleton = 1), seq INTEGER NOT NULL) STRICT');
+    const saved = deps.db.prepare<[], { seq: number }>('SELECT seq FROM notification_cursor').get()?.seq;
+    this.#cursor = Math.min(saved ?? Infinity, this.#lastSeq());
     this.#unsubscribe = deps.log.subscribe(() => this.#readNew());
   }
 
   skipImportedHistory(): void {
     this.#cursor = this.#lastSeq();
+    this.#saveCursor();
   }
 
   close(): void {
@@ -87,6 +95,7 @@ export class Notifications {
   /** `homeSession` is the Home sign-in that the phone used. Its alerts stop when that sign-in ends, and start again when the phone registers with a new one. */
   register(id: string, registration: Registration, homeSession: string | null = null): DeviceView {
     this.#homeSessions.set(id, homeSession);
+    this.#saveCursor();
     return this.#view(this.#devices.register(id, registration));
   }
 
@@ -117,6 +126,7 @@ export class Notifications {
 
   /** Gives each phone what its quiet hours held back, as one message. Approvals that were decided meanwhile are left out. */
   tick(): void {
+    this.#readNew();
     for (const device of this.#receivers()) {
       const held = device.waiting.filter((waiting) => waiting.held);
       if (!held.length || (device.quietHours && isQuiet(device.quietHours, new Date()))) continue;
@@ -166,12 +176,22 @@ export class Notifications {
       for (let page = this.#log.readAll(this.#cursor, PAGE); page.length > 0; page = this.#log.readAll(this.#cursor, PAGE)) {
         for (const event of page) {
           this.#cursor = event.seq;
-          this.#announce(event);
+          if (!ANNOUNCED.has(event.kind)) continue;
+          if (Date.parse(event.at) >= this.#oldest) this.#announce(event);
+          this.#saveCursor();
         }
       }
     } catch (error) {
       this.#logger.error('new events could not be read for notifications', describeError(error));
     }
+  }
+
+  /**
+   * Saved after the alert, so a crash in between repeats an alert and never loses one. A repeated alert replaces the first one on the phone.
+   * Only events that can become an alert save it, because the others come many times a second.
+   */
+  #saveCursor(): void {
+    this.#db.prepare('INSERT INTO notification_cursor VALUES (1, ?) ON CONFLICT (singleton) DO UPDATE SET seq = excluded.seq').run(this.#cursor);
   }
 
   #receivers = (): Device[] => this.#devices.all().filter(({ id }) => this.#homeSessions.allows(id));
