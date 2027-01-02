@@ -82,7 +82,7 @@ const GROUPS: readonly Group[] = [
   {
     page: "general", path: ["Notifications"], words: "alerts",
     rows: [
-      { label: "Desktop notifications", words: "alerts popups banner" },
+      { label: "Desktop notifications", note: "When a Bot finishes or needs you", words: "alerts popups banner" },
       { label: "Play a sound", words: "audio mute chime" },
     ],
   },
@@ -93,17 +93,17 @@ const GROUPS: readonly Group[] = [
       { label: "Try it", note: "Opens Quick Chat over this window", words: "open quick chat" },
       { label: "Keyboard shortcut", words: "hotkey global keys" },
       { label: "Show in system tray", words: "icon bar" },
-      { label: "Open at login", words: "autostart startup boot launch minimized" },
+      { label: "Open at login", note: "Starts in the background when you sign in to this computer", words: "autostart startup boot launch minimized" },
       { label: "Start a voice chat when Quick Chat opens" },
     ],
   },
   {
     page: "general", path: ["Point and Chat"], when: (facts) => !facts.desktop && !facts.home, words: "popup launcher window",
     rows: [
-      { label: "Keyboard shortcut", words: "hotkey global keys" },
+      { label: "Keyboard shortcut", note: "Opens Point and Chat from any app", words: "hotkey global keys" },
       { label: "Shortcut keys", words: "hotkey super space" },
       { label: "Show in system tray", words: "icon bar" },
-      { label: "Open at login", words: "autostart startup boot launch" },
+      { label: "Open at login", note: "Starts in the background when you sign in to this computer", words: "autostart startup boot launch" },
       { label: "Start a voice chat when Point and Chat opens" },
     ],
   },
@@ -139,10 +139,11 @@ const GROUPS: readonly Group[] = [
     page: "general", path: ["Updates and help"], words: "upgrade version release troubleshooting support about this build diagnostics",
     rows: [
       { label: "Updates", when: desktop, words: "check for updates upgrade new version" },
+      { label: "Recent changes", when: (facts) => facts.staged, words: "what is new news release notes changed since last update" },
       { label: "Installed version", when: desktop, words: "about release number revision" },
       { label: "Channel", when: desktop, note: "Nightly includes early changes. Switching to Stable waits for a newer stable version.", words: "beta release" },
       { label: "Download updates automatically", when: (facts) => facts.staged, note: "Checks every 15 minutes while open. You choose when to restart.", words: "auto update" },
-      { label: "Update automatically", when: web, words: "auto update" },
+      { label: "Update automatically", when: web, note: "Updates apply only to the desktop app. In the browser, this only saves your choice.", words: "auto update" },
       { label: "Debug mode", when: desktop, note: "Keeps a more detailed log on this computer, up to 25 MB. Your messages, names and files are left out.", words: "logging verbose" },
       { label: "Report a problem", when: desktop, note: "Describe what went wrong and send it to the Skydocked team.", words: "issue feedback problem bug" },
       { label: "For a bug report", when: desktop, note: "Keys, tokens and messages are left out. Read the text before you share it.", words: "copy redacted diagnostics details" },
