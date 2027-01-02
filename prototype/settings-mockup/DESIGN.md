@@ -44,6 +44,16 @@ The look of the new sidebar (PR #485) and chat (PR #486) is the base. `style.css
 
 `tests/check.mjs` finds breaks of these rules: a missing setting, a search that fails, a dead control, a lost focus, cut-off text, sideways scrolling, and a fault that axe finds. Run it after each change.
 
-## Not decided by the owner
+## Approved by the owner
 
-The stone and paper split, the amber "Asks you", the structure and the order of the pages are choices of the mock-up. They become rules here only when the owner approves them.
+The owner approved these choices on 2027-01-01: "Yes, I like the look" and "build this to look exactly like the mock-up".
+
+- **Stone is where you act, paper is where you read.** The list of pages stands on stone, the page stands on paper.
+- **Amber means "Asks you".** Use it for nothing else.
+- **The list of Settings pages takes the place of the sidebar.** The pages keep the order of the mock-up.
+- **Usage opens by Bot.** The limits stand below the chart.
+- **Memory is one list of facts.** How facts are shared stands below the list.
+- **Skills live in Apps.** Settings keeps a link to them in the list of pages.
+- **"Run everything" asks before it turns on.** To choose a lower level needs no question.
+
+The real app in `app/` is the source of truth from now on. `app/src/styles/settings.css` has the values, and `setting-parts.tsx` and `setting-rows.tsx` have the parts.
