@@ -106,13 +106,13 @@ test.describe("Permissions settings", () => {
     await page.getByRole("button", { name: "Inspect Skydocked Permissions Test CA" }).click();
     await expect(page.getByText("Skydocked Permissions Test CA", { exact: true })).toBeVisible();
     await expect(page.getByText("Expires", { exact: false })).toBeVisible();
-    await expect(page.locator(".permission-pem")).toContainText("BEGIN CERTIFICATE");
+    await expect(page.locator(".settings-page .s-code")).toContainText("BEGIN CERTIFICATE");
     await screenshot(page, info, "trusted-ca");
     await page.getByRole("button", { name: "Remove Skydocked Permissions Test CA" }).click();
     await expect(page.getByText("Skydocked Permissions Test CA", { exact: true })).toHaveCount(0);
   });
 
-  test("shows Tailscale only after a Marketplace account connects", async ({ page }) => {
+  test("shows Tailscale only after an account connects in Apps", async ({ page }) => {
     await page.locator('.settings-nav [data-page="account"]').click();
     await expect(page.getByText("Tailscale", { exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
@@ -128,7 +128,7 @@ test.describe("Permissions settings", () => {
     await openPermissions(page);
     await page.locator('.settings-nav [data-page="account"]').click();
     await expect(page.getByText("Tailscale", { exact: true })).toBeVisible();
-    await expect(page.getByText("Connected in Marketplace", { exact: true })).toBeVisible();
+    await expect(page.getByText("Connected in Apps", { exact: true })).toBeVisible();
   });
 
   test("wraps 100 long rules, then clears old blocks without losing them", async ({ page }, info) => {

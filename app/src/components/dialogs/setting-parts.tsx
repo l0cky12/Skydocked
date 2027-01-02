@@ -254,6 +254,11 @@ interface SheetProps {
 /** The place where you fill something in. */
 export function Sheet({ title, confirm, onSubmit, onCancel, disabled, danger, also, children }: SheetProps) {
   const id = useId();
+  const [opener] = useState(() => document.activeElement);
+  // When the form goes away with the focus in it, the button that opened it takes the focus back.
+  useEffect(() => () => {
+    if (document.activeElement === document.body && opener instanceof HTMLElement && opener.isConnected) opener.focus();
+  }, [opener]);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
