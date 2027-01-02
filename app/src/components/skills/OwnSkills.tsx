@@ -49,7 +49,7 @@ function Editor({ skill, onCancel, onSaved }: EditorProps) {
     setBusy(true);
     setTrouble(null);
     try {
-      const { slug } = await (skill ? skills.save(skill.slug, typed) : skills.create(folder, typed));
+      const { slug } = await (skill ? skills.save(skill.slug, typed, skill.version) : skills.create(folder, typed));
       toast(`Saved ${typed.name}`);
       onSaved(slug);
     } catch (error) {

@@ -65,5 +65,5 @@ export const isChanged = (draft: Draft, skill: Skill | null): boolean => {
 /** A new skill never replaces one that has the same folder. */
 export function saveDraft(client: Pick<DaemonClient, 'createSkill' | 'saveSkill'>, draft: Draft, skill: Skill | null): Promise<Skill> {
   const text = { name: draft.name.trim(), description: draft.description.trim(), instructions: draft.instructions.trim() };
-  return skill ? client.saveSkill(skill.slug, text) : client.createSkill({ slug: folderOf(draft).trim(), ...text });
+  return skill ? client.saveSkill(skill.slug, text, skill.version) : client.createSkill({ slug: folderOf(draft).trim(), ...text });
 }

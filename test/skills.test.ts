@@ -63,7 +63,7 @@ describe.concurrent('skill store', () => {
   it('saves, loads, lists and deletes a skill', async ({ expect }) => {
     const { home, store } = openStore();
     expect(await store.list()).toEqual({ skills: [], broken: [] });
-    const saved = { slug: 'weekly-report', ...REPORT, files: [] };
+    const saved = { slug: 'weekly-report', ...REPORT, files: [], version: expect.any(String) as string };
     expect(await store.save('weekly-report', REPORT)).toEqual(saved);
     expect((await store.load('weekly-report')).skill).toEqual(saved);
     expect(await store.list()).toEqual({ skills: [{ slug: 'weekly-report', name: REPORT.name, description: REPORT.description }], broken: [] });
@@ -253,13 +253,27 @@ describe.concurrent('skills over HTTP and agentctl', () => {
   it('creates, reads, replaces and deletes a skill', async ({ expect }) => {
     const { api } = await startInProcess(makeHome());
     const created = await api.call<Skill>('POST', '/v1/skills', { slug: 'weekly-report', ...REPORT });
-    expect(created).toEqual({ slug: 'weekly-report', ...REPORT, files: [] });
+    expect(created).toEqual({ slug: 'weekly-report', ...REPORT, files: [], version: expect.any(String) });
     await expect(api.call('POST', '/v1/skills', { slug: 'weekly-report', ...REPORT })).rejects.toThrow(/already a skill named weekly-report/);
     expect(await api.call('PUT', '/v1/skills/weekly-report', { ...REPORT, name: 'Report' })).toMatchObject({ name: 'Report' });
     expect(await api.call('GET', '/v1/skills/weekly-report')).toMatchObject({ name: 'Report', instructions: REPORT.instructions });
     expect((await api.call<SkillList>('GET', '/v1/skills')).skills).toHaveLength(1);
     expect(await api.call('DELETE', '/v1/skills/weekly-report')).toEqual({ removed: true });
     await expect(api.call('DELETE', '/v1/skills/weekly-report')).rejects.toThrow('no such skill');
+  });
+
+  it('refuses an edit of a text that changed on another device, and keeps the newer one', async ({ expect }) => {
+    const { api } = await startInProcess(makeHome());
+    const path = '/v1/skills/weekly-report';
+    const opened = await api.call<Skill>('POST', '/v1/skills', { slug: 'weekly-report', ...REPORT });
+    const save = (text: object, version?: string) => api.call<Skill>('PUT', version === undefined ? path : `${path}?version=${version}`, { ...REPORT, ...text });
+    const first = await save({ instructions: 'From the phone' }, opened.version);
+    await expect(save({ description: 'From the desktop' }, opened.version)).rejects.toThrow('changed on another device');
+    expect(await api.call('GET', path)).toEqual(first);
+    expect(await save({ description: 'From the desktop' }, first.version)).toMatchObject({ description: 'From the desktop' });
+    await api.call('DELETE', path);
+    await expect(save({}, first.version)).rejects.toThrow('changed on another device');
+    expect(await save({})).toMatchObject(REPORT);
   });
 
   it('answers with the right status when a request is refused', async ({ expect }) => {

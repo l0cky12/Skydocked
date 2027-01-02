@@ -59,12 +59,14 @@ test('lists, reads and changes skills', async () => {
   expect(await client.skill('weekly-report')).toEqual(skill);
   expect(await client.createSkill({ slug: 'weekly-report', ...text })).toEqual(skill);
   expect(await client.saveSkill('weekly-report', text)).toEqual(skill);
+  expect(await client.saveSkill('weekly-report', text, 'a1')).toEqual(skill);
   await client.removeSkill('weekly-report');
   expect(sent.map(({ method, url, body }) => [method, url.replace('http://box:7718', ''), body])).toEqual([
     ['GET', '/v1/skills', undefined],
     ['GET', '/v1/skills/weekly-report', undefined],
     ['POST', '/v1/skills', { slug: 'weekly-report', ...text }],
     ['PUT', '/v1/skills/weekly-report', text],
+    ['PUT', '/v1/skills/weekly-report?version=a1', text],
     ['DELETE', '/v1/skills/weekly-report', undefined],
   ]);
 });

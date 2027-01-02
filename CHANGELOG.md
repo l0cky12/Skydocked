@@ -190,6 +190,7 @@ This is a draft. There is no v1.0.0 tag and no release yet. The sections from **
 - **Stop** with a comma or with other words after it stops only the request that it names. "Cancel my gym membership" is a request to the Bot when nothing is running
 - A routine with an interval of zero is refused in the app ([#30])
 - `agentd` writes a backup of its database before an upgrade changes it, and a failed upgrade leaves the database as it was ([#76])
+- When you edit one skill on two devices, the second save says that the skill changed. Before, it erased the first edit
 - `agentd` leaves the database of a newer version as it is when it refuses it ([#76])
 - A call no longer takes a knock, a click, typing or a mouse put down for your voice, so the Bot goes on thinking
 - Calls with a Claude subscription answer sooner: after the first answer Claude Code waits ready for your next words, and the Bot starts to talk while the rest is still being written

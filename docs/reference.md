@@ -651,7 +651,7 @@ Bodies and replies are JSON, except where the table says otherwise. An error rep
 | `GET /v1/skills` | | `{skills, broken}` without instructions. Use `?botId=<id>` to include packs for that Bot. The desktop uses `?allBots=1` to get summaries with access lists. With no filter, only packs shared with every Bot appear. |
 | `POST /v1/skills` | `{slug, name, description, instructions}` | 201 and the skill |
 | `GET /v1/skills/:slug` | | The skill, with its `instructions` and the names of its `files`. Use `?botId=<id>` for packs limited to a Bot. |
-| `PUT /v1/skills/:slug` | `{name, description, instructions}` | The skill, which is created if it is missing |
+| `PUT /v1/skills/:slug` | `{name, description, instructions}`. Optional `?version=<version>` from the skill that you read | The skill, which is created if it is missing. With `version`, 409 if the skill changed since then |
 | `DELETE /v1/skills/:slug` | | `{removed}` |
 | `GET /v1/skill-packs` | | `{builtIn, catalogs, downloads, problems}` using local data only. `builtIn` lists the pinned catalogs supplied by the daemon. |
 | `POST /v1/skill-packs/refresh` | `{}` | The same overview after reading the configured catalog indexes |

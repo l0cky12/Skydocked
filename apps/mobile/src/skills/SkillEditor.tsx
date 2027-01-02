@@ -12,8 +12,10 @@ import { Sheet } from '../ui/Sheet';
 type Props = { skill: Skill | null; onClose: () => void; onSaved: (skill: Skill) => void };
 
 /** Show it only while it is needed, so that each time starts with the saved text. */
-export function SkillEditor({ skill, onClose, onSaved }: Props) {
+export function SkillEditor({ skill: opened, onClose, onSaved }: Props) {
   const client = useClient();
+  /* The screen behind can load a newer text. The save must still name the one that this draft began with. */
+  const [skill] = useState(opened);
   const [draft, setDraft] = useState(() => draftOf(skill));
   const { isSaving, problem, save } = useSave();
   const change = (part: Partial<Draft>) => setDraft((before) => ({ ...before, ...part }));

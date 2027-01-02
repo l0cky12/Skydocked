@@ -660,6 +660,11 @@ async fn a_skill_is_created_changed_and_deleted_on_disk() {
         description: "Use on Fridays.".into(),
         instructions: instructions.into(),
     };
+    let without_version = |skill| {
+        let mut skill = serde_json::to_value(skill).unwrap();
+        let version = skill.as_object_mut().unwrap().remove("version").unwrap().as_str().unwrap().to_owned();
+        (skill, version)
+    };
     let shown = |instructions: &str| {
         json!({
             "slug": "weekly-report", "name": "Weekly report", "description": "Use on Fridays.",
@@ -669,11 +674,14 @@ async fn a_skill_is_created_changed_and_deleted_on_disk() {
     let file = home.path().join("agentd/skills/weekly-report/SKILL.md");
 
     let made = client.create_skill("weekly-report", &text("List the wins.")).await.unwrap();
-    assert_eq!(serde_json::to_value(made).unwrap(), shown("List the wins."));
+    let (made, opened) = without_version(made);
+    assert_eq!(made, shown("List the wins."));
     let taken = client.create_skill("weekly-report", &text("Replace it.")).await.unwrap_err();
     assert!(matches!(taken, ApiError::Busy(_)), "{taken:?}");
-    client.save_skill("weekly-report", &text("List the losses.")).await.unwrap();
-    assert_eq!(serde_json::to_value(client.skill("weekly-report").await.unwrap()).unwrap(), shown("List the losses."));
+    client.save_skill("weekly-report", &text("List the losses."), Some(&opened)).await.unwrap();
+    let outdated = client.save_skill("weekly-report", &text("List the draws."), Some(&opened)).await.unwrap_err();
+    assert!(matches!(outdated, ApiError::Busy(_)), "{outdated:?}");
+    assert_eq!(without_version(client.skill("weekly-report").await.unwrap()).0, shown("List the losses."));
     assert!(fs::read_to_string(&file).unwrap().contains("List the losses."));
     assert_eq!(
         serde_json::to_value(client.skills().await.unwrap()).unwrap(),
@@ -682,7 +690,7 @@ async fn a_skill_is_created_changed_and_deleted_on_disk() {
         })
     );
 
-    let outside = client.save_skill("../weekly-report", &text("Leave the folder.")).await.unwrap_err();
+    let outside = client.save_skill("../weekly-report", &text("Leave the folder."), None).await.unwrap_err();
     assert!(matches!(outside, ApiError::Refused(_)), "{outside:?}");
     client.delete_skill("weekly-report").await.unwrap();
     client.delete_skill("weekly-report").await.unwrap();

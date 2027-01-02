@@ -45,7 +45,7 @@ export function createSkills(service: SkillService, troubleOf: (error: unknown) 
     },
     read: (slug: string) => service.loadSkill(slug),
     create: (slug: string, text: SkillText) => changing(service.createSkill(slug, text)),
-    save: (slug: string, text: SkillText) => changing(service.saveSkill(slug, text)),
+    save: (slug: string, text: SkillText, version?: string) => changing(service.saveSkill(slug, text, version)),
     remove: (slug: string) => changing(service.deleteSkill(slug)),
   };
 }

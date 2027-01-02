@@ -726,7 +726,7 @@ client_commands! {
     list_skills() -> Answer<SkillList> => skills();
     load_skill(slug: String) -> Answer<Skill> => skill(&slug);
     create_skill(slug: String, text: SkillText) -> Answer<Skill> => create_skill(&slug, &text);
-    save_skill(slug: String, text: SkillText) -> Answer<Skill> => save_skill(&slug, &text);
+    save_skill(slug: String, text: SkillText, version: Option<String>) -> Answer<Skill> => save_skill(&slug, &text, version.as_deref());
     delete_skill(slug: String) -> Answer => delete_skill(&slug);
     list_pulled_skills() -> Answer<PulledSkills> => pulled_skills();
     refresh_pulled_skills() -> Answer<PulledSkills> => refresh_pulled_skills();
