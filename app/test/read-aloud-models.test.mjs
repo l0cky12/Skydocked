@@ -16,7 +16,7 @@ const render = (hardware) => renderToStaticMarkup(createElement(ReadAloudModels,
 test("Read aloud waits for the native runtime check and keeps system and hosted voices on Windows", () => {
   for (const hardware of [null, { ...x64, offlineVoices: false }]) {
     const html = render(hardware);
-    assert.doesNotMatch(html, /data-download-pack|Recommended for this device/);
+    assert.doesNotMatch(html, /data-download-pack|Recommended/);
     assert.match(html, /data-use-voices="system"/);
     for (const provider of ["xai", "gemini", "elevenlabs", "deepgram"]) assert.ok(html.includes(`data-voice-key="${provider}"`));
   }
@@ -26,7 +26,7 @@ test("Read aloud waits for the native runtime check and keeps system and hosted 
 test("Read aloud offers and recommends offline packs on supported Linux computers", () => {
   const html = render({ ...x64, offlineVoices: true });
   for (const pack of ["kokoro", "kitten", "piper"]) assert.ok(html.includes(`data-download-pack="${pack}"`));
-  assert.match(html, /Kokoro<span[^>]*>Recommended for this device/);
+  assert.match(html, /Kokoro<em class="s-chip">Recommended/);
 });
 
 test("the price of Gemini voices changes on the day that Google changes it", () => {

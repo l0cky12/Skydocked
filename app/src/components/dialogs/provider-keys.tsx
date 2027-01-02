@@ -64,7 +64,7 @@ export function sourceOf({ configured, source, shadowedBy }: KeyStatus) {
   return configured ? "The key is saved and encrypted on the computer that runs agentd." : "No key is set.";
 }
 
-const keyTroubleOf = (error: unknown) => troubleOf(error).replace(/✖ (.+)\n\s*→ at value/g, "The key $1.");
+export const keyTroubleOf = (error: unknown) => troubleOf(error).replace(/✖ (.+)\n\s*→ at value/g, "The key $1.");
 
 interface KeyFormProps {
   brand: { readonly id: string; readonly name: string };

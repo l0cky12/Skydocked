@@ -4954,7 +4954,7 @@ function localVoice() {
       globalThis.packDownload = {
         tell: (done, total) => globalThis.shellCallbacks.get(progress.id)({ index: index++, message: { done, total } }),
         finish: () => { localStorage.setItem("pack:" + pack, "installed"); resolve(); },
-        cancel: () => reject({ kind: "refused", message: "Download cancelled" }),
+        cancel: () => reject({ kind: "refused", message: "The offline voice download was cancelled." }),
       };
     }),
     prepare_kokoro: () => globalThis.voiceLoading,
@@ -5010,9 +5010,11 @@ const hearsVoice = (t, place = "on this computer") => t.see(".composer-note", `L
 const voiceCalls = (t) => t.evaluate("voiceCalls.map(([command]) => command)");
 const recordings = async (t) => (await voiceCalls(t)).filter((command) => RECORDING.test(command));
 const useModel = (id) => `[data-use-model="${id}"]`;
-const usesModel = (t, id) => t.until(`document.querySelector('${useModel(id)}[aria-pressed="true"]')`);
+const inUse = (t, list, name) => t.until(`[...document.querySelectorAll('[aria-label="${list}"] .setting-row')].some(({ innerText }) => innerText.startsWith("${name}") && innerText.includes("In use"))`);
+const usesModel = (t, name) => inUse(t, "Speech models", name);
+const usesVoices = (t, name) => inUse(t, "Voices", name);
 const voiceIs = (t, text) => t.see('[data-check="voice"]', text);
-const microphones = (t) => t.evaluate(`[...document.querySelectorAll("[data-microphone]")].map((state) => [state.dataset.microphone, state.innerText].join(" ").trim())`);
+const microphones = (t) => t.evaluate(`[...document.querySelectorAll("[data-microphone]")].map((state) => [state.dataset.microphone, state.querySelector(".s-status").innerText].join(" "))`);
 const listedModels = (t) => t.evaluate(`[...document.querySelectorAll("[data-use-model]")].map(({ dataset }) => dataset.useModel)`);
 async function openVoice(t) {
   await t.until(`document.querySelector("#sidebar [data-bot]")`);
@@ -5020,12 +5022,23 @@ async function openVoice(t) {
   await press(t, '.settings-nav [data-page="voice"]');
   await t.see(`${OPEN_DIALOG} h2`, "Voice");
 }
-const voiceTab = (t, tab) => press(t, `[data-voice-tab="${tab}"]`);
-const openAdvanced = (t) => press(t, ".voice-advanced > summary");
+const openModels = (t) => press(t, '[data-action="change-speech-model"][aria-expanded="false"]');
+const openVoices = (t) => press(t, '[data-action="change-voice-model"][aria-expanded="false"]');
 async function saveVoiceKey(t, id, value = "example-key") {
-  await press(t, `#setup-${id} [name=key]`);
+  const field = `.setting-row:has([data-cloud-key=${id}]) + .s-sheet [name=key]`;
+  await press(t, field);
+  await t.evaluate(`document.querySelector("${field}").select()`);
   await t.type(value);
   await t.key("Enter");
+}
+/** The question scrolls into view, so a click waits until its button stands still. */
+async function confirmSure(t) {
+  await t.until(`document.querySelector(".s-sure .is-danger")`);
+  await t.evaluate(`(async () => {
+    const place = () => document.querySelector(".s-sure .is-danger").getBoundingClientRect().y;
+    for (let last = null; last !== place(); await new Promise((resolve) => setTimeout(resolve, 150))) last = place();
+  })()`);
+  await t.click(".s-sure .is-danger");
 }
 async function pickVoice(t, name, label) {
   await press(t, `[data-pick="${name}"]`);
@@ -5043,20 +5056,18 @@ async function closeSettings(t) {
 async function useLocalVoice(t) {
   await desktopVoice(t);
   await t.evaluate(`voice.installed = ["parakeet-v3"]; window.dispatchEvent(new Event("focus"))`);
-  await t.see(OPEN_DIALOG, "downloaded");
-  await press(t, useModel("parakeet-v3"));
+  await press(t, '[aria-label="Use Parakeet v3"]');
   await voiceIs(t, "Ready");
   await closeSettings(t);
 }
 
-check("the Voice page opens on Local with the best model for this computer first", async (t) => {
+check("the Voice page lists the models until one is chosen, with the best model for this computer first", async (t) => {
   await desktopVoice(t);
-  await t.see('[data-voice-tab="models"][aria-selected="true"]', "Models");
   await voiceIs(t, "Not ready");
-  await t.see(OPEN_DIALOG, "Press Use on a model below");
-  await t.see(OPEN_DIALOG, "AMD Ryzen 7 5800U, 8 cores, 16 GB of memory");
+  await t.see(OPEN_DIALOG, "No model chosen");
+  await t.see(OPEN_DIALOG, "AMD Ryzen 7 5800U, 8 cores, 16 GB memory. Parakeet v3 fits it best.");
   equal((await listedModels(t))[0], "parakeet-v3", "the first model");
-  equal(await t.evaluate(`[...document.querySelectorAll(".setting-row:has([data-use-model])")].filter((row) => row.innerText.includes("Recommended for this device")).map((row) => row.querySelector("[data-use-model]").dataset.useModel)`), ["parakeet-v3"], "the recommended model");
+  equal(await t.evaluate(`[...document.querySelectorAll(".setting-row:has([data-use-model])")].filter((row) => row.innerText.includes("Recommended")).map((row) => row.querySelector("[data-use-model]").dataset.useModel)`), ["parakeet-v3"], "the recommended model");
   for (const old of ["Hardware", "Setup Moonshine Tiny", "Set up"]) equal((await textOf(t, OPEN_DIALOG)).includes(old), false, old);
   await shoot(t, "voice-local");
 });
@@ -5065,18 +5076,18 @@ check("Use downloads a model with its progress, then Dictate uses it, also after
   await press(t, useModel("parakeet-v3"));
   await t.until("globalThis.download");
   await t.evaluate("download.tell(420, 1000)");
-  await t.until(`document.querySelector('[role="progressbar"][aria-label="Download"]')?.ariaValueNow === "42"`);
+  await t.until(`document.querySelector('[role="meter"][aria-label="Download of Parakeet v3"]')?.ariaValueNow === "42"`);
   equal(await t.evaluate(`document.querySelector('${useModel("base")}').disabled`), true, "a second download");
   await shoot(t, "voice-downloading");
   await pickVoice(t, "voice-filter", "Downloaded");
   await t.until(`!document.querySelector('${useModel("base")}')`);
-  await t.see(OPEN_DIALOG, "42%");
+  await t.see(OPEN_DIALOG, "Downloading, 42% of ");
   await closeSettings(t);
   await openVoice(t);
-  await t.see(OPEN_DIALOG, "42%");
+  await t.see(OPEN_DIALOG, "Downloading, 42% of ");
   await t.evaluate("download.finish()");
   await seesToast(t, "Dictate now uses Parakeet v3");
-  await usesModel(t, "parakeet-v3");
+  await usesModel(t, "Parakeet v3");
   await voiceIs(t, "Ready");
   await closeSettings(t);
   await t.act("dictate");
@@ -5089,8 +5100,9 @@ check("Use downloads a model with its progress, then Dictate uses it, also after
   await openVoice(t);
   await t.see(OPEN_DIALOG, "Parakeet v3");
   await voiceIs(t, "Not ready");
+  await openModels(t);
   await t.evaluate(`voice.installed = ["parakeet-v3"]; window.dispatchEvent(new Event("focus"))`);
-  await usesModel(t, "parakeet-v3");
+  await usesModel(t, "Parakeet v3");
   await voiceIs(t, "Ready");
 });
 check("a download can be cancelled, and one that fails says why", async (t) => {
@@ -5132,30 +5144,30 @@ check("a custom model file or folder is added from its path and stands in the li
   };
   await t.act("add-custom-model");
   await adopt("/tmp/holiday");
-  await t.see(".dialog-custom-model [role=alert]", "No speech model that Skydocked knows is in this folder");
+  await t.see(".s-sheet [role=alert]", "No speech model that Skydocked knows is in this folder");
   await adopt("/models/moonshine-base");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "moonshine-base");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Moonshine Base");
   await voiceIs(t, "Ready");
   await t.act("add-custom-model");
   await adopt("/models/ggml-mine.bin");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "file");
-  await t.see(".setting-row:has([data-use-model=file])", "Custom");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Your whisper.cpp file");
+  await t.see('.setting-row:has([aria-label="Edit Your whisper.cpp file"])', "Custom");
   await t.until(`voiceCalls.findLast(([command]) => command === "voice_status")[1].engine.path === "/models/ggml-mine.bin"`);
   await press(t, '[aria-label="Search models"]');
   await t.type("ggml-mine");
-  await t.until(`document.querySelectorAll("[data-use-model]").length === 1 && document.querySelector('${useModel("file")}')`);
+  await t.until(`document.querySelectorAll('[aria-label="Speech models"] .setting-row').length === 1 && document.querySelector('[aria-label="Edit Your whisper.cpp file"]')`);
 });
 check("a custom speech server is added by its address, and can be edited", async (t) => {
   await desktopVoice(t);
   await t.act("add-custom-model");
-  await press(t, ".dialog-custom-model [value=server]");
+  await press(t, '[data-pick="custom-kind"] [role=radio]:nth-child(2)');
   await press(t, '[name="serverUrl"]');
   await t.type("http://127.0.0.1:9/inference");
   await t.key("Enter");
-  await t.gone(".dialog-custom-model");
-  await usesModel(t, "server");
+  await t.gone(".s-sheet");
+  await usesModel(t, "Your speech server");
   await voiceIs(t, "Ready");
   await t.until(`voiceCalls.findLast(([command]) => command === "voice_status")[1].engine.address === "http://127.0.0.1:9/inference"`);
   await press(t, '[aria-label="Edit Your speech server"]');
@@ -5166,11 +5178,14 @@ check("the Voice page still lists the models when the hardware cannot be read", 
   await t.evaluate(`voice.hardware = null; window.dispatchEvent(new Event("focus"))`);
   await t.see(OPEN_DIALOG, "The processor could not be read");
   equal(await t.evaluate(`document.querySelector('${useModel("turbo")}').disabled`), false, "a model that may fit");
-  equal((await textOf(t, OPEN_DIALOG)).includes("Recommended for this device"), false, "a guess");
+  equal((await textOf(t, OPEN_DIALOG)).includes("Recommended"), false, "a guess");
 });
 check("a cloud provider needs its key, and Dictate then sends the recording there", async (t) => {
   await desktopVoice(t);
-  for (const id of ["elevenlabs", "openai", "xai", "deepgram"]) equal(await t.evaluate(`document.querySelector('${useModel(id)}').disabled`), true, `${id} without a key`);
+  for (const id of ["elevenlabs", "openai", "xai", "deepgram"]) {
+    await t.see(`[data-cloud-key=${id}]`, "Add key");
+    equal(await has(t, useModel(id)), false, `${id} without a key`);
+  };
   await press(t, "[data-cloud-key=deepgram]");
   await t.see(OPEN_DIALOG, "Sends each recording to Deepgram");
   await shoot(t, "voice-cloud");
@@ -5193,6 +5208,7 @@ check("a cloud provider needs its key, and Dictate then sends the recording ther
   await hearsVoice(t, "for Deepgram");
   await t.evaluate(`voice.installed = ["base"]`);
   await openVoice(t);
+  await openModels(t);
   await press(t, useModel("base"));
   await t.until(`voiceCalls.some(([command]) => command === "cancel_dictation")`);
   await t.gone(".composer-note");
@@ -5200,12 +5216,11 @@ check("a cloud provider needs its key, and Dictate then sends the recording ther
 check("the microphones keep their order, also one that is not connected", async (t) => {
   await desktopVoice(t);
   await t.evaluate(`voice.microphones = [{ id: "laptop", name: "Built-in Audio" }, { id: "desk", name: "Desk Microphone" }]`);
-  await voiceTab(t, "microphone");
   await t.act("refresh-microphones");
-  await t.see(OPEN_DIALOG, "2. Desk Microphone");
+  await t.until(`document.querySelectorAll("[data-microphone]").length === 2`);
   await t.click('[aria-label="Move Desk Microphone up"]');
-  await t.see(OPEN_DIALOG, "1. Desk Microphone");
-  equal(await microphones(t), ["desk In use", "laptop"], "the order");
+  await t.until(`document.querySelector("[data-microphone]").dataset.microphone === "desk"`);
+  equal(await microphones(t), ["desk In use", "laptop Connected"], "the order");
   await t.evaluate("voice.microphones = voice.microphones.slice(0, 1)");
   await t.act("refresh-microphones");
   await t.see(OPEN_DIALOG, "Not connected");
@@ -5222,12 +5237,11 @@ check("the microphones keep their order, also one that is not connected", async 
 });
 check("the microphone test plays the recording back, or says why it cannot record", async (t) => {
   await desktopVoice(t);
-  await voiceTab(t, "microphone");
   await t.act("test-microphone");
-  await t.see(OPEN_DIALOG, "Say something. 10 seconds left.");
+  await t.see(OPEN_DIALOG, "Say something. It stops by itself after 10 seconds.");
   await t.act("test-microphone");
-  await t.see(OPEN_DIALOG, "This is how you sound");
-  await t.see('[data-action="test-microphone"]', "Test");
+  await t.see(OPEN_DIALOG, "Playing back what you said");
+  await t.see('[data-action="test-microphone"]', "Test again");
   equal(await recordings(t), ["start_microphone_test", "finish_microphone_test"], "the calls");
   await t.evaluate(`voice.refused = "The microphone could not be opened"`);
   await t.act("test-microphone");
@@ -5239,7 +5253,6 @@ check("the microphone test ends the dictation of the composer, and closing or hi
   await t.act("dictate");
   await hearsVoice(t);
   await openVoice(t);
-  await voiceTab(t, "microphone");
   await t.see('[data-action="test-microphone"]:enabled', "Test");
   await t.act("test-microphone");
   await t.see('[data-action="test-microphone"]', "Stop");
@@ -5247,7 +5260,6 @@ check("the microphone test ends the dictation of the composer, and closing or hi
   await t.evaluate(HIDE_MAIN);
   await dialogsGone(t);
   await openVoice(t);
-  await voiceTab(t, "microphone");
   await t.see('[data-action="test-microphone"]', "Test");
   await t.act("test-microphone");
   await t.see('[data-action="test-microphone"]', "Stop");
@@ -5344,7 +5356,7 @@ check("Dictate asks for a model until one is chosen", async (t) => {
 });
 check("the browser says that voice needs the desktop app and keeps its simulated dictation", async (t) => {
   await openVoice(t);
-  await t.see(OPEN_DIALOG, "Needs the desktop app");
+  await t.see(OPEN_DIALOG, "Speech models need the desktop app");
   equal(await has(t, '[data-action="test-microphone"], [data-use-model]'), false, "choices that cannot work");
   await closeSettings(t);
   await t.act("dictate");
@@ -5410,7 +5422,6 @@ async function dictateHere(t, place) {
 
 check("both dictionaries take words and drop them, and a dictation is written with their spelling", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await hasWords(t, "Shared dictionary", ["agentd"]);
   await addWords(t, "personal", "TypeScript, Kubernetes, ");
   await hasWords(t, "Your dictionary", ["Kubernetes", "TypeScript"]);
@@ -5433,12 +5444,10 @@ check("both dictionaries take words and drop them, and a dictation is written wi
   equal(await t.evaluate("cleanups"), [], "cleanup is off until it is switched on");
   await t.open(installed);
   await openVoice(t);
-  await openAdvanced(t);
   await hasWords(t, "Your dictionary", ["TypeScript"]);
 });
 check("cleanup picks a provider, model and effort independently of chat", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   const trigger = '[data-pick="cleanup-model"]';
   await t.evaluate(`document.querySelector('${trigger}').scrollIntoView({block: "center"})`);
@@ -5459,7 +5468,6 @@ check("cleanup picks a provider, model and effort independently of chat", async 
   await t.until("cleanups.length === 1");
   equal(await t.evaluate("cleanups[0].selection"), { provider: "claude-cli", model: "opus", effort: "low" }, "saved cleanup choice");
   await openVoice(t);
-  await openAdvanced(t);
   await press(t, trigger);
   await press(t, ".picker-inherit");
   await t.see(trigger, "Same as the chat");
@@ -5467,7 +5475,6 @@ check("cleanup picks a provider, model and effort independently of chat", async 
 });
 check("the cleanup picker fits a narrow window and Escape keeps the current choice", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   const trigger = '[data-pick="cleanup-model"]';
   await press(t, trigger);
@@ -5483,11 +5490,10 @@ check("cleanup sends the text and the nearby draft, and writes the answer", asyn
   await saveVoiceKey(t, "deepgram");
   await t.until(`document.querySelector('${useModel("deepgram")}:enabled')`);
   await press(t, useModel("deepgram"));
-  await openAdvanced(t);
   await addWords(t, "personal", "TypeScript, microphone");
   equal(await has(t, '[data-pick="cleanup-model"]'), false, "cleanup choices while it is off");
   await press(t, '[data-toggle="cleanup"]');
-  await pickVoice(t, "cleanup-instructions", "Your own");
+  await press(t, '[data-pick="cleanup-instructions"] [role=radio]:nth-child(2)');
   await press(t, '[name="cleanup-custom"]');
   await t.type("Use British spelling.");
   await press(t, '[name="cleanup-cue"]');
@@ -5509,7 +5515,6 @@ check("cleanup sends the text and the nearby draft, and writes the answer", asyn
 });
 check("a cleanup that is cancelled leaves the draft alone", async (t) => {
   await useSpokenWords(t);
-  await openAdvanced(t);
   await press(t, '[data-toggle="cleanup"]');
   await closeSettings(t);
   await t.evaluate("cleanupHeld = true");
@@ -5540,7 +5545,6 @@ check("Copy and Play sit on a reply, and Play turns into Stop until the reply is
   await press(t, `${reply} [data-action="read-aloud"]`);
   await seesToast(t, "Skydocked found no voice on this computer");
   await openVoice(t);
-  await voiceTab(t, "read-aloud");
   await press(t, '[data-toggle="readAloud"]');
   await t.see(OPEN_DIALOG, "Replies have no Play button.");
   await closeSettings(t);
@@ -5566,7 +5570,7 @@ check("a Bot without a voice that works asks for one, and settings download it",
   await press(t, "[data-download-pack=kokoro]");
   await t.until("globalThis.packDownload");
   await t.evaluate("packDownload.finish()");
-  await pressed(t, "[data-use-voices=kokoro]");
+  await usesVoices(t, "Kokoro");
   await closeSettings(t);
   await press(t, PLAY);
   await t.until("voice.spokenLocally");
@@ -5575,28 +5579,29 @@ check("a Bot without a voice that works asks for one, and settings download it",
 });
 check("voice models install, cancel, retry and are removed, and a Bot that loses its voice asks again", async (t) => {
   await useSpokenWords(t);
-  await voiceTab(t, "read-aloud");
+  await openVoices(t);
   await t.until('document.querySelector("[data-download-pack=kokoro]:enabled")');
   await shoot(t, "library");
   await press(t, "[data-download-pack=piper]");
   await t.until("globalThis.packDownload");
   await t.evaluate("packDownload.tell(25, 100)");
-  await t.see('[role="progressbar"][aria-label="Piper"]', "25%");
+  await t.until(`document.querySelector('[role="meter"][aria-label="Download of Piper"]')?.ariaValueNow === "25"`);
+  await t.see(OPEN_DIALOG, "Downloading, 25%");
   await t.evaluate("packDownload.tell(100, 100)");
-  await t.see('[role="progressbar"][aria-label="Piper"]', "Installing");
-  await press(t, '[aria-label="Cancel Piper"]');
-  await t.see("[data-download-pack=piper]", "Retry");
-  for (const pack of ["piper", "kokoro", "kitten"]) {
+  await t.see(OPEN_DIALOG, "Installing");
+  await press(t, '[aria-label="Cancel the download of Piper"]');
+  await t.see("[data-download-pack=piper]:enabled", "Download");
+  for (const [pack, name] of [["piper", "Piper"], ["kokoro", "Kokoro"], ["kitten", "KittenTTS"]]) {
     await press(t, `[data-download-pack=${pack}]`);
     await t.evaluate("packDownload.finish()");
-    await t.until(`document.querySelector("[data-use-voices=${pack}]")`);
+    await t.until(`document.querySelector('[aria-label="Remove ${name}"]')`);
   }
-  await pressed(t, "[data-use-voices=piper]");
+  await usesVoices(t, "Piper");
   await t.evaluate("voiceLoading = new Promise((resolve) => { globalThis.voiceLoaded = resolve; }); 0");
   await press(t, '[data-action="preview-voice"]');
   await t.see(OPEN_DIALOG, "Preparing the voice");
   await press(t, '[data-action="preview-voice"]');
-  await t.see('[data-action="preview-voice"]', "Play");
+  await t.see('[data-action="preview-voice"]', "Hear it");
   await t.evaluate("voiceLoaded(), voiceLoading = undefined");
   equal(await t.evaluate("voice.spokenLocally ?? null"), null, "speech after Stop while the model loads");
   await press(t, '[data-action="preview-voice"]');
@@ -5617,10 +5622,10 @@ check("voice models install, cancel, retry and are removed, and a Bot that loses
   await t.until("voice.spokenLocally");
   equal(await t.evaluate("voice.spokenLocally"), { text: "Nice to meet you.", pack: "kitten", voice: "Luna", speed: 1 }, "Read aloud after a restart");
   await openVoice(t);
-  await voiceTab(t, "read-aloud");
+  await openVoices(t);
   await press(t, '[aria-label="Remove KittenTTS"]');
   await t.see(OPEN_DIALOG, "You will have to choose another voice");
-  await press(t, ".dialog-small[open] .is-danger");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
   await closeSettings(t);
   await t.see(".voice-lost", "Luna needs KittenTTS, which is not downloaded. Choose another voice.");
@@ -5766,8 +5771,9 @@ check("a hosted voice gets the text of the reply only, and says why it fails", a
   await approvePlayback();
   await t.until("CSS.highlights.has('reading')");
   await openVoice(t);
-  await press(t, "[data-cloud-key=xai]");
-  await press(t, "#setup-xai .pill.is-quiet");
+  await press(t, '[aria-label="Remove the key for xAI Grok"]');
+  await t.see(".s-sure", "lose it too");
+  await confirmSure(t);
   await seesToast(t, "Chief of Staff needs a new voice");
 });
 

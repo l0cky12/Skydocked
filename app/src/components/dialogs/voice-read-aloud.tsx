@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { packs, recommendedPack, storageOf, type VoicePack } from "../../core/voice/local-speech";
+import type { KeyStatus } from "../../core/providers/types";
 import type { Hardware } from "../../core/voice/recommend";
 import { rateOf, type HostedSpeech } from "../../core/voice/read-aloud";
 import { CATALOG, defaultVoice, hostedOf, isSourceReady, packOf, sourceNames, voiceModelOf, VOICE_SOURCES, type VoiceSource } from "../../core/voice/voices";
@@ -10,11 +11,10 @@ import { providers, useProviders } from "../../ui/models";
 import { toast } from "../../ui/overlay-state";
 import { useView, useWorld, view } from "../../ui/session";
 import { stopReading } from "../chat/reading";
-import { Switch } from "../Switch";
-import { ask } from "./form";
-import { KeyForm } from "./provider-keys";
-import { Chip } from "./provider-row";
-import { Row, Section, setPref } from "./setting-rows";
+import { Icon } from "../Icon";
+import { Chip, IconButton, Meter, Status, Sure, Tell } from "./setting-parts";
+import { Row, Section, setPref, SwitchRow } from "./setting-rows";
+import { OnlineRow, sharedBy } from "./voice-keys";
 import { useAnswer } from "./voice-state";
 
 type Operation =
@@ -55,66 +55,11 @@ const remove = (pack: VoicePack) => work(pack, async () => {
   await afterRemoving(pack);
 });
 
-function askToRemove(pack: VoicePack) {
+function whatRemovingDoes(pack: VoicePack) {
   const users = botsWith(({ source }) => source === pack);
-  if (!users.length) return void remove(pack);
-  ask({
-    title: `Remove ${packs[pack].name}?`, danger: true, confirm: "Remove",
-    text: `${namesOf(users)} ${users.length === 1 ? "speaks" : "speak"} with it. You will have to choose another voice for ${users.length === 1 ? "this Bot" : "each of them"}.`,
-    onSubmit: () => void remove(pack),
-  });
-}
-
-function Actions({ source, ready }: { source: VoiceSource; ready: boolean | null }) {
-  const operation = useStore(library, (state) => state.operation);
-  const calling = useView((v) => v.voiceChat !== null);
-  const pack = packOf(source);
-  if (!pack) return null;
-  const { name } = packs[pack];
-  const busy = operation !== null && operation.kind !== "failed";
-  if (operation?.pack === pack && operation.kind === "download") {
-    const { done, total } = operation.progress;
-    const percent = total ? Math.floor((done * 100) / total) : 0;
-    return (
-      <>
-        <span className="fact" role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>{percent === 100 ? "Installing…" : `${percent}%`}</span>
-        <button className="pill is-quiet" aria-label={`Cancel ${name}`} onClick={() => void shell.cancelKokoro(pack).catch((error: unknown) => toast(troubleOf(error)))}>Cancel</button>
-      </>
-    );
-  }
-  if (ready) return <button className="pill is-quiet" aria-label={`Remove ${name}`} disabled={busy || calling} onClick={() => askToRemove(pack)}>Remove</button>;
-  return (
-    <button className="pill is-quiet" data-download-pack={pack} aria-label={`Download ${name}`} disabled={busy || ready === null} onClick={() => void download(pack)}>
-      {operation?.pack === pack && operation.kind === "failed" ? "Retry" : "Download"}
-    </button>
-  );
-}
-
-function VoiceKey({ provider }: { provider: HostedSpeech }) {
-  const { overview } = useProviders();
-  const speech = useAnswer(shell.speechProviders);
-  const isChat = provider === "gemini" || provider === "xai";
-  useEffect(() => { if (isChat) void providers.load(); }, [isChat]);
-  const status = isChat ? overview?.api?.find((item) => item.provider === provider)?.key : speech.value?.find(({ id }) => id === provider)?.key;
-  if (!status) return <Row label="API key" note={speech.trouble ?? "Checking the saved key…"}>{null}</Row>;
-  return (
-    <KeyForm
-      brand={{ id: provider, name: sourceNames[provider] }} status={status} problem={null} hint="The voices show up in each Bot's side panel once a key is saved."
-      onSave={async (secret) => {
-        if (isChat) await providers.saveKey(provider, secret);
-        else await shell.saveSpeechKey(provider, secret);
-        speech.askAgain();
-        void lookAgainAt(provider);
-      }}
-      onDelete={async () => {
-        stopReading();
-        if (isChat) await providers.deleteKey(provider);
-        else await shell.deleteSpeechKey(provider);
-        speech.askAgain();
-        void afterRemoving(provider);
-      }}
-    />
-  );
+  const again = pack === "legacy" ? "You cannot download this version again." : "You can download it again.";
+  if (!users.length) return again;
+  return `${again} ${namesOf(users)} ${users.length === 1 ? "speaks" : "speak"} with it. You will have to choose another voice for ${users.length === 1 ? "this Bot" : "each of them"}.`;
 }
 
 const count = (source: VoiceSource) => `${CATALOG[source].length} voice${CATALOG[source].length === 1 ? "" : "s"}`;
@@ -127,45 +72,117 @@ function noteOf(source: VoiceSource, ready: boolean | null, arch: string | undef
   return ready === false ? "This computer has no system voice." : "The voice that this computer already has. No key and no download.";
 }
 
-function ModelRow({ source, recommended, arch }: { source: VoiceSource; recommended: boolean; arch: string | undefined }) {
-  const state = useFound();
-  const ready = isSourceReady(source, state);
+const Use = ({ source, name }: { source: VoiceSource; name: string }) => {
   const inUse = useView(({ prefs }) => voiceModelOf(prefs, isNative) === source);
-  const operation = useStore(library, (each) => each.operation);
-  const [open, setOpen] = useState(false);
+  if (inUse) return <Status kind="on">In use</Status>;
+  return <button type="button" className="pill" data-use-voices={source} aria-label={`Use ${name}`} onClick={() => setPref("voiceModel", source)}>Use</button>;
+};
+
+interface VoiceRowProps {
+  source: VoiceSource;
+  arch: string | undefined;
+}
+function useVoiceRow({ source, arch }: VoiceRowProps) {
+  const ready = isSourceReady(source, useFound());
   useWorld((world) => world.bots);
   const users = botsWith((voice) => voice.source === source);
-  const name = sourceNames[source];
-  const hosted = hostedOf(source);
-  const trouble = operation?.pack === source && operation.kind === "failed" && operation.reason !== CANCELLED ? operation.reason : null;
-  if (source === "legacy" && !ready) return null;
+  const facts = noteOf(source, ready, arch);
+  return { ready, name: sourceNames[source], note: users.length ? `${facts} Used by ${namesOf(users)}.` : facts };
+}
+
+interface HostedRowProps extends VoiceRowProps {
+  hosted: HostedSpeech;
+  status: KeyStatus | undefined;
+  onChange: () => void;
+}
+function HostedRow({ hosted, status, onChange, ...row }: HostedRowProps) {
+  const { ready, name, note } = useVoiceRow(row);
+  const isChat = hosted === "gemini" || hosted === "xai";
+  return (
+    <OnlineRow
+      name={name} note={note} sends={`Sends the text of each reply to ${name}.`} shared={sharedBy(hosted)} status={status} isReady={ready === true}
+      data={{ "data-voice-key": hosted }}
+      onSave={async (secret) => {
+        if (isChat) await providers.saveKey(hosted, secret);
+        else await shell.saveSpeechKey(hosted, secret);
+        onChange();
+        void lookAgainAt(hosted);
+      }}
+      onDelete={async () => {
+        stopReading();
+        if (isChat) await providers.deleteKey(hosted);
+        else await shell.deleteSpeechKey(hosted);
+        onChange();
+      }}
+      onDeleted={() => void afterRemoving(hosted)}
+    >
+      {ready && <Use source={row.source} name={name} />}
+    </OnlineRow>
+  );
+}
+
+function PackRow({ pack, recommended, ...row }: VoiceRowProps & { pack: VoicePack; recommended: boolean }) {
+  const { ready, name, note } = useVoiceRow(row);
+  const operation = useStore(library, (each) => each.operation);
+  const calling = useView((v) => v.voiceChat !== null);
+  const [asks, setAsks] = useState(false);
+  const mine = operation?.pack === pack ? operation : null;
+  const busy = operation !== null && operation.kind !== "failed";
+  const label = <>{name}{recommended && <Chip>Recommended</Chip>}</>;
+  if (pack === "legacy" && !ready) return null;
+  if (mine?.kind === "download") {
+    const { done, total } = mine.progress;
+    const percent = total ? Math.floor((done * 100) / total) : 0;
+    return (
+      <>
+        <Row label={label} note={percent === 100 ? "Installing…" : `Downloading, ${percent}%`}>
+          <button type="button" className="pill" aria-label={`Cancel the download of ${name}`} onClick={() => void shell.cancelKokoro(pack).catch((error: unknown) => toast(troubleOf(error)))}>Cancel</button>
+        </Row>
+        <Meter label={`Download of ${name}`} part={percent} total={100} />
+      </>
+    );
+  }
+  const trouble = mine?.kind === "failed" && mine.reason !== CANCELLED ? mine.reason : null;
   return (
     <>
-      <Row
-        label={<>{name}{recommended && <Chip tone="good">Recommended for this device</Chip>}{hosted && <Chip tone="quiet">Online</Chip>}</>}
-        note={<>{noteOf(source, ready, arch)}{users.length > 0 && <><br />Used by {namesOf(users)}</>}{trouble && <span className="voice-trouble" role="alert"><br />{trouble}</span>}</>}
-      >
-        {hosted && (
-          <button className="pill is-quiet" data-voice-key={hosted} aria-expanded={open} aria-label={`${ready ? "Manage" : "Add"} the ${name} key`} onClick={() => setOpen(!open)}>
-            {ready ? "Key" : "Add key"}
-          </button>
-        )}
-        <Actions source={source} ready={ready} />
-        {ready && (
+      <Row label={label} note={trouble ? <>{note} <span className="is-trouble" role="alert">{trouble}</span></> : note}>
+        {ready ? (
+          <>
+            <IconButton icon="trash" label={`Remove ${name}`} disabled={busy || calling} onClick={() => setAsks(true)} />
+            <Use source={row.source} name={name} />
+          </>
+        ) : (
           <button
-            className="pill is-quiet" data-use-voices={source} aria-pressed={inUse} aria-label={inUse ? `${name} is in use` : `Use ${name}`}
-            onClick={() => setPref("voiceModel", source)}
+            type="button" className="pill" data-download-pack={pack} aria-label={trouble ? `Try ${name} again` : `Download ${name}`}
+            disabled={busy || ready === null} onClick={() => void download(pack)}
           >
-            {inUse ? "In use" : "Use"}
+            {trouble ? "Try again" : "Download"}
           </button>
         )}
       </Row>
-      {hosted && open && <VoiceKey provider={hosted} />}
+      {asks && ready && (
+        <Sure
+          confirm="Remove" busy={busy} onCancel={() => setAsks(false)}
+          onConfirm={() => {
+            setAsks(false);
+            void remove(pack);
+          }}
+        >
+          Remove {name} from this computer? {whatRemovingDoes(pack)}
+        </Sure>
+      )}
     </>
   );
 }
 
-function Preview() {
+function SystemRow(row: VoiceRowProps) {
+  const { ready, name, note } = useVoiceRow(row);
+  return <Row label={name} note={note}>{ready && <Use source={row.source} name={name} />}</Row>;
+}
+
+const START = "New Bots start with this voice. Bots that you already have keep theirs. Choose the voice of one Bot in its settings.";
+
+function InUse({ isOpen, onFlip }: { isOpen: boolean; onFlip: () => void }) {
   const source = useView(({ prefs }) => voiceModelOf(prefs, isNative));
   const ready = isSourceReady(source, useFound());
   const calling = useView((v) => v.voiceChat !== null);
@@ -173,52 +190,76 @@ function Preview() {
   const playing = useStore(sample, (state) => state.playing === keyOfVoice(voice));
   const timing = useStore(sample, (state) => state.timing);
   useEffect(() => stopSample, []);
-  if (!ready) return null;
+  const name = sourceNames[source];
   const slow = timing && timing.seconds > timing.audio && source !== "piper" ? " Try Piper for faster replies." : "";
-  const note = playing && !timing ? "Preparing the voice…" : timing && packOf(source) ? `Ready in ${timing.seconds.toFixed(1)} s for ${timing.audio.toFixed(1)} s of speech.${slow}` : `New Bots start with ${voice.name}`;
+  const note = playing && !timing ? "Preparing the voice…" : timing && packOf(source) ? `Ready in ${timing.seconds.toFixed(1)} s for ${timing.audio.toFixed(1)} s of speech.${slow}` : START;
   return (
-    <Row label={`Hear ${voice.name}`} note={note}>
-      <button className="pill is-quiet" data-action="preview-voice" disabled={calling} onClick={() => (playing ? stopSample() : playSample(voice, 1))}>{playing ? "Stop" : "Play"}</button>
+    <Row label={name} note={note}>
+      {ready === false && <Status kind="ask">Not ready</Status>}
+      {isNative && ready && (
+        <button
+          type="button" className="pill" data-action="preview-voice" disabled={calling} aria-label={playing ? "Stop the sample" : `Hear ${voice.name}`}
+          onClick={() => (playing ? stopSample() : playSample(voice, 1))}
+        >
+          <Icon name={playing ? "stop" : "speaker"} size={16} />
+          {playing ? "Stop" : "Hear it"}
+        </button>
+      )}
+      <button type="button" className="pill" data-action="change-voice-model" aria-expanded={isOpen} aria-label={isOpen ? "Close the list of voices" : "Change the voice"} onClick={onFlip}>
+        {isOpen ? "Close list" : "Change"}
+      </button>
     </Row>
   );
 }
 
-export function ReadAloudSettings() {
+export function ReadAloudSettings({ startsOpen }: { startsOpen: boolean }) {
   const on = useView(({ prefs }) => prefs.readAloud ?? prefs.speech !== "off");
   const { value: hardware } = useAnswer(shell.detectHardware);
+  const [isOpen, setOpen] = useState(() => startsOpen || library.get().operation?.kind === "download");
   useEffect(() => {
     findVoices();
     window.addEventListener("focus", findVoices);
     return () => window.removeEventListener("focus", findVoices);
   }, []);
   return (
-    <>
-      <Section>
-        <Row label="Play button on replies" note={on ? "Play is beside Copy on each reply" : "Replies have no Play button. Calls still work."}>
-          <Switch
-            large on={on} label="Play button on replies" data={{ "data-toggle": "readAloud" }}
-            onToggle={() => {
-              stopReading();
-              view.set({ prefs: { ...view.get().prefs, readAloud: !on } });
-            }}
-          />
-        </Row>
-        {isNative && <Preview />}
-      </Section>
-      <ReadAloudModels hardware={hardware} />
-      <p className="voice-hint">The model in use gives new Bots their first voice. Bots that you already have keep theirs. Choose the voice of a Bot in its side panel.</p>
-    </>
+    <Section title="Read aloud">
+      <InUse isOpen={isOpen} onFlip={() => setOpen(!isOpen)} />
+      {isOpen && <ReadAloudModels hardware={hardware} />}
+      <SwitchRow
+        label="Play button on replies" note={on ? "Play is beside Copy on each reply" : "Replies have no Play button. Calls still work."}
+        on={on} data={{ "data-toggle": "readAloud" }}
+        onToggle={() => {
+          stopReading();
+          view.set({ prefs: { ...view.get().prefs, readAloud: !on } });
+        }}
+      />
+    </Section>
   );
 }
 
+const NEEDS = "need Windows on x64, or Linux on x64 or ARM64.";
+
 export function ReadAloudModels({ hardware }: { hardware: Hardware | null }) {
+  const { overview } = useProviders();
+  const speech = useAnswer(shell.speechProviders);
+  useEffect(() => { if (isNative) void providers.load(); }, []);
+  const statusOf = (hosted: HostedSpeech) => (hosted === "gemini" || hosted === "xai"
+    ? overview?.api?.find(({ provider }) => provider === hosted)?.key
+    : speech.value?.find(({ id }) => id === hosted)?.key) ?? undefined;
   const available = isNative && hardware?.offlineVoices;
   const recommended = available && recommendedPack(hardware);
   const shown = VOICE_SOURCES.filter((source) => (isNative || source === "system") && (available || !packOf(source)));
   return (
-    <Section title="Voice models">
-      {shown.map((source) => <ModelRow key={source} source={source} recommended={source === recommended} arch={hardware?.arch} />)}
-      {isNative && hardware && !available && <Row label="Offline voices are unavailable" note="Downloads support Windows x64 and Linux on x64 and ARM64.">{null}</Row>}
-    </Section>
+    <div className="s-drawer" role="group" aria-label="Voices">
+      {isNative && <p className="s-about">{hardware && !available ? `Offline voices are unavailable on this computer. They ${NEEDS}` : `Voices on this computer ${NEEDS}`}</p>}
+      {isNative && speech.trouble && <Tell kind="bad">Skydocked could not read your saved keys. {speech.trouble}</Tell>}
+      {shown.map((source) => {
+        const row = { source, arch: hardware?.arch };
+        const hosted = hostedOf(source);
+        const pack = packOf(source);
+        if (hosted) return <HostedRow key={source} {...row} hosted={hosted} status={statusOf(hosted)} onChange={speech.askAgain} />;
+        return pack ? <PackRow key={source} {...row} pack={pack} recommended={pack === recommended} /> : <SystemRow key={source} {...row} />;
+      })}
+    </div>
   );
 }

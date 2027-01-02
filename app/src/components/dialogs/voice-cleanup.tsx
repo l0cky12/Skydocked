@@ -9,16 +9,15 @@ import { closeMenus, openMenu } from "../../ui/overlay-state";
 import { Icon } from "../Icon";
 import { BrandLogo } from "../models/BrandLogo";
 import { ModelPicker } from "../models/ModelPicker";
-import { Switch } from "../Switch";
-import { Field } from "./form";
-import { PickButton, PickRow, Row, Section, setPref, type Choice } from "./setting-rows";
+import { SettingField, Tell, useVisit, Way } from "./setting-parts";
+import { LevelRow, PickButton, Row, Section, setPref, SwitchRow, type Choice } from "./setting-rows";
 import "./voice-extras.css";
 
 const INSTRUCTION_CHOICES: readonly Choice<Cleanup["instructions"]>[] = [
   { value: "builtin", label: "Built-in" },
   { value: "custom", label: "Your own" },
 ];
-const NOTE = "Sends the transcript and the nearby draft text to the cleanup model. The audio is never sent.";
+const NOTE = "Fixes punctuation and slips. Sends the transcript and the nearby draft text to the cleanup model. The audio is never sent.";
 
 const change = (patch: Partial<Cleanup>) => setPref("cleanup", { ...firstCleanup, ...view.get().prefs.cleanup, ...patch });
 
@@ -45,8 +44,8 @@ function ModelRow({ model }: { model: ModelChoice | undefined }) {
   const levels = listed?.efforts ?? [];
   const effort = model?.effort && levels.includes(model.effort) ? model.effort : null;
   return (
-    <Row label="Cleanup model" note="A smaller model or lower effort can speed up dictation.">
-      <div className="cleanup-picks">
+    <Row label="Cleanup model" note="A smaller model or lower effort can speed up dictation">
+      <div className="s-cleanup">
         <button
           className="select" data-pick="cleanup-model" aria-haspopup="dialog"
           aria-label={model ? `Cleanup model: ${name}, ${brand?.name ?? model.provider}` : "Cleanup model: Same as the chat"}
@@ -73,38 +72,55 @@ function ModelRow({ model }: { model: ModelChoice | undefined }) {
   );
 }
 
+function Providers() {
+  const { overview } = useProviders();
+  const visit = useVisit();
+  const open = () => visit({ page: "providers", seek: [] });
+  if (overview && !modelsOf(overview).length) {
+    return (
+      <Tell kind="warn" side={<button type="button" className="pill" onClick={open}>Open Providers</button>}>
+        No provider is connected, so nothing can clean up your transcripts. They stay as you said them.
+      </Tell>
+    );
+  }
+  return <Way to="providers" label="Manage providers" note="Connect an account, or choose which models are on" onOpen={open} />;
+}
+
 export function CleanupSettings() {
   const cleanup = useView((v) => v.prefs.cleanup ?? firstCleanup);
   return (
     <Section title="Transcript cleanup">
-      <Row label="Clean up transcripts" note={isNative ? NOTE : `${NOTE} It needs the desktop app.`}>
-        <Switch large on={cleanup.on} label="Clean up transcripts" data={{ "data-toggle": "cleanup" }} onToggle={() => change({ on: !cleanup.on })} />
-      </Row>
+      <SwitchRow
+        label="Clean up transcripts" note={isNative ? NOTE : `${NOTE} It needs the desktop app.`} on={cleanup.on} data={{ "data-toggle": "cleanup" }}
+        onToggle={() => change({ on: !cleanup.on })}
+      />
       {cleanup.on && (
         <>
-          <PickRow
+          <LevelRow
             label="Instructions" name="cleanup-instructions" choices={INSTRUCTION_CHOICES} value={cleanup.instructions}
-            note={cleanup.instructions === "builtin" ? "Fixes punctuation, numbers, lists and spoken corrections." : "Spoken corrections still work. An empty text uses the built-in instructions."}
+            note={cleanup.instructions === "builtin" ? "Fixes punctuation, numbers, lists and spoken corrections" : "Spoken corrections still work. An empty text uses the built-in instructions."}
             onPick={(instructions) => change({ instructions })}
           />
           {cleanup.instructions === "custom" && (
-            <div className="voice-fields">
-              <label className="field">
-                <span>Your instructions</span>
+            <SettingField label="Your instructions">
+              {(ids) => (
                 <textarea
-                  name="cleanup-custom" rows={4} maxLength={MAX_INSTRUCTIONS} defaultValue={cleanup.custom}
-                  placeholder="Keep it casual. Use British spelling." onChange={({ target }) => change({ custom: target.value })}
+                  {...ids} name="cleanup-custom" rows={4} maxLength={MAX_INSTRUCTIONS} defaultValue={cleanup.custom}
+                  placeholder="Keep my short sentences. Write numbers as digits." onChange={({ target }) => change({ custom: target.value })}
                 />
-              </label>
-            </div>
+              )}
+            </SettingField>
           )}
           <ModelRow model={cleanup.model} />
-          <Row label="Correction cue" note='"Monday, scratch that, Tuesday" becomes "Tuesday". Separate several cues with commas.'>
-            <Field
-              label="" aria-label="Correction cue" name="cleanup-cue" maxLength={MAX_CUE} defaultValue={cleanup.cue}
-              placeholder="scratch that, sorry" onChange={({ target }) => change({ cue: target.value })}
-            />
-          </Row>
+          <Providers />
+          <SettingField label="Correction cue" note="“Monday, scratch that, Tuesday” becomes “Tuesday”. Separate several cues with commas.">
+            {(ids) => (
+              <input
+                {...ids} type="text" name="cleanup-cue" maxLength={MAX_CUE} defaultValue={cleanup.cue} placeholder="scratch that, sorry"
+                onChange={({ target }) => change({ cue: target.value })}
+              />
+            )}
+          </SettingField>
         </>
       )}
     </Section>

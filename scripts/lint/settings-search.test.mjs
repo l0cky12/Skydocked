@@ -22,14 +22,11 @@ const NOT_SETTINGS = new Set([
   'dialogs/history-transfer.tsx: Copy on Home',
   'dialogs/bug-report.tsx: Post on GitHub instead', 'dialogs/bug-report.tsx: Write it yourself', 'dialogs/bug-report.tsx: Include the recent log', 'dialogs/bug-report.tsx: A security problem',
   'dialogs/cloud-network.tsx: Tailscale',
-  'recordings/MeetingsPage.tsx: No meetings yet', 'recordings/MeetingsPage.tsx: Saved Google profiles',
+  'recordings/MeetingsPage.tsx: Saved Google profiles',
   'dialogs/site-logins.tsx: No logins saved', 'dialogs/site-logins.tsx: Website logins need the desktop app',
   'dialogs/updates.tsx: Update ready', 'dialogs/updates.tsx: Newer update', 'dialogs/updates.tsx: Update available',
   'dialogs/updates.tsx: Look for a newer update', 'dialogs/updates.tsx: Verifying and restarting…',
-  'dialogs/voice-microphones.tsx: No microphone was found',
-  'dialogs/voice-models.tsx: Spoken language', 'dialogs/voice-models.tsx: No model matches',
-  'dialogs/voice-read-aloud.tsx: API key', 'dialogs/voice-read-aloud.tsx: Offline voices are unavailable',
-  'dialogs/voice-settings.tsx: Needs the desktop app',
+  'dialogs/voice-cleanup.tsx: Manage providers', 'dialogs/voice-models.tsx: Spoken language',
 ]);
 
 /** Names that the code chooses between. The catalog has those that are settings. */

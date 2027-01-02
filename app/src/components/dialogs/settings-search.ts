@@ -165,20 +165,27 @@ const GROUPS: readonly Group[] = [
     ],
   },
 
-  { page: "voice", find: "models", path: ["Models"], at: "#voice-tab-models", words: "speech recognition dictation transcription whisper language online key" },
-  { page: "voice", find: "microphone", path: ["Microphone"], at: "#voice-tab-microphone", words: "input device recording" },
   {
-    page: "voice", find: "microphone", path: ["Microphone", "Microphones"], when: desktop,
+    page: "voice", path: ["Microphone"], words: "input device recording",
     rows: [
-      { label: "Priority", words: "choose default order input device" },
-      { label: "Test microphone", words: "check recording level" },
+      { label: "Test microphone", when: desktop, words: "check recording level" },
+      { label: "Priority", when: desktop, note: "Skydocked records with the first one that is connected, or with the next one if it does not open", words: "choose default order input device" },
     ],
   },
+  { page: "voice", path: ["Speech model"], words: "models speech recognition dictation transcription whisper parakeet language online key download" },
   {
-    page: "voice", find: "read-aloud", path: ["Read aloud"], at: "#voice-tab-read-aloud", words: "text to speech tts speak spoken replies",
+    page: "voice", path: ["Read aloud"], words: "text to speech tts speak spoken replies voice models kokoro piper download",
     rows: [{ label: "Play button on replies", words: "listen speaker" }],
   },
-  { page: "voice", find: "read-aloud", path: ["Read aloud", "Voice models"], words: "kokoro download speaker tts" },
+  {
+    page: "voice", path: ["Calls"], when: desktop, words: "phone voice chat",
+    note: "Changes to the speech model, the microphone order and offline calls apply from your next call.",
+    rows: [
+      { label: "Offline calls only", note: "Uses speech and voices on this computer and an Ollama model. Your Bots cannot use tools during these calls.", words: "local private" },
+      { label: "Keep calls ready", note: "Calls connect at once. Between calls the microphone is open but does not record. Uses up to 900 MB of memory.", words: "fast preload" },
+      { label: "Call privacy", words: "private transcript recording" },
+    ],
+  },
   {
     page: "voice", path: ["Your dictionary"], words: "personal words names spelling vocabulary",
     note: "Dictation writes these words exactly as you spell them here. They stay on this device.",
@@ -194,21 +201,16 @@ const GROUPS: readonly Group[] = [
       // Its other rows show only when it is on, so until then their names lead to the switch.
       { label: "Clean up transcripts", when: (facts) => !facts.cleanup, words: "punctuation fix grammar filler instructions model effort correction cue scratch that" },
       { label: "Instructions", when: (facts) => facts.cleanup, words: "prompt built-in custom" },
-      { label: "Cleanup model", when: (facts) => facts.cleanup, note: "A smaller model or lower effort can speed up dictation.", words: "effort" },
-      { label: "Correction cue", when: (facts) => facts.cleanup, note: '"Monday, scratch that, Tuesday" becomes "Tuesday". Separate several cues with commas.', words: "scratch that" },
-    ],
-  },
-  {
-    page: "voice", path: ["Calls"], when: desktop, words: "phone voice chat",
-    rows: [
-      { label: "Offline calls only", note: "Uses downloaded recognition, a downloaded voice and an installed Ollama model on this computer. All tools are off during offline calls. Dictation and Read aloud use their own settings.", words: "local private" },
-      { label: "Keep calls ready", note: "Calls connect as soon as you start them. Turns on with your first call. Uses up to 900 MB of memory with local speech models. The microphone is open between calls and does not record.", words: "fast preload" },
-      { label: "Call privacy", words: "private transcript recording" },
+      { label: "Cleanup model", when: (facts) => facts.cleanup, note: "A smaller model or lower effort can speed up dictation", words: "effort" },
+      {
+        label: "Correction cue", when: (facts) => facts.cleanup, at: '[name="cleanup-cue"]', words: "scratch that",
+        note: "“Monday, scratch that, Tuesday” becomes “Tuesday”. Separate several cues with commas.",
+      },
     ],
   },
 
   {
-    page: "meetings", path: [], words: "google meet calls recording",
+    page: "meetings", path: ["Privacy"], words: "google meet calls recording",
     rows: [{ label: "Keep every call on this computer", note: "You get a transcript and no report. Nothing that is said in a call goes to your Bot’s provider.", words: "local private offline" }],
   },
   { page: "meetings", path: ["Past meetings"], words: "history transcripts reports notes delete" },

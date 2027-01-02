@@ -132,9 +132,6 @@
 .setting-row b .provider-chip { margin-left: 8px; }
 .setting-row:has(.meter) { --fill: var(--accent-fill); flex-wrap: wrap; row-gap: 8px; }
 .setting-row .meter { flex: 0 0 100%; order: 1; margin: 0; }
-.setting-row .voice-trouble, p.voice-trouble { color: var(--danger); overflow-wrap: anywhere; }
-p.voice-trouble { padding: 10px 14px 12px; border-top: 1px solid var(--hairline); }
-.voice-fields { display: grid; gap: 12px; padding: 14px; border-top: 1px solid var(--hairline); }
 .setting-card > .key-steps { margin: 0 14px; padding: 10px 0 12px; border-top: 1px solid var(--hairline); }
 .setting-row .round:disabled { opacity: 0.4; }
 .memory-search { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
