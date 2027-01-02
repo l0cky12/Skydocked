@@ -1,7 +1,7 @@
 # Build it from the root of the repository:
 #   docker build -t orbit-box:debian13 -f docker/orbit-box-debian13/Dockerfile .
 # Add --build-arg HOME_CLI=1 for a server that sets HOME_CLI=1, so that a Home has Claude Code, Codex and Grok.
-FROM golang:1.27.4-trixie AS tailnet
+FROM golang:1.27.5-trixie AS tailnet
 WORKDIR /tailnet
 COPY sidecar/tailnet/go.mod sidecar/tailnet/go.sum ./
 RUN go mod download
