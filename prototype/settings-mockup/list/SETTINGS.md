@@ -1,6 +1,6 @@
 # Every setting of Skydocked
 
-881 entries from the code: settings, buttons, messages and questions. `settings.json` has the same list with the options and the place of each one in the mock-up. `node tests/check.mjs list` looks for every entry that is not removed in the mock-up.
+882 entries from the code: settings, buttons, messages and questions. `settings.json` has the same list with the options and the place of each one in the mock-up. `node tests/check.mjs list` looks for every entry that is not removed in the mock-up.
 
 | Page | Entries | Keep | Move | Merge | Remove |
 | --- | --- | --- | --- | --- | --- |
@@ -9,12 +9,12 @@
 | Account | 103 | 97 | 0 | 6 | 0 |
 | Providers | 132 | 113 | 0 | 13 | 6 |
 | Boxes | 152 | 147 | 0 | 5 | 0 |
-| Permissions | 45 | 31 | 2 | 12 | 0 |
+| Permissions | 46 | 32 | 2 | 12 | 0 |
 | Vault | 131 | 126 | 0 | 4 | 1 |
 | Memory | 44 | 43 | 0 | 1 | 0 |
 | Usage | 22 | 20 | 0 | 2 | 0 |
 | Skills | 46 | 0 | 46 | 0 | 0 |
-| All | 881 | 768 | 54 | 49 | 10 |
+| All | 882 | 769 | 54 | 49 | 10 |
 
 ## Removed
 
@@ -711,6 +711,7 @@
 |  | Only the server owner can change these settings. To allow changes from signed-in devices, enable SKYDOCKED_PRIVATE_HOME_PERMISSIONS on Home. | message |  | Skydocked Home, when the owner did not allow changes from devices. Values stay readable, controls are disabled, the history exports still work | keep | Same fact and env name; controls are disabled in a fieldset and history exports stay usable. Safety: The Home server itself also refuses the change (src/home/gateway.ts:147) | `dialogs/permissions.tsx:175` |
 |  | {error text} | toast |  | A change could not be saved. The old value stays | keep | Same function, in the new style. | `dialogs/permissions.tsx:130` |
 | Approvals | Review mode | menu | Auto-review; Run everything; Auto-review: One reviewer checks actions for all Bots and apps.; Run everything: Outside events can start actions too. Ask first and Never allow still apply.; Disabled while it saves, or when this device may not change it | Always. The default is Auto-review. It changes at once, with no confirmation, also to Run everything | keep | Same name, same function. Safety: In Auto-review a model reviews each action and code adds fixed stops. In Run everything these stops do not exist. See safety-truth.md | `dialogs/permissions.tsx:177` |
+| Approvals | Outside events can start actions too. | message |  | Under Review mode, while Run everything is on | keep | Now stands on the Run everything choice, so that you read it before you choose. Safety: Warns that an email or webhook can start an action in this mode. | `dialogs/permissions.tsx:178` |
 | Approvals | Reviewer model | menu | Automatic; Same as the chat; {model}, {provider}: one for each enabled model; The note shows only for Automatic; A saved model that is no longer listed shows with its raw id; Disabled while it saves, or when this device may not change it | Auto-review only. In Run everything the saved reviewer still checks text rules, but this row is hidden | keep | Same name, same function. | `dialogs/permissions.tsx:98` |
 |  | Requested everyday work can run, including a single removal you can undo. | message |  | Auto-review only. Item 1 of a numbered list | move | Now a row of the What happens now table, with the Auto-review description, not a list. | `dialogs/permissions.tsx:183` |
 |  | Never allow wins, then Ask first, then Never ask. Check any proposed rule before you save it. | message |  | Auto-review only. Item 2 of a numbered list | keep | Same function, in the new style. Safety: The order is an instruction to the reviewer model. Code only enforces the match that the model returns | `dialogs/permissions.tsx:184` |

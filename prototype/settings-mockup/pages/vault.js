@@ -1,5 +1,6 @@
 import { V, facts, worst } from "../state.js";
 import { acts, btn, changed, esc, field, finder, ib, icon, item, row, say2, section, sheet, status, sure, tick, toast, two, wait } from "../kit.js";
+import { rented } from "./boxes.js";
 import { copy, menu, say } from "../../chat-mockup/app.js";
 
 export const ICON = { login: "globe", card: "card", contact: "contact", key: "key" };
@@ -62,6 +63,8 @@ export function importer() {
   if (V.sub !== `import2${at}`) return sheet("Import", `<p class="about">A .env file, or a CSV file from 1Password, Bitwarden or Chrome. Nothing is saved until you choose what to keep.</p>${btn(V.fImport ? "Choose another file" : "Choose file", "fakeFile", "fImport", { ic: "page" })}${field("Or paste its text", "fImport", { area: true, rows: 4, need: true, hint: "MAPS_KEY=…" })}${sent}`, "preview", "Preview", { cancel: "back" });
   return sheet("Choose what to save", `<p class="about">.env file: 1 new, 1 changed, 1 already saved, 1 skipped</p>${tick("Select all", "impAll")}<ul class="rulelist">${ROWS.map(([n, s], i) => `<li><label><input type="checkbox" data-in="imp${i}" data-f="in:imp${i}" ${i < 2 && V[`imp${i}`] ? "checked" : ""} ${i > 1 ? "disabled" : ""}><span class="l mono">${n}</span></label>${status(s, i < 2 ? "on" : "")}</li>`).join("")}</ul>${say2("warn", "An export holds your passwords as plain text. Delete the file after you import it.")}<div class="under">${btn("Back to the file", "sub", `import${at}`)}</div>`, "saveImport", `Save ${chosen()}`, { cancel: "back", off: !chosen() });
 }
+// A cloud that is connected in Boxes has its token here.
+const tokens = () => [["hetzner", "Hetzner"], ["fly", "Fly.io"]].filter(([id]) => rented?.[id]).map(([, n]) => n);
 export function tools() {
   const backup = () => sheet("Back up the Vault", two(field("Passphrase", "fPass1", { type: "password", need: true, note: "At least 8 characters", auto: "new-password", err: V.fErr }), field("Passphrase again", "fPass2", { type: "password", need: true, auto: "new-password" })) + '<p class="about">Keep the passphrase somewhere safe. Nobody can open the backup without it.</p>', "backup", "Save backup", { cancel: "back" });
   const restore = () => sheet("Restore a backup", `${btn("Choose backup", "fakeFile", "fFile", { ic: "page" })}${field("Backup file", "fFile", { need: true, hint: "No file chosen" })}${field("Passphrase", "fPass1", { type: "password", need: true, auto: "off" })}${home() ? say2("warn", "Restore sends the backup and passphrase to your Home server. Restore backups with forms from Bots on your computer instead.") : ""}`, "restore", "Restore", { cancel: "back" });
@@ -70,7 +73,7 @@ export function tools() {
     + row("Back up", `Saves one encrypted file${desktop() ? ". Website logins are not in it." : ""}`, btn("Back up", "sub", "backup", { name: "Back up the Vault" })) + (V.sub === "backup" ? backup() : "")
     + row("Restore", "Adds what is missing and keeps the newer version of each item. Deletes nothing.", btn("Restore", "sub", "restore", { name: "Restore the Vault from a backup" })) + (V.sub === "restore" ? restore() : ""))
     + (home() ? "" : section("Service keys", `<div class="chips">${SERVICES.map(([n]) => { const has = keyOf(n); return btn(n, "service", n, { ic: has ? "check" : "plus", name: has ? `Show the saved key for ${n}` : `Add a key for ${n}` }); }).join("")}</div>${V.sub === "new:key" && V.fService ? form("key") : ""}`, { note: "Add and test a key for a service. A check mark means that the Vault has one. Manage model keys in Providers." })
-    + section("Used by Skydocked itself", row("Hetzner API token", "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud")), { note: "Bots cannot see or use this" }));
+    + (tokens().length ? section("Used by Skydocked itself", tokens().map((n) => row(`${n} API token`, "Stored. Remove it in Boxes, under BYO Cloud.", btn("Open Boxes", "part", "boxes/BYO Cloud", { name: `Open Boxes for ${n}` }))).join(""), { note: "Bots cannot see or use this" }) : ""));
 }
 export function webLogins() {
   const note = "A Bot can sign in to a website with one of these. It asks you each time, and it never sees the user name or password." + (!desktop() ? "" : facts.vault === "plain" ? " This computer has no keychain, so the logins are encrypted in the folder of the service, with the key in the same folder. Anyone who can read that folder can read them." : " They are encrypted with the keychain of this computer.");

@@ -70,6 +70,8 @@ function help() {
 }
 export const general = () => appearance() + typing() + notifications() + (facts.where === "home" ? "" : quick()) + (desktop() ? computer() : "") + conversations() + help();
 general.sub = generalSub;
+// The search also reads these deeper pages.
+general.deeps = () => [["backup"], ["setup"], ["report"]];
 
 Object.assign(acts, {
   tryQuick: () => toast("Quick Chat opens over this window in the real app"),

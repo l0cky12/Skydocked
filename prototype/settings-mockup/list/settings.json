@@ -8859,6 +8859,22 @@
   }
  },
  {
+  "id": "permissions.mode.outside",
+  "page": "permissions",
+  "section": "Approvals",
+  "label": "Outside events can start actions too.",
+  "control": "message",
+  "when": "Under Review mode, while Run everything is on",
+  "safety": "Warns that an email or webhook can start an action in this mode.",
+  "source": "app/src/components/dialogs/permissions.tsx:178",
+  "verdict": "keep",
+  "reason": "Now stands on the Run everything choice, so that you read it before you choose.",
+  "now": {
+   "page": "permissions",
+   "text": "Outside events, such as a new email, can start actions too."
+  }
+ },
+ {
   "id": "permissions.reviewer",
   "page": "permissions",
   "section": "Approvals",

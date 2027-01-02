@@ -54,13 +54,13 @@ function ollama() {
 
 const SECRET = /password|sk-|\b(?:\d[ -]?){13,16}\b/i;
 function report() {
-  const text = V.bugText ?? "", secret = SECRET.test(text), empty = !text.trim();
+  const text = V.bugText ?? "", secret = SECRET.test(text), blocked = secret || !text.trim();
   return `<form novalidate class="sheet" data-form="bug" aria-label="Report a bug">${field("What went wrong?", "bugText", { area: true, rows: 5, need: true, hint: "What you did, and what happened instead" })}<p class="about">Saves one file with your description, facts about this computer and the recent log. Messages, names and files are left out of the log. Nothing is sent. The file stays on this computer until you share it.</p><div class="btns">${btn("Cancel", "leave")}<button class="pill main" data-f="submit:bug">Save report</button></div></form>
     ${section("Post on GitHub instead", V.reportSent ? say2("ok", "Skydocked opened Issue #512 on GitHub. Check its status in About Skydocked, under My reports.", btn("Done", "leave")) : say2("warn", "Anyone can read this issue on GitHub, and it never includes the log. Leave out private information.")
       + toggle("Include diagnostics", "Skydocked 0.41.2, Linux, agentd connected, sandbox available, recent errors: 0", "diagOn")
       + (secret ? say2("bad", "Remove passwords, keys and other private details before you post.") : V.postFail ? say2("bad", "Skydocked could not reach the reporting service. Check your connection and try again.") : "")
-      + row("Public issue", "Posts what you wrote above", btn("Post public issue", "postBug", undefined, { off: secret }))
-      + row("Write it yourself", "Copy the report and paste it on GitHub. GitHub asks you to sign in.", btn("Copy report", "copyText", `${text || "What went wrong?"}\n\nSkydocked 0.41.2`) + btn("Open GitHub", "say", "The real app opens GitHub in your browser"))
+      + row("Public issue", text.trim() ? "Posts what you wrote above" : "First write above what went wrong", btn("Post public issue", "postBug", undefined, { off: blocked }))
+      + row("Write it yourself", "Copy the report and paste it on GitHub. GitHub asks you to sign in.", btn("Copy report", "copyText", `${text}\n\nSkydocked 0.41.2`, { off: blocked }) + btn("Open GitHub", "say", "The real app opens GitHub in your browser"))
       + row("A security problem", "Report it in private, so that nobody can use it before it is fixed", btn("Report privately", "say", "The real app opens the private form on GitHub")))}`;
 }
 const CHANGES = [
@@ -74,7 +74,7 @@ const news = () => section("Version 0.41.2", (facts.people === "worst" ? say2("i
 export const generalSub = () => ({ backup: () => ({ title: "Backup and import", html: backup() }), setup: () => ({ title: "Set up Skydocked", html: setup() }), report: () => ({ title: "Report a bug", html: report() }), news: () => ({ title: "What’s new", html: news() }) })[V.deep]?.() ?? null;
 
 const was = changed.deep; changed.deep = (v) => { was?.(v); V.bugText = ""; V.reportSent = V.postFail = V.exportBig = false; chosen = null; };
-changed.bugText = () => { if (SECRET.test(V.bugText) !== Boolean(document.querySelector('#paper [data-f^="postBug"][disabled]'))) acts.draw(); };
+changed.bugText = () => { if ((SECRET.test(V.bugText) || !V.bugText.trim()) !== Boolean(document.querySelector('#paper [data-f^="postBug"][disabled]'))) acts.draw(); };
 Object.assign(acts, {
   saveChat: (id) => toast(`${botOf(id).name}.${V.backupAs} saved to Downloads`),
   chooseBackup: () => { chosen = fails() ? "bad" : "good"; acts.draw(chosen === "good" ? "importBackup:yes:Import 2 conversations" : undefined); },
@@ -87,5 +87,5 @@ Object.assign(acts, {
     later(700, () => { if (V.ollama !== "busy") return; if (fails()) return acts.put("ollama", "failed"); V.ollamaPart = 3.8; acts.draw(); });
     later(1400, () => { if (V.ollama === "busy") acts.put("ollama", "done"); });
   },
-  postBug: () => { if (!V.bugText.trim()) { document.querySelector("#f-bugText")?.reportValidity(); return document.querySelector("#f-bugText")?.focus(); } V.postFail = fails(); V.reportSent = !fails(); acts.draw(); },
+  postBug: () => {V.postFail = fails(); V.reportSent = !fails(); acts.draw(); },
 });

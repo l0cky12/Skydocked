@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","14",null,"Boxes"],["click","14",null,"Memory"],["click","15",null,"Usage"],["click","17",null,"Morning summary reached its limit"],["scroll","down",null,"Morning summary reached its limit"],["pick","Add a limit control under Usage > Weekly limits (choose Marlow)",null,"Morning summary reached its limit"]]
+[["open",null,null,""],["click","18",null,"Usage"],["scroll","down",null,"Usage"],["pick","Add a limit: Choose dropdown under Usage > Weekly limits (for Marlow, the top user)",null,"Usage"]]

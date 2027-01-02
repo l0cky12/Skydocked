@@ -90,6 +90,8 @@ providers.sub = () => {
   const [kind, id] = (V.deep ?? "").split(":"), p = of(id), g = agents.find((x) => x.id === id);
   return kind === "p" && p ? { title: p.name, html: page(p) } : kind === "g" && g ? { title: g.name, html: agentPage(g) } : kind === "agent" ? { title: "Add your own agent", html: agentForm() } : null;
 };
+// The search also reads the page of each connected provider, with its first account open.
+providers.deeps = () => (facts.data !== "ready" || readOnly() ? [] : DATA.filter((p) => own(p.id).length).map((p) => [`p:${p.id}`, own(p.id)[0].id]));
 const clear = () => { for (const k of ["fName", "fKey", "fAt", "fRun", "fArgs", "fAccent", "fFolder", "fKeyVar", "fEnv", "fErr", "fCode"]) V[k] = ""; V.fTrust = false; };
 const here = () => V.deep?.split(":")[1];
 const join = (a) => { accounts.push({ id: `a${Date.now()}`, p: here(), main: !own(here()).length, ...a }); if (facts.provider === "none") { facts.provider = "connected"; acts.bar(); } };

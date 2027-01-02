@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["click","5",null,"Providers"],["click","8",null,"Your own agents"],["pick","Permissions > Rules: the Rule field with Ask first selected (rules apply to all Bots; no per-Bot setting found)",null,"Your own agents"]]
+[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["pick","Permissions > Rules: the Rule field with the Ask first radio and Add rule button",null,"Rules"]]

@@ -56,7 +56,16 @@ async function search() {
     const there = await page.evaluate((name) => { const e = document.activeElement, box = document.querySelector("#paper .found") ?? e.closest(".top") ?? e, r = box.getBoundingClientRect(); return { text: `${box.dataset?.part ?? ""} ${box.textContent}`, seen: r.bottom > 0 && r.top < innerHeight, left: document.querySelector("#set-q").value }; }, name);
     if (!there.text.includes(name) || !there.seen || there.left) fail("search", `“${query}” in ${where} does not land on ${name}: ${there.text.slice(0, 60)}`);
   }
-  results.search.count = queries.length; await page.context().close();
+  // Buttons, rows without a control and the deeper pages. Each one is in the results, and a click lands on it.
+  const MORE = [["reconnect", "Reconnect"], ["test connection", "Test connection"], ["GPT 6.3 Sol", "GPT 6.3 Sol"], ["manage billing", "Manage billing"], ["billing", "Manage billing"], ["create box", "Create box"], ["create computer", "Create computer"], ["guests", "Create an event with guests, or move an event"], ["send email", "Send a message or email to someone"], ["spend money", "Spend money"], ["weak password", "Saved items"], ["bubblewrap", "Commands on this computer"], ["post public issue", "Public issue"]];
+  for (const [query, label] of MORE) {
+    await show(page, "general", "light", { where: "desktop" }); await page.fill("#set-q", query);
+    const row = page.locator("#set-list .hit-row").filter({ has: page.locator("b", { hasText: new RegExp(`^${label}$`) }) }).first();
+    if (!(await row.count())) { fail("search", `“${query}” does not find ${label}`); continue; }
+    await row.click(); const there = await page.evaluate(() => { const box = document.querySelector("#paper .found") ?? document.activeElement, r = box.getBoundingClientRect(); return { text: `${box.dataset.part ?? ""} ${box.textContent}`, seen: r.bottom > 0 && r.top < innerHeight }; });
+    if (!there.text.includes(label) || !there.seen) fail("search", `“${query}” does not land on ${label}: ${there.text.slice(0, 60)}`);
+  }
+  results.search.count = queries.length + MORE.length; await page.context().close();
 }
 
 // Opening, Escape, focus, and a walk with Tab through each page.

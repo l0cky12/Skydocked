@@ -55,44 +55,57 @@ export function apply() {
 
 /** A message belongs to the page where it came up. */
 export const hush = () => $("#toast").classList.remove("on");
-export function openPage(id, { part, k, keep, hit } = {}) {
+export function openPage(id, { part, k, keep, hit, deep, item, f } = {}) {
   if (pageOf(id)?.apart && V.page !== id) V.backTo = V.page;
   if (!keep) V.sub = V.deep = null; V.sure = null; V.page = id; V.part = null; V.want = V.saveErr = ""; hidePop(); hush();
+  if (deep) { changed.deep?.(deep); V.deep = deep; } if (item) V.item = item;
   acts.draw(); if (paper()) paper().scrollTop = 0; shell.moved(part);
-  const target = (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
+  const own = f && $(`#paper [data-f="${CSS.escape(f)}"]`, settings), target = own?.closest("[data-k]") || (k && ($(`#paper [data-k="${CSS.escape(k)}"]`, settings))) || (part && $(`#paper [data-part="${CSS.escape(part)}"]`, settings));
   if (!target) { $("#paper h1", settings)?.focus({ preventScroll: true }); return say(pageOf(id)?.label ?? ""); }
   target.scrollIntoView({ block: k ? "center" : "start", behavior: "instant" });
   if (k || hit) { const mark = k ? target : $("h2", target); mark.classList.add("found"); setTimeout(() => mark.classList.remove("found"), 1800); }
-  const to = (k && target.dataset.part === undefined && (target.matches("button") ? target : $("button:not([disabled]),input,textarea", target))) || $("h2,h3", target) || target; if (!to.matches("button,input,textarea")) to.tabIndex = -1; to.focus({ preventScroll: true });
+  const to = (own && !own.disabled && own) || (k && target.dataset.part === undefined && (target.matches("button") ? target : $("button:not([disabled]),input,textarea", target))) || $("h2,h3", target) || target; if (!to.matches("button,input,textarea")) to.tabIndex = -1; to.focus({ preventScroll: true });
 }
 acts.page = (id) => openPage(id);
 acts.part = (v) => { const [id, part] = v.split("/"); openPage(id, { part }); };
 
 const words = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-let places = null;
-/** Reads the pages themselves, so a result can never lead to a setting that is not there. */
+let places = null, more = null;
+/** Reads the pages themselves, so a result can never lead to a setting that is not there. `more` has the buttons and the deeper pages. They come after every other result. */
 export function index() {
   const box = document.createElement("div"), place = (kind, page, path, label, note, go) => ({ key: [...path, label].join(" › "), kind, label, path, note, target: { page: page.id, ...go }, fields: [label, WORDS[label] ?? "", note, path.join(" ")].map(words) });
-  const own = [V.sub, V.deep], extra = shell.extra(), found = extra.map((e) => place("page", { id: e.id }, e.path ?? [], e.label, e.note, { act: e.act, icon: e.icon })); V.sub = V.deep = null;
+  const own = [V.sub, V.deep, V.item], extra = shell.extra(), found = extra.map((e) => place("page", { id: e.id }, e.path ?? [], e.label, e.note, { act: e.act, icon: e.icon })); V.sub = V.deep = V.item = null; more = [];
+  const buttons = (el, page, path, go) => { for (const b of $$(".pill", el)) { const label = b.textContent.trim(); if (!b.closest(".sheet,.chips,.order,.tell") && ![...found, ...more].some((e) => e.label === label && e.path.join() === path.join())) more.push(place("setting", page, path, label, "", { ...go, k: b.closest("[data-k]")?.dataset.k, f: b.dataset.f })); } };
   found.forEach((e, i) => { e.fields[1] = words(extra[i].words); });
   for (const page of shell.pages) {
     if (page.apart) continue;
     found.push(place("page", page, [], page.label, "", {})); box.innerHTML = page.render();
     for (const el of $$("[data-part]", box)) {
       const part = el.dataset.part; if (part !== page.label) found.push(place("section", page, [page.label], part, $(".about:not(.fine)", el)?.textContent ?? "", { part }));
-      for (const it of $$(".set,.big,.rules,[data-place]", el)) {
+      for (const it of $$(".set,.big,.rules,.does li,[data-place]", el)) {
         if (it.closest(".sheet,.item,.drawer")) continue;
-        const name = $("b,h3", it), label = it.dataset.place ?? [...name.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim();
+        const name = $("b,h3,.l", it), label = it.dataset.place ?? [...name.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim();
         if (label && label !== part) found.push(place("setting", page, [page.label, part], label, $("small", it)?.textContent ?? "", { part, k: it.dataset.k ?? it.closest("[data-k]").dataset.k }));
       }
+      buttons(el, page, part === page.label ? [part] : [page.label, part], { part });
+    }
+    for (const [deep, item] of page.render.deeps?.() ?? []) {
+      V.deep = deep; V.item = item; const inner = page.render.sub(); box.innerHTML = inner.html;
+      for (const el of $$("[data-part]", box)) {
+        const part = el.dataset.part, path = [page.label, inner.title], go = { part, deep, item };
+        more.push(place("section", page, path, part, $(".about:not(.fine)", el)?.textContent ?? "", go));
+        for (const it of $$(".set", el)) { const label = $("b", it).textContent.trim(); if (!it.closest(".sheet,.item") && label !== part) more.push(place("setting", page, [...path, part], label, $("small", it)?.textContent ?? "", { ...go, k: it.dataset.k, f: it.dataset.f })); }
+        buttons(el, page, [...path, part], go);
+      }
+      V.deep = V.item = null;
     }
   }
-  [V.sub, V.deep] = own; return (places = found);
+  [V.sub, V.deep, V.item] = own; return (places = found);
 }
 // "Speech to text" and "text to speech" have the same words, so the first one gets a word of its own.
 // "API keys" also finds "API key", and "colour" finds "color". What fits the exact word comes first.
 const asked = (q) => q.replace(/(?:speech|voice)[\s-]*to[\s-]*text/gi, "stt").replace(/colour/gi, "color"), single = (q) => asked(q).replace(/(\p{L}{2,}[^s\s])s\b/giu, "$1");
-export const find = (q) => { const all = places ?? index(); return [...new Set([...findSettings(asked(q), all), ...findSettings(single(q), all)])]; };
+export const find = (q) => { const all = places ?? index(); return [...new Set([all, more].flatMap((l) => [...findSettings(asked(q), l), ...findSettings(single(q), l)]))]; };
 export const forget = () => (places = null);
 export function results(q) {
   const hits = find(q).slice(0, 12), key = single(q), mark = (t) => markedParts(t, key).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join("");
