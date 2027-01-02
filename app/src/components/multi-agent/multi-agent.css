@@ -15,7 +15,7 @@
 .room-empty { align-self: center; max-width: 36ch; padding-top: 12px; color: var(--text-faint); text-align: center; }
 .room-approval details { margin-top: 4px; }
 .room-approval summary { cursor: pointer; }
-.room-approval .approval-detail { max-height: 160px; margin: 4px 0 0; overflow: auto; font: 12.5px/18px var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.call-detail { max-height: 160px; margin: 6px 0 0; overflow: auto; color: var(--text-soft); font: 12.5px/18px var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .room-approval .card-title { overflow-wrap: anywhere; }
 
 .workers { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 10px; padding: 0; list-style: none; }
