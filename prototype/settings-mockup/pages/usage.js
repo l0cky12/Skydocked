@@ -11,7 +11,7 @@ const DATA = {
   model: [["Opus 5.6", 1, [210, 280, 190, 110, 130]], ["Sonnet 5.6", 2, [120, 160, 110, 80, 70]], ["GPT 6.3 Astra", 3, [130, 170, 130, 90, 60]], ["llama-local 8B", 4, [50, 60, 40, 30, 20]]],
 };
 const MODELS = { "Claude Code": ["Opus 5.6", "Sonnet 5.6"], "Codex CLI": ["GPT 6.3 Astra"], Ollama: ["llama-local 8B"] };
-const GROUPS = [["source", "By source"], ["bot", "By Bot"], ["routine", "By routine"], ["provider", "By provider"], ["model", "By model"]];
+const GROUPS = [["bot", "By Bot"], ["source", "By source"], ["routine", "By routine"], ["provider", "By provider"], ["model", "By model"]];
 const makeLimits = () => [{ id: "tally", name: "Tally", used: 400, max: 500 }, { id: "routine", name: "Morning summary", routine: true, used: 360, max: 360 }];
 let limits = makeLimits();
 export const resetUsage = () => { limits = facts.usage === "none" ? [] : makeLimits(); if (worst() && limits.length) limits.push({ id: "invoice", name: "Interdepartmental procurement and reimbursement invoice check for every office", routine: true, used: 999000, max: 1000000 }); };

@@ -164,7 +164,7 @@
    "18q": "found, 1 steps"
   }
  },
- "final": {
+ "fifth": {
   "runs": 36,
   "found": 36,
   "steps": 63,
@@ -217,6 +217,77 @@
    "17q": "found, 1 steps",
    "18p": "found, 1 steps",
    "18q": "found, 3 steps, wrong: Memory / Search memory"
+  }
+ },
+ "final": {
+  "runs": 52,
+  "found": 52,
+  "steps": 87,
+  "wrongTurns": 10,
+  "runsWithAWrongTurn": 4,
+  "first10": {
+   "found": 20,
+   "steps": 32,
+   "wrongTurns": 5
+  },
+  "last8": {
+   "found": 32,
+   "steps": 55,
+   "wrongTurns": 5
+  },
+  "detail": {
+   "01p": "found, 7 steps, wrong: Providers / Your own agents / Goose This computer, @block/goose@2.1.0 Connected / Boxes / Marlow Follows the default, Studio Default",
+   "01q": "found, 2 steps",
+   "02p": "found, 2 steps",
+   "02q": "found, 2 steps",
+   "03p": "found, 1 steps",
+   "03q": "found, 1 steps",
+   "04p": "found, 2 steps",
+   "04q": "found, 2 steps",
+   "05p": "found, 1 steps",
+   "05q": "found, 1 steps",
+   "06p": "found, 2 steps",
+   "06q": "found, 2 steps",
+   "07p": "found, 1 steps",
+   "07q": "found, 1 steps",
+   "08p": "found, 1 steps",
+   "08q": "found, 0 steps",
+   "09p": "found, 1 steps",
+   "09q": "found, 1 steps",
+   "10p": "found, 1 steps",
+   "10q": "found, 1 steps",
+   "11p": "found, 2 steps",
+   "11q": "found, 2 steps",
+   "11r": "found, 2 steps",
+   "11s": "found, 2 steps",
+   "12p": "found, 2 steps, wrong: Appearance",
+   "12q": "found, 1 steps",
+   "12r": "found, 2 steps",
+   "12s": "found, 1 steps",
+   "13p": "found, 2 steps",
+   "13q": "found, 2 steps",
+   "13r": "found, 2 steps",
+   "13s": "found, 2 steps",
+   "14p": "found, 2 steps",
+   "14q": "found, 2 steps",
+   "14r": "found, 4 steps, wrong: OpenRouter Personal, 1 model Connected / Back to Providers",
+   "14s": "found, 2 steps",
+   "15p": "found, 1 steps",
+   "15q": "found, 1 steps",
+   "15r": "found, 2 steps",
+   "15s": "found, 2 steps",
+   "16p": "found, 1 steps",
+   "16q": "found, 1 steps",
+   "16r": "found, 1 steps",
+   "16s": "found, 1 steps",
+   "17p": "found, 1 steps",
+   "17q": "found, 1 steps",
+   "17r": "found, 1 steps",
+   "17s": "found, 2 steps",
+   "18p": "found, 4 steps, wrong: Write an invitation When someone asks for an invitation text / Spreadsheets Reads and writes table files All Bots",
+   "18q": "found, 1 steps",
+   "18r": "found, 1 steps",
+   "18s": "found, 2 steps"
   }
  },
  "first": {
@@ -330,20 +401,20 @@
   }
  },
  "now": {
-  "runs": 36,
-  "found": 34,
-  "steps": 60,
-  "wrongTurns": 4,
-  "runsWithAWrongTurn": 4,
+  "runs": 52,
+  "found": 49,
+  "steps": 87,
+  "wrongTurns": 8,
+  "runsWithAWrongTurn": 6,
   "first10": {
    "found": 18,
    "steps": 34,
    "wrongTurns": 3
   },
   "last8": {
-   "found": 16,
-   "steps": 26,
-   "wrongTurns": 1
+   "found": 31,
+   "steps": 53,
+   "wrongTurns": 5
   },
   "detail": {
    "01p": "found, 1 steps",
@@ -368,20 +439,36 @@
    "10q": "found, 3 steps",
    "11p": "found, 1 steps",
    "11q": "found, 1 steps",
+   "11r": "found, 1 steps",
+   "11s": "found, 1 steps",
    "12p": "found, 1 steps",
    "12q": "found, 1 steps",
+   "12r": "found, 1 steps",
+   "12s": "missed: gave up, 4 steps, wrong: Vault / Boxes / No control 5.",
    "13p": "found, 2 steps",
    "13q": "found, 2 steps",
+   "13r": "found, 2 steps",
+   "13s": "found, 2 steps",
    "14p": "found, 2 steps",
    "14q": "found, 3 steps, wrong: Set up Gemini",
+   "14r": "found, 2 steps",
+   "14s": "found, 3 steps, wrong: Set up OpenAI",
    "15p": "found, 2 steps",
    "15q": "found, 2 steps",
+   "15r": "found, 1 steps",
+   "15s": "found, 2 steps",
    "16p": "found, 1 steps",
    "16q": "found, 1 steps",
+   "16r": "found, 1 steps",
+   "16s": "found, 1 steps",
    "17p": "found, 1 steps",
    "17q": "found, 1 steps",
+   "17r": "found, 1 steps",
+   "17s": "found, 1 steps",
    "18p": "found, 3 steps",
-   "18q": "found, 2 steps"
+   "18q": "found, 2 steps",
+   "18r": "found, 2 steps",
+   "18s": "found, 2 steps"
   }
  },
  "second": {

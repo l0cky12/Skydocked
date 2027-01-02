@@ -12761,7 +12761,7 @@
   ],
   "source": "app/src/components/dialogs/usage.tsx:125",
   "verdict": "keep",
-  "reason": "Same name, same function.",
+  "reason": "Same function. It now starts on By Bot, because that shows which Bot needs a limit. The real app starts on By source.",
   "now": {
    "page": "usage",
    "text": "Group by"

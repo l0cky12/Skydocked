@@ -942,7 +942,7 @@
 | This week | (no label) | message | Loading usage…; Couldn’t load usage. | before the first data. A later failed refresh keeps the old data without a message. Reloads each minute while the window is visible | keep | Loading and error now read 'your usage', and the error adds a Try again button. | `dialogs/usage.tsx:215` |
 | This week | Try again | button |  | the first load failed | keep | Same name, same function. | `dialogs/usage.tsx:216` |
 | This week | N tokens | value |  | Always | keep | Same name, same function. | `dialogs/usage.tsx:122` |
-| This week | Group by | menu | By source; By Bot; By routine; By provider; By model; By source (the start value; the choice is not saved) | Always | keep | Same name, same function. | `dialogs/usage.tsx:125` |
+| This week | Group by | menu | By source; By Bot; By routine; By provider; By model; By source (the start value; the choice is not saved) | Always | keep | Same function. It now starts on By Bot, because that shows which Bot needs a limit. The real app starts on By source. | `dialogs/usage.tsx:125` |
 | This week | &lt;provider> | button |  | after you choose a provider in the breakdown | keep | Same filter chip, now labelled Clear with the provider name. | `dialogs/usage.tsx:128` |
 | This week | (no label) | message | Includes estimates. (added); N calls have no token count. (added); Demo data (instead, in the demo) | Always | keep | Same function, in the new style. Safety: Says what the total leaves out | `dialogs/usage.tsx:132` |
 | This week | (no label) | message | No tokens recorded this week.; No token counts available. | the total is 0 | keep | Same empty message; the 'No token counts available' variant is gone. | `dialogs/usage.tsx:137` |

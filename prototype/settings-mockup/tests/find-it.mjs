@@ -12,7 +12,7 @@ const WAY = {
 };
 // first: the finished design. second: tasks 11-18 again, after a fault in the sample data. third: after the fixes of the second run. fourth: after council round 1. fifth: after council round 2. final: with the only account of a provider open.
 // Judged by hand against the answer key. Everything else named the right control.
-const MISS = { "second-t15p": "picked New computer", "second-t15q": "picked New computer", "now-t07p": "gave up", "now-t07q": "named a list that holds the voices, not the control" };
+const MISS = { "second-t15p": "picked New computer", "second-t15q": "picked New computer", "now-t07p": "gave up", "now-t12s": "gave up", "now-t07q": "named a list that holds the voices, not the control" };
 const want = process.argv.slice(2), out = {};
 for (const f of readdirSync(dir).sort()) {
   const [, v, t, run] = f.match(/^(\w+)-t(\d\d)(\w)\.json$/) ?? []; if (!v || (want.length && !want.includes(v))) continue;

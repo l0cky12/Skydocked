@@ -16,7 +16,7 @@ export const V = {
   playButton: true, voice: "kokoro", voiceHave: ["kokoro", "system"], voiceBusy: {}, voiceKeys: [], voiceAll: false, hearing: null,
   offlineCalls: false, callsReady: true, callPrivacy: "Keep a transcript",
   mode: "auto", reviewer: "Automatic", ruleKind: "ask", ruleDraft: "", ruleEdit: null, oldRules: ["files", "slack"],
-  atLimit: "stop", group: "source", day: null, usageProvider: null, usageAll: false,
+  atLimit: "stop", group: "bot", day: null, usageProvider: null, usageAll: false,
   route: false, homeWay: "sync", signUp: false, signUser: "", signPass: "",
   find: "", allProviders: false,
   memQ: "", memKind: "all", memMode: "list", memPicked: [],
