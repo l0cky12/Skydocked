@@ -8,17 +8,18 @@ const QUICK = { palette: [680, 420], panel: [400, 680], card: [380, 460], strip:
 const background = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
 
-/** Contrast of a border with the fill next to it. */
-const edgeContrast = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((el) => {
+/** Contrast of a border, or of the focus ring, with the fill next to it. */
+const edgeContrast = (page: Page, selector: string, ring?: string) =>
+  page.locator(selector).evaluate((el, ring) => {
     const light = (color: string) => {
       const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map((part) => Number(part) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
     };
     const { borderLeftColor, backgroundColor } = getComputedStyle(el);
-    const [edge, fill] = [light(borderLeftColor), light(backgroundColor)];
+    const line = ring ? getComputedStyle(el.querySelector(ring)!).outlineColor : borderLeftColor;
+    const [edge, fill] = [light(line), light(backgroundColor)];
     return Math.max(edge, fill) / Math.min(edge, fill);
-  });
+  }, ring);
 
 /** The chat used to have its own blue greys. Saturated colors, such as an app icon or an accent, are not surfaces. */
 const coolSurfaces = (page: Page) =>
@@ -150,7 +151,7 @@ for (const theme of THEMES) {
       await page.evaluate(() => {
         const { Skydocked } = window as unknown as { Skydocked: { state: { selected: string }; data: { conversations: Record<string, unknown> } } };
         const md = "Run `npm test`, see https://example.com/a and [the guide](https://example.com/b)\n\n> Quoted\n\n```js\n// note\nconst a = call(1, 'two');\n```\n\n| Day | Rain |\n| --- | --- |\n| Monday | 20% |\n\n- [x] Done\n- [ ] Open";
-        const messages = ["user", "bot"].map((from) => ({ id: from, kind: "text", from, md }));
+        const messages = ["user", "bot"].flatMap((from) => [md, "https://youtu.be/dQw4w9WgXcQ"].map((md, i) => ({ id: from + i, kind: "text", from, md })));
         Skydocked.data.conversations = { ...Skydocked.data.conversations, [Skydocked.state.selected]: messages };
       });
       for (const from of ["user", "bot"]) {
@@ -158,6 +159,9 @@ for (const theme of THEMES) {
         await expectNoAxeFaults(page, `.from-${from} .bubble`);
         await page.locator(`.from-${from} a.cite`).first().hover();
         await expectNoAxeFaults(page, `.from-${from} .bubble`);
+        await page.keyboard.press("Tab");
+        await page.locator(`.from-${from} a.cite`).first().focus();
+        expect(await edgeContrast(page, `.from-${from} .bubble:has(.cite)`, "a.cite")).toBeGreaterThan(3);
       }
     });
 
