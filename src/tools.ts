@@ -225,7 +225,7 @@ const outputOf = ({ outputLimitBytes }: Config, secrets: Secrets) => ({
 });
 
 /** `isLocal` only once the sandbox of this computer passed its check. A Bot on another computer has these tools either way. */
-export function commandTools({ config, workspace, secrets, isLocal, commandProxy }: { config: Config; workspace: Workspace; secrets: Secrets; isLocal: boolean; commandProxy?: string }): BuiltInTool[] {
+export function commandTools({ config, workspace, secrets, commandPath = ['/usr/bin', '/bin'].join(delimiter), isLocal, commandProxy }: { config: Config; workspace: Workspace; secrets: Secrets; commandPath?: string | undefined; isLocal: boolean; commandProxy?: string }): BuiltInTool[] {
   const { captureBytes, show } = outputOf(config, secrets);
   const path = z.string().min(1).describe('Path relative to the workspace');
   return COMMAND_TOOLS.map(({ name, network, networkNote, approvalReason }) =>
@@ -250,7 +250,7 @@ export function commandTools({ config, workspace, secrets, isLocal, commandProxy
           program,
           args: input.args,
           cwd,
-          env: { PATH: process.env.PATH ?? ['/usr/bin', '/bin'].join(delimiter), HOME: WINDOWS ? WINDOWS_WORKSPACE : workspace.root, LANG: 'C.UTF-8', ...input.env },
+          env: { PATH: commandPath, HOME: WINDOWS ? WINDOWS_WORKSPACE : workspace.root, LANG: 'C.UTF-8', ...input.env },
           home: config.home,
           workspace: workspace.root,
           network,
