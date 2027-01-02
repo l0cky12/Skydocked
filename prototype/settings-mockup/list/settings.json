@@ -14658,8 +14658,7 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Is this your server?"
-  }
+   "text": "Is this your server?", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
  },
  {
   "id": "boxes.trust.fingerprint",
@@ -14674,8 +14673,7 @@
   "reason": "Same fingerprint to compare, now with a copy button.",
   "now": {
    "page": "boxes",
-   "text": "Copy fingerprint"
-  }
+   "text": "Copy fingerprint", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
  },
  {
   "id": "boxes.trust.where",
@@ -14696,8 +14694,7 @@
   "reason": "Same function, in the new style.",
   "now": {
    "page": "boxes",
-   "text": "Skydocked has not sent your token yet"
-  }
+   "text": "Skydocked has not sent your token yet", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
  },
  {
   "id": "boxes.trust.confirm",
@@ -14711,8 +14708,7 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Trust this server"
-  }
+   "text": "Trust this server", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"trust\";acts.draw()" }
  },
  {
   "id": "boxes.ready",
@@ -14729,8 +14725,7 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Host connected"
-  }
+   "text": "Host connected", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()" }
  },
  {
   "id": "boxes.ready.save",
@@ -14743,8 +14738,7 @@
   "reason": "Same name, same function.",
   "now": {
    "page": "boxes",
-   "text": "Save host"
-  }
+   "text": "Save host", "facts": {}, "steps": "acts.deep(\"host\");V.fName=\"Atelier\";V.step=\"ready\";acts.draw()" }
  },
  {
   "id": "boxes.new.title",

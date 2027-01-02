@@ -1,1 +1,1 @@
-[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["pick","Permissions > Rules: Rule field [18] with 'Never allow' radio [19] and Add rule [22] (a Never allow rule for deleting the family photos folder)",null,"Rules"]]
+[["open",null,null,""],["click","15",null,"Permissions"],["click","11",null,"Rules"],["pick","Rules page: Rule field with Never allow radio, then Add rule (delete family photos)",null,"Rules"]]
